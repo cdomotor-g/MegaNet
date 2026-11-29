@@ -129,6 +129,27 @@ check('§7.4 values are checked whole', Q.checkSetting('SNR_REQ', '30') && !Q.ch
 check('§6 timeouts: LOG DUMP 15 s idle, erases 30 s, most 3 s',
   Q.timeoutFor('LOG DUMP 2') === 15000 && Q.timeoutFor('log clear yes') === 30000 && Q.timeoutFor('TIME') === 3000);
 
+// ── §7.6: test transmissions ─────────────────────────────────────────────────
+// The page's own lines: `> TX 4321 1234` → EVT TX, then OK,TX,...
+check('§7.6 TX: the command, defaults left off', Q.txCommand(4321, 1234) === 'TX 4321 1234'
+  && Q.txCommand(4321, 1234, { format: 'EIF', copies: 2, leadMs: 500 }) === 'TX 4321 1234 EIF N=2 LEAD=500'
+  && Q.txCommand(4321, 1234, { format: 'ABF', copies: 1, leadMs: 300 }) === 'TX 4321 1234');
+check('§7.6 TX: refused up front where the radio would say RANGE',
+  !Q.checkTx(4321, 1234) && !Q.checkTx(0, 0) && !Q.checkTx(8191, 2047) && Q.checkTx(8192, 1) && Q.checkTx(1, 2048)
+  && Q.checkTx('12a', 1) && Q.checkTx(1.5, 1) && Q.checkTx(1, 1, { copies: 9 }) && Q.checkTx(1, 1, { leadMs: 50 }) && Q.checkTx(1, 1, { format: 'A2C' }));
+{
+  const f = Q.parseFinal('OK,TX,4321,1234,ABF,1,300,463,151.5000');
+  const t = Q.parseTx(f.detail);
+  check('§7.6 the OK,TX line says what went out', f.ok && t && t.id === 4321 && t.value === 1234 && t.format === 'ABF'
+    && t.copies === 1 && t.leadMs === 300 && t.ms === 463 && t.freqMhz === '151.5000', JSON.stringify(t));
+  check('…and its length is the preamble, 133 ms a copy and 30 ms of trail', Q.txMs(1, 300) === 463 && Q.txMs(4, 1000) === Math.floor(((300 + 160 + 9) * 10 + 1) / 3));
+  check('…a plain OK is not a TX reply', Q.parseTx('') === null && Q.parseTx('3 written') === null);
+  const e = Q.parseRecord(Q.createSchema(), 'EVT,1790844210,512340,TX,4321 1234 ABF x1 463 ms 151.5000 MHz');
+  check('§5.5 EVT TX', e.type === 'EVT' && e.rec.code === 'TX' && e.rec.detail === '4321 1234 ABF x1 463 ms 151.5000 MHz' && !!Q.EVENTS.TX);
+  check('§7.2 the TX refusals have words', ['BUSY', 'WAIT', 'LOCKED', 'BATT'].every(k => Q.ERRORS[k] && /nothing was sent/.test(Q.ERRORS[k])));
+  check('§6 TX waits 5 s: the burst comes before the reply', Q.timeoutFor('TX 4321 1234') === 5000);
+}
+
 // ── §9: the screen ───────────────────────────────────────────────────────────
 
 {

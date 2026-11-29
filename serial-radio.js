@@ -351,6 +351,39 @@ const SerialRadio = (function () {
     mark(c, 'notes');
   }
 
+  // ── for the Path test planner (alert-send.js) ──────────────────────────────
+
+  // The radios that can take a console command now: open ports and the demo,
+  // not a log being followed (PuTTY holds that port).
+  function radios() {
+    const list = typeof Serial !== 'undefined' && Serial.list ? Serial.list() : [];
+    return list.filter(c => c.kind === 'quansheng' && c.radio && !c.follow && (c.demo || c.phase === 'open'))
+      .map(c => ({ id: c.id, name: c.name || 'Quansheng radio', demo: !!c.demo, freqMhz: c.radio.settings.FREQ_MHZ || '' }));
+  }
+
+  // §7.6: one test burst. Resolves to what the radio says went out
+  // (Quansheng.parseTx); rejects with the radio's reason as e.reason.
+  async function transmit(id, alertId, value, opts) {
+    const c = conn(id);
+    if (!c || !c.radio) throw new Error('That radio is no longer connected');
+    const why = Quansheng.checkTx(alertId, value, opts);
+    if (why) throw Object.assign(new Error(why), { reason: 'RANGE' });
+    const res = await cmd(c, Quansheng.txCommand(alertId, value, opts));
+    const tx = Quansheng.parseTx(res.detail);
+    if (!tx) throw Object.assign(new Error('The radio said OK but not what it sent'), { reason: 'UNKNOWN' });
+    note(c, 'Test burst sent for the Path test planner: address ' + tx.id + ', value ' + tx.value + ', on ' + tx.freqMhz + ' MHz.', '');
+    return tx;
+  }
+
+  // The radio's own decodes of an address and value since a moment. It does
+  // not hear itself, so one of these is a repeater passing the burst back on
+  // the frequency the radio listens on.
+  function heard(id, alertId, value, sinceMs) {
+    const r = R(id);
+    if (!r) return [];
+    return r.decs.filter(d => d.t >= sinceMs && Number(d.id) === Number(alertId) && Number(d.value) === Number(value));
+  }
+
   // ── actions (the buttons) ─────────────────────────────────────────────────
 
   function guard(id, fn) {
@@ -1179,8 +1212,8 @@ const SerialRadio = (function () {
     [4110, 'ROTHWELL', 'LVL', v => [v, String(v), ''], 11, 15],
   ];
 
-  function demoPayload(id, value) {
-    const w = AlertDsp.encodeFrame(AlertDsp.BINARY, id, value);
+  function demoPayload(id, value, fmt) {
+    const w = AlertDsp.encodeFrame(fmt === 'EIF' ? AlertDsp.ENHANCED_IFLOWS : AlertDsp.BINARY, id, value);
     let hex = '', bin = '';
     for (let k = 0; k < 4; k++) {
       let byte = 0;
@@ -1382,10 +1415,43 @@ const SerialRadio = (function () {
     }
     if (op === 'SCREEN') return send(demoScreenRows(d).map((h, i) => 'SCR,' + i + ',' + h));
     if (op === 'HELP') return send(['HELP,HELP', 'HELP,INFO', 'HELP,TIME [epoch]', 'HELP,CSV HDR', 'HELP,GET [name]', 'HELP,SET name value',
-      'HELP,LOG STAT|DUMP [n]|CLEAR YES|FORMAT FORCE', 'HELP,STN INFO|GET id|BEGIN len crc32|W off hex|END|CLEAR YES', 'HELP,SCREEN', 'HELP,SPI READ addr len', 'HELP,REBOOT']);
+      'HELP,LOG STAT|DUMP [n]|CLEAR YES|FORMAT FORCE', 'HELP,STN INFO|GET id|BEGIN len crc32|W off hex|END|CLEAR YES', 'HELP,SCREEN', 'HELP,SPI READ addr len', 'HELP,TX id value [ABF|EIF] [N=copies] [LEAD=ms]', 'HELP,REBOOT']);
     if (op === 'REBOOT') { send([]); demoFeed(c, ['EVT,,5230,BOOT,SW ' + (++d.seq % 100)]); d.clock = null; return null; }
     if (op === 'SPI') return send(['SPI,1A0000,4153544201002C0A24C40000610A8F3E4D6567614E65743A3935663666386400']);
+    if (op === 'TX') return demoTx(c, d, parts, send);
     return send([], 'ERR,UNKNOWN');
+  }
+
+  // §7.6, simulated. Nothing goes on air, so nothing reaches Flood-Net; a few
+  // seconds later the demo "hears" a repeater pass the burst back, as a radio
+  // within reach of a same-frequency repeater would.
+  function demoTx(c, d, parts, send) {
+    const id = parts[1], value = parts[2];
+    const opts = {};
+    for (const t of parts.slice(3).map(x => x.toUpperCase())) {
+      if (t === 'ABF' || t === 'EIF') opts.format = t;
+      else if (/^N=\d+$/.test(t)) opts.copies = Number(t.slice(2));
+      else if (/^LEAD=\d+$/.test(t)) opts.leadMs = Number(t.slice(5));
+      else return send([], 'ERR,ARGS');
+    }
+    if (!/^\d+$/.test(id || '') || !/^\d+$/.test(value || '')) return send([], 'ERR,ARGS');
+    if (Quansheng.checkTx(id, value, opts)) return send([], 'ERR,RANGE');
+    const now = Date.now();
+    if (d.txEnd && now - d.txEnd < Quansheng.TX_GAP_MS) return send([], 'ERR,WAIT');
+    const fmt = opts.format || 'ABF', copies = opts.copies || 1, lead = opts.leadMs || 300;
+    const ms = Quansheng.txMs(copies, lead), f = Number(d.settings.FREQ_MHZ || 151.5).toFixed(4);
+    d.txEnd = now;
+    demoFeed(c, ['EVT,' + demoEpoch(d, now) + ',' + d.uptime + ',TX,' + Number(id) + ' ' + Number(value) + ' ' + fmt + ' x' + copies + ' ' + ms + ' ms ' + f + ' MHz']);
+    send([], ['OK,TX', Number(id), Number(value), fmt, copies, lead, ms, f].join(','));
+    setTimeout(() => {
+      if (!conn(c.id) || !c.radio) return;
+      const p = demoPayload(Number(id), Number(value), fmt), t = Date.now(), dd = demoState(c);
+      dd.uptime += 4000; dd.seq++; dd.decodes++; dd.bursts++;
+      const nf = dd.nf, rssi = -78, sens = nf + Number(dd.settings.SNR_REQ);
+      demoFeed(c, [['DEC', dd.seq, demoEpoch(dd, t), dd.uptime, 12, Number(id), '', '', Number(value), Number(value), '', fmt, 'STD', 1, 0,
+        rssi, nf, sens, rssi - sens, 470, p.hex, p.bin].join(',')], t);
+    }, 3500 + Math.random() * 2000);
+    return null;
   }
 
   // A 3×5 pixel font, enough for the demo radio's screen.
@@ -1440,5 +1506,6 @@ const SerialRadio = (function () {
     syncClock, refresh, applySetting, applyNumber, step, logStat, logDownload, logClear, logFormat,
     stnInfo, stnLookup, stnBuild, stnSaveBlob, stnUpload, stnCancel, stnClear,
     screen, screenAuto, screenSave, reboot, sendCmd, quick, copyClock, select, setSpan, clearData, exportReadings, openPayload,
+    radios, transmit, heard,
   };
 })();

@@ -158,5 +158,101 @@ console.log('\nThe words\n');
 ok('every word has a meaning of its own, a sentence long', Object.values(T.WORDS).every(m => typeof m === 'string' && m.length > 40 && /\.$/.test(m)));
 ok('every meaning is in the key', Object.keys(T.WORDS).every(k => html.includes(T.WORDS[k].slice(0, 30)) || /^(attn|margin|band|direct|hub|setaside|clock|a2|safe|pass|others)$/.test(k)));
 
+// ── 📡 Send from the radio (alert-send.js) ───────────────────────────────────
+console.log('\nSend from the radio: telling a send from a fluke\n');
+Object.assign(ctx, { setTimeout, clearTimeout, setInterval, clearInterval });
+vm.runInContext(fs.readFileSync(repo('alert-send.js'), 'utf8') + '\n;this.AlertSend = AlertSend;', ctx, { filename: 'alert-send.js' });
+const SND = ctx.AlertSend;
+let seed = 7;
+const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const vals = SND.pickValues(10, rnd, [5, 6, 7]);
+ok('values: as many as asked, all different, 1–2046, none of those to avoid',
+  vals.length === 10 && new Set(vals).size === 10 && vals.every(v => v >= 1 && v <= 2046 && ![5, 6, 7].includes(v)), J(vals));
+const many = SND.pickValues(3000, rnd, []);
+ok('values: asking for more than exist stops rather than looping, still all different', many.length <= 2046 && new Set(many).size === many.length);
+
+const t0 = Date.parse('2026-11-29T01:00:00Z');
+const iso = ms => new Date(ms).toISOString();
+const sSends = [{ id: 1021, value: 777, at: t0 }, { id: 1021, value: 1500, at: t0 + 20000 }, { id: 1021, value: 42, at: null }];
+const sRows = [
+  { alert_id: 1021, value_raw: 777, received_at: iso(t0 + 38000), path: 'mt-test/pi-base', dup_paths: [], rssi_dbm: -97 },
+  { alert_id: 1021, value_raw: 1500, received_at: iso(t0 + 26000), path: 'serial-monitor/laptop1', dup_paths: [], rssi_dbm: -60 },
+  { alert_id: 1021, value_raw: 777, received_at: iso(t0 - 600000), path: 'mt-test/pi-base', dup_paths: [] },      // ten minutes before: old
+  { alert_id: 1021, value_raw: 99, received_at: iso(t0 + 50000), path: 'mt-test/pi-base', dup_paths: [] },        // not ours
+  { alert_id: 1022, value_raw: 777, received_at: iso(t0 + 40000), path: 'mt-test/pi-base', dup_paths: [] },       // another address
+];
+let sm = SND.match(sRows, sSends);
+ok('a reading with the address and the value, after the send, is that send\'s arrival, through a base',
+  sm[0] && sm[0].base.includes('mt-test/pi-base') && sm[0].lagS === 38 && sm[0].rssi === -97, J(sm[0]));
+ok('a copy only through a Serial Monitor is not a base arrival — it is the radio hearing the repeater',
+  sm[1] && !sm[1].base.length && sm[1].local[0] === 'serial-monitor/laptop1');
+ok('a send that never went out has no arrival', sm[2] === null);
+sRows[1].dup_paths = ['mt-test/pi-base'];
+sm = SND.match(sRows, sSends);
+ok('…but when the base\'s copy was folded into it as a duplicate, it reached a base after all', sm[1].base.includes('mt-test/pi-base'));
+ok('the same value long before the send does not count (only the newer row matched)', sm[0].rx === t0 + 38000);
+const st = SND.strays(sRows, sSends);
+ok('a reading at the address with a value never sent is a stray; other addresses and old sRows are not',
+  st.length === 1 && st[0].value === 99, J(st));
+ok('a reading within the clock allowance before the send still counts', SND.match([{ alert_id: 1, value_raw: 5, received_at: iso(t0 - 60000), path: 'b' }],
+  [{ id: 1, value: 5, at: t0 }])[0] !== null);
+
+console.log('\nSend from the radio: the verdict\n');
+const W = 120000;
+ok('two of three through: confirmed', SND.verdict(sSends, [sm[0], sm[1], null], t0 + 30000, W).state === 'confirmed');
+ok('one of two through, still within the wait: waiting', SND.verdict(sSends.slice(0, 2), [sm[0], null], t0 + 30000, W).state === 'waiting');
+ok('one of two through, wait over: partly', SND.verdict(sSends.slice(0, 2), [sm[0], null], t0 + 20000 + W + 1, W).state === 'partial');
+ok('none through, wait over: none', SND.verdict(sSends.slice(0, 2), [null, null], t0 + 20000 + W + 1, W).state === 'none');
+ok('a single send asked for, and through: confirmed', SND.verdict(sSends.slice(0, 1), [sm[0]], t0 + 1000, W).state === 'confirmed');
+ok('only a Serial Monitor copy never confirms', SND.verdict(sSends.slice(1, 2), [{ base: [], local: ['serial-monitor/x'] }], t0 + 20000 + W + 1, W).state === 'none');
+ok('nothing sent: idle', SND.verdict([{ id: 1, value: 2, at: null }], [null], t0, W).state === 'idle');
+const qp = SND.queryPath([1021], t0 - SND.SKEW_MS, t0 + 60000);
+ok('the poll is bounded on received_at, legacy ALERT, the one address, with the value and duplicate paths',
+  qp.startsWith('reading?received_at=gte.2026-11-29T00%3A58%3A00.000Z&protocol=eq.1&alert_id=in.(1021)') && qp.includes('value_raw') && qp.includes('dup_paths'), qp);
+ok('…and never wider than a day', SND.queryPath([1], 0, t0).includes(encodeURIComponent(new Date(t0 - 86400000).toISOString())));
+
+console.log('\nSend from the radio: the panel and a run\n');
+ctx.__proto = 'alert'; T.set('x', 'x'); T.set('mode', 'one');
+let SP = T.current();
+ctx.SerialRadio = undefined;
+ok('no radio connected: says how to connect one', /Serial Monitor/.test(SND.panelHtml(SP)) && !SND.panelHtml(SP).includes('ats-ack'));
+const txLog = [];
+let dbRows = [];
+ctx.SerialRadio = {
+  radios: () => [{ id: 'c1', name: 'Test V3', demo: false, freqMhz: '151.5000' }],
+  transmit: async (rid, id, value) => { txLog.push([rid, id, value]); return { id, value, format: 'ABF', copies: 1, leadMs: 300, ms: 463, freqMhz: '151.5000' }; },
+  heard: (rid, id, value) => (value === txLog[0][2] ? [{ id, value }] : []),
+};
+ctx.dbSelect = async q => { ctx.__lastQuery = q; return dbRows; };
+html = SND.panelHtml(SP);
+ok('a radio: its frequency is shown and the licence box is unticked', html.includes('151.5000 MHz') && html.includes('id="ats-ack"') && !/id="ats-ack" checked/.test(html));
+ok('the send button waits for the licence box', /📡 Send 3 and check<\/button>/.test(html) && /onclick="AlertSend.start\(\d+, null\)" disabled/.test(html));
+ok('the panel\'s words are in its own key', Object.values(SND.WORDS).every(w => html.includes(esc(w))) && Object.values(SND.WORDS).every(w => w.length > 40 && /\.$/.test(w)));
+await SND.start(SP.ids[0], null);
+ok('nothing is sent before the box is ticked', txLog.length === 0);
+SND.set('ack', true); SND.set('rounds', 1);
+html = SND.panelHtml(T.current());
+ok('ticked: the button is live', /📡 Send 1 and check<\/button>/.test(html) && !/AlertSend.start\(\d+, null\)" disabled/.test(html));
+const addr = T.current().ids[0];
+await SND.start(addr, null);
+ok('one send: the radio was asked to send the address with a value in range', txLog.length === 1 && txLog[0][0] === 'c1' && txLog[0][1] === addr && txLog[0][2] >= 1 && txLog[0][2] <= 2046, J(txLog));
+ok('starting a run keeps the planner\'s addresses and starts its clock', T.current().locked === true);
+dbRows = [{ alert_id: addr, value_raw: txLog[0][2], received_at: new Date(Date.now() + 30000).toISOString(), path: 'mt-test/pi-base', dup_paths: [], rssi_dbm: -101 }];
+await new Promise(r => setTimeout(r, 0));
+SND.set('rounds', 1);   // repaint; the poll below is what reads the sRows
+await new Promise(r => setTimeout(r, 5200));
+html = SND.panelHtml(T.current());
+ok('the reading with its value arrives: confirmed, through the base, and heard back on the radio',
+  /Confirmed/.test(html) && html.includes('via mt-test/pi-base') && /Heard back/.test(html) && html.includes('the repeater did hear it'), html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 600));
+ok('the poll asked for that one address, from before the send', ctx.__lastQuery.includes(`alert_id=in.(${addr})`) && ctx.__lastQuery.startsWith('reading?received_at=gte.'));
+ctx.SerialRadio.transmit = async () => { throw Object.assign(new Error('NOTINAPP'), { reason: 'NOTINAPP' }); };
+await SND.start(addr, null);
+html = SND.panelHtml(T.current());
+ok('a refusal stops the run and says what to do', html.includes('not in its ALERT app') && html.includes('not sent: NOTINAPP'), html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 900));
+SND.stop();
+ctx.__proto = 'alert2'; T.set('x', 'x');
+ok('ALERT2: the radio cannot send it, and says so', /legacy ALERT only/.test(SND.panelHtml(T.current())));
+ctx.__proto = 'alert';
+
 console.log(`\n${failures ? 'FAIL' : 'PASS'} — ${passes} passed, ${failures} failed.`);
 process.exit(failures ? 1 : 0);

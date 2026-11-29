@@ -25,6 +25,14 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 296, date: '2026-11-29', items: [
+      '📡 <strong>Send a test reading from the radio.</strong> The 🧪 <em>Path test planner</em> on the ALERT IDs tab can now have a '
+        + 'Quansheng UV-K5 V3 or UV-K1, plugged into the computer and connected on the Serial Monitor, send its test addresses itself. '
+        + 'Each send carries a value Flood-Net picks at random, and the planner then watches for that address <em>with that value</em> to reach a base station, '
+        + 'so an old or someone else’s message cannot pass for yours. It also shows when the radio hears the repeater pass a send back.',
+      'The radio needs ALERT receiver firmware built from 29 November 2026 on (the installer picks it up at its weekly refresh on 30 November), and you need a licence that covers sending on the network’s frequency: '
+        + 'nothing is sent until you tick that you hold one.',
+    ] },
     { n: 295, date: '2026-11-27', items: [
       '📍 <strong>One station, one place.</strong> Pick a station on the Stations map and the side panel becomes that station: '
         + 'its name, what kind it is and when it was last heard at the top, with <em>← All stations</em> to go back to the list and '

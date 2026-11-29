@@ -294,6 +294,13 @@ Full documentation: [`docs/agent-api.md`](docs/agent-api.md).
   `atlas.yml` check here reports only; an issue it would open goes on #113 like any other.
   When something blocks you, record it in `status.blocked` with what it holds up and the
   `options` through it (who could do each, rough effort, the one you'd pick).
+- **Quansheng radios:** four repositories touch them. Radio firmware work goes in
+  `cdomotor-g/quansheng_alert_v3` (the UV-K5 V3 / UV-K1, the only radios the owner now
+  works on); `cdomotor-g/quansheng_alert` is the archived firmware for the older UV-K5;
+  `cdomotor-g/quansheng_alert_ALL` is the setup guide and installer, with no firmware
+  source; the computer side (Web Serial, the station table, the send-and-check path test)
+  is here. If a request seems to belong in a different one of these, ask the owner before
+  changing anything (`CLAUDE.md`, *Quansheng radios — which repository?*).
 
 ### How the code is laid out
 

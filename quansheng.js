@@ -412,7 +412,52 @@ const Quansheng = (function () {
     if (/^(LOG CLEAR YES|LOG FORMAT FORCE|STN BEGIN|STN CLEAR YES|STN FORMAT FORCE|STN END)/.test(c)) return 30000;
     if (/^STN W /.test(c)) return 5000;
     if (/^SCREEN/.test(c)) return 5000;
+    if (/^TX /.test(c)) return 5000;      // the burst (up to 1.6 s) comes first, then the reply
     return 3000;
+  }
+
+  // ── test transmissions (§7.6) ───────────────────────────────────────────────
+  //
+  // TX <id> <value> [ABF|EIF] [N=<copies>] [LEAD=<ms>]: inside the ALERT app,
+  // the radio keys up on the frequency it listens on and sends one burst the
+  // way a field station does. The final line says what went out:
+  // OK,TX,<id>,<value>,<fmt>,<copies>,<lead_ms>,<ms>,<MHz>.
+  const TX_LIMITS = { id: [0, 8191], value: [0, 2047], copies: [1, 4], leadMs: [100, 1000] };
+  const TX_GAP_MS = 2000;                // the radio refuses one sooner than this after the last (WAIT)
+
+  // What the radio would answer ERR,RANGE or ERR,ARGS to, said up front; null when fine.
+  function checkTx(id, value, opts) {
+    const o = opts || {};
+    const whole = (v, [lo, hi]) => Number.isInteger(Number(v)) && String(v).trim() !== '' && Number(v) >= lo && Number(v) <= hi;
+    if (!whole(id, TX_LIMITS.id)) return 'The address must be a whole number from 0 to 8191';
+    if (!whole(value, TX_LIMITS.value)) return 'The value must be a whole number from 0 to 2047';
+    if (o.format != null && o.format !== 'ABF' && o.format !== 'EIF') return 'The format is ABF or EIF';
+    if (o.copies != null && !whole(o.copies, TX_LIMITS.copies)) return 'Copies: 1 to 4';
+    if (o.leadMs != null && !whole(o.leadMs, TX_LIMITS.leadMs)) return 'The preamble is 100 to 1000 ms';
+    return null;
+  }
+
+  function txCommand(id, value, opts) {
+    const o = opts || {};
+    const parts = ['TX', String(Number(id)), String(Number(value))];
+    if (o.format === 'EIF') parts.push('EIF');
+    if (o.copies != null && Number(o.copies) !== 1) parts.push('N=' + Number(o.copies));
+    if (o.leadMs != null && Number(o.leadMs) !== 300) parts.push('LEAD=' + Number(o.leadMs));
+    return parts.join(' ');
+  }
+
+  // The detail of TX's OK line → { id, value, format, copies, leadMs, ms, freqMhz }; null otherwise.
+  function parseTx(detail) {
+    const f = String(detail || '').split(',');
+    if (f.length < 8 || f[0] !== 'TX') return null;
+    const n = x => (x === '' || x == null ? null : Number(x));
+    return { id: n(f[1]), value: n(f[2]), format: f[3], copies: n(f[4]), leadMs: n(f[5]), ms: n(f[6]), freqMhz: f[7] };
+  }
+
+  // How long a burst is on air: the preamble, 133.3 ms a copy, 30 ms of trail.
+  function txMs(copies, leadMs) {
+    const bits = Math.floor((Number(leadMs || 300) * 3 + 5) / 10) + 40 * Number(copies || 1) + 9;
+    return Math.floor((bits * 10 + 1) / 3);
   }
 
   const ERRORS = {
@@ -422,7 +467,11 @@ const Quansheng = (function () {
     NAME: 'No setting by that name',
     RANGE: 'The value is outside what the setting allows',
     READONLY: 'That setting cannot be changed',
-    NOTINAPP: 'That setting acts on the receiver — only while the ALERT app runs',
+    NOTINAPP: 'That acts on the receiver or transmits — only while the ALERT app runs on the radio',
+    BUSY: 'Someone is on the channel (the squelch is open) — nothing was sent; try again once it is clear',
+    WAIT: 'Under 2 s since the last test burst — nothing was sent',
+    LOCKED: 'The radio\'s own transmit rules refuse this frequency, or it is not set to FM — nothing was sent',
+    BATT: 'The battery is too low (or reads too high) to transmit — nothing was sent',
     FOREIGN: 'The flash region holds data that is not this firmware\'s — FORMAT FORCE takes it over',
     CONFIRM: 'A destructive command without its YES / FORCE',
     NOLOG: 'The log is not usable (OFF, FOREIGN or ERR)',
@@ -434,6 +483,7 @@ const Quansheng = (function () {
   const EVENTS = {
     BOOT: 'The app started after a reset', CENSUS: 'The audio route', SET: 'A setting changed',
     LOG: 'The log\'s state', STN: 'The station table in use', CLOCK: 'The clock was set',
+    TX: 'A test burst went out',
   };
 
   const KIND_LABEL = { RAIN: 'Rain', LVL: 'Level', BATT: 'Battery', REP: 'Repeater', SNSR: 'Sensor', CHK: 'Check' };
@@ -726,6 +776,7 @@ const Quansheng = (function () {
     decodePayload32, payloadRoles, payloadBits, burstBits, scanBurst, decodeScreen,
     crc16xmodem, makeFrame, readFrame, LineReader,
     setCommand, checkSetting, timeoutFor,
+    TX_LIMITS, TX_GAP_MS, checkTx, txCommand, parseTx, txMs,
     cleanName, kindOf, recordsFromStations, recordsFromAddressFile, dedupe, buildSites, buildBlob,
     blobLookup, checkBlob, crc32, buildStationTable, uploadCommands, toCsv, hex8,
   };

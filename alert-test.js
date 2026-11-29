@@ -38,13 +38,20 @@
 // bases are on file as hearing X, and that a miss cannot tell "X did not hear
 // you" from "no base hears X" — Flood-Net does not cover every network yet.
 //
+// ── Sending from Flood-Net ────────────────────────────────────────────────────
+// With a Quansheng V3 radio on the Serial Monitor, the 📡 Send from the radio
+// panel under the table (alert-send.js) has the radio transmit the test
+// addresses itself, with values it picks at random, and checks each one
+// arrived with its own value — the firmware's TX command does the sending.
+//
 // The pure parts (steps, choose, candidates, infer, arrivals) take plain
 // values, for test/alert-test.mjs.
 //
 // Exposes: AlertTest.
 // Requires at call time: core.js (state, esc, escAttr, termHtml, announce),
 // datastore.js (dbSelect), address-space.js (AddressSpace.index), map-backbone.js
-// (backboneIndex), pass-ranges.js (passRangeProto), alert2-ids.js (Alert2Ids).
+// (backboneIndex), pass-ranges.js (passRangeProto), alert2-ids.js (Alert2Ids),
+// alert-send.js (AlertSend, when it is loaded).
 
 const AlertTest = (function () {
   const A_MAX = 8191;
@@ -352,6 +359,7 @@ const AlertTest = (function () {
       <label class="small"><input type="checkbox" ${S.follow ? 'checked' : ''} onchange="AlertTest.setFollow(this.checked)"> keep checking every 30 s</label></div>`);
     if (locked) out.push(`<p class="small txt-muted">Addresses kept. ${termHtml('Started sending', WORDS.clock)} at ${esc(fmtT(P.startedAt))}; only messages received after that count.</p>`);
     out.push(resultHtml(P));
+    if (typeof AlertSend !== 'undefined') out.push(AlertSend.panelHtml(P));
     return out.join('');
   }
 

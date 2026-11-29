@@ -29,9 +29,10 @@
   },
   "status": {
     "phase": "live",
-    "updated": "2026-11-27",
+    "updated": "2026-11-29",
     "summary": "Live and in daily use (database schema 113): this week added teams and the tasks handed to them, with the SoRT scope builder's hand-off, a driving mode that follows a station's route in 3-D, the agent API's changelog and email list, ACMA licences and radio paths in the API, the Repeaters tab and cuts to database I/O, while account email and the ACMA download link wait on the owner.",
     "now": [
+      "Send from the radio (Path test planner, alert-send.js): a Quansheng V3 on the Serial Monitor sends the test addresses with values picked at random through the firmware's new TX command, and Flood-Net checks each address and value reached a base; built and tested on the computer, not yet on air",
       "Field photos from other apps and contractors (0127): a photo upload API at /api/upload/v1 with a key per contractor made on the Admin tab, outside the read-only agent API; photos are filed in Field Photos within about fifteen minutes by the same reader as Dropbox and Google Drive, each in the Review panel's log",
       "Noisy ALERT2 concentrator held back (0126): source 33300 relayed legacy reports made of noise, 85 % of what 151.5375 MHz stored; its readings are no longer stored or counted as heard, what it put in is taken out, and #301/#302 make the next one show up by itself",
       "The tabs rationalised (November 2026): 62 tabs are 42 in 10 groups — tools that did one job between them are one tab with their old pages as views across its top (Nearby Transmitters, Signal Sources, the Decoder with a box that works out which decoder a paste needs, Charts, Inspections, Photos, Near Me, Bit Faults, Field Days, the Guide); Offline & Install is a banner button, Views is in Theme & layout, Admin opens with a list of its panels, and a pasted ARRO address in Ctrl+K reopens that page in ARRO admin; old links still land",
@@ -489,7 +490,7 @@
     {
       "id": "decoders",
       "name": "Decoders and Serial Monitor",
-      "what": "The ALERT, ALERT2, HFEM and Quansheng codecs, the off-air SDR decoder, and the Serial Monitor whose receiver cards post what they decode, plus the sdr-pi relay for an RTL-SDR on a Pi.",
+      "what": "The ALERT, ALERT2, HFEM and Quansheng codecs, the off-air SDR decoder, and the Serial Monitor whose receiver cards post what they decode, plus the sdr-pi relay for an RTL-SDR on a Pi, and the Path test planner's send-and-check: a V3 radio on the Serial Monitor sends test addresses and Flood-Net looks for them in the database.",
       "paths": [
         "packets.js",
         "alert-dsp.js",
@@ -503,7 +504,10 @@
         "rtlsdr.js",
         "a2-*.js",
         "sdr-pi.js",
-        "sdr-pi/"
+        "sdr-pi/",
+        "serial-radio.js",
+        "alert-test.js",
+        "alert-send.js"
       ],
       "status": "live"
     },
@@ -741,7 +745,7 @@
     {
       "id": "quansheng-codec",
       "name": "Quansheng ALERT radio codec",
-      "what": "The serial codec for the Quansheng UV-K5 V3 / UV-K1 ALERT receiver firmware (schema 2): its records, its console commands and the station table it keeps.",
+      "what": "The serial codec for the Quansheng UV-K5 V3 / UV-K1 ALERT receiver firmware (schema 2): its records, its console commands (TX test bursts included) and the station table it keeps.",
       "component": "decoders",
       "paths": [
         "quansheng.js"
@@ -901,7 +905,7 @@
         "tools/alert/gen_stations.py"
       ],
       "since": {
-        "date": "2026-10-01"
+        "date": "2026-11-29"
       },
       "on_change": "Bring quansheng.js (and serial-radio.js / sdr-pi.js where a rule is shared) into line with the changed sections; run cd test && npm run quansheng && npm run sdrpi; bump the version stamp."
     },
