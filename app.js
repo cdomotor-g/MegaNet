@@ -9807,9 +9807,31 @@ function stnCardKey(e) {
 // selection came from — and failing that to the map itself, which Leaflet
 // makes focusable and which is where the card was. Never to <body>: a
 // dialog that closes there loses a keyboard user their place on the page.
+// On a phone the card is a short sheet; ⌃ stretches it to nearly the map's
+// whole height (styles.css, .is-tall) and ⌄ puts it back. Kept while the person
+// moves from station to station, dropped when the card is closed.
+function stnCardIsTall() {
+  const el = document.getElementById('stn-card');
+  return !!(el && el.classList.contains('is-tall'));
+}
+function stnCardToggleTall(btn) {
+  const el = document.getElementById('stn-card');
+  if (!el) return;
+  const tall = el.classList.toggle('is-tall');
+  if (btn) {
+    btn.setAttribute('aria-expanded', String(tall));
+    btn.setAttribute('aria-label', tall ? 'Shrink the station card' : 'Expand the station card to nearly full height');
+    btn.title = tall ? 'Shrink the card back to its short size' : 'Stretch the card to nearly the whole map height';
+    const g = btn.querySelector('span'); if (g) g.textContent = tall ? '⌄' : '⌃';
+  }
+  el.scrollTop = 0;
+  if (typeof MapLeader !== 'undefined') MapLeader.sync();
+}
+
 function closeStnCard(refocus = true) {
   const el = document.getElementById('stn-card');
   if (!el) return;
+  el.classList.remove('is-tall');
   const id = state.stnCard.id;
   state.stnCard.id = null;
   state.stnCard.editing = false;
@@ -10368,8 +10390,13 @@ function stnCardHtml(s) {
         <strong id="stn-card-title">${esc(s.name)}</strong><br>
         ${s.roles.map(r => `<span class="mn-pop-pill" style="--pill:${ROLE_COLOR[r]}">${esc(r)}</span>`).join('')}${proposedTagHtml(s)}
       </span>
-      <button type="button" onclick="closeStnCard()"
-              aria-label="Close the station card"><span aria-hidden="true">×</span></button>
+      <span class="stn-card-head-btns">
+        <button type="button" class="stn-card-expand" onclick="stnCardToggleTall(this)"
+                aria-expanded="${stnCardIsTall()}" aria-label="${stnCardIsTall() ? 'Shrink the station card' : 'Expand the station card to nearly full height'}"
+                title="${stnCardIsTall() ? 'Shrink the card back to its short size' : 'Stretch the card to nearly the whole map height'}"><span aria-hidden="true">${stnCardIsTall() ? '⌄' : '⌃'}</span></button>
+        <button type="button" onclick="closeStnCard()"
+                aria-label="Close the station card"><span aria-hidden="true">×</span></button>
+      </span>
     </div>`;
 
   // Who owns it, first and always — "Not recorded" where nobody is on record

@@ -1123,6 +1123,30 @@ async function main() {
       !!followLead && followLead.id === followLead.want && followLead.atPin,
       followLead ? JSON.stringify({ id: followLead.id, want: followLead.want }) : 'no leader');
 
+    // ⌃ on the name's row stretches the sheet to nearly the map's height and
+    // ⌄ puts it back; closing the card forgets it.
+    const tall = await pp.evaluate(() => {
+      const card = document.getElementById('stn-card');
+      const map = document.getElementById('leaflet-map').getBoundingClientRect();
+      const btn = card.querySelector('.stn-card-expand');
+      const before = card.getBoundingClientRect().height;
+      const vis = !!btn && getComputedStyle(btn).display !== 'none' && btn.getBoundingClientRect().width >= 40;
+      btn.click();
+      const up = card.getBoundingClientRect().height;
+      const pressed = btn.getAttribute('aria-expanded');
+      btn.click();
+      const down = card.getBoundingClientRect().height;
+      btn.click();
+      closeStnCard(false);
+      return { vis, before, up, down, pressed, mapH: map.height, forgot: !card.classList.contains('is-tall') };
+    });
+    check('a phone card has a finger-sized expand button', tall.vis);
+    check('which stretches the sheet to nearly the map\'s height, and shrinks it back',
+      tall.up >= tall.mapH - 24 && tall.up > tall.before + 40 && Math.abs(tall.down - tall.before) < 4 && tall.pressed === 'true',
+      JSON.stringify(tall));
+    check('and closing the card forgets it', tall.forgot);
+    await pp.evaluate(() => { const m = state.data.stations.filter(x => x.lat != null)[0]; selectStation(m.id); document.getElementById('stn-card').focus(); });
+
     await pp.keyboard.press('Escape');
     const rowOnPhone = await pp.evaluate(() => {
       const closedByEsc = document.getElementById('stn-card').hidden;

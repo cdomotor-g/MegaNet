@@ -11267,6 +11267,14 @@ body .map-panel.is-driving {
   .stn-cv-top > .stn-cv-tabs,
   .stn-cv-top > .stn-cv-back,
   .stn-cv-top > .stn-cv-hits { border-bottom: 1px solid var(--border); }
+  /* ⌃ on the name's row stretches the sheet to nearly the map's whole height
+     (app.js, stnCardToggleTall); ⌄ shrinks it back. Phone only: the card
+     beside the map on a desktop is the side panel's pane and has its own room. */
+  .stn-card.is-tall:not(.is-docked) {
+    height: calc(100% - 1rem);
+    max-height: calc(100% - 1rem);
+  }
+  .stn-card-expand { display: inline-flex; align-items: center; justify-content: center; }
   .stn-cv-dock { padding: .25rem .35rem; gap: .25rem; }
   .stn-card .stn-cv-dockbtn { flex-direction: row; gap: .25rem; min-height: 2rem; font-size: .72rem; }
   .stn-cv-dockic { font-size: .85rem; }
@@ -31986,3 +31994,8 @@ details.tm-fold summary { cursor: pointer; }
 .atp .atp-fair, .atp .atp-unclear { border-left-color: var(--warn); }
 .atp .atp-poor, .atp .atp-none { border-left-color: var(--bad, var(--warn)); }
 .atp .atp-caveat { background: var(--panel-sub); }
+
+/* The expand button and the pair it sits in with the close button — the button
+   shows on a phone only. */
+.stn-card-head-btns { display: inline-flex; align-items: center; gap: .15rem; }
+@media (min-width: 561px) { .stn-card-expand { display: none; } }
