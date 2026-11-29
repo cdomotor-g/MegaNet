@@ -12,6 +12,7 @@ The rules every one of my repositories shares live in one file in the Atlas: how
 
 ## Sizing card — say so when you skip it
 - The sizing card rule (*Usage — size the job, then do it*) is in the shared instructions above: anything bigger than a small fix gets the card first, and you wait for my pick.
+- The card also flags 🔓 any option that would have me press Allow many times (Supabase connector queries one by one, long shell runs) and gives a ready prompt to paste into Claude Code on my laptop, where permissions are off. The rule is in the shared instructions; here it matters most for work on the live database.
 - When a request is small enough to skip it, open the reply with one short line saying so — e.g. "Small fix, so no sizing card." — so I can tell a skipped card from a missing one. Say it once, in plain words, and don't repeat it in the run summary.
 - No line is needed once I've already picked ("go", "B") or in a scheduled run.
 
