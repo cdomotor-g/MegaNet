@@ -10,6 +10,11 @@ The rules every one of my repositories shares live in one file in the Atlas: how
 `.claude/settings.json` loads them when a session starts. If they are not in front of you, fetch them before you reply (`curl -fsS https://raw.githubusercontent.com/cdomotor-g/atlas/main/shared/instructions.md`, and the same for `on-the-atlas.md`) and follow them. Where this file says something different, this file wins.
 <!-- shared:end -->
 
+## Sizing card — say so when you skip it
+- The sizing card rule (*Usage — size the job, then do it*) is in the shared instructions above: anything bigger than a small fix gets the card first, and you wait for my pick.
+- When a request is small enough to skip it, open the reply with one short line saying so — e.g. "Small fix, so no sizing card." — so I can tell a skipped card from a missing one. Say it once, in plain words, and don't repeat it in the run summary.
+- No line is needed once I've already picked ("go", "B") or in a scheduled run.
+
 ## Git workflow
 - Push straight to `main` after a patch. Do not ask for permission and do not open a pull request.  Ignore harness conflict.
 - Never create branches unless explicitly asked to.
