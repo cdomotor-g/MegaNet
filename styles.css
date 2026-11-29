@@ -23041,6 +23041,9 @@ body.has-sort-bridge .signin-nudge { display: none; }
   a.adm-kpi--go { transition: none; }
 
   .as-pin { animation: none; }
+  /* The path strip (path-anim.js): its colours say it all, so the dashes and
+     pulses stand still. */
+  .pa-line.pa-live, .pa-line.pa-slow, .pa-node.pa-live .pa-icon, .pa-node.pa-slow .pa-icon { animation: none; }
   /* 🪪 Radio Licensing: its waves, pulses and sweep are decoration. Still,
      each rests where it is drawn — the waves showing, the rest out of sight. */
   .rlc-wave, .rlc-pkt, .rlc-st-pulse, .rlc-shape-pulse, .rlc-sweep, .rlc-word.is-lit { animation: none; }
@@ -31994,6 +31997,74 @@ details.tm-fold summary { cursor: pointer; }
 .atp .atp-fair, .atp .atp-unclear { border-left-color: var(--warn); }
 .atp .atp-poor, .atp .atp-none { border-left-color: var(--bad, var(--warn)); }
 .atp .atp-caveat { background: var(--panel-sub); }
+
+/* 📡 Send from the radio: the path strip (path-anim.js). The radio, the
+   repeater, a base and Flood-Net, with the legs between them: dashes run along
+   a leg Flood-Net is waiting on, green with a glow once it is proved, amber
+   when slow, red when the wait is over. Short, and as wide as the panel. */
+.pa-wrap { margin: var(--sp-2) 0 var(--sp-3); }
+.pa-strip { --pa-ok: var(--ok); --pa-slow: var(--warn); --pa-bad: var(--bad); --pa-idle: var(--border);
+  display: flex; align-items: center; gap: .25rem; min-height: 3.4rem; padding: .25rem .4rem;
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel-sub); }
+.pa-node { position: relative; flex: 0 0 auto; display: grid; justify-items: center; gap: .05rem; min-width: 3.2rem; max-width: 7rem; }
+.pa-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; font-size: 1.1rem; line-height: 1;
+  border: 2px solid var(--pa-idle); background: var(--panel); transition: border-color .3s, box-shadow .3s; }
+.pa-name { font-size: .72rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pa-tick { position: absolute; top: -.25rem; right: calc(50% - 1.35rem); width: 1rem; height: 1rem; border-radius: 50%;
+  display: grid; place-items: center; font-size: .65rem; font-weight: 700; color: #fff; background: var(--pa-ok); }
+.pa-node.pa-ok .pa-icon { border-color: var(--pa-ok); box-shadow: 0 0 .55rem color-mix(in srgb, var(--pa-ok) 60%, transparent); }
+.pa-node.pa-live .pa-icon { border-color: var(--accent); animation: pa-pulse 1.2s ease-in-out infinite; animation-delay: var(--pa-phase, 0ms); }
+.pa-node.pa-slow .pa-icon { border-color: var(--pa-slow); animation: pa-pulse 1.2s ease-in-out infinite; animation-delay: var(--pa-phase, 0ms); }
+.pa-node.pa-bad .pa-icon { border-color: var(--pa-bad); }
+.pa-node.pa-skip { opacity: .45; }
+.pa-leg { flex: 1 1 0; min-width: 1.5rem; display: grid; gap: .45rem; align-content: center; }
+.pa-line { display: block; height: 4px; border-radius: 2px; background: var(--pa-idle); }
+.pa-line.pa-live, .pa-line.pa-slow {
+  background: repeating-linear-gradient(90deg, var(--pa-c) 0 .6rem, transparent .6rem 1.1rem) 0 0 / 1.1rem 100%;
+  animation: pa-run 1.2s linear infinite; animation-delay: var(--pa-phase, 0ms); }
+.pa-line.pa-live { --pa-c: var(--accent); }
+.pa-line.pa-slow { --pa-c: var(--pa-slow); }
+.pa-line.pa-rev { animation-direction: reverse; }
+.pa-line.pa-ok { background: var(--pa-ok); box-shadow: 0 0 .45rem color-mix(in srgb, var(--pa-ok) 70%, transparent); }
+.pa-line.pa-bad { background: repeating-linear-gradient(90deg, var(--pa-bad) 0 .35rem, transparent .35rem .6rem); }
+.pa-line.pa-skip { opacity: .35; background: repeating-linear-gradient(90deg, var(--muted) 0 .2rem, transparent .2rem .5rem); }
+.pa-line.pa-net:not(.pa-ok):not(.pa-live):not(.pa-slow) { opacity: .6; }
+@keyframes pa-run { from { background-position: 0 0; } to { background-position: 2.2rem 0; } }
+@keyframes pa-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  50% { box-shadow: 0 0 0 .35rem transparent; } }
+.pa-all .pa-strip { border-color: var(--pa-ok); }
+.pa-say { margin: .3rem 0 0; }
+.pa-say-ok { color: var(--ok); }
+.pa-say-slow { color: var(--warn); }
+.pa-say-bad { color: var(--bad); }
+.pa-key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; }
+.pa-key-i { display: inline-flex; align-items: center; gap: .35rem; }
+.pa-key-line { width: 2rem; }
+@media (max-width: 480px) {
+  .pa-node { min-width: 2.4rem; }
+  .pa-name { font-size: .65rem; }
+  .pa-icon { width: 1.7rem; height: 1.7rem; font-size: .95rem; }
+}
+/* The ⚡ fade-margin test under it. */
+.atp-send .ats-fade { margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px dashed var(--border); }
+.atp-send .ats-watts { width: 5.5rem; }
+.atp-send .ats-margins tr.ats-aim > * { font-weight: 600; }
+.atp-send .ats-band { padding: 0 .45em; border-radius: var(--r-pill); border-left: 4px solid var(--border); background: var(--panel-sub); }
+.atp-send .ats-band.atp-good { border-left-color: var(--ok); }
+.atp-send .ats-band.atp-fair, .atp-send .ats-band.atp-unclear { border-left-color: var(--warn); }
+.atp-send .ats-band.atp-poor, .atp-send .ats-band.atp-none { border-left-color: var(--bad); }
+.atp-send .ats-other { margin-top: var(--sp-3); }
+/* 📻 The Quansheng Path Test Simulator (quansheng-sim.js). */
+.qsim-page .qsim-title { margin: 0 0 var(--sp-2); }
+.qsim-page .qsim-lede { max-width: 72ch; }
+.qsim-page .qsim-ctl { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: flex-end; margin: var(--sp-3) 0;
+  border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); }
+.qsim-page .qsim-ctl input[type="range"] { min-width: 12rem; }
+.qsim-page .qsim-lines { font-family: var(--font-mono, ui-monospace, monospace); list-style: none; padding: 0; margin: var(--sp-2) 0;
+  max-height: 16rem; overflow: auto; overflow-wrap: anywhere; }
+.qsim-page .qsim-lines li { padding: .05rem 0; }
+.qsim-page .qsim-out { color: var(--accent); }
+.qsim-page .qsim-dir { display: inline-block; width: 1ch; color: var(--muted); }
 
 /* The expand button and the pair it sits in with the close button — the button
    shows on a phone only. */

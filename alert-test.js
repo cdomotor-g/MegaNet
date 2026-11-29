@@ -42,7 +42,9 @@
 // With a Quansheng V3 radio on the Serial Monitor, the 📡 Send from the radio
 // panel under the table (alert-send.js) has the radio transmit the test
 // addresses itself, with values it picks at random, and checks each one
-// arrived with its own value — the firmware's TX command does the sending.
+// arrived with its own value — the firmware's TX command does the sending. A
+// strip over it (path-anim.js) follows each burst leg by leg, and its ⚡ test
+// steps the radio's own power down for the fade margin, with no attenuator.
 //
 // The pure parts (steps, choose, candidates, infer, arrivals) take plain
 // values, for test/alert-test.mjs.

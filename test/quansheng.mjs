@@ -144,6 +144,15 @@ check('§7.6 TX: refused up front where the radio would say RANGE',
     && t.copies === 1 && t.leadMs === 300 && t.ms === 463 && t.freqMhz === '151.5000', JSON.stringify(t));
   check('…and its length is the preamble, 133 ms a copy and 30 ms of trail', Q.txMs(1, 300) === 463 && Q.txMs(4, 1000) === Math.floor(((300 + 160 + 9) * 10 + 1) / 3));
   check('…a plain OK is not a TX reply', Q.parseTx('') === null && Q.parseTx('3 written') === null);
+  {
+    const p = Q.parseTx(Q.parseFinal('OK,TX,4321,1234,ABF,1,300,463,151.5000,LOW2').detail);
+    check('§7.6 PWR=: the command, the level in the reply, an older reply with none',
+      Q.txCommand(4321, 1234, { power: 'LOW2' }) === 'TX 4321 1234 PWR=LOW2' && p.power === 'LOW2' && t.power === null
+      && !Q.checkTx(1, 1, { power: 'MID' }) && !!Q.checkTx(1, 1, { power: '10W' }));
+    check('…the levels run weakest first, about 3 dB apart, 1 W at 30 dBm',
+      Q.TX_POWERS.length === 7 && Q.TX_POWERS.every((x, i, a) => !i || x.dbm > a[i - 1].dbm)
+      && Q.TX_POWERS.find(x => x.level === 'LOW5').dbm === 30);
+  }
   const e = Q.parseRecord(Q.createSchema(), 'EVT,1790844210,512340,TX,4321 1234 ABF x1 463 ms 151.5000 MHz');
   check('§5.5 EVT TX', e.type === 'EVT' && e.rec.code === 'TX' && e.rec.detail === '4321 1234 ABF x1 463 ms 151.5000 MHz' && !!Q.EVENTS.TX);
   check('§7.2 the TX refusals have words', ['BUSY', 'WAIT', 'LOCKED', 'BATT'].every(k => Q.ERRORS[k] && /nothing was sent/.test(Q.ERRORS[k])));

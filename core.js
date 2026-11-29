@@ -324,8 +324,12 @@ const TABS = [
       find: 'swr vswr standing wave ratio power meter watt meter wattmeter watts forward reflected reverse fwd ref rev return loss mismatch reflection coefficient gamma antenna test antenna tests feeder coax coaxial cable lmr-400 rg-58 rg-213 heliax connector connectors n-type so-239 pl-259 dummy load surecom sw-102 sw102 moonraker swr-400 swr400 avair diamond comm-connect 3030 through-line directional coupler tx ant input load calibrate cal knob needle bursts peak hold water ingress loose jumper adaptor low power decibel dbm fade margin' },
     { id: 'pinouts', label: 'Pinouts', icon: '🪛',
       find: 'pinout pinouts pin pins wiring wire wires colours colors connector plug socket male female gender changer db9 db-9 de9 de-9 db25 db-25 db15 da15 d-sub dsub rs232 rs-232 rs485 rs-485 null modem straight through loopback dte dce txd rxd rts cts dtr dsr dcd mil milspec mil-spec circular terminal terminals block sdi-12 sdi12 4-20 4-20ma milliamp current loop shunt resistor 250 ohm hs40 wl3100 kisters bubbler al200x al200 al205 campbell cr300 cr310 cr1000x cs i/o maxon sd125 sd-125 ritron rf320 beam 9602n iridium sbd satcom modem ert-a2 canister ve.direct victron tipping bucket ptt continuity buzz out multimeter n-type bnc tnc sma rp-sma' },
-    { id: 'a2firmware', label: 'ERT-A2 Simulator', icon: '💾',
-      find: 'firmware upgrade update upgrading updating flash flashing reflash ert-a2 erta2 a2 host bootloader boot loader radio application function image fi fi6015 fi2044 v23 wrap bin release g rel g 10366 9967 10848 reset button test button d1 d2 d3 d4 progress leds stick thumb drive flash drive fat32 format tera term teraterm putty hyperterminal realterm terminal menu unit diagnostic update device firmware show firmware version version versions repeater tx lockup simulator emulator console menus unit config communication i/o setup station address login engineer technician tx frequency tx power report format unit type accumulators settings configuration interactive demo' },
+    { id: 'a2firmware', label: 'Radio Simulators', icon: '💾', view: 'ERT-A2',
+      find: 'firmware upgrade update upgrading updating flash flashing reflash ert-a2 erta2 a2 host bootloader boot loader radio application function image fi fi6015 fi2044 v23 wrap bin release g rel g 10366 9967 10848 reset button test button d1 d2 d3 d4 progress leds stick thumb drive flash drive fat32 format tera term teraterm putty hyperterminal realterm terminal menu unit diagnostic update device firmware show firmware version version versions repeater tx lockup simulator emulator console menus unit config communication i/o setup station address login engineer technician tx frequency tx power report format unit type accumulators settings configuration interactive demo',
+      parts: [
+        { id: 'qsim', label: 'Quansheng Path Test Simulator', icon: '📻', view: 'Quansheng path test',
+          find: 'quansheng uv-k5 uvk5 uv-k1 uvk1 v3 radio handheld simulator emulator pretend demo practice path test send from the radio test burst tx transmit repeater relay heard back base station flood-net arrival fade margin power level step down low1 low5 mid high 1 w 5 w 25 w watt watts dbm attenuator attenuation link budget learn' }
+      ] },
     { id: 'licensing', label: 'Radio Licensing', icon: '🪪',
       find: 'licence license licensing licences licensed unlicensed acma apparatus class spectrum point to multipoint pmp point to point ptp fixed base master remote supplementary fill-in service area 30 km thirty kilometres radius planning rali fx16 fx19 determination act legislation law legal rule rules condition conditions penalty offence eirp erp isotropic dbi dbd dbm decibel decibels watt watts power limit duty cycle burst antenna antennas yagi collinear dipole whip omni omnidirectional directional gain beamwidth front to back polarisation receiver receive listen label labelling communal frequency assignment emission designator register rrl accredited transmitter transmitters' },
   ] },
@@ -747,7 +751,23 @@ const HELP = {
       + 'stay only while the tab is open; ⤓ saves the firmware steps as a text checklist.',
       'A device set to reduce motion starts every step still, on its telling moment; ▶ Play runs it.',
     ],
-    related: ['pinouts', 'swr', 'inspections', 'serial'],
+    related: ['pinouts', 'swr', 'inspections', 'serial', 'qsim'],
+  },
+  qsim: {
+    summary: 'The 🧪 Path test\'s <strong>📡 Send from the radio</strong> panel from the Pass Ranges tab, the very same one, against a pretend '
+           + 'UV-K5 V3, repeater, base station and database, so you can try it before a site visit. Send a test address and watch the strip '
+           + 'follow the burst: the radio, the leg up to the repeater and back (proved when the radio hears the repeater pass it back), '
+           + 'then a base and Flood-Net (proved when the reading arrives). A part moves while Flood-Net waits on it, turns green with a tick '
+           + 'once proved, amber when slower than usual and red when the wait is over. <strong>⚡ Step the power down</strong> runs the '
+           + 'fade-margin test: the radio sends at each of its seven power levels, strongest first, and the panel reads the margin a 1 W, 5 W or '
+           + '25 W station would have off the weakest that got through. Pick a <strong>scenario</strong> to break one part of the path, and '
+           + 'the <strong>path margin</strong> the pretend spot has, to see the test find it. Under it, what the radio says over USB.',
+    watch: [
+      'Nothing goes on air and nothing reaches Flood-Net. The licence box is ticked for you here; on the Pass Ranges tab you tick it yourself.',
+      'The timings are shortened so a run fits in a minute or two: sends 3 s apart, and a wait of 90 s rather than 120.',
+      'The fade-margin test needs radio firmware from 30 Nov 2026 on (its TX command takes a power level); older firmware stops the run and says so.',
+    ],
+    related: ['passranges', 'serial', 'a2firmware', 'swr'],
   },
   licensing: {
     summary: 'What this network\'s transmitters and receivers need by way of a radio licence, in plain words. <strong>Who needs one</strong> '

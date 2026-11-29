@@ -143,6 +143,14 @@ const SiteMap = (function () {
         'Work out where it stopped from D1 to D4',
       ],
     },
+    qsim: {
+      what: 'The Path test\'s send-from-the-radio panel against a pretend Quansheng, repeater, base and database: the burst followed leg by leg, and the fade-margin test by stepping the radio\'s power down.',
+      use: [
+        'Try sending a test address from the radio before you are on site',
+        'See what it looks like when the repeater, the way back or the base is the broken part',
+        'Watch the fade-margin test read a path\'s margin back at 1 W, 5 W and 25 W',
+      ],
+    },
     propagation: {
       what: 'A lesson in how radio carries a reading from a gauge to a base — waves, shadows, trees, echoes, collisions and repeater delays — in pictures that move.',
       use: [
@@ -614,6 +622,7 @@ const SiteMap = (function () {
     { text: 'Learn what EIRP and antenna gain mean',       tab: 'licensing' },
     { text: 'Upgrade an ERT-A2\'s firmware',               tab: 'a2firmware' },
     { text: 'Try out an ERT-A2\'s menus',                   tab: 'a2firmware' },
+    { text: 'Practise a path test from a Quansheng radio',  tab: 'qsim' },
     { text: 'Practise reading a levelling staff',          tab: 'kbstaff' },
     { text: 'Walk through a routine river station visit',  tab: 'kbriver' },
   ];

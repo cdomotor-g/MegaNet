@@ -25,6 +25,16 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 297, date: '2026-11-29', items: [
+      '📻 <strong>Watch a test reading travel.</strong> <em>Send from the radio</em> now has a strip across its top: the radio, the repeater, a base station and Flood-Net. '
+        + 'Each part moves while Flood-Net waits on it and turns green with a tick once it is proved — the repeater when the radio hears it pass the burst back, the base and '
+        + 'Flood-Net when the reading arrives. It turns amber when something is slower than usual and red when the wait is over, and the line under it says where to look.',
+      '⚡ <strong>Fade margin without an attenuator.</strong> <em>Step the power down and check</em> has the radio send at each of its seven power levels, from about 5 W down to under 20 mW, '
+        + 'and reads off the weakest that still got through the fade margin a 1 W, 5 W or 25 W station would have at that spot, rated Good, Fair or Poor as the map rates links. '
+        + 'It needs radio firmware from 30 November 2026 on.',
+      '🎮 <strong>Try it first on the simulator.</strong> <em>Radio Simulators → Quansheng path test</em>, beside the ERT-A2 Simulator, is the same panel against a pretend radio, repeater and base: '
+        + 'pick a scenario to break one part of the path, or set how much margin the pretend spot has and watch the fade-margin test find it. Each links to the other.',
+    ] },
     { n: 296, date: '2026-11-29', items: [
       '📡 <strong>Send a test reading from the radio.</strong> The 🧪 <em>Path test planner</em> on the ALERT IDs tab can now have a '
         + 'Quansheng UV-K5 V3 or UV-K1, plugged into the computer and connected on the Serial Monitor, send its test addresses itself. '

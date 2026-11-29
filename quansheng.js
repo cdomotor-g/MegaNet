@@ -424,6 +424,15 @@ const Quansheng = (function () {
   // OK,TX,<id>,<value>,<fmt>,<copies>,<lead_ms>,<ms>,<MHz>.
   const TX_LIMITS = { id: [0, 8191], value: [0, 2047], copies: [1, 4], leadMs: [100, 1000] };
   const TX_GAP_MS = 2000;                // the radio refuses one sooner than this after the last (WAIT)
+  // §7.6's PWR= levels, weakest first, with the firmware README's rough output
+  // at VHF. About 3 dB apart: the fade-margin test steps down through them.
+  // LOW1 is "under 20 mW"; 13 dBm is that ceiling, so a margin read off it is
+  // a lower bound at most a dB or two short.
+  const TX_POWERS = [
+    { level: 'LOW1', w: 0.02, dbm: 13 }, { level: 'LOW2', w: 0.125, dbm: 21 }, { level: 'LOW3', w: 0.25, dbm: 24 },
+    { level: 'LOW4', w: 0.5, dbm: 27 },  { level: 'LOW5', w: 1, dbm: 30 },     { level: 'MID', w: 2, dbm: 33 },
+    { level: 'HIGH', w: 5, dbm: 37 },
+  ];
 
   // What the radio would answer ERR,RANGE or ERR,ARGS to, said up front; null when fine.
   function checkTx(id, value, opts) {
@@ -434,6 +443,7 @@ const Quansheng = (function () {
     if (o.format != null && o.format !== 'ABF' && o.format !== 'EIF') return 'The format is ABF or EIF';
     if (o.copies != null && !whole(o.copies, TX_LIMITS.copies)) return 'Copies: 1 to 4';
     if (o.leadMs != null && !whole(o.leadMs, TX_LIMITS.leadMs)) return 'The preamble is 100 to 1000 ms';
+    if (o.power != null && !TX_POWERS.some(p => p.level === o.power)) return 'The power is LOW1 to LOW5, MID or HIGH';
     return null;
   }
 
@@ -443,15 +453,17 @@ const Quansheng = (function () {
     if (o.format === 'EIF') parts.push('EIF');
     if (o.copies != null && Number(o.copies) !== 1) parts.push('N=' + Number(o.copies));
     if (o.leadMs != null && Number(o.leadMs) !== 300) parts.push('LEAD=' + Number(o.leadMs));
+    if (o.power != null) parts.push('PWR=' + o.power);
     return parts.join(' ');
   }
 
-  // The detail of TX's OK line → { id, value, format, copies, leadMs, ms, freqMhz }; null otherwise.
+  // The detail of TX's OK line → { id, value, format, copies, leadMs, ms, freqMhz, power };
+  // null otherwise. power (LOW1…HIGH, or USER) is null from a build before PWR=.
   function parseTx(detail) {
     const f = String(detail || '').split(',');
     if (f.length < 8 || f[0] !== 'TX') return null;
     const n = x => (x === '' || x == null ? null : Number(x));
-    return { id: n(f[1]), value: n(f[2]), format: f[3], copies: n(f[4]), leadMs: n(f[5]), ms: n(f[6]), freqMhz: f[7] };
+    return { id: n(f[1]), value: n(f[2]), format: f[3], copies: n(f[4]), leadMs: n(f[5]), ms: n(f[6]), freqMhz: f[7], power: f[8] || null };
   }
 
   // How long a burst is on air: the preamble, 133.3 ms a copy, 30 ms of trail.
@@ -776,7 +788,7 @@ const Quansheng = (function () {
     decodePayload32, payloadRoles, payloadBits, burstBits, scanBurst, decodeScreen,
     crc16xmodem, makeFrame, readFrame, LineReader,
     setCommand, checkSetting, timeoutFor,
-    TX_LIMITS, TX_GAP_MS, checkTx, txCommand, parseTx, txMs,
+    TX_LIMITS, TX_GAP_MS, TX_POWERS, checkTx, txCommand, parseTx, txMs,
     cleanName, kindOf, recordsFromStations, recordsFromAddressFile, dedupe, buildSites, buildBlob,
     blobLookup, checkBlob, crc32, buildStationTable, uploadCommands, toCsv, hex8,
   };

@@ -652,6 +652,8 @@ const Capabilities = (function () {
         { name: 'ERT-A2 firmware upgrade', tab: 'a2firmware',
           what: 'The upgrade walked through, the parts a unit needs from its versions, and the USB stick made ready.',
           src: 'ELPRO' },
+        { name: 'Quansheng Path Test Simulator', tab: 'qsim',
+          what: 'The send-from-the-radio panel against a pretend radio, repeater and base: each leg followed as it is proved, and the fade-margin test by power steps.' },
         { name: 'Radio Licensing', tab: 'licensing',
           what: 'What the transmitters and receivers need by way of an ACMA licence, with each rule opened in its own document.',
           src: 'ACMA', find: 'licence acma 30 km eirp antenna' },

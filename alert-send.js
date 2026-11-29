@@ -33,13 +33,34 @@
 // 2 s of the last. Transmitting needs a licence for the frequency, so nothing
 // is sent until the person ticks that they hold one.
 //
-// The pure parts (pickValues, match, strays, verdict, queryPath) take plain
-// values, for test/alert-test.mjs.
+// ── The fade-margin test, by the radio's own power ───────────────────────────
+// The firmware's TX takes PWR=LOW1…HIGH (§7.6): seven levels from under 20 mW
+// to about 5 W, about 3 dB apart. ⚡ Step the power down sends the address at
+// each, strongest first, a couple of times each, every one with its own value.
+// A level got through when one of its sends was heard back from the repeater
+// or reached a base. The weakest level with every stronger one through says
+// how far below a 1 W (30 dBm), 5 W or 25 W station's power the signal could
+// drop here and still be heard: that station's fade margin, to within a step,
+// read against the map's Good (15 dB) and floor (6 dB) as the attenuator steps
+// are. It is this radio's antenna at this spot; "Station vs this radio" adds
+// the difference the station's own antenna and cable make. The watts are the
+// firmware README's rough figures unless measured ones are entered.
+//
+// ── One panel, two homes ─────────────────────────────────────────────────────
+// make(env) builds the panel against a radio, a database and a plan given to
+// it. The live one (below) uses the Serial Monitor's radio and Flood-Net's
+// database; the 📻 Quansheng path test simulator (quansheng-sim.js) gives it a
+// pretend radio, repeater, base and database, so what it shows is exactly the
+// live panel. PathAnim (path-anim.js) draws the strip over both.
+//
+// The pure parts (pickValues, match, strays, verdict, queryPath, powerTable,
+// fadeLevels, fadeMargin) take plain values, for test/alert-test.mjs.
 //
 // Exposes: AlertSend.
 // Requires at call time: core.js (esc, escAttr, termHtml, announce),
 // datastore.js (dbSelect), serial-radio.js (SerialRadio), app.js (switchTab),
-// alert-test.js (AlertTest, for the repaint and the lock).
+// alert-test.js (AlertTest, for the repaint, the lock and infer), quansheng.js
+// (Quansheng.TX_POWERS), path-anim.js (PathAnim, the strip).
 
 const AlertSend = (function () {
   const POLL_MS = 5000;
@@ -47,7 +68,13 @@ const AlertSend = (function () {
   const RETRY_MS = 3000, RETRIES = 10;   // BUSY / WAIT: try again, for up to 30 s
   const V_MIN = 1, V_MAX = 2046;
   const DEMO_WAIT_MS = 8000;        // the demo radio's simulated relay comes 3.5–5.5 s after a send    // 0 and 2047 (full scale) mean something to people reading them
-  const LIMITS = { rounds: [1, 10, 3], apartS: [5, 300, 20], waitS: [30, 900, 120] };
+  const LIMITS = { rounds: [1, 10, 3], apartS: [5, 300, 20], waitS: [30, 900, 120], tries: [1, 3, 2] };
+  // Quansheng.TX_POWERS, for when quansheng.js is not loaded (the tests).
+  const FALLBACK_POWERS = [
+    { level: 'LOW1', w: 0.02, dbm: 13 }, { level: 'LOW2', w: 0.125, dbm: 21 }, { level: 'LOW3', w: 0.25, dbm: 24 },
+    { level: 'LOW4', w: 0.5, dbm: 27 },  { level: 'LOW5', w: 1, dbm: 30 },     { level: 'MID', w: 2, dbm: 33 },
+    { level: 'HIGH', w: 5, dbm: 37 },
+  ];
 
   const WORDS = {
     send: 'Flood-Net has the radio on the Serial Monitor send the test address itself, one burst at a time, the way a field station sends a reading.',
@@ -60,9 +87,15 @@ const AlertSend = (function () {
     stray: 'A reading at a test address with a value Flood-Net did not send. It is not counted: someone else may be using the address, or it is an older message.',
     confirmed: 'At least two sends (or the only one, if one was asked for) reached a base with the values that were sent.',
     licence: 'Sending on a network\'s frequency needs a radio licence that covers it, and the network operator\'s OK. The radio sends on the frequency it is listening on.',
+    fade: 'Fade margin: how many dB weaker the signal could get at the repeater and still be heard — the room a station has for rain, wet trees and a bad day. Here it is how far below a 1, 5 or 25 W station\'s power the radio could drop and still get through.',
+    power: 'The radio\'s own transmit power levels, LOW1 (under 20 mW) to HIGH (about 5 W), each about 3 dB apart. Its firmware sets one for each burst, so no attenuator is needed.',
+    tries: 'How many bursts the radio sends at each power level. Two means one lost burst does not mark a level as lost.',
+    adj: 'How much stronger the field station\'s own antenna and cable make its signal than this radio\'s, in dB: a Yagi against the radio\'s whip might be +8. Leave 0 to read the margin for a station set up like this radio.',
+    band: 'Good is the fade margin the map\'s colouring calls good (15 dB by default); Fair is above the floor but short of good; Poor is under the floor (6 dB by default). Both are set on the map\'s fade-margin card.',
   };
   const GLOSSARY = [['send', 'Send from the radio'], ['value', 'Value'], ['round', 'Send (round)'], ['base', 'Reached a base'], ['lag', 'After'],
-                    ['heard', 'Heard back'], ['local', 'Via a Serial Monitor'], ['stray', 'Stray'], ['confirmed', 'Confirmed'], ['licence', 'Licence']];
+                    ['heard', 'Heard back'], ['local', 'Via a Serial Monitor'], ['stray', 'Stray'], ['confirmed', 'Confirmed'], ['licence', 'Licence'],
+                    ['fade', 'Fade margin'], ['power', 'Power level'], ['tries', 'Sends at each power'], ['adj', 'Station vs this radio'], ['band', 'Good / Fair / Poor']];
 
   // What to do about each refusal that ends a run (the radio's reasons, §7.2).
   const STOPS = {
@@ -72,6 +105,7 @@ const AlertSend = (function () {
     BATT: 'The radio\'s battery is too low to transmit. Charge it, then try again.',
     RANGE: 'The radio refused the address or value as out of range.',
     ARGS: 'The radio did not understand the command — is its firmware current?',
+    PWR: 'This radio\'s firmware cannot set its power for a burst yet. Update it with the installer at cdomotor-g.github.io/quansheng_alert_ALL (any build from 30 Nov 2026 on), then try again.',
   };
 
   // ── 1. pure ────────────────────────────────────────────────────────────────
@@ -86,6 +120,9 @@ const AlertSend = (function () {
     }
     return out;
   }
+
+  const fmtT = t => { const d = new Date(t); return Number.isFinite(d.getTime()) ? d.toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''; };
+  const fmtW = w => (w >= 1 ? `${Math.round(w * 10) / 10} W` : `${Math.round(w * 1000)} mW`);
 
   const isLocal = p => /^serial-monitor\//.test(String(p || ''));
   const when = r => Date.parse(r.received_at || r.reading_ts || '');
@@ -142,235 +179,501 @@ const AlertSend = (function () {
       + '&order=received_at.desc&limit=500';
   }
 
-  // ── 2. state ───────────────────────────────────────────────────────────────
-  // ack: ticked for this page load only — a licence is not a preference.
-  const S = { ack: false, radio: '', addr: null, rounds: LIMITS.rounds[2], apartS: LIMITS.apartS[2], waitS: LIMITS.waitS[2], runs: {}, active: null };
-
-  const clamp = (v, [lo, hi, def]) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : def; };
-  const fmtT = t => { const d = new Date(t); return Number.isFinite(d.getTime()) ? d.toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''; };
-  const radioList = () => (typeof SerialRadio !== 'undefined' && SerialRadio.radios ? SerialRadio.radios() : []);
-  function chosenRadio() {
-    const list = radioList();
-    return list.find(r => r.id === S.radio) || list[0] || null;
-  }
-  function repaint() { if (typeof AlertTest !== 'undefined' && AlertTest.repaint) AlertTest.repaint(); }
-  function sleep(ms, run) {
-    return new Promise(res => {
-      const end = Date.now() + ms;
-      const tick = () => (run.stopped || Date.now() >= end ? res() : setTimeout(tick, Math.min(250, end - Date.now())));
-      tick();
+  // ── 1b. the fade-margin test, pure ─────────────────────────────────────────
+  // The radio's power levels (Quansheng.TX_POWERS, weakest first), each in dBm
+  // — the firmware README's rough figure, or the watts measured for this
+  // radio where someone has entered them.
+  function powerTable(measured) {
+    const base = typeof Quansheng !== 'undefined' && Quansheng.TX_POWERS ? Quansheng.TX_POWERS : FALLBACK_POWERS;
+    return base.map(p => {
+      const w = measured && Number(measured[p.level]) > 0 ? Number(measured[p.level]) : null;
+      return { level: p.level, w: w || p.w, dbm: w ? Math.round(10 * Math.log10(w * 1000) * 10) / 10 : p.dbm, measured: !!w };
     });
   }
 
-  // ── 3. the panel ───────────────────────────────────────────────────────────
-
-  // P: AlertTest.current() — the plan the card is showing.
-  function panelHtml(P) {
-    if (!P || !P.station || !P.ids || !P.ids.length) return '';
-    const head = `<h3 class="atp-h" id="atp-send-h">📡 ${termHtml('Send from the radio', WORDS.send)}</h3>`;
-    const wrap = body => `<section class="panel atp-send" aria-labelledby="atp-send-h">${head}${body}${wordsHtml()}</section>`;
-    if (P.proto !== 'alert') return wrap('<p class="small txt-muted">The radio sends legacy ALERT only. Send ALERT2 test IDs from the station\'s own logger.</p>');
-    const list = radioList();
-    if (!list.length) {
-      return wrap(`<p class="small">Plug a UV-K5 V3 or UV-K1 running the ALERT receiver firmware into this computer and connect it on the Serial Monitor tab.
-        Flood-Net can then send these addresses itself and check each one arrived, ${S.rounds} times over with values it picks.</p>
-        <div class="button-group"><button type="button" onclick="typeof switchTab === 'function' && switchTab('serial')">Open the Serial Monitor</button></div>`);
-    }
-    const R = chosenRadio();
-    S.radio = R.id;
-    const busy = !!S.active;
-    const out = [];
-    const freq = R.freqMhz ? `<strong>${esc(R.freqMhz)} MHz</strong>` : 'the frequency it listens on';
-    out.push(list.length > 1
-      ? `<label class="tdp-ctl">Radio <select id="ats-radio" onchange="AlertSend.set('radio', this.value)"${busy ? ' disabled' : ''}>${list.map(r =>
-          `<option value="${escAttr(r.id)}"${r.id === R.id ? ' selected' : ''}>${esc(r.name)}${r.demo ? ' (demo)' : ''}</option>`).join('')}</select></label>`
-      : '');
-    out.push(`<p class="small">${esc(R.name)} sends on ${freq}, the frequency it listens on.
-      Check that is ${esc(P.station.name)}'s input frequency before you send.${R.demo ? ' <strong>This is the demo radio:</strong> nothing really goes on air, so nothing reaches Flood-Net.' : ''}</p>`);
-    if (P.fallback) out.push(`<p class="small txt-warn">These addresses are also passed on by other repeaters (named in the table above), so an arrival may have come through them.</p>`);
-    out.push(`<div class="atp-controls">
-        <label class="tdp-ctl">${termHtml('Sends', WORDS.round)} <input type="number" id="ats-rounds" min="${LIMITS.rounds[0]}" max="${LIMITS.rounds[1]}" value="${S.rounds}" onchange="AlertSend.set('rounds', this.value)"${busy ? ' disabled' : ''}></label>
-        <label class="tdp-ctl">Seconds apart <input type="number" id="ats-apart" min="${LIMITS.apartS[0]}" max="${LIMITS.apartS[1]}" value="${S.apartS}" onchange="AlertSend.set('apartS', this.value)"${busy ? ' disabled' : ''}></label>
-        <label class="tdp-ctl">Wait for arrivals, s <input type="number" id="ats-wait" min="${LIMITS.waitS[0]}" max="${LIMITS.waitS[1]}" value="${S.waitS}" onchange="AlertSend.set('waitS', this.value)"${busy ? ' disabled' : ''}></label>
-      </div>`);
-    out.push(`<label class="small ats-ack"><input type="checkbox" id="ats-ack" ${S.ack ? 'checked' : ''} onchange="AlertSend.set('ack', this.checked)"${busy ? ' disabled' : ''}>
-      I hold a ${termHtml('licence', WORDS.licence)} that covers sending on this frequency, and the network's OK to send test readings.</label>`);
-    const can = S.ack && !busy;
-    if (P.mode === 'steps') {
-      out.push(`<p class="small">Put the attenuator for each step in line, then press its button. Each sends ${S.rounds} time${S.rounds === 1 ? '' : 's'}, ${S.apartS} s apart.</p>`);
-      out.push(`<div class="button-group">${P.ids.map((id, i) => `<button type="button" onclick="AlertSend.start(${Number(id)}, ${Number((P.steps || [])[i])})"${can ? '' : ' disabled'}>📡 ${id} at ${Number((P.steps || [])[i])} dB</button>`).join('')}</div>`);
-    } else {
-      const addr = P.ids.includes(S.addr) ? S.addr : P.ids[0];
-      out.push(`<div class="atp-controls">
-        <label class="tdp-ctl">Address <select id="ats-addr" onchange="AlertSend.set('addr', this.value)"${busy ? ' disabled' : ''}>${P.ids.map(id =>
-          `<option value="${Number(id)}"${id === addr ? ' selected' : ''}>${Number(id)}</option>`).join('')}</select></label>
-        <button type="button" onclick="AlertSend.start(${Number(addr)}, null)"${can ? '' : ' disabled'}>📡 Send ${S.rounds} and check</button></div>`);
-    }
-    if (busy) out.push(`<div class="button-group"><button type="button" onclick="AlertSend.stop()">■ ${S.active.waiting ? 'Stop checking' : 'Stop sending'}</button></div>`);
-    else if (!S.ack) out.push('<p class="small txt-muted">Tick the licence box to send.</p>');
-    const runs = Object.values(S.runs).filter(r => P.ids.includes(r.id)).sort((a, b) => b.started - a.started);
-    runs.forEach(run => out.push(runHtml(run)));
-    return wrap(out.join(''));
+  // Each level's sends → { level, dbm, sent, heard, base, through } a level,
+  // strongest first. Through: any send at that level was heard back from the
+  // repeater or reached a base.
+  function fadeLevels(table, sends, arrivals, heard) {
+    return table.slice().reverse().map(p => {
+      const idx = sends.map((s, i) => (s && s.power === p.level && s.at != null ? i : -1)).filter(i => i >= 0);
+      const h = idx.filter(i => heard[i]).length;
+      const b = idx.filter(i => arrivals[i] && arrivals[i].base.length).length;
+      return { level: p.level, dbm: p.dbm, w: p.w, measured: p.measured, sent: idx.length, heard: h, base: b, through: h + b > 0 };
+    });
   }
 
-  function runHtml(run) {
-    const v = verdict(run.sends, run.arrivals, Date.now(), run.demo ? DEMO_WAIT_MS : S.waitS * 1000);
-    const rows = run.sends.map((s, i) => {
-      const a = run.arrivals[i];
-      const heard = run.heard[i];
-      const sent = s.at != null
+  // What the levels say about the fade margin of a transmitter of `w` watts at
+  // this spot: each level is that much below it (less any gain the station's
+  // own antenna and cable have over this radio's, adjDb), so the margin is at
+  // least the most it could drop with every level down to there getting
+  // through. AlertTest.infer reads it, against the map's Good and floor.
+  // → { w, dbm, lo, hi, band, all, none, mixed } — lo/hi in dB, rounded.
+  function fadeMargin(levels, w, adjDb, good, ok) {
+    const dbm = 10 * Math.log10(w * 1000);
+    const tried = levels.filter(l => l.sent);
+    const att = l => Math.round((dbm + (Number(adjDb) || 0) - l.dbm) * 10) / 10;
+    const inf = inferSteps(tried.map(att), tried.filter(l => l.through).map(att), good, ok);
+    return Object.assign({ w, dbm: Math.round(dbm * 10) / 10 }, inf);
+  }
+
+  // AlertTest.infer's rule, here too so this file stands alone in its tests.
+  function inferSteps(db, arrived, good, ok) {
+    if (typeof AlertTest !== 'undefined' && AlertTest.infer) return AlertTest.infer(db, arrived, good, ok);
+    const sorted = db.slice().sort((a, b) => a - b);
+    const got = new Set(arrived);
+    let lo = null, hi = null;
+    for (const d of sorted) { if (got.has(d)) lo = d; else { hi = d; break; } }
+    const mixed = hi != null && sorted.some(d => d > hi && got.has(d));
+    const band = lo == null ? 'none' : lo >= good ? 'good' : hi != null && hi <= ok ? 'poor' : lo >= ok && (hi == null || hi <= good) ? 'fair' : 'unclear';
+    return { lo, hi, mixed, band, all: hi == null && lo != null, none: lo == null };
+  }
+
+  // ── 2. a panel: the live one, or the simulator's ───────────────────────────
+  // The same panel runs against a real radio and database (AlertSend) and
+  // against the 📻 Quansheng path test simulator's pretend ones
+  // (quansheng-sim.js). env says where it gets them, all read at call time:
+  //   ns         the global name the panel's buttons call
+  //   radios()   [{ id, name, demo, freqMhz }]
+  //   transmit(rid, id, value, opts) → the radio's OK,TX (Quansheng.parseTx)
+  //   heard(rid, id, value, sinceMs) → the radio's own decodes since then
+  //   select(query) → rows; absent when there is no database to ask
+  //   plan() → AlertTest.current()'s shape; lock(); repaint()
+  //   noRadioHtml() → what to say with no radio connected
+  //   otherHtml() → the link to the simulator, or back to the live test
+  //   pollMs, limits, storeKey (for the measured watts), clock() → ms,
+  //   ack (the licence box starts ticked: the simulator, where nothing goes on air)
+  function make(env) {
+    const NS = env.ns;
+    const POLL = env.pollMs || POLL_MS;
+    const LIM = Object.assign({}, LIMITS, env.limits || {});
+    const now = () => (env.clock ? env.clock() : Date.now());
+    // ack: ticked for this page load only — a licence is not a preference.
+    const S = { ack: !!env.ack, radio: '', addr: null, rounds: LIM.rounds[2], apartS: LIM.apartS[2], waitS: LIM.waitS[2],
+                tries: LIM.tries[2], adjDb: 0, measured: loadMeasured(), runs: {}, active: null };
+
+    function loadMeasured() {
+      if (!env.storeKey) return {};
+      try { return JSON.parse(localStorage.getItem(env.storeKey) || '{}') || {}; } catch (_) { return {}; }
+    }
+    function saveMeasured() {
+      if (!env.storeKey) return;
+      try { localStorage.setItem(env.storeKey, JSON.stringify(S.measured)); } catch (_) { /* fine: kept for this visit */ }
+    }
+
+    const clamp = (v, [lo, hi, def]) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : def; };
+    const radioList = () => (env.radios ? env.radios() : []) || [];
+    function chosenRadio() {
+      const list = radioList();
+      return list.find(r => r.id === S.radio) || list[0] || null;
+    }
+    const repaint = () => { if (env.repaint) env.repaint(); };
+    function sleep(ms, run) {
+      return new Promise(res => {
+        const end = now() + ms;
+        const tick = () => (run.stopped || now() >= end ? res() : setTimeout(tick, Math.max(0, Math.min(250, end - now()))));
+        tick();
+      });
+    }
+    const waitMs = run => (run.demo ? DEMO_WAIT_MS : S.waitS * 1000);
+    const goodDb = () => (typeof state !== 'undefined' && state.mapFadeGoodDb > 0 ? state.mapFadeGoodDb : 15);
+    const okDb = () => (typeof state !== 'undefined' && state.mapFadeOkDb > 0 ? state.mapFadeOkDb : 6);
+
+    // ── the panel ────────────────────────────────────────────────────────────
+
+    // P: the plan the card is showing (AlertTest.current(), or the simulator's).
+    function panelHtml(P) {
+      if (!P || !P.station || !P.ids || !P.ids.length) return '';
+      const head = `<h3 class="atp-h" id="atp-send-h">📡 ${termHtml('Send from the radio', WORDS.send)}</h3>`;
+      const other = env.otherHtml ? env.otherHtml() : '';
+      const wrap = body => `<section class="panel atp-send" aria-labelledby="atp-send-h">${head}${body}${other}${wordsHtml()}</section>`;
+      if (P.proto !== 'alert') return wrap('<p class="small txt-muted">The radio sends legacy ALERT only. Send ALERT2 test IDs from the station\'s own logger.</p>');
+      const list = radioList();
+      if (!list.length) return wrap(env.noRadioHtml ? env.noRadioHtml(S) : '');
+      const R = chosenRadio();
+      S.radio = R.id;
+      const busy = !!S.active;
+      const dis = busy ? ' disabled' : '';
+      const out = [];
+      const runs = Object.values(S.runs).filter(r => P.ids.includes(r.id)).sort((a, b) => b.started - a.started);
+      out.push(stripHtml(runs[0] || null, P));
+      const freq = R.freqMhz ? `<strong>${esc(R.freqMhz)} MHz</strong>` : 'the frequency it listens on';
+      out.push(list.length > 1
+        ? `<label class="tdp-ctl">Radio <select id="ats-radio" onchange="${NS}.set('radio', this.value)"${dis}>${list.map(r =>
+            `<option value="${escAttr(r.id)}"${r.id === R.id ? ' selected' : ''}>${esc(r.name)}${r.demo ? ' (demo)' : ''}</option>`).join('')}</select></label>`
+        : '');
+      out.push(`<p class="small">${esc(R.name)} sends on ${freq}, the frequency it listens on.
+        Check that is ${esc(P.station.name)}'s input frequency before you send.${R.demo ? ' <strong>This is the demo radio:</strong> nothing really goes on air, so nothing reaches Flood-Net.' : ''}</p>`);
+      if (P.fallback) out.push(`<p class="small txt-warn">These addresses are also passed on by other repeaters (named in the table above), so an arrival may have come through them.</p>`);
+      out.push(`<div class="atp-controls">
+          <label class="tdp-ctl">${termHtml('Sends', WORDS.round)} <input type="number" id="ats-rounds" min="${LIM.rounds[0]}" max="${LIM.rounds[1]}" value="${S.rounds}" onchange="${NS}.set('rounds', this.value)"${dis}></label>
+          <label class="tdp-ctl">Seconds apart <input type="number" id="ats-apart" min="${LIM.apartS[0]}" max="${LIM.apartS[1]}" value="${S.apartS}" onchange="${NS}.set('apartS', this.value)"${dis}></label>
+          <label class="tdp-ctl">Wait for arrivals, s <input type="number" id="ats-wait" min="${LIM.waitS[0]}" max="${LIM.waitS[1]}" value="${S.waitS}" onchange="${NS}.set('waitS', this.value)"${dis}></label>
+        </div>`);
+      out.push(`<label class="small ats-ack"><input type="checkbox" id="ats-ack" ${S.ack ? 'checked' : ''} onchange="${NS}.set('ack', this.checked)"${dis}>
+        I hold a ${termHtml('licence', WORDS.licence)} that covers sending on this frequency, and the network's OK to send test readings.</label>`);
+      const can = S.ack && !busy;
+      if (P.mode === 'steps') {
+        out.push(`<p class="small">Put the attenuator for each step in line, then press its button. Each sends ${S.rounds} time${S.rounds === 1 ? '' : 's'}, ${S.apartS} s apart.
+          No attenuator? Choose <strong>One ID</strong> above: the radio can step its own power down instead.</p>`);
+        out.push(`<div class="button-group">${P.ids.map((id, i) => `<button type="button" onclick="${NS}.start(${Number(id)}, ${Number((P.steps || [])[i])})"${can ? '' : ' disabled'}>📡 ${id} at ${Number((P.steps || [])[i])} dB</button>`).join('')}</div>`);
+      } else {
+        const addr = P.ids.includes(S.addr) ? S.addr : P.ids[0];
+        out.push(`<div class="atp-controls">
+          <label class="tdp-ctl">Address <select id="ats-addr" onchange="${NS}.set('addr', this.value)"${dis}>${P.ids.map(id =>
+            `<option value="${Number(id)}"${id === addr ? ' selected' : ''}>${Number(id)}</option>`).join('')}</select></label>
+          <button type="button" onclick="${NS}.start(${Number(addr)}, null)"${can ? '' : ' disabled'}>📡 Send ${S.rounds} and check</button></div>`);
+        out.push(fadeControlsHtml(addr, can, dis));
+      }
+      if (busy) out.push(`<div class="button-group"><button type="button" onclick="${NS}.stop()">■ ${S.active.waiting ? 'Stop checking' : 'Stop sending'}</button></div>`);
+      else if (!S.ack) out.push('<p class="small txt-muted">Tick the licence box to send.</p>');
+      runs.forEach(run => out.push(run.kind === 'fade' ? fadeRunHtml(run) : runHtml(run)));
+      return wrap(out.join(''));
+    }
+
+    // The strip for the newest run (alert-send's PathAnim), or an idle one.
+    function stripHtml(run, P) {
+      if (typeof PathAnim === 'undefined') return '';
+      const names = { rep: (P.station && P.station.name) || 'Repeater' };
+      const t = now();
+      if (!run) return PathAnim.html(PathAnim.stages({ now: t }), names, t);
+      return PathAnim.html(PathAnim.stages(stageInput(run, t)), names, t);
+    }
+
+    function stageInput(run, t) {
+      const sent = run.sends.filter(s => s.at != null);
+      const ats = sent.map(s => s.at);
+      const based = run.arrivals.filter(a => a && a.base.length).map(a => a.rx);
+      return { sending: !!run.sending, sent: sent.length, of: run.of, now: t, waitMs: waitMs(run),
+               firstAt: ats.length ? Math.min(...ats) : null, lastAt: ats.length ? Math.max(...ats) : null,
+               heardAt: run.heardAt, baseAt: based.length ? Math.min(...based) : null,
+               done: run.done, demo: run.demo, failed: run.halt && !sent.length };
+    }
+
+    function fadeControlsHtml(addr, can, dis) {
+      const table = powerTable(S.measured);
+      const rows = table.slice().reverse().map(p => `<tr><th scope="row">${esc(p.level)}</th>
+          <td class="tdp-num">${fmtW(p.w)}${p.measured ? '' : ' <span class="txt-muted">(rough)</span>'}</td><td class="tdp-num">${p.dbm}</td>
+          <td><input type="number" class="ats-watts" min="0" step="0.001" placeholder="${p.w}" value="${S.measured[p.level] || ''}" aria-label="Measured watts at ${escAttr(p.level)}"
+            onchange="${NS}.setWatts('${p.level}', this.value)"${dis}></td></tr>`).join('');
+      return `<div class="ats-fade" data-tour="fade-test">
+        <p class="small"><strong>⚡ ${termHtml('Fade margin test', WORDS.fade)}</strong> — no attenuator needed: the radio sends this address at each of its seven
+          power levels, strongest first, ${S.tries} time${S.tries === 1 ? '' : 's'} each, and Flood-Net reads the margin a 1 W, 5 W or 25 W station would have here off the weakest that still got through.</p>
+        <div class="atp-controls">
+          <label class="tdp-ctl">${termHtml('Sends at each power', WORDS.tries)} <input type="number" id="ats-tries" min="${LIM.tries[0]}" max="${LIM.tries[1]}" value="${S.tries}" onchange="${NS}.set('tries', this.value)"${dis}></label>
+          <label class="tdp-ctl">${termHtml('Station vs this radio, dB', WORDS.adj)} <input type="number" id="ats-adj" min="-20" max="20" step="0.5" value="${S.adjDb}" onchange="${NS}.set('adjDb', this.value)"${dis}></label>
+          <button type="button" onclick="${NS}.fade(${Number(addr)})"${can ? '' : ' disabled'}>⚡ Step the power down and check</button>
+        </div>
+        <details class="tdp-more"><summary>This radio's power levels${table.some(p => p.measured) ? ' (some measured)' : ''}</summary>
+          <p class="small">Rough figures from the firmware's own notes; a radio can be a dB or two off them. Measure each level into a dummy load or through
+            the ${typeof switchTab === 'function' ? '<button type="button" class="link-btn" onclick="switchTab(\'swr\')">SWR Meter</button>' : 'SWR meter'} and type the watts in for a figure to rely on. Kept on this device.</p>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Power levels"><table class="tdp-table">
+            <caption class="sr-only">The radio's power levels</caption>
+            <thead><tr><th scope="col">Level</th><th scope="col" class="tdp-num">Watts</th><th scope="col" class="tdp-num">dBm</th><th scope="col">Measured, W</th></tr></thead>
+            <tbody>${rows}</tbody></table></div></details>
+      </div>`;
+    }
+
+    function sentCell(s) {
+      return s.at != null
         ? esc(fmtT(s.at)) + (s.tx ? ` <span class="small txt-muted">${s.tx.ms} ms</span>` : '')
         : s.err ? `<span class="txt-warn">not sent: ${esc(s.err)}</span>` : '<span class="txt-muted">sending…</span>';
-      const base = s.at == null ? '' : a && a.base.length
-        ? `<strong class="txt-ok">yes</strong> ${esc(fmtT(a.rx))} <span class="small txt-muted">(${a.lagS >= 0 ? '+' : ''}${a.lagS} s) via ${esc(a.base.slice(0, 2).join(', '))}${a.rssi != null ? `, ${a.rssi} dBm` : ''}</span>`
-        : a && a.local.length ? `<span class="txt-warn">${termHtml('only via a Serial Monitor', WORDS.local)}</span>` : '<span class="txt-muted">not yet</span>';
-      return `<tr><th scope="row" class="tdp-num">${i + 1}</th><td class="tdp-num">${Number(s.value)}</td><td>${sent}</td><td>${base}</td><td>${s.at == null ? '' : heard ? '<span class="txt-ok">yes</span>' : '<span class="txt-muted">—</span>'}</td></tr>`;
-    }).join('');
-    const say = {
-      idle: run.stopped ? 'Stopped before anything was sent.' : 'Sending…',
-      waiting: `Waiting for arrivals: ${v.got} of ${v.of} so far reached a base. Still checking every ${POLL_MS / 1000} s, ${v.left} s to go.`,
-      confirmed: `<strong>${termHtml('Confirmed', WORDS.confirmed)}.</strong> ${v.got} of ${v.of} sends reached a base with the values sent: ${esc(run.name)} heard the radio and passed it to a base.`,
-      partial: `<strong>Partly.</strong> ${v.got} of ${v.of} sends reached a base — not enough to call it reliable. Send again, or try more power or another spot.`,
-      none: `<strong>Nothing reached a base</strong> in ${S.waitS} s after the last send. Read the note above the table before taking that as a fail.`,
-    }[v.state];
-    const demoSay = v.state === 'idle' ? say : run.done
-      ? `Demo finished: ${run.sends.filter(s => s.at != null).length} sent, ${run.heard.filter(Boolean).length} heard back from a pretend repeater. With a real radio this is where the database's answer goes.`
-      : 'Demo: sending, and listening for the pretend repeater.';
-    const cls = run.demo ? '' : { confirmed: 'atp-good', partial: 'atp-fair', none: 'atp-none', waiting: '', idle: '' }[v.state];
-    const relayed = run.heard.some(Boolean);
-    const str = run.strays.length
-      ? `<p class="small txt-warn">${termHtml('Stray', WORDS.stray)} at ${run.id} since the first send: ${run.strays.slice(0, 4).map(x => `value ${x.value} at ${esc(fmtT(x.rx))}`).join(', ')}${run.strays.length > 4 ? ` and ${run.strays.length - 4} more` : ''}. Not counted — someone else may be using this address.</p>` : '';
-    return `<div class="ats-run" id="ats-run-${run.id}">
-      <p class="small"><strong>Address ${run.id}</strong>${run.step != null ? ` at ${run.step} dB` : ''} — started ${esc(fmtT(run.started))}${run.demo ? ' on the demo radio' : ''}.</p>
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Sends to address ${run.id}"><table class="tdp-table atp-table">
-        <thead><tr><th scope="col" class="tdp-num">${termHtml('Send', WORDS.round)}</th><th scope="col" class="tdp-num">${termHtml('Value', WORDS.value)}</th><th scope="col">Sent</th>
-          <th scope="col">${termHtml('Reached a base', WORDS.base)} <span class="small txt-muted">(${termHtml('after', WORDS.lag)})</span></th><th scope="col">${termHtml('Heard back', WORDS.heard)}</th></tr></thead>
-        <tbody>${rows}</tbody></table></div>
-      <div class="atp-verdict ${cls}" role="status" aria-live="polite"><p>${run.demo ? demoSay : say}</p>${
-        relayed ? `<p class="small">The radio heard a repeater pass ${run.sends.filter((s, i) => run.heard[i]).length === 1 ? 'one send' : 'sends'} back on its own frequency, so the repeater did hear it.</p>` : ''}${
-        run.demo ? '<p class="small txt-muted">Demo radio: nothing went on air, so Flood-Net is not asked.</p>' : ''}${
+    }
+
+    function notesHtml(run) {
+      return `${run.demo ? '<p class="small txt-muted">Demo radio: nothing went on air, so Flood-Net is not asked.</p>' : ''}${
         run.note ? `<p class="small txt-warn">${esc(run.note)}</p>` : ''}${
-        run.err ? `<p class="small txt-warn">Could not read what Flood-Net received (${esc(run.err)}). Signing in may help.</p>` : ''}</div>
-      ${str}</div>`;
-  }
-
-  function wordsHtml() {
-    return `<details class="tdp-more"><summary>What the words in Send from the radio mean</summary>
-      <dl class="tds-words small">${GLOSSARY.map(([k, l]) => `<dt>${esc(l)}</dt><dd>${esc(WORDS[k])}</dd>`).join('')}</dl></details>`;
-  }
-
-  // ── 4. actions ─────────────────────────────────────────────────────────────
-
-  function set(k, v) {
-    if (k === 'ack') S.ack = !!v;
-    else if (k === 'radio') S.radio = String(v || '');
-    else if (k === 'addr') S.addr = Number(v);
-    else if (LIMITS[k]) S[k] = clamp(v, LIMITS[k]);
-    repaint();
-  }
-
-  // Send one burst, riding out a busy channel or the radio's 2 s gap.
-  async function sendOne(rid, id, value, run) {
-    for (let k = 0; k < RETRIES; k++) {
-      try {
-        return await SerialRadio.transmit(rid, id, value);
-      } catch (e) {
-        if ((e.reason === 'BUSY' || e.reason === 'WAIT') && !run.stopped && k < RETRIES - 1) {
-          run.note = e.reason === 'BUSY' ? 'The channel is busy — waiting for it to clear before sending.' : '';
-          repaint();
-          await sleep(RETRY_MS, run);
-          continue;
-        }
-        throw e;
-      }
+        run.err ? `<p class="small txt-warn">Could not read what Flood-Net received (${esc(run.err)}). Signing in may help.</p>` : ''}`;
     }
-    throw Object.assign(new Error('the channel stayed busy'), { reason: 'BUSY' });
-  }
 
-  async function poll(run) {
-    const sent = run.sends.filter(s => s.at != null);
-    run.heard = run.sends.map(s => s.at != null && SerialRadio.heard(run.radio, s.id, s.value, s.at).length > 0);
-    if (sent.length && !run.demo && typeof dbSelect === 'function') {
-      try {
-        const rows = await dbSelect(queryPath([run.id], Math.min(...sent.map(s => s.at)) - SKEW_MS, Date.now()));
-        run.arrivals = match(rows, run.sends);
-        run.strays = strays(rows, run.sends);
-        run.err = '';
-      } catch (e) {
-        run.err = String((e && e.message) || e).slice(0, 80);
-      }
+    function straysHtml(run) {
+      return run.strays.length
+        ? `<p class="small txt-warn">${termHtml('Stray', WORDS.stray)} at ${run.id} since the first send: ${run.strays.slice(0, 4).map(x => `value ${x.value} at ${esc(fmtT(x.rx))}`).join(', ')}${run.strays.length > 4 ? ` and ${run.strays.length - 4} more` : ''}. Not counted — someone else may be using this address.</p>` : '';
     }
-    // Every send made and the answer in, or the wait over: the run is done.
-    // A demo run waits only for the demo's simulated relay.
-    if (run.waiting && !run.done && verdict(run.sends, run.arrivals, Date.now(), run.demo ? DEMO_WAIT_MS : S.waitS * 1000).state !== 'waiting') finish(run);
-    else repaint();
-  }
 
-  function finish(run) {
-    if (run.done) { repaint(); return; }
-    clearInterval(run.timer);
-    run.timer = 0;
-    run.done = true;
-    if (S.active === run) S.active = null;
-    const v = verdict(run.sends, run.arrivals, Date.now(), run.demo ? DEMO_WAIT_MS : S.waitS * 1000);
-    if (typeof announce === 'function' && !run.demo) {
-      announce(v.state === 'confirmed' ? `Address ${run.id}: confirmed, ${v.got} of ${v.of} reached a base.`
-        : v.state === 'idle' ? `Address ${run.id}: nothing sent.` : `Address ${run.id}: ${v.got} of ${v.of} reached a base.`);
+    function runHtml(run) {
+      const v = verdict(run.sends, run.arrivals, now(), waitMs(run));
+      const rows = run.sends.map((s, i) => {
+        const a = run.arrivals[i];
+        const heard = run.heard[i];
+        const base = s.at == null ? '' : a && a.base.length
+          ? `<strong class="txt-ok">yes</strong> ${esc(fmtT(a.rx))} <span class="small txt-muted">(${a.lagS >= 0 ? '+' : ''}${a.lagS} s) via ${esc(a.base.slice(0, 2).join(', '))}${a.rssi != null ? `, ${a.rssi} dBm` : ''}</span>`
+          : a && a.local.length ? `<span class="txt-warn">${termHtml('only via a Serial Monitor', WORDS.local)}</span>` : '<span class="txt-muted">not yet</span>';
+        return `<tr><th scope="row" class="tdp-num">${i + 1}</th><td class="tdp-num">${Number(s.value)}</td><td>${sentCell(s)}</td><td>${base}</td><td>${s.at == null ? '' : heard ? '<span class="txt-ok">yes</span>' : '<span class="txt-muted">—</span>'}</td></tr>`;
+      }).join('');
+      const say = {
+        idle: run.stopped ? 'Stopped before anything was sent.' : 'Sending…',
+        waiting: `Waiting for arrivals: ${v.got} of ${v.of} so far reached a base. Still checking every ${POLL / 1000} s, ${v.left} s to go.`,
+        confirmed: `<strong>${termHtml('Confirmed', WORDS.confirmed)}.</strong> ${v.got} of ${v.of} sends reached a base with the values sent: ${esc(run.name)} heard the radio and passed it to a base.`,
+        partial: `<strong>Partly.</strong> ${v.got} of ${v.of} sends reached a base — not enough to call it reliable. Send again, or try more power or another spot.`,
+        none: `<strong>Nothing reached a base</strong> in ${S.waitS} s after the last send. Read the note above the table before taking that as a fail.`,
+      }[v.state];
+      const demoSay = v.state === 'idle' ? say : run.done
+        ? `Demo finished: ${run.sends.filter(s => s.at != null).length} sent, ${run.heard.filter(Boolean).length} heard back from a pretend repeater. With a real radio this is where the database's answer goes.`
+        : 'Demo: sending, and listening for the pretend repeater.';
+      const cls = run.demo ? '' : { confirmed: 'atp-good', partial: 'atp-fair', none: 'atp-none', waiting: '', idle: '' }[v.state];
+      const relayed = run.heard.some(Boolean);
+      return `<div class="ats-run" id="ats-run-${run.id}">
+        <p class="small"><strong>Address ${run.id}</strong>${run.step != null ? ` at ${run.step} dB` : ''} — started ${esc(fmtT(run.started))}${run.demo ? ' on the demo radio' : ''}.</p>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Sends to address ${run.id}"><table class="tdp-table atp-table">
+          <thead><tr><th scope="col" class="tdp-num">${termHtml('Send', WORDS.round)}</th><th scope="col" class="tdp-num">${termHtml('Value', WORDS.value)}</th><th scope="col">Sent</th>
+            <th scope="col">${termHtml('Reached a base', WORDS.base)} <span class="small txt-muted">(${termHtml('after', WORDS.lag)})</span></th><th scope="col">${termHtml('Heard back', WORDS.heard)}</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>
+        <div class="atp-verdict ${cls}" role="status" aria-live="polite"><p>${run.demo ? demoSay : say}</p>${
+          relayed ? `<p class="small">The radio heard a repeater pass ${run.sends.filter((s, i) => run.heard[i]).length === 1 ? 'one send' : 'sends'} back on its own frequency, so the repeater did hear it.</p>` : ''}${notesHtml(run)}</div>
+        ${straysHtml(run)}</div>`;
     }
-    repaint();
-  }
 
-  async function start(id, step) {
-    const P = typeof AlertTest !== 'undefined' ? AlertTest.current() : null;
-    const R = chosenRadio();
-    if (S.active || !S.ack || !R || !P || !(P.ids || []).includes(Number(id))) return;
-    if (!P.locked && AlertTest.lock) AlertTest.lock();       // keep the addresses, start the planner's clock
-    const prev = S.runs[id];
-    if (prev && prev.timer) clearInterval(prev.timer);
-    const avoid = prev ? prev.sends.map(s => s.value) : [];
-    const run = S.runs[id] = { id: Number(id), step: step == null ? null : Number(step), radio: R.id, demo: R.demo,
-      name: (P.station && P.station.name) || 'the repeater', started: Date.now(),
-      sends: [], arrivals: [], heard: [], strays: [], stopped: false, halt: false, waiting: false, done: false, note: '', err: '', timer: 0 };
-    S.active = run;
-    run.timer = setInterval(() => poll(run), POLL_MS);
-    const values = pickValues(S.rounds, Math.random, avoid);
-    for (let i = 0; i < values.length && !run.stopped && !run.halt; i++) {
-      if (i) await sleep(S.apartS * 1000, run);
-      if (run.stopped) break;
-      const s = { id: run.id, value: values[i], at: null, tx: null, err: '' };
-      run.sends.push(s);
-      run.arrivals.push(null); run.heard.push(false);
+    // A fade-margin run: a row a power level, then the margin at 1, 5 and 25 W.
+    function fadeRunHtml(run) {
+      const levels = fadeLevels(run.table, run.sends, run.arrivals, run.heard);
+      const over = run.done;
+      const cell = (n, of, yes) => (!of ? '' : n ? `<span class="txt-ok">${yes}</span>` : '<span class="txt-muted">—</span>');
+      const rows = levels.map(l => {
+        const mine = run.sends.filter(s => s.power === l.level);
+        const pending = mine.some(s => s.at == null && !s.err);
+        const failed = mine.length && mine.every(s => s.err);
+        const res = !mine.length ? '<span class="txt-muted">to come</span>'
+          : pending ? '<span class="txt-muted">sending…</span>'
+          : failed ? `<span class="txt-warn">not sent: ${esc(mine[0].err)}</span>`
+          : l.through ? '<strong class="txt-ok">✓ through</strong>'
+          : over ? '<span class="txt-bad">✗ lost</span>' : '<span class="txt-muted">waiting…</span>';
+        return `<tr><th scope="row">${esc(l.level)}</th><td class="tdp-num">${fmtW(l.w)}</td><td class="tdp-num">${l.dbm}</td>
+          <td class="tdp-num">${l.sent}</td><td>${cell(l.heard, l.sent, `yes ×${l.heard}`)}</td><td>${cell(l.base, l.sent, `yes ×${l.base}`)}</td><td>${res}</td></tr>`;
+      }).join('');
+      const margins = [1, 5, 25].map(w => fadeMargin(levels, w, run.adjDb, goodDb(), okDb()));
+      const bandText = { good: 'Good', fair: 'Fair', poor: 'Poor', unclear: 'Not clear', none: 'No reading' };
+      const cls = { good: 'atp-good', fair: 'atp-fair', poor: 'atp-poor', unclear: 'atp-unclear', none: 'atp-none' };
+      const mtxt = m => (m.none ? 'nothing got through'
+        : m.all ? `at least <strong>${m.lo} dB</strong>`
+        : m.lo === m.hi ? `${m.lo} dB` : `<strong>${m.lo} to ${m.hi} dB</strong>`);
+      const anyThrough = levels.some(l => l.through);
+      const verdictRows = margins.map(m => `<tr${m.w === 1 ? ' class="ats-aim"' : ''}><th scope="row">${m.w} W${m.w === 1 ? ' <span class="small txt-muted">(the aim)</span>' : ''}</th>
+          <td>${mtxt(m)}</td><td><span class="ats-band ${cls[m.band]}">${bandText[m.band]}</span></td></tr>`).join('');
+      const one = margins[0];
+      const head = over
+        ? (anyThrough
+          ? (one.band === 'good' ? `<strong>A 1 W station would have room to spare here</strong>: ${one.all ? 'at least' : 'about'} ${one.lo} dB of ${termHtml('fade margin', WORDS.fade)}, ${goodDb()} dB or more being Good.`
+            : one.band === 'poor' || one.none ? `<strong>Too thin for 1 W.</strong> ${margins[1].band === 'good' || margins[1].band === 'fair' ? '5 W would do better — see the table.' : 'Even 5 W falls short here; look at a better spot, a higher antenna or another repeater.'}`
+            : one.band === 'fair' ? `<strong>Workable at 1 W, short of Good</strong> (${goodDb()} dB). The table shows what more power buys.`
+            : `<strong>Between ${one.lo} and ${one.hi} dB at 1 W</strong> — either side of Good (${goodDb()} dB), and the radio's steps are too coarse to tell which. A ${Math.max(3, Math.ceil(goodDb() - one.lo))} dB attenuator in line for a second run would settle it.`)
+          : '<strong>Nothing got through at any power.</strong> Check the frequency, the address and the antenna before reading anything into it.')
+        : run.stopped ? 'Stopped.' : run.waiting ? `Waiting for the last answers: ${Math.max(0, Math.ceil((waitMs(run) - (now() - run.lastAt)) / 1000))} s to go.` : 'Stepping the power down…';
+      return `<div class="ats-run ats-fade-run" id="ats-run-${run.id}">
+        <p class="small"><strong>⚡ Fade margin test, address ${run.id}</strong> — started ${esc(fmtT(run.started))}${run.demo ? ' on the demo radio' : ''}; ${run.tries} send${run.tries === 1 ? '' : 's'} at each power${run.adjDb ? `; the station ${run.adjDb > 0 ? '+' : ''}${run.adjDb} dB on this radio` : ''}.</p>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Each power level"><table class="tdp-table atp-table">
+          <caption class="sr-only">What got through at each power level</caption>
+          <thead><tr><th scope="col">${termHtml('Power', WORDS.power)}</th><th scope="col" class="tdp-num">W</th><th scope="col" class="tdp-num">dBm</th><th scope="col" class="tdp-num">Sent</th>
+            <th scope="col">${termHtml('Heard back', WORDS.heard)}</th><th scope="col">${termHtml('Reached a base', WORDS.base)}</th><th scope="col">Result</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>
+        <div class="atp-verdict ${over ? cls[one.band] : ''}" role="status" aria-live="polite"><p>${head}</p>
+          ${anyThrough ? `<div class="table-wrap" role="region" tabindex="0" aria-label="Fade margin by transmitter power"><table class="tdp-table ats-margins">
+            <caption class="sr-only">The fade margin a station of each power would have here</caption>
+            <thead><tr><th scope="col">A station of</th><th scope="col">${termHtml('Fade margin', WORDS.fade)}</th><th scope="col">${termHtml('Rated', WORDS.band)}</th></tr></thead>
+            <tbody>${verdictRows}</tbody></table></div>` : ''}
+          ${over && margins.some(m => m.mixed) ? '<p class="small txt-warn">A weaker level got through after a stronger one was lost: a fade, or someone else on the channel. Run it again before trusting the edge.</p>' : ''}
+          ${notesHtml(run)}</div>
+        ${straysHtml(run)}</div>`;
+    }
+
+    function wordsHtml() {
+      return `<details class="tdp-more"><summary>What the words in Send from the radio mean</summary>
+        ${typeof PathAnim !== 'undefined' ? PathAnim.keyHtml() : ''}
+        <dl class="tds-words small">${GLOSSARY.map(([k, l]) => `<dt>${esc(l)}</dt><dd>${esc(WORDS[k])}</dd>`).join('')}</dl></details>`;
+    }
+
+    // ── actions ──────────────────────────────────────────────────────────────
+
+    function set(k, v) {
+      if (k === 'ack') S.ack = !!v;
+      else if (k === 'radio') S.radio = String(v || '');
+      else if (k === 'addr') S.addr = Number(v);
+      else if (k === 'adjDb') { const n = Number(v); S.adjDb = Number.isFinite(n) ? Math.max(-20, Math.min(20, n)) : 0; }
+      else if (LIM[k]) S[k] = clamp(v, LIM[k]);
       repaint();
-      try {
-        s.tx = await sendOne(run.radio, run.id, s.value, run);
-        s.at = Date.now() - (Number(s.tx.ms) || 0);      // the reply comes once the burst is over
-        run.note = '';
-      } catch (e) {
-        s.err = e.reason || String((e && e.message) || e).slice(0, 60);
-        if (e.reason !== 'BUSY') {
-          // The radio will refuse the rest too. What did go out can still arrive.
-          run.note = STOPS[e.reason] || String((e && e.message) || e);
-          run.halt = true;
+    }
+
+    function setWatts(level, v) {
+      const n = Number(v);
+      if (n > 0 && n < 100) S.measured[level] = n; else delete S.measured[level];
+      saveMeasured();
+      repaint();
+    }
+
+    // Send one burst, riding out a busy channel or the radio's 2 s gap.
+    async function sendOne(rid, id, value, run, opts) {
+      for (let k = 0; k < RETRIES; k++) {
+        try {
+          return await env.transmit(rid, id, value, opts);
+        } catch (e) {
+          if ((e.reason === 'BUSY' || e.reason === 'WAIT') && !run.stopped && k < RETRIES - 1) {
+            run.note = e.reason === 'BUSY' ? 'The channel is busy — waiting for it to clear before sending.' : '';
+            repaint();
+            await sleep(RETRY_MS, run);
+            continue;
+          }
+          throw e;
+        }
+      }
+      throw Object.assign(new Error('the channel stayed busy'), { reason: 'BUSY' });
+    }
+
+    function isOver(run) {
+      if (run.kind === 'fade') {
+        const sent = run.sends.filter(s => s.at != null);
+        if (!sent.length) return true;
+        const all = run.sends.every((s, i) => s.at == null || run.heard[i] || (run.arrivals[i] && run.arrivals[i].base.length));
+        return all || now() - run.lastAt >= waitMs(run);
+      }
+      return verdict(run.sends, run.arrivals, now(), waitMs(run)).state !== 'waiting';
+    }
+
+    async function poll(run) {
+      const sent = run.sends.filter(s => s.at != null);
+      run.heard = run.sends.map(s => {
+        if (s.at == null) return false;
+        const h = env.heard ? env.heard(run.radio, s.id, s.value, s.at) : [];
+        if (h.length) {
+          const t = Math.min(...h.map(d => Number(d.t) || now()));
+          if (run.heardAt == null || t < run.heardAt) run.heardAt = t;
+        }
+        return h.length > 0;
+      });
+      if (sent.length && !run.demo && env.select) {
+        try {
+          const rows = await env.select(queryPath([run.id], Math.min(...sent.map(s => s.at)) - SKEW_MS, now()));
+          run.arrivals = match(rows, run.sends);
+          run.strays = strays(rows, run.sends);
+          run.err = '';
+        } catch (e) {
+          run.err = String((e && e.message) || e).slice(0, 80);
+        }
+      }
+      // Every send made and the answer in, or the wait over: the run is done.
+      if (run.waiting && !run.done && isOver(run)) finish(run);
+      else repaint();
+    }
+
+    function finish(run) {
+      if (run.done) { repaint(); return; }
+      clearInterval(run.timer);
+      run.timer = 0;
+      run.done = true;
+      run.sending = false;
+      if (S.active === run) S.active = null;
+      if (typeof announce === 'function' && !run.demo) {
+        if (run.kind === 'fade') {
+          const m = fadeMargin(fadeLevels(run.table, run.sends, run.arrivals, run.heard), 1, run.adjDb, goodDb(), okDb());
+          announce(m.none ? `Fade margin test at ${run.id}: nothing got through.` : `Fade margin test at ${run.id}: at 1 W, ${m.all ? 'at least ' : ''}${m.lo} dB.`);
+        } else {
+          const v = verdict(run.sends, run.arrivals, now(), waitMs(run));
+          announce(v.state === 'confirmed' ? `Address ${run.id}: confirmed, ${v.got} of ${v.of} reached a base.`
+            : v.state === 'idle' ? `Address ${run.id}: nothing sent.` : `Address ${run.id}: ${v.got} of ${v.of} reached a base.`);
         }
       }
       repaint();
     }
-    if (run.stopped) return;                               // stop() has finished it
-    run.waiting = true;
-    if (!run.sends.some(s => s.at != null)) { finish(run); return; }
-    poll(run);
+
+    // A new run at an address: one plain (step: the attenuator's dB, or null)
+    // or a fade-margin run (fade: true).
+    function begin(id, step, fade) {
+      const P = env.plan ? env.plan() : null;
+      const R = chosenRadio();
+      if (S.active || !S.ack || !R || !P || !(P.ids || []).includes(Number(id))) return null;
+      if (!P.locked && env.lock) env.lock();               // keep the addresses, start the planner's clock
+      const prev = S.runs[id];
+      if (prev && prev.timer) clearInterval(prev.timer);
+      const run = S.runs[id] = { id: Number(id), step: step == null ? null : Number(step), radio: R.id, demo: !!R.demo, kind: fade ? 'fade' : 'plain',
+        name: (P.station && P.station.name) || 'the repeater', started: now(), avoid: prev ? prev.sends.map(s => s.value) : [],
+        sends: [], arrivals: [], heard: [], strays: [], heardAt: null, lastAt: null, of: 0, sending: false,
+        stopped: false, halt: false, waiting: false, done: false, note: '', err: '', timer: 0 };
+      S.active = run;
+      run.timer = setInterval(() => poll(run), POLL);
+      return run;
+    }
+
+    // Send the bursts in `plan` ([{ value, power }]), apart, then wait for answers.
+    async function sendAll(run, plan) {
+      run.of = plan.length;
+      for (let i = 0; i < plan.length && !run.stopped && !run.halt; i++) {
+        if (i) await sleep(S.apartS * 1000, run);
+        if (run.stopped) break;
+        const s = { id: run.id, value: plan[i].value, power: plan[i].power || null, at: null, tx: null, err: '' };
+        run.sends.push(s);
+        run.arrivals.push(null); run.heard.push(false);
+        run.sending = true;
+        repaint();
+        try {
+          s.tx = await sendOne(run.radio, run.id, s.value, run, plan[i].power ? { power: plan[i].power } : undefined);
+          s.at = now() - (Number(s.tx.ms) || 0);            // the reply comes once the burst is over
+          run.lastAt = s.at;
+          run.note = '';
+        } catch (e) {
+          s.err = e.reason || String((e && e.message) || e).slice(0, 60);
+          if (e.reason !== 'BUSY') {
+            // The radio will refuse the rest too. What did go out can still arrive.
+            run.note = (plan[i].power && e.reason === 'ARGS' ? STOPS.PWR : STOPS[e.reason]) || String((e && e.message) || e);
+            run.halt = true;
+          }
+        }
+        run.sending = false;
+        repaint();
+      }
+      if (run.stopped) return;                               // stop() has finished it
+      run.waiting = true;
+      if (!run.sends.some(s => s.at != null)) { finish(run); return; }
+      poll(run);
+    }
+
+    async function start(id, step) {
+      const run = begin(id, step, false);
+      if (!run) return;
+      await sendAll(run, pickValues(S.rounds, Math.random, run.avoid).map(value => ({ value })));
+    }
+
+    // The fade-margin test: every level, strongest first, S.tries sends each.
+    async function fade(id) {
+      const run = begin(id, null, true);
+      if (!run) return;
+      run.table = powerTable(S.measured);
+      run.tries = S.tries;
+      run.adjDb = S.adjDb;
+      const levels = run.table.slice().reverse();
+      const values = pickValues(levels.length * S.tries, Math.random, run.avoid);
+      await sendAll(run, values.map((value, i) => ({ value, power: levels[Math.floor(i / S.tries)].level })));
+    }
+
+    function stop() {
+      const run = S.active;
+      if (!run) return;
+      run.stopped = true;
+      if (!run.note) run.note = 'Stopped. Sends already made can still arrive: press Check Flood-Net above to look again.';
+      finish(run);
+    }
+
+    return { panelHtml, set, setWatts, start, fade, stop, state: S };
   }
 
-  function stop() {
-    const run = S.active;
-    if (!run) return;
-    run.stopped = true;
-    if (!run.note) run.note = 'Stopped. Sends already made can still arrive: press Check Flood-Net above to look again.';
-    finish(run);
-  }
+  // ── 3. the live panel ──────────────────────────────────────────────────────
+  const live = make({
+    ns: 'AlertSend',
+    storeKey: 'mn-qs-power',
+    radios: () => (typeof SerialRadio !== 'undefined' && SerialRadio.radios ? SerialRadio.radios() : []),
+    transmit: (rid, id, value, opts) => SerialRadio.transmit(rid, id, value, opts),
+    heard: (rid, id, value, since) => (typeof SerialRadio !== 'undefined' && SerialRadio.heard ? SerialRadio.heard(rid, id, value, since) : []),
+    select: q => (typeof dbSelect === 'function' ? dbSelect(q) : Promise.resolve([])),
+    plan: () => (typeof AlertTest !== 'undefined' ? AlertTest.current() : null),
+    lock: () => { if (typeof AlertTest !== 'undefined' && AlertTest.lock) AlertTest.lock(); },
+    repaint: () => { if (typeof AlertTest !== 'undefined' && AlertTest.repaint) AlertTest.repaint(); },
+    noRadioHtml: S => `<p class="small">Plug a UV-K5 V3 or UV-K1 running the ALERT receiver firmware into this computer and connect it on the Serial Monitor tab.
+        Flood-Net can then send these addresses itself and check each one arrived, ${S.rounds} times over with values it picks.</p>
+        <div class="button-group"><button type="button" onclick="typeof switchTab === 'function' && switchTab('serial')">Open the Serial Monitor</button></div>`,
+    otherHtml: () => `<p class="small ats-other">No radio to hand, or new to this? <button type="button" class="link-btn" data-tour="to-sim"
+        onclick="typeof switchTab === 'function' && switchTab('qsim')">📻 Try it on the Quansheng path test simulator</button> — the same panel, a pretend radio, repeater and base.</p>`,
+  });
 
-  return { WORDS, panelHtml, set, start, stop,
-           // Pure, for the tests.
-           pickValues, match, strays, verdict, queryPath, SKEW_MS };
+  return Object.assign({ WORDS, make,
+    // Pure, for the tests.
+    pickValues, match, strays, verdict, queryPath, powerTable, fadeLevels, fadeMargin, SKEW_MS }, live);
 })();
 if (typeof window !== 'undefined') window.AlertSend = AlertSend;

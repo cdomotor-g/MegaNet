@@ -1168,6 +1168,7 @@ const CONVERTED = [
   { id: 'a2firmware', label: 'ERT-A2 Simulator — as it opens', issue: 'born converted' },
   { id: 'a2firmware', label: 'ERT-A2 Simulator — a unit\'s versions checked, its own walkthrough at the laptop', issue: 'born converted', seed: SEED_FW },
   { id: 'a2firmware', label: 'ERT-A2 Simulator — Interactive, at a Communication Menu prompt', issue: 'born converted', seed: SEED_FW_LIVE },
+  { id: 'qsim',       label: 'Quansheng Path Test Simulator — as it opens', issue: 'born converted' },
   { id: 'health',     label: 'Station Health — the demo week\'s board', issue: 'born converted', seed: SEED_HEALTH },
   { id: 'health',     label: 'Station Health — a station open, a missed check in context', issue: 'born converted', seed: SEED_HEALTH_STATION },
   { id: 'sitemap',    label: 'Site Map',        issue: 'born converted' },

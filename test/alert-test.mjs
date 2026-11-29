@@ -15,6 +15,11 @@
 //               lost one is flagged.
 //   Arrivals    readings rows are counted per address (dup copies included),
 //               and the query is bounded by received_at, never wider than a day.
+//   Sending     the 📡 panel (alert-send.js): a send told from a fluke by its
+//               value, the verdict, a run on a stand-in radio; the strip over
+//               it (path-anim.js), each part moving, green, amber or red as it
+//               should; the ⚡ fade-margin test by power steps, read at 1, 5 and
+//               25 W; and the simulator's pretend path (quansheng-sim.js).
 //   The card    names the bases that hear the repeater, says a miss cannot tell
 //               "it did not hear you" from "no base hears it", escapes names,
 //               and every word has a meaning of its own.
@@ -253,6 +258,95 @@ SND.stop();
 ctx.__proto = 'alert2'; T.set('x', 'x');
 ok('ALERT2: the radio cannot send it, and says so', /legacy ALERT only/.test(SND.panelHtml(T.current())));
 ctx.__proto = 'alert';
+
+// ── The path strip (path-anim.js) ────────────────────────────────────────────
+console.log('\nThe path strip\n');
+vm.runInContext(fs.readFileSync(repo('path-anim.js'), 'utf8') + '\n;this.PathAnim = PathAnim;', ctx, { filename: 'path-anim.js' });
+const PA = ctx.PathAnim;
+const st0 = PA.stages({ now: t0 });
+ok('nothing sent: every part idle, and it says ready', Object.values(st0.nodes).every(x => x === 'idle') && /Ready/.test(st0.say));
+const stS = PA.stages({ sending: true, sent: 0, of: 2, now: t0 });
+ok('sending: the radio and the leg up move', stS.nodes.radio === 'live' && stS.legs.up === 'live' && /burst 1 of 2/.test(stS.say));
+const stW = PA.stages({ sent: 1, firstAt: t0, lastAt: t0, now: t0 + 3000, waitMs: W });
+ok('sent, nothing back yet: the repeater\'s legs and the base\'s move', stW.legs.up === 'live' && stW.legs.back === 'live' && stW.legs.base === 'live' && stW.nodes.radio === 'ok');
+const stH = PA.stages({ sent: 1, firstAt: t0, lastAt: t0, heardAt: t0 + 4000, now: t0 + 8000, waitMs: W });
+ok('heard back: the radio and repeater legs go green, the base still moves', stH.legs.up === 'ok' && stH.legs.back === 'ok' && stH.nodes.rep === 'ok' && stH.legs.base === 'live');
+const stSlowRep = PA.stages({ sent: 1, firstAt: t0, lastAt: t0, now: t0 + PA.SLOW_HEARD_MS + 1000, waitMs: W });
+ok('no word from the repeater after 15 s: amber, and it says so', stSlowRep.legs.up === 'slow' && stSlowRep.tone === 'slow' && /No word back/.test(stSlowRep.say));
+const stSlowBase = PA.stages({ sent: 1, firstAt: t0, lastAt: t0, heardAt: t0 + 4000, now: t0 + 61000, waitMs: W });
+ok('the base slower than half the wait: amber on the base, green to the repeater', stSlowBase.legs.base === 'slow' && stSlowBase.legs.up === 'ok' && /longer than usual/.test(stSlowBase.say));
+const stAll = PA.stages({ sent: 2, firstAt: t0, lastAt: t0 + 5000, heardAt: t0 + 4000, baseAt: t0 + 20000, now: t0 + 30000, waitMs: W, done: true });
+ok('through to the database: every part green, and the whole strip with it', Object.values(stAll.nodes).every(x => x === 'ok') && Object.values(stAll.legs).every(x => x === 'ok') && stAll.all && stAll.tone === 'ok');
+const stOne = PA.stages({ sent: 1, firstAt: t0, lastAt: t0, baseAt: t0 + 20000, now: t0 + 30000, waitMs: W });
+ok('in the database but never heard back: up to the repeater proved, the way back not', stOne.legs.up === 'ok' && stOne.legs.back !== 'ok' && stOne.legs.base === 'ok');
+const stDead = PA.stages({ sent: 1, firstAt: t0, lastAt: t0, now: t0 + W + 1, waitMs: W, done: true });
+ok('the wait over with nothing: red, and what to check', stDead.legs.up === 'bad' && stDead.nodes.base === 'bad' && stDead.tone === 'bad' && /Check the frequency/.test(stDead.say));
+const stNoBase = PA.stages({ sent: 1, firstAt: t0, lastAt: t0, heardAt: t0 + 4000, now: t0 + W + 1, waitMs: W, done: true });
+ok('heard back but no base: the repeater is green, the base red, and it points at that hop', stNoBase.nodes.rep === 'ok' && stNoBase.nodes.base === 'bad' && /hop from it to a base/.test(stNoBase.say));
+const stDemo = PA.stages({ sent: 1, firstAt: t0, lastAt: t0, heardAt: t0 + 4000, now: t0 + 6000, waitMs: W, demo: true });
+ok('the demo radio: the base and Flood-Net are not asked', stDemo.nodes.base === 'skip' && stDemo.legs.net === 'skip');
+const sh = PA.html(stH, { rep: '<b>Mt</b>' }, t0 + 500);
+ok('the strip: escaped names, a tick on proved parts, its states in words for a screen reader', sh.includes('&lt;b&gt;Mt') && sh.includes('pa-tick') && /role="img" aria-label="The path: radio proved/.test(sh));
+ok('…and its dashes keep their phase across repaints', /--pa-phase:-\d+ms/.test(sh));
+ok('the strip\'s words are sentences', Object.values(PA.WORDS).every(w => w.length > 30 && /\.$/.test(w)));
+
+// ── The fade-margin test by power steps (alert-send.js) ─────────────────────
+console.log('\nThe fade-margin test\n');
+const tbl = SND.powerTable({});
+ok('the power table: seven levels, weakest first, 1 W at 30 dBm', tbl.length === 7 && tbl[0].level === 'LOW1' && tbl[4].dbm === 30);
+ok('a measured level is used instead of the rough one', SND.powerTable({ LOW5: 0.8 })[4].dbm === 29 && SND.powerTable({ LOW5: 0.8 })[4].measured);
+const fs1 = [], fa1 = [], fh1 = [];
+for (const L of ['HIGH', 'MID', 'LOW5', 'LOW4', 'LOW3', 'LOW2', 'LOW1']) for (let k = 0; k < 2; k++) {
+  fs1.push({ id: 1, value: fs1.length + 1, power: L, at: t0 + fs1.length * 5000 });
+  const through = ['HIGH', 'MID', 'LOW5', 'LOW4', 'LOW3'].includes(L);
+  fh1.push(through && k === 0); fa1.push(through && L !== 'LOW3' ? { base: ['b'], local: [] } : null);
+}
+const lv = SND.fadeLevels(tbl, fs1, fa1, fh1);
+ok('levels strongest first; through when heard back or at a base', lv[0].level === 'HIGH' && lv.map(l => l.through).join() === 'true,true,true,true,true,false,false' && lv[4].heard === 1 && lv[4].base === 0);
+const m1 = SND.fadeMargin(lv, 1, 0, 15, 6);
+ok('at 1 W: through down to LOW3 (24 dBm), lost at LOW2 (21): 6 to 9 dB, Fair', m1.lo === 6 && m1.hi === 9 && m1.band === 'fair', J(m1));
+const m5 = SND.fadeMargin(lv, 5, 0, 15, 6);
+ok('at 5 W: 13 to 16 dB', m5.lo === 13 && m5.hi === 16, J(m5));
+const m25 = SND.fadeMargin(lv, 25, 0, 15, 6);
+ok('at 25 W: 20 to 23 dB, Good', m25.lo === 20 && m25.hi === 23 && m25.band === 'good', J(m25));
+ok('the station\'s antenna gain over this radio\'s adds to every margin', SND.fadeMargin(lv, 1, 8, 15, 6).lo === 14);
+const mNone = SND.fadeMargin(SND.fadeLevels(tbl, fs1, fs1.map(() => null), fs1.map(() => false)), 1, 0, 15, 6);
+ok('nothing through: no reading', mNone.none && mNone.band === 'none');
+const mHigh = SND.fadeMargin(SND.fadeLevels(tbl, fs1, fs1.map(() => null), fs1.map(s => s.power === 'HIGH')), 1, 0, 15, 6);
+ok('only HIGH through: 1 W falls short — a negative margin, Poor', mHigh.lo === -7 && mHigh.band === 'poor', J(mHigh));
+
+console.log('\nThe fade-margin test: a run on the radio\n');
+const pLog = [];
+ctx.SerialRadio.transmit = async (rid, id, value, opts) => { pLog.push(opts && opts.power); return { id, value, format: 'ABF', copies: 1, leadMs: 300, ms: 463, freqMhz: '151.5000', power: opts && opts.power }; };
+ctx.SerialRadio.heard = () => [];
+SND.set('apartS', 5); SND.set('tries', 1);
+const pAddr = T.current().ids[0];
+dbRows = [];
+const fadeP = SND.fade(pAddr);
+await new Promise(r => setTimeout(r, 200));
+ok('it sends at the strongest level first', pLog[0] === 'HIGH', J(pLog));
+SND.stop();
+await fadeP;
+html = SND.panelHtml(T.current());
+ok('the panel offers the test, with the power levels to measure and its own words', /Step the power down/.test(html) && html.includes('Measured watts at LOW1') && html.includes(esc(SND.WORDS.fade)));
+ok('a stopped run still shows its table of levels', /Fade margin test, address/.test(html) && /LOW1/.test(html));
+ctx.SerialRadio.transmit = async () => { throw Object.assign(new Error('ARGS'), { reason: 'ARGS' }); };
+await SND.fade(pAddr);
+html = SND.panelHtml(T.current());
+ok('firmware without PWR=: the run stops and says to update the radio', html.includes('cannot set its power') && html.includes('quansheng_alert_ALL'), html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 600));
+
+// ── The simulator's pretend path (quansheng-sim.js) ─────────────────────────
+console.log('\nThe simulator\n');
+vm.runInContext(fs.readFileSync(repo('quansheng-sim.js'), 'utf8') + '\n;this.QuanshengSim = QuanshengSim;', ctx, { filename: 'quansheng-sim.js' });
+const QS = ctx.QuanshengSim;
+ok('a 1 W burst is heard with 12 dB of margin, LOW3 (6 dB down) too, LOW2 (9 dB down) just, LOW1 not',
+  QS.hears(30, 12, 0) && QS.hears(24, 12, 0) && QS.hears(21, 12, 0) && !QS.hears(13, 12, 0));
+ok('a fade of a dB or two can tip a level at the edge', !QS.hears(21, 8, 0) && QS.hears(21, 9, 0) && !QS.hears(21, 9, -0.5));
+ok('the simulator builds the same panel, licence box already ticked, linking back to the live test',
+  QS.send && QS.send.state.ack === true && /Open the live Path test/.test(QS.send.panelHtml({ proto: 'alert', mode: 'one', station: { name: 'Mt Pretend' }, ids: [5093] })));
+ok('every scenario has words, and the simulator\'s own words are sentences',
+  Object.keys(QS.SCENARIOS).length === 6 && Object.values(QS.WORDS).every(w => w.length > 40 && /\.$/.test(w)));
+ok('the live panel links to the simulator', /switchTab\('qsim'\)/.test(SND.panelHtml(T.current())));
 
 console.log(`\n${failures ? 'FAIL' : 'PASS'} — ${passes} passed, ${failures} failed.`);
 process.exit(failures ? 1 : 0);
