@@ -278,6 +278,7 @@ SITE_ID,LATITUDE,LONGITUDE,NAME,STATE,LICENSING_AREA_ID,POSTCODE,SITE_PRECISION,
 10046095,-27.670146,153.140265,Logan Hospital Block D Trasmitter Meadowbrook,QLD,2,,Within 10 metres,,NT9I,schmidts_rd_al,Schmidts Rd AL,3.858
 10046112,-26.864144,152.968539,Beerwah Fire Station 14 Creek Crescent BEERWAH,QLD,2,,Within 10 metres,,NT5P,hume_lane_alert,Hume Lane AL,7.675
 10046174,-33.888346,151.171124,2-6 Bridge Road STANMORE,NSW,2,,Within 10 metres,,NV7M,kincumber,Kincumber,53.26
+10046483,-33.750471,151.233153,"Rooftop, 105 Frenchs Forest Road WEST FRENCHS FOREST",NSW,2,,Within 10 metres,,NV7M,kincumber,Kincumber,36.933
 100618,-35.735517,150.16988,Indara 30m Lattice Tower Round Hill off Princes Hwy BATEMANS BAY,NSW,4,2536,Within 100 metres,141,MW6I,budawang,Budawang,32.474
 100755,-25.913141,153.005043,Fire Station 25 Bream St TIN CAN BAY,QLD,4,4580,Within 100 metres,,NT3M,mt_wolvi_al,Mt Wolvi AL,32.368
 10076,-33.42358,150.734961,Bush Camp Comleroy Rd COLO,NSW,2,2758,Unknown,,MV9G,somersby,Somersby,52.115
@@ -1822,7 +1823,6 @@ SITE_ID,LATITUDE,LONGITUDE,NAME,STATE,LICENSING_AREA_ID,POSTCODE,SITE_PRECISION,
 8206,-29.457159,153.196914,251 River Street MACLEAN,NSW,4,2463,Unknown,,NU6E,whiporie_myall_cree,Whiporie (Myall Cree,28.091
 8212,-29.585045,153.27715,NSWOEH 25m Lattice Tower off Clarence Peak Trail via Blooms Head Rd TALOUMBI,NSW,4,2463,Within 10 metres,289,NU6J,wooli_browns_knob,Wooli (Browns Knob),39.173
 8216,-29.457108,153.213871,Clarence Valley Council 30m Lattice Tower Lookout Rd MACLEAN,NSW,4,2463,Within 10 metres,92,NU6E,whiporie_myall_cree,Whiporie (Myall Cree,29.279
-8222,-29.454445,153.201137,Union Street MACLEAN,NSW,4,2463,Unknown,25,NU6E,whiporie_myall_cree,Whiporie (Myall Cree,28.175
 8228,-29.422335,153.359029,Coastguard Base Moriartys Hill ILUKA,NSW,4,2460,Within 10 metres,,NU6F,whiporie_myall_cree,Whiporie (Myall Cree,39.072
 8238,-28.761129,152.637535,Telstra Pole  Browns Hill off Woodenbong Rd  3km SSE of BONALBO,NSW,4,2469,Within 10 metres,330,NU2O,carrs_lookout_al,Carrs Lkt AL,56.245
 8255,-28.9489,152.30699,"NSWTA 2 x 30m Lattice Towers Girard State Forest, off Tower Fire Trail SANDY HILL",NSW,4,2372,Within 10 metres,937,NU2N,ballandean_hill_aler,Ballandean Hill AL,49.364

@@ -1,7 +1,7 @@
 {
 "meta": {
- "generated": "2026-11-22T20:21:14Z",
- "source_date": "2026-11-23",
+ "generated": "2026-11-29T20:21:24Z",
+ "source_date": "2026-11-30",
  "source": "ACMA Spectra RRL daily extract (bulk download)",
  "attribution": "Contains data from the Australian Communications and Media Authority, Register of Radiocommunications Licences (CC BY 4.0).",
  "note": "Read by the Stations map's ACMA licences tool and the station card (map-acma.js): the fixed licences flood-warning telemetry runs under \u2014 the Bureau of Meteorology's, those of anybody else on this network's channels, and councils' point-to-multipoint licences in 148-174 MHz \u2014 with both ends of every point-to-point link and each licence's special conditions. Built by tools/acma_station_licences.py. A point-to-multipoint licence names its base station only: the remote stations it authorises are not in the register and it states no distance.",
