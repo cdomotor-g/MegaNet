@@ -2,7 +2,7 @@ This is a living tracking issue, not a task to complete. It's the single point o
 
 **Maintenance:** kept up to date whenever any issue in this repo is opened, closed, or edited — see `CLAUDE.md`'s Git workflow section. If this looks stale, that's a bug in that process — flag it. **Since revision 29 the roadmap lives at `roadmap/roadmap-113.md` in the repo; `.github/workflows/roadmap-sync.yml` publishes an excerpt of it into this issue on every push that touches it — edit the file, not this box, or the next sync overwrites the edit.** The issue box holds the allocation, priority and sequencing views; the rest of the roadmap, including the full revision history, is in the file.
 
-Snapshot taken: **2026-11-27** (revision 264 — see "What changed" at the bottom of [the file](https://github.com/cdomotor-g/MegaNet/blob/main/roadmap/roadmap-113.md)).
+Snapshot taken: **2026-11-29** (revision 265 — see "What changed" at the bottom of [the file](https://github.com/cdomotor-g/MegaNet/blob/main/roadmap/roadmap-113.md)).
 
 ---
 
@@ -901,6 +901,15 @@ Two new Leaflet overlay layers for the Stations map, both from QLD Globe/QSpatia
 ---
 
 ## What changed
+
+### Revision 265 — 2026-11-29: 💾 Supabase's third Disk IO warning — `0128`; opens and closes nothing
+
+The owner, on Supabase's third email that the project *"is depleting its Disk IO Budget"* (29 Nov, ~00:31 UTC): *"Please investigate (ongoing issue)."*
+
+- **Found** (`pg_stat_statements` since the restart at 21:46 UTC on 27 Nov, and pg_cron's run log): `0126`'s day-by-day job **meganet-a2-takeout** was the cause. Its 27 finished runs read **9.4 GB** off the disk (347 MB and 53 s each), 45 % of everything read in those 27 hours. From 00:43 UTC on 28 Nov **every run, 292 in a row, hit the two-minute statement timeout** and rolled back, stuck on 23 Nov: two minutes' heavy reading every five minutes, for a day. Everything else is small (the hourly jobs 0.5–1.4 GB in 27 runs; the app and base stations' posts about 4 GB).
+- **Why:** station_status's newest reading, worked out again per station, was asked as `station_id = X or addr = Y`. No index serves that, so Postgres walked every reading newest-first until one matched — and for an address noise alone made, which the job leaves with none, nothing ever did.
+- **Done:** the job paused by hand at 01:00 UTC (`cron.alter_job … active false`, reversible, no data touched). **`0128`** asks the two cases as two lookups, each the top of its own index (`explain`: cost 99 → 1.3 a station, index-only), analyses the job's temporary tables, and turns the job back on; it carries on from 23 Nov. Checked from zero on Postgres 16, applied twice, then `check_a2_noisy_sources` (29/29).
+- **#255 (Small):** not opened again — this warning was a bug, not the machine's size. The database is 3.1 GB now (1.5 GB on 8 Nov).
 
 ### Revision 264 — 2026-11-27: 📡 A concentrator that relays noise — `0126`, #300–#302 opened
 
