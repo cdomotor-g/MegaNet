@@ -165,7 +165,7 @@ const StationArMap = (function () {
         const on = s.id === pickedId;
         const dot = L.circleMarker([s.lat, s.lon], { renderer, ...dotStyle(m.role, on) });
         dot.mnRole = m.role;
-        dot.bindTooltip(s.name || 'Unnamed station', { direction: 'top', offset: [0, -6] });
+        dot.bindTooltip(esc(s.name || 'Unnamed station'), { direction: 'top', offset: [0, -6] });
         dot.on('click', () => { if (onPick) onPick(s.id); });
         dot.addTo(markers);
         byId.set(s.id, dot);

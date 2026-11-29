@@ -399,6 +399,22 @@ try {
   // Turn: the wedge follows, with nothing else touched.
   await absolute(page, (nearest[1].b + 90) % 360, decl);
   await mapAgrees(page, 'on a phone, turned 90° right');
+  // A station's name is text on the map's tooltip, never markup: editors write
+  // names, and Leaflet puts a string tooltip into the page as HTML.
+  const tip = await page.evaluate(() => {
+    const at = StationArMap.debug().wedge[0];
+    const name = '<b id="ar-name-markup">Odd</b> & Co';
+    const seen = [];
+    const was = L.CircleMarker.prototype.bindTooltip;
+    L.CircleMarker.prototype.bindTooltip = function (content, ...rest) { seen.push(content); return was.call(this, content, ...rest); };
+    try { StationArMap.setStations([{ members: [{ role: 'nearest', s: { id: '_markup', name, lat: at[0], lon: at[1] } }] }], null); }
+    finally { L.CircleMarker.prototype.bindTooltip = was; }
+    const div = document.createElement('div');
+    div.innerHTML = typeof seen[0] === 'string' ? seen[0] : '';
+    return { text: div.textContent, markup: !!div.querySelector('b'), want: name };
+  });
+  check('a station name on the map is shown as text, not read as markup',
+    tip.text === tip.want && !tip.markup, JSON.stringify(tip));
   await absolute(page, nearest[1].b, decl);
   await frames(page);
 
