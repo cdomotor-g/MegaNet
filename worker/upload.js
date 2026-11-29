@@ -164,16 +164,21 @@ async function rpc(env, deps, fn, args) {
 
 const keyCache = new Map();   // sha256(key) → { tok, until }
 
-async function keyFor(request, env, deps) {
+// A key not remembered costs the database a look-up, so it counts against the
+// address's UPLOAD_AUTH_FAIL allowance before the database is asked: a stream
+// of made-up keys is refused here, not looked up one by one. A live key is
+// looked up at most once a minute, so a real sender never notices.
+async function keyFor(request, env, deps, ipKey) {
   const token = bearer(request);
   if (!token || !KEY_RE.test(token)) return { tok: null, why: token ? 'that is not a photo upload key (they start fnp_)' : 'send your key as Authorization: Bearer fnp_…' };
   const h = await sha256Hex(token);
   const hit = keyCache.get(h);
   if (hit && hit.until > deps.now()) return { tok: hit.tok, why: hit.tok ? null : 'that key is not live — revoked, expired or never issued' };
+  if (!(await under(UPLOAD_AUTH_FAIL, ipKey, env, deps))) return { tok: null, limited: true };
   const tok = await rpc(env, deps, 'photo_upload_check', { p_hash: h });
   if (keyCache.size > 500) keyCache.clear();
   keyCache.set(h, { tok: tok || null, until: deps.now() + AUTH_TTL_MS });
-  return { tok: tok || null, why: tok ? null : 'that key is not live — revoked, expired or never issued' };
+  return { tok: tok || null, counted: true, why: tok ? null : 'that key is not live — revoked, expired or never issued' };
 }
 
 // ── Rate limits ──────────────────────────────────────────────────────────────
@@ -348,10 +353,11 @@ export async function handleUpload(request, env, ctx, deps = {}) {
     if (isPhotos && request.method !== 'PUT' && request.method !== 'POST') return json({ error: 'PUT the photo' }, 405, { Allow: 'PUT, POST, OPTIONS' });
     if (!isPhotos && request.method !== 'GET') return json({ error: 'GET only' }, 405, { Allow: 'GET, OPTIONS' });
 
-    const { tok, why } = await keyFor(request, env, deps);
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const ipKey = `ip:${await sha256Hex(`floodnet-upload|${ip}`)}`;
+    const { tok, why, limited, counted } = await keyFor(request, env, deps, ipKey);
     if (!tok) {
-      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-      if (bearer(request) && !(await under(UPLOAD_AUTH_FAIL, `ip:${await sha256Hex(`floodnet-upload|${ip}`)}`, env, deps))) {
+      if (limited || (bearer(request) && !counted && !(await under(UPLOAD_AUTH_FAIL, ipKey, env, deps)))) {
         return json({ error: `${UPLOAD_AUTH_FAIL.limit} wrong keys a minute from one address at most`, retry_after: UPLOAD_AUTH_FAIL.period },
           429, { 'Retry-After': String(UPLOAD_AUTH_FAIL.period) });
       }

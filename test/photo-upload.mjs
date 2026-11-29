@@ -169,6 +169,13 @@ check('half a position is refused at the door', threw);
     last = await call(req('GET', '/api/upload/v1/whoami', { key: KEY_OLD, ip: '198.51.100.7' }));
   }
   check(`more than ${UPLOAD_AUTH_FAIL.limit} wrong keys a minute from one address → 429`, last.status === 429 && last.headers.get('Retry-After') === '60', last.status);
+  _test.clearWindows();
+  const asked0 = db.asked.length;
+  for (let i = 0; i < UPLOAD_AUTH_FAIL.limit + 5; i++) {
+    last = await call(req('GET', '/api/upload/v1/whoami', { key: 'fnp_' + String(i).padStart(64, 'f'), ip: '198.51.100.8' }));
+  }
+  check(`made-up keys from one address: the database is asked at most ${UPLOAD_AUTH_FAIL.limit} times a minute`,
+    last.status === 429 && db.asked.length - asked0 === UPLOAD_AUTH_FAIL.limit, `${last.status} ${db.asked.length - asked0}`);
   check('no response carries the key', !JSON.stringify(r.body).includes(KEY_A));
 }
 
