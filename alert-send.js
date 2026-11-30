@@ -512,14 +512,14 @@ const AlertSend = (function () {
     const fmtSpan = m => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
 
     function autoLogHtml() {
-      const L = S.auto.log;
-      if (!L.length) return '';
+      const log = S.auto.log;
+      if (!log.length) return '';
       const tone = { confirmed: 'txt-ok', good: 'txt-ok', partial: 'txt-warn', fair: 'txt-warn', unclear: 'txt-warn', none: 'txt-bad', poor: 'txt-bad', stopped: 'txt-muted', demo: 'txt-muted' };
-      const ok = L.filter(g => g.state === 'confirmed' || g.state === 'good').length;
-      const tally = L.every(g => g.state === 'demo') ? `${L.length} demo go${L.length === 1 ? '' : 'es'}: nothing goes on air, so Flood-Net is not asked.`
-        : S.auto.mode === 'hops' ? `${ok} of ${L.length} address${L.length === 1 ? '' : 'es'} reached a base.`
-        : `${ok} of ${L.length} go${L.length === 1 ? '' : 'es'} ${L[0].kind === 'fade' ? 'rated Good' : 'confirmed'} so far.`;
-      const rows = L.map((g, i) => `<tr><th scope="row" class="tdp-num">${i + 1}</th><td>${esc(fmtT(g.started))}</td><td class="tdp-num">${Number(g.id)}</td>
+      const ok = log.filter(g => g.state === 'confirmed' || g.state === 'good').length;
+      const tally = log.every(g => g.state === 'demo') ? `${log.length} demo go${log.length === 1 ? '' : 'es'}: nothing goes on air, so Flood-Net is not asked.`
+        : S.auto.mode === 'hops' ? `${ok} of ${log.length} address${log.length === 1 ? '' : 'es'} reached a base.`
+        : `${ok} of ${log.length} go${log.length === 1 ? '' : 'es'} ${log[0].kind === 'fade' ? 'rated Good' : 'confirmed'} so far.`;
+      const rows = log.map((g, i) => `<tr><th scope="row" class="tdp-num">${i + 1}</th><td>${esc(fmtT(g.started))}</td><td class="tdp-num">${Number(g.id)}</td>
           <td>${g.label ? `🪜 ${esc(g.label)}` : g.kind === 'fade' ? '⚡ Fade margin' : '📡 Send and check'}</td><td><span class="${tone[g.state] || ''}">${esc(g.text)}</span></td></tr>`).join('');
       return `<div class="table-wrap" role="region" tabindex="0" aria-label="Each go of the automatic test"><table class="tdp-table atp-table ats-auto-log">
           <caption class="sr-only">How each go of the automatic test went</caption>

@@ -23044,6 +23044,8 @@ body.has-sort-bridge .signin-nudge { display: none; }
   /* The path strip (path-anim.js): its colours say it all, so the dashes and
      pulses stand still. */
   .pa-line.pa-live, .pa-line.pa-slow, .pa-node.pa-live .pa-icon, .pa-node.pa-slow .pa-icon { animation: none; }
+  /* The pulsing dot on Send from the radio's "under way" bar stands still. */
+  .atp-send .ats-now-dot { animation: none; }
   /* 🪪 Radio Licensing: its waves, pulses and sweep are decoration. Still,
      each rests where it is drawn — the waves showing, the rest out of sight. */
   .rlc-wave, .rlc-pkt, .rlc-st-pulse, .rlc-shape-pulse, .rlc-sweep, .rlc-word.is-lit { animation: none; }
@@ -32040,7 +32042,7 @@ details.tm-fold summary { cursor: pointer; }
 .pa-key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; }
 .pa-key-i { display: inline-flex; align-items: center; gap: .35rem; }
 .pa-key-line { width: 2rem; }
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .pa-node { min-width: 2.4rem; }
   .pa-name { font-size: .65rem; }
   .pa-icon { width: 1.7rem; height: 1.7rem; font-size: .95rem; }
@@ -32059,7 +32061,6 @@ details.tm-fold summary { cursor: pointer; }
 .atp-send .ats-stop { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 700; padding: .5em 1.1em; }
 .atp-send .ats-stop:hover, .atp-send .ats-stop:focus-visible { filter: brightness(1.1); }
 @keyframes ats-pulse { 50% { opacity: .3; } }
-@media (prefers-reduced-motion: reduce) { .atp-send .ats-now-dot { animation: none; } }
 .ssend-ctl > summary .ssend-live { color: var(--bad); font-weight: 600; }
 /* The station test (serial-send.js): the matches, the address choice, hop by hop. */
 .ssend-ctl .ss-hits { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }

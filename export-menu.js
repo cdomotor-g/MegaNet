@@ -310,6 +310,7 @@ const ExportMenu = (function () {
     lookaround:  'A view through the phone\'s camera, drawn on the screen and never recorded — there is nothing on it to keep as a file.',
     nearby:      'A list measured from where you stand, kept only while the tab is open — the Stations tab saves the same stations, positions and all.',
     propagation: 'A lesson in how radio travels — made-up demonstrations, not records; nothing on it is data to keep as a file.',
+    qsim:        'A practice run against a pretend radio, repeater and base station — nothing goes on air and nothing it shows is a record to keep as a file.',
     biterrors:   'A lesson in why readings arrive wrong — still drawings of the physics, not records; the Bit Bench saves its batches.',
     tasks:       'The jobs handed to each team — a live list kept in the database and changed by the people it is handed to, so a file would be out of date as soon as it was saved.',
     maps:        'The printed sheets are the files: each one opens as its own PDF.',
