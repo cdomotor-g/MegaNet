@@ -153,6 +153,30 @@ check('§7.6 TX: refused up front where the radio would say RANGE',
       Q.TX_POWERS.length === 7 && Q.TX_POWERS.every((x, i, a) => !i || x.dbm > a[i - 1].dbm)
       && Q.TX_POWERS.find(x => x.level === 'LOW5').dbm === 30);
   }
+  {
+    // TXF=: send this burst on one frequency, keep listening on FREQ_MHZ.
+    const n = Q.parseTx(Q.parseFinal('OK,TX,4321,1234,ABF,1,300,463,150.2000,LOW5,151.5000').detail);
+    const old = Q.parseTx(Q.parseFinal('OK,TX,4321,1234,ABF,1,300,463,151.5000,LOW5').detail);
+    check('§7.6 TXF=: the command, four decimals, after PWR=; left off when not asked',
+      Q.txCommand(4321, 1234, { txMhz: 150.2 }) === 'TX 4321 1234 TXF=150.2000'
+      && Q.txCommand(4321, 1234, { power: 'LOW5', txMhz: '150.2' }) === 'TX 4321 1234 PWR=LOW5 TXF=150.2000'
+      && Q.txCommand(4321, 1234, { rxMhz: 151.5 }) === 'TX 4321 1234');
+    check('§7.6 TXF=: the 11-field reply says where it went and where the radio listens; a 10-field one listens where it sent',
+      n.freqMhz === '150.2000' && n.rxMhz === '151.5000' && n.power === 'LOW5' && old.freqMhz === '151.5000' && old.rxMhz === '151.5000' && t.rxMhz === '151.5000',
+      JSON.stringify({ n, old }));
+    check('§7.6 TXF=: 130-174 MHz, after rounding to a 12.5 kHz channel; anything else refused up front',
+      !Q.checkTx(1, 1, { txMhz: 150.2 }) && !Q.checkTx(1, 1, { txMhz: 130 }) && !Q.checkTx(1, 1, { txMhz: 174 }) && !Q.checkTx(1, 1, { txMhz: 129.995 })
+      && !!Q.checkTx(1, 1, { txMhz: 129.9 }) && !!Q.checkTx(1, 1, { txMhz: 174.1 }) && !!Q.checkTx(1, 1, { txMhz: 'abc' }) && !!Q.checkTx(1, 1, { txMhz: '' })
+      && !!Q.checkTx(1, 1, { txMhz: 446 }));
+    check('…rounded as the radio rounds: to the nearest 12.5 kHz', Q.channelMhz(150.2) === 150.2 && Q.channelMhz(150.207) === 150.2125 && Q.channelMhz(151.49) === 151.4875);
+    check('§7.6 the reply checked: sent on the asked TXF (as rounded), listening on the asked FREQ_MHZ',
+      !Q.checkTxReply(n, { txMhz: 150.2, rxMhz: 151.5 }) && !Q.checkTxReply(n, { txMhz: 150.203, rxMhz: '151.5000' }) && !Q.checkTxReply(old, {})
+      && /150\.2000 MHz, not 150\.3000/.test(Q.checkTxReply(n, { txMhz: 150.3 }) || '') && /listening on 151\.5000 MHz, not 152\.0000/.test(Q.checkTxReply(n, { rxMhz: 152 }) || '')
+      && !!Q.checkTxReply(old, { txMhz: 150.2 }) && !!Q.checkTxReply(null, {}));
+    const ev = Q.parseRecord(Q.createSchema(), 'EVT,1790844210,512340,TX,4321 1234 ABF x1 463 ms 151.5000 MHz LOW5 RX 151.5000 MHz');
+    check('§5.5 EVT TX with the listening frequency on the end', ev.type === 'EVT' && ev.rec.code === 'TX' && /RX 151\.5000 MHz$/.test(ev.rec.detail));
+    check('§7.2 BUSY and LOCKED speak of the frequency it would send on', /would send on/.test(Q.ERRORS.BUSY) && /would send on/.test(Q.ERRORS.LOCKED));
+  }
   const e = Q.parseRecord(Q.createSchema(), 'EVT,1790844210,512340,TX,4321 1234 ABF x1 463 ms 151.5000 MHz');
   check('§5.5 EVT TX', e.type === 'EVT' && e.rec.code === 'TX' && e.rec.detail === '4321 1234 ABF x1 463 ms 151.5000 MHz' && !!Q.EVENTS.TX);
   check('§7.2 the TX refusals have words', ['BUSY', 'WAIT', 'LOCKED', 'BATT'].every(k => Q.ERRORS[k] && /nothing was sent/.test(Q.ERRORS[k])));

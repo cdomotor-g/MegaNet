@@ -27,6 +27,11 @@
 // (AlertSend.make, liveEnv), alert-test.js (AlertTest.planFor, repeaters,
 // current), serial-radio.js (SerialRadio.radios — through AlertSend.liveEnv),
 // serial.js (Serial.findConn), app.js (switchTab).
+//
+// Frequencies: the radio listens on the first repeater's output (SET FREQ_MHZ
+// before a send, when it is not there already) and sends each burst on that
+// repeater's input (TX TXF=, quansheng_alert_v3 docs/ALERT_SERIAL.md §7.6),
+// the way the station does. TXF is never saved on the radio.
 
 const SerialSend = (function () {
   const KEY = 'mn-serial-send';
@@ -37,9 +42,9 @@ const SerialSend = (function () {
     battery: 'The station\'s own battery address, the usual one for a fade-margin test. The test values land in its battery history, far from a real voltage (a value of 1234 reads as 123.4 V), so they are easy to tell from real readings.',
     usual: 'The base stations and other receivers Flood-Net got this station\'s own readings through over the last day, most used first. A test that reaches the same ones has taken the station\'s usual path.',
     hop: 'Hop by hop sends the station-route address, then an address only one repeater passes, for each repeater on the route in turn. The ones that arrive show which repeaters this spot reaches and which of them get through to a base on their own.',
-    tune: 'The radio sends on the frequency it listens on. The station sends on its first repeater\'s input, so the radio is set to that before the test.',
+    tune: 'A station sends on its first repeater\'s input frequency, and the repeater passes bursts on on its output frequency (often a different one). The radio listens on the output and sends each test burst on the input, the way the station does, so it can also hear the repeater pass the burst back. Flood-Net sets the radio to listen on the output before the first send.',
   };
-  const GLOSSARY = [['repeater', 'Repeater to test'], ['route', 'Route'], ['standin', 'Stand-in address'], ['battery', 'Battery address'], ['usual', 'Usually arrives through'], ['hop', 'Hop by hop'], ['tune', 'Set the radio to']];
+  const GLOSSARY = [['repeater', 'Repeater to test'], ['route', 'Route'], ['standin', 'Stand-in address'], ['battery', 'Battery address'], ['usual', 'Usually arrives through'], ['hop', 'Hop by hop'], ['tune', 'The station sends on']];
 
   // mode: 'repeater' | 'station'. Station test: q (what was typed), stId,
   // use ('standin' | 'battery' | 'own'), stand (the stand-in chosen), own (a
@@ -138,6 +143,8 @@ const SerialSend = (function () {
       plan: () => planOf(cid),
       lock: () => { const P = planOf(cid); if (P && P.ids && P.ids.length) e.locked = Object.assign({}, P, { locked: true, ids: P.ids.slice() }); },
       repaint: () => repaint(cid),
+      transmit: (rid, id, value, opts) => sendOn(cid, rid, id, value, opts),
+      freqHtml: (R, P) => panelFreqHtml(R, P),
       stopNote: 'Stopped. Sends already made can still arrive; the Message Log tab shows every reading Flood-Net receives.',
       noRadioHtml: () => '<p class="small">Connect the radio above (or start the demo radio) to send from it.</p>',
       otherHtml: () => `<p class="small ats-other">To see how the test addresses are chosen, open the
@@ -145,6 +152,77 @@ const SerialSend = (function () {
         to try it with nothing on air, the <button type="button" class="link-btn" onclick="typeof switchTab === 'function' && switchTab('qsim')">📻 Quansheng path test simulator</button>.</p>`,
     }));
     return e;
+  }
+
+  // ── the frequencies: listen on the output, send on the input ─────────────
+
+  const chMhz = f => (typeof Quansheng !== 'undefined' && Quansheng.channelMhz ? Quansheng.channelMhz(f) : Math.round(Number(f) * 80) / 80);
+  const sameCh = (a, b) => a != null && b != null && Math.abs(chMhz(a) - chMhz(b)) < 0.0001;
+
+  // The first repeater of a plan — a station test's nearest, or the repeater
+  // under test — with its input (where the station sends) and output (where
+  // it passes bursts on): { name, input, output, listen, split }. listen is
+  // the output, or the input when the register has no output; split when the
+  // two differ, so each burst goes out with TXF= on the input. null when the
+  // register has no input: the radio then sends where it listens, as set.
+  function pairOf(P) {
+    if (!P) return null;
+    const first = P.sp ? (P.sp.r && P.sp.r.reps && P.sp.r.reps[0]) || null : null;
+    const rr = !P.sp && P.station && P.station.repeater ? P.station.repeater : null;
+    if (!first && !rr) return null;
+    const input = Number(first ? first.rxMhz : rr.rx_mhz) || null;
+    const output = Number(first ? first.txMhz : rr.tx_mhz) || null;
+    if (!input) return null;
+    const listen = output || input;
+    return { name: first ? first.name : (P.station && P.station.name) || 'the repeater', input, output, listen, split: !sameCh(input, listen) };
+  }
+
+  const radioOf = rid => (typeof SerialRadio !== 'undefined' && SerialRadio.radios ? SerialRadio.radios() : []).find(r => r.id === rid) || null;
+  const onMhz = rid => { const R = radioOf(rid); return R && Number(R.freqMhz) ? Number(R.freqMhz) : null; };
+
+  // The radio listening on mhz: SET FREQ_MHZ when it is not (§7.4).
+  async function listenOn(rid, mhz) {
+    if (sameCh(onMhz(rid), mhz)) return;
+    if (typeof SerialRadio !== 'undefined' && SerialRadio.applySetting) await SerialRadio.applySetting(rid, 'FREQ_MHZ', chMhz(mhz).toFixed(4));
+    if (!sameCh(onMhz(rid), mhz)) {
+      throw Object.assign(new Error(`Could not set the radio to listen on ${fmtMhz(chMhz(mhz))} — is it in its ALERT app? Nothing was sent.`), { reason: 'TUNE' });
+    }
+  }
+
+  // One burst for the panel: listening on the first repeater's output, sent
+  // on its input (TXF=) when the two differ. A build before TXF= answers it
+  // ERR,ARGS: the firmware needs updating.
+  async function sendOn(cid, rid, id, value, opts) {
+    const f = pairOf(planOf(cid));
+    const o = Object.assign({}, opts || {});
+    if (f) {
+      await listenOn(rid, f.listen);
+      o.rxMhz = chMhz(f.listen);
+      if (f.split) o.txMhz = chMhz(f.input);
+    }
+    try {
+      return await SerialRadio.transmit(rid, id, value, o);
+    } catch (e) {
+      if (e && e.reason === 'ARGS' && o.txMhz != null) {
+        throw Object.assign(new Error('This radio\'s firmware cannot send on one frequency while it listens on another — update it'), { reason: 'TXF' });
+      }
+      throw e;
+    }
+  }
+
+  // The panel's line on where the bursts go and where the radio listens.
+  function panelFreqHtml(R, P) {
+    const f = pairOf(P);
+    const on = R && Number(R.freqMhz) ? Number(R.freqMhz) : null;
+    if (!f) {
+      return `${esc(R.name)} sends on ${on != null ? `<strong>${esc(fmtMhz(on))}</strong>` : 'the frequency it listens on'}, the frequency it listens on: the register has no input frequency for
+        ${esc((P && P.station && P.station.name) || 'the repeater')}, so check it is the right one before you send.`;
+    }
+    const ready = sameCh(on, f.listen) ? ' <span class="txt-ok">✓ listening there</span>' : ' Flood-Net sets the radio to listen there before the first send.';
+    return f.split
+      ? `Each burst goes out on <strong>${esc(fmtMhz(f.input))}</strong>, ${esc(f.name)}'s input, and ${esc(R.name)} listens on
+        <strong>${esc(fmtMhz(f.listen))}</strong>, its output, so it hears ${esc(f.name)} pass the burst back.${ready}`
+      : `Each burst goes out on <strong>${esc(fmtMhz(f.input))}</strong>, ${esc(f.name)}'s input${f.output ? ', which it passes bursts on on too' : ''}, and ${esc(R.name)} listens there.${ready}`;
   }
 
   // For the panel's buttons: SerialSend.at('c1').start(…).
@@ -282,15 +360,18 @@ const SerialSend = (function () {
   function freqHtml(c, sp, busy) {
     const f = sp.freqs;
     if (!f.send) return '<p class="small txt-muted">The register has no input frequency for the first repeater, so check the station\'s transmit frequency on site and set the radio to it under Radio settings.</p>';
-    const R = (typeof SerialRadio !== 'undefined' && SerialRadio.radios ? SerialRadio.radios() : []).find(r => r.id === c.id);
-    const on = R && Number(R.freqMhz) ? Number(R.freqMhz) : null;
-    const same = on != null && Math.abs(on - f.send) < 0.0001;
+    const R = radioOf(c.id);
+    const on = onMhz(c.id);
     const first = sp.r.reps[0];
-    const out = [`<p class="small">${termHtml('The station sends on', WORDS.tune)} <strong>${fmtMhz(f.send)}</strong>, ${esc(first.name)}'s input.
-      ${on != null ? `The radio is on <strong>${fmtMhz(on)}</strong>${same ? ' <span class="txt-ok">✓ ready</span>' : ''}.` : 'The radio has not said its frequency yet.'}
-      ${R && !same ? `<button type="button" onclick="SerialSend.tune('${c.id}')"${busy ? ' disabled' : ''}>📻 Set the radio to ${Number(f.send).toFixed(4)} MHz</button>` : ''}</p>`];
-    if (f.others.length) out.push(`<p class="small txt-muted">Other repeaters on the route listen on ${f.others.map(fmtMhz).join(', ')}: to test one of those first, set the radio under Radio settings.</p>`);
-    if (f.split) out.push(`<p class="small txt-warn">${esc(first.name)} answers on ${fmtMhz(f.back)}, not ${fmtMhz(f.send)}. The radio listens where it sends, so it cannot hear the repeater pass a burst back and <em>Heard back</em> stays empty. Arrivals at base stations still count.</p>`);
+    const listen = f.back || f.send;
+    const same = sameCh(on, listen);
+    const out = [`<p class="small">${termHtml('The station sends on', WORDS.tune)} <strong>${fmtMhz(f.send)}</strong>, ${esc(first.name)}'s input${
+      f.split ? `, and ${esc(first.name)} passes bursts on on <strong>${fmtMhz(f.back)}</strong>, its output` : ''}.
+      The radio listens on ${f.split ? 'the output' : 'that too'} and sends each test burst on the input.
+      ${on != null ? `It is listening on <strong>${fmtMhz(on)}</strong>${same ? ' <span class="txt-ok">✓ ready</span>' : ''}.` : 'The radio has not said its frequency yet.'}
+      ${R && !same ? `<button type="button" onclick="SerialSend.tune('${c.id}')"${busy ? ' disabled' : ''}>📻 Listen on ${chMhz(listen).toFixed(4)} MHz now</button>
+        <span class="txt-muted">(or let the first send do it)</span>` : ''}</p>`];
+    if (f.others.length) out.push(`<p class="small txt-muted">Other repeaters on the route listen on ${f.others.map(fmtMhz).join(', ')}. The test goes through the first; to start at another, test it <em>By repeater</em>.</p>`);
     return out.join('');
   }
 
@@ -430,14 +511,13 @@ const SerialSend = (function () {
     repaint(cid);
   }
 
-  // Set the radio to the station's transmit frequency (SET FREQ_MHZ, §7.4).
+  // Set the radio to listen on the first repeater's output (SET FREQ_MHZ, §7.4).
   function tune(cid) {
     cid = safeId(cid);
     const e = panels.get(cid);
-    const P = planOf(cid);
-    const f = P && P.sp && P.sp.freqs && P.sp.freqs.send;
+    const f = pairOf(planOf(cid));
     if (!cid || !f || isBusy(e) || typeof SerialRadio === 'undefined' || !SerialRadio.applySetting) return;
-    return Promise.resolve(SerialRadio.applySetting(cid, 'FREQ_MHZ', Number(f).toFixed(4))).then(() => repaint(cid));
+    return Promise.resolve(SerialRadio.applySetting(cid, 'FREQ_MHZ', chMhz(f.listen).toFixed(4))).then(() => repaint(cid));
   }
 
   // 🪜 Hop by hop: the panel's scheduler, one send at each address in turn.
@@ -451,6 +531,6 @@ const SerialSend = (function () {
 
   return { WORDS, panel, at, setX, setMode, find, choose, setUse, setStand, setOwn, setOwnOk, recent, tune, hops, toggle, repaint,
     // For the tests.
-    planOf, _panels: panels, _state: S };
+    planOf, pairOf, sendOn, _panels: panels, _state: S };
 })();
 if (typeof window !== 'undefined') window.SerialSend = SerialSend;

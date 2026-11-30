@@ -372,7 +372,13 @@ const SerialRadio = (function () {
     const res = await cmd(c, Quansheng.txCommand(alertId, value, opts));
     const tx = Quansheng.parseTx(res.detail);
     if (!tx) throw Object.assign(new Error('The radio said OK but not what it sent'), { reason: 'UNKNOWN' });
-    note(c, 'Test burst sent: address ' + tx.id + ', value ' + tx.value + ', on ' + tx.freqMhz + ' MHz.', '');
+    const off = Quansheng.checkTxReply(tx, opts);
+    if (off) {
+      note(c, 'Test burst sent, but not as asked: ' + off + '.', 'bad');
+      throw Object.assign(new Error(off), { reason: 'FREQ', tx });
+    }
+    note(c, 'Test burst sent: address ' + tx.id + ', value ' + tx.value + ', on ' + tx.freqMhz + ' MHz'
+      + (tx.rxMhz !== tx.freqMhz ? ', listening on ' + tx.rxMhz + ' MHz' : '') + '.', '');
     return tx;
   }
 
@@ -1435,6 +1441,7 @@ const SerialRadio = (function () {
       else if (/^N=\d+$/.test(t)) opts.copies = Number(t.slice(2));
       else if (/^LEAD=\d+$/.test(t)) opts.leadMs = Number(t.slice(5));
       else if (/^PWR=/.test(t)) opts.power = t.slice(4);
+      else if (/^TXF=\d+(\.\d{1,5})?$/.test(t)) opts.txMhz = Number(t.slice(4));
       else return send([], 'ERR,ARGS');
     }
     if (!/^\d+$/.test(id || '') || !/^\d+$/.test(value || '')) return send([], 'ERR,ARGS');
@@ -1442,11 +1449,12 @@ const SerialRadio = (function () {
     const now = Date.now();
     if (d.txEnd && now - d.txEnd < Quansheng.TX_GAP_MS) return send([], 'ERR,WAIT');
     const fmt = opts.format || 'ABF', copies = opts.copies || 1, lead = opts.leadMs || 300;
-    const ms = Quansheng.txMs(copies, lead), f = Number(d.settings.FREQ_MHZ || 151.5).toFixed(4);
+    const rx = Number(d.settings.FREQ_MHZ || 151.5).toFixed(4);
+    const ms = Quansheng.txMs(copies, lead), f = opts.txMhz != null ? Quansheng.channelMhz(opts.txMhz).toFixed(4) : rx;
     const pwr = opts.power || 'HIGH';
     d.txEnd = now;
-    demoFeed(c, ['EVT,' + demoEpoch(d, now) + ',' + d.uptime + ',TX,' + Number(id) + ' ' + Number(value) + ' ' + fmt + ' x' + copies + ' ' + ms + ' ms ' + f + ' MHz ' + pwr]);
-    send([], ['OK,TX', Number(id), Number(value), fmt, copies, lead, ms, f, pwr].join(','));
+    demoFeed(c, ['EVT,' + demoEpoch(d, now) + ',' + d.uptime + ',TX,' + Number(id) + ' ' + Number(value) + ' ' + fmt + ' x' + copies + ' ' + ms + ' ms ' + f + ' MHz ' + pwr + ' RX ' + rx + ' MHz']);
+    send([], ['OK,TX', Number(id), Number(value), fmt, copies, lead, ms, f, pwr, rx].join(','));
     // The pretend repeater hears the demo radio down to LOW3 (24 dBm), so a
     // fade-margin run on the demo finds about 6–9 dB at 1 W.
     const dbm = (Quansheng.TX_POWERS.find(p => p.level === pwr) || { dbm: 37 }).dbm;

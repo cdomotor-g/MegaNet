@@ -337,6 +337,15 @@ ctx.SerialRadio.transmit = async () => { throw Object.assign(new Error('ARGS'), 
 await SND.fade(pAddr);
 html = SND.panelHtml(T.current());
 ok('firmware without PWR=: the run stops and says to update the radio', html.includes('cannot set its power') && html.includes('quansheng_alert_ALL'), html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 600));
+ctx.SerialRadio.transmit = async () => { throw Object.assign(new Error('TXF'), { reason: 'TXF' }); };
+await SND.start(pAddr);
+html = SND.panelHtml(T.current());
+ok('firmware without TXF=: the run stops and says to update the radio', html.includes('cannot send on one frequency while it listens on another') && html.includes('quansheng_alert_ALL'));
+ctx.SerialRadio.transmit = async (rid, id, value) => { throw Object.assign(new Error('sent on 150.3000, not 150.2000'), { reason: 'FREQ', tx: { id, value, ms: 463, freqMhz: '150.3000', rxMhz: '151.5000' } }); };
+const offRun = await SND.start(pAddr);
+ok('a burst that went out, but not where asked: counted as sent (it can still arrive), and the run stops saying so',
+  offRun.sends.length === 1 && offRun.sends[0].at != null && offRun.halt && /did not send where it was asked/.test(SND.panelHtml(T.current())));
+SND.stop();
 
 // ── The simulator's pretend path (quansheng-sim.js) ─────────────────────────
 console.log('\nThe simulator\n');
@@ -485,7 +494,7 @@ ok('…the station\'s own battery is its own, and a battery', SPx.check(I2, fSt,
 ok('…and a number that is not an address is refused', /1 to 8191/.test(SPx.check(I2, fSt, r2, 9000).bad || ''));
 const fq = SPx.freqs(r2);
 ok('send on the first repeater\'s input', fq.send === 151.5 && !fq.split);
-ok('a repeater that answers on another frequency is flagged (the radio cannot hear it pass a burst back)', SPx.freqs({ reps: [r2.reps[1]] }).split === true);
+ok('a repeater that passes bursts on on another frequency is split: listen there, send on its input', SPx.freqs({ reps: [r2.reps[1]] }).split === true && SPx.freqs({ reps: [r2.reps[1]] }).back === 152);
 const rq = SPx.recentQuery([160, 161], t0);
 ok('the station\'s last day: bounded on received_at, its own addresses', rq.startsWith('reading?received_at=gte.' + encodeURIComponent(new Date(t0 - 86400000).toISOString())) && rq.includes('alert_id=in.(160,161)'));
 const up = SPx.usualPaths([{ path: 'a/base1', received_at: '2026-11-30T01:00:00Z', dup_paths: ['b/base2'] }, { path: 'a/base1', received_at: '2026-11-30T02:00:00Z' }, { path: 'serial-monitor/x' }]);
@@ -527,9 +536,52 @@ await hp;
 ok('…each address once, the route\'s first, then the repeater\'s, and each reached a base', J(sTx.slice(-2).map(x => x.id)) === '[1029,1004]'
   && cPanel.state.auto.log.length === 2 && cPanel.state.auto.log.every(g => g.state === 'confirmed') && /Mt Test/.test(cPanel.state.auto.log[1].label), J(cPanel.state.auto.log));
 ok('…and the results say how many addresses got through', /2 of 2 addresses reached a base/.test(SS.panel(conns.c1)));
-ctx.SerialRadio.radios = () => [{ id: 'c1', name: 'Bench V3', demo: false, freqMhz: '150.0000' }];
-ok('the radio on another frequency: a button to set it to the station\'s', SS.panel(conns.c1).includes('Set the radio to'));
+
+// ── Listen on the output, send on the input (TX TXF=, §7.6) ─────────────────
+console.log('\nListen on the first repeater\'s output, send on its input\n');
+let radioF = '150.0000';
+const ssTx = [];
+ctx.SerialRadio.radios = () => [{ id: 'c1', name: 'Bench V3', demo: false, freqMhz: radioF }];
+ctx.SerialRadio.applySetting = async (rid, name, v) => { ctx.__set = [rid, name, v]; if (name === 'FREQ_MHZ') radioF = v; };
+ctx.SerialRadio.transmit = async (rid, id, value, opts) => { ssTx.push(opts); return { id, value, ms: 0, freqMhz: '151.5000', rxMhz: '152.0000' }; };
+stations[0].repeater.rx_mhz = 151.5; stations[0].repeater.tx_mhz = 152.0;
+SS.setUse('c1', 'standin');
+const pr = SS.pairOf(SS.planOf('c1'));
+ok('the first repeater on the route: input 151.5, output 152, so split', pr && pr.input === 151.5 && pr.listen === 152 && pr.split, J(pr));
+fold = SS.panel(conns.c1);
+const fT2 = fold.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+ok('the page says it sends on the input and listens on the output, with a button to listen there now',
+  /Each burst goes out on 151\.5000 MHz , Mt Test's input/.test(fT2) && /listens on 152\.0000 MHz , its output/.test(fT2) && fold.includes('Listen on 152.0000 MHz now'), fT2.slice(0, 1200));
+ctx.__set = null;
+await SS.sendOn('c1', 'c1', 1029, 5);
+ok('before the burst, SET FREQ_MHZ to the output; the burst on the input with TXF=', J(ctx.__set) === '["c1","FREQ_MHZ","152.0000"]'
+  && ssTx.at(-1).txMhz === 151.5 && ssTx.at(-1).rxMhz === 152, J({ set: ctx.__set, opts: ssTx.at(-1) }));
+ctx.__set = null;
+await SS.sendOn('c1', 'c1', 1029, 6, { power: 'LOW2' });
+ok('…already listening there: no SET; the power still goes with it', ctx.__set === null && ssTx.at(-1).power === 'LOW2' && ssTx.at(-1).txMhz === 151.5);
+ok('…the page now says it is listening there', SS.panel(conns.c1).includes('✓ ready') && !SS.panel(conns.c1).includes('Listen on 152.0000 MHz now'));
+stations[0].repeater.tx_mhz = 151.5;
+SS.setUse('c1', 'standin');
+await SS.sendOn('c1', 'c1', 1029, 7);
+ok('input and output the same: listen there, and TXF= left off', radioF === '151.5000' && ssTx.at(-1).txMhz === undefined && ssTx.at(-1).rxMhz === 151.5, J(ssTx.at(-1)));
+stations[0].repeater.tx_mhz = 152.0;
+SS.setUse('c1', 'standin');
+ctx.SerialRadio.transmit = async () => { throw Object.assign(new Error('ARGS'), { reason: 'ARGS' }); };
+const oldFw = await SS.sendOn('c1', 'c1', 1029, 8).catch(e => e);
+ok('firmware before TXF= (ERR,ARGS): told to update it', oldFw.reason === 'TXF' && /firmware/.test(oldFw.message));
+ctx.SerialRadio.applySetting = async () => {};
+radioF = '150.0000';
+const n0 = ssTx.length;
+const noTune = await SS.sendOn('c1', 'c1', 1029, 9).catch(e => e);
+ok('the radio will not change frequency: nothing is sent, and it says why', noTune.reason === 'TUNE' && /listen on 152\.0000 MHz/.test(noTune.message) && ssTx.length === n0);
+delete stations[0].repeater.rx_mhz; delete stations[0].repeater.tx_mhz;
+SS.setUse('c1', 'standin');
+ok('no input on record: the radio sends where it listens, as before', SS.pairOf(SS.planOf('c1')) === null);
 SS.setMode('c1', 'repeater');
+stations[0].repeater.rx_mhz = 151.5; stations[0].repeater.tx_mhz = 152.0;
+const prR = SS.pairOf(SS.planOf('c1'));
+ok('By repeater: the repeater under test is the first, its own input and output', prR && prR.input === 151.5 && prR.listen === 152 && prR.split, J(prR));
+delete stations[0].repeater.rx_mhz; delete stations[0].repeater.tx_mhz;
 
 console.log(`\n${failures ? 'FAIL' : 'PASS'} — ${passes} passed, ${failures} failed.`);
 process.exit(failures ? 1 : 0);

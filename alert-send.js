@@ -124,6 +124,8 @@ const AlertSend = (function () {
     RANGE: 'The radio refused the address or value as out of range.',
     ARGS: 'The radio did not understand the command — is its firmware current?',
     PWR: 'This radio\'s firmware cannot set its power for a burst yet. Update it with the installer at cdomotor-g.github.io/quansheng_alert_ALL (any build from 30 Nov 2026 on), then try again.',
+    TXF: 'This radio\'s firmware cannot send on one frequency while it listens on another yet. Update it with the installer at cdomotor-g.github.io/quansheng_alert_ALL (any build from 30 Nov 2026 on), then try again.',
+    FREQ: 'The radio did not send where it was asked to, so the test stopped. Check its frequency under Radio settings.',
   };
 
   // ── 1. pure ────────────────────────────────────────────────────────────────
@@ -278,7 +280,10 @@ const AlertSend = (function () {
   // (quansheng-sim.js). env says where it gets them, all read at call time:
   //   ns         the global name the panel's buttons call
   //   radios()   [{ id, name, demo, freqMhz }]
-  //   transmit(rid, id, value, opts) → the radio's OK,TX (Quansheng.parseTx)
+  //   transmit(rid, id, value, opts) → the radio's OK,TX (Quansheng.parseTx);
+  //     rejects with e.reason, and e.tx when the burst went out but not as asked
+  //   freqHtml(R, P) → what to say about the frequencies the radio sends and
+  //     listens on; by default, that it sends where it listens
   //   heard(rid, id, value, sinceMs) → the radio's own decodes since then
   //   select(query) → rows; absent when there is no database to ask
   //   plan() → AlertTest.current()'s shape; lock(); repaint()
@@ -351,8 +356,9 @@ const AlertSend = (function () {
         ? `<label class="tdp-ctl">Radio <select id="${IDP}ats-radio" onchange="${NS}.set('radio', this.value)"${dis}>${list.map(r =>
             `<option value="${escAttr(r.id)}"${r.id === R.id ? ' selected' : ''}>${esc(r.name)}${r.demo ? ' (demo)' : ''}</option>`).join('')}</select></label>`
         : '');
-      out.push(`<p class="small">${esc(R.name)} sends on ${freq}, the frequency it listens on.
-        Check that is ${esc(P.station.name)}'s input frequency before you send.${R.demo ? ' <strong>This is the demo radio:</strong> nothing really goes on air, so nothing reaches Flood-Net.' : ''}</p>`);
+      const demo = R.demo ? ' <strong>This is the demo radio:</strong> nothing really goes on air, so nothing reaches Flood-Net.' : '';
+      out.push(env.freqHtml ? `<p class="small">${env.freqHtml(R, P)}${demo}</p>` : `<p class="small">${esc(R.name)} sends on ${freq}, the frequency it listens on.
+        Check that is ${esc(P.station.name)}'s input frequency before you send.${demo}</p>`);
       if (P.fallback) {
         const others = [...new Set((Array.isArray(P.fallback) ? P.fallback : []).flatMap(f => f.others || []))];
         out.push(`<p class="small txt-warn">No address is passed on by ${esc(P.station.name)} alone: these are also passed on by ${others.length
@@ -763,6 +769,11 @@ const AlertSend = (function () {
           run.note = '';
         } catch (e) {
           s.err = e.reason || String((e && e.message) || e).slice(0, 60);
+          if (e.tx) {                                        // it went out, but not as asked: it can still arrive
+            s.tx = e.tx;
+            s.at = now() - (Number(e.tx.ms) || 0);
+            run.lastAt = s.at;
+          }
           if (e.reason !== 'BUSY') {
             // The radio will refuse the rest too. What did go out can still arrive.
             run.note = (plan[i].power && e.reason === 'ARGS' ? STOPS.PWR : STOPS[e.reason]) || String((e && e.message) || e);

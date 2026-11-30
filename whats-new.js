@@ -25,6 +25,12 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 301, date: '2026-11-30', items: [
+      '📡 <strong>Send on the input, listen on the output.</strong> <em>📡 Automatic test sends</em> now has the radio send each test burst on the first repeater\u2019s input frequency, '
+        + 'the way the station does, while it keeps listening on the repeater\u2019s output. So the radio can now hear a repeater that answers on another frequency pass the burst back. '
+        + 'Flood-Net sets the radio to listen on the output before the first send; the send frequency is used for each burst alone and never saved on the radio. '
+        + 'This needs radio firmware from 30 Nov 2026 on: an older radio says to update it with the installer.',
+    ] },
     { n: 300, date: '2026-11-30', items: [
       '🏞️ <strong>Test a station\u2019s route, not just a repeater.</strong> In <em>📡 Automatic test sends</em> on the Serial Monitor, choose <em>By station</em> and type the station\u2019s name, number or one of its ALERT addresses. '
         + 'Flood-Net lists the repeaters that pass its address (nearest first, with the bases that hear each), the base stations its own readings came through over the last day, '

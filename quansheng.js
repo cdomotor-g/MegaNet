@@ -418,11 +418,17 @@ const Quansheng = (function () {
 
   // ── test transmissions (§7.6) ───────────────────────────────────────────────
   //
-  // TX <id> <value> [ABF|EIF] [N=<copies>] [LEAD=<ms>]: inside the ALERT app,
-  // the radio keys up on the frequency it listens on and sends one burst the
-  // way a field station does. The final line says what went out:
-  // OK,TX,<id>,<value>,<fmt>,<copies>,<lead_ms>,<ms>,<MHz>.
-  const TX_LIMITS = { id: [0, 8191], value: [0, 2047], copies: [1, 4], leadMs: [100, 1000] };
+  // TX <id> <value> [ABF|EIF] [N=<copies>] [LEAD=<ms>] [PWR=<level>] [TXF=<MHz>]:
+  // inside the ALERT app, the radio keys up on the frequency it listens on
+  // (FREQ_MHZ), or on TXF for this burst alone and straight back to listening
+  // on FREQ_MHZ, and sends one burst the way a field station does. TXF is
+  // never saved. The final line says what went out:
+  // OK,TX,<id>,<value>,<fmt>,<copies>,<lead_ms>,<ms>,<MHz sent on>,<power>,<rx MHz>.
+  // Builds before PWR= end at MHz, builds before TXF= at power (rx = MHz).
+  const TX_LIMITS = { id: [0, 8191], value: [0, 2047], copies: [1, 4], leadMs: [100, 1000], txMhz: [130, 174] };
+  // To the nearest 12.5 kHz channel, as the radio rounds FREQ_MHZ and TXF.
+  const channelMhz = f => Math.round(Number(f) * 80) / 80;
+  const sameMhz = (a, b) => Math.abs(Number(a) - Number(b)) < 0.0001;
   const TX_GAP_MS = 2000;                // the radio refuses one sooner than this after the last (WAIT)
   // §7.6's PWR= levels, weakest first, with the firmware README's rough output
   // at VHF. About 3 dB apart: the fade-margin test steps down through them.
@@ -444,6 +450,26 @@ const Quansheng = (function () {
     if (o.copies != null && !whole(o.copies, TX_LIMITS.copies)) return 'Copies: 1 to 4';
     if (o.leadMs != null && !whole(o.leadMs, TX_LIMITS.leadMs)) return 'The preamble is 100 to 1000 ms';
     if (o.power != null && !TX_POWERS.some(p => p.level === o.power)) return 'The power is LOW1 to LOW5, MID or HIGH';
+    if (o.txMhz != null) {
+      const f = String(o.txMhz).trim() === '' ? NaN : Number(o.txMhz);
+      const [lo, hi] = TX_LIMITS.txMhz;
+      if (!Number.isFinite(f) || channelMhz(f) < lo || channelMhz(f) > hi) return 'The send frequency is 130 to 174 MHz';
+    }
+    return null;
+  }
+
+  // Did the burst go out where it was asked to? tx: parseTx's; opts: what was
+  // asked (txMhz, and rxMhz: the FREQ_MHZ the radio should be listening on).
+  // null when it did; else what went wrong. The burst is already on air.
+  function checkTxReply(tx, opts) {
+    const o = opts || {};
+    if (!tx) return 'The radio said OK but not what it sent';
+    if (o.txMhz != null && !sameMhz(tx.freqMhz, channelMhz(o.txMhz))) {
+      return `The burst went out on ${tx.freqMhz} MHz, not ${channelMhz(o.txMhz).toFixed(4)} MHz as asked`;
+    }
+    if (o.rxMhz != null && !sameMhz(tx.rxMhz, channelMhz(o.rxMhz))) {
+      return `The radio is listening on ${tx.rxMhz} MHz, not ${channelMhz(o.rxMhz).toFixed(4)} MHz as asked`;
+    }
     return null;
   }
 
@@ -454,16 +480,20 @@ const Quansheng = (function () {
     if (o.copies != null && Number(o.copies) !== 1) parts.push('N=' + Number(o.copies));
     if (o.leadMs != null && Number(o.leadMs) !== 300) parts.push('LEAD=' + Number(o.leadMs));
     if (o.power != null) parts.push('PWR=' + o.power);
+    if (o.txMhz != null) parts.push('TXF=' + Number(o.txMhz).toFixed(4));
     return parts.join(' ');
   }
 
-  // The detail of TX's OK line → { id, value, format, copies, leadMs, ms, freqMhz, power };
-  // null otherwise. power (LOW1…HIGH, or USER) is null from a build before PWR=.
+  // The detail of TX's OK line → { id, value, format, copies, leadMs, ms, freqMhz, power, rxMhz };
+  // null otherwise. freqMhz is where the burst went out; rxMhz where the radio
+  // listens (FREQ_MHZ), which is freqMhz from a build before TXF=. power
+  // (LOW1…HIGH, or USER) is null from a build before PWR=.
   function parseTx(detail) {
     const f = String(detail || '').split(',');
     if (f.length < 8 || f[0] !== 'TX') return null;
     const n = x => (x === '' || x == null ? null : Number(x));
-    return { id: n(f[1]), value: n(f[2]), format: f[3], copies: n(f[4]), leadMs: n(f[5]), ms: n(f[6]), freqMhz: f[7], power: f[8] || null };
+    return { id: n(f[1]), value: n(f[2]), format: f[3], copies: n(f[4]), leadMs: n(f[5]), ms: n(f[6]), freqMhz: f[7], power: f[8] || null,
+      rxMhz: f[9] || f[7] };
   }
 
   // How long a burst is on air: the preamble, 133.3 ms a copy, 30 ms of trail.
@@ -480,9 +510,9 @@ const Quansheng = (function () {
     RANGE: 'The value is outside what the setting allows',
     READONLY: 'That setting cannot be changed',
     NOTINAPP: 'That acts on the receiver or transmits — only while the ALERT app runs on the radio',
-    BUSY: 'Someone is on the channel (the squelch is open) — nothing was sent; try again once it is clear',
+    BUSY: 'Someone is on the channel (the squelch is open) — on the one it listens on, or the one it would send on — nothing was sent; try again once it is clear',
     WAIT: 'Under 2 s since the last test burst — nothing was sent',
-    LOCKED: 'The radio\'s own transmit rules refuse this frequency, or it is not set to FM — nothing was sent',
+    LOCKED: 'The radio\'s own transmit rules refuse the frequency it would send on, or it is not set to FM — nothing was sent',
     BATT: 'The battery is too low (or reads too high) to transmit — nothing was sent',
     FOREIGN: 'The flash region holds data that is not this firmware\'s — FORMAT FORCE takes it over',
     CONFIRM: 'A destructive command without its YES / FORCE',
@@ -788,7 +818,7 @@ const Quansheng = (function () {
     decodePayload32, payloadRoles, payloadBits, burstBits, scanBurst, decodeScreen,
     crc16xmodem, makeFrame, readFrame, LineReader,
     setCommand, checkSetting, timeoutFor,
-    TX_LIMITS, TX_GAP_MS, TX_POWERS, checkTx, txCommand, parseTx, txMs,
+    TX_LIMITS, TX_GAP_MS, TX_POWERS, checkTx, checkTxReply, channelMhz, txCommand, parseTx, txMs,
     cleanName, kindOf, recordsFromStations, recordsFromAddressFile, dedupe, buildSites, buildBlob,
     blobLookup, checkBlob, crc32, buildStationTable, uploadCommands, toCsv, hex8,
   };

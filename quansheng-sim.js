@@ -81,8 +81,8 @@ const QuanshengSim = (function () {
     const ms = typeof Quansheng !== 'undefined' ? Quansheng.txMs(1, 300) : 463;
     await new Promise(res => later(ms, res));
     S.lastTx = Date.now();
-    say(`EVT,,,TX,${id} ${value} ABF x1 ${ms} ms ${RADIO.freqMhz} MHz ${pwr}`);
-    say(`OK,TX,${id},${value},ABF,1,300,${ms},${RADIO.freqMhz},${pwr}`);
+    say(`EVT,,,TX,${id} ${value} ABF x1 ${ms} ms ${RADIO.freqMhz} MHz ${pwr} RX ${RADIO.freqMhz} MHz`);
+    say(`OK,TX,${id},${value},ABF,1,300,${ms},${RADIO.freqMhz},${pwr},${RADIO.freqMhz}`);
     const sc = S.scenario;
     const fade = gauss() * 1.2;
     if (sc !== 'deaf' && hears(p.dbm, S.marginDb, fade)) {
