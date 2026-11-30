@@ -32049,6 +32049,18 @@ details.tm-fold summary { cursor: pointer; }
 .atp-send .ats-fade { margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px dashed var(--border); }
 .atp-send .ats-auto { margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px dashed var(--border); }
 .atp-send .ats-auto-log td { vertical-align: top; }
+/* The bar at the top of Send from the radio while anything runs: what is under way, and Stop. */
+.atp-send .ats-now { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: flex-start; margin: var(--sp-2) 0;
+  padding: var(--sp-2) var(--sp-3); border: 2px solid var(--bad); border-radius: var(--r-md); background: var(--panel-sub); }
+.atp-send .ats-now p { margin: 0 0 var(--sp-1); }
+.atp-send .ats-now-dot { flex: none; width: .8rem; height: .8rem; margin-top: .35rem; border-radius: 50%; background: var(--bad); animation: ats-pulse 1.2s ease-in-out infinite; }
+.atp-send .ats-now-text { flex: 1 1 16rem; min-width: 0; }
+.atp-send .ats-now-stop { flex: 0 1 14rem; }
+.atp-send .ats-stop { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 700; padding: .5em 1.1em; }
+.atp-send .ats-stop:hover, .atp-send .ats-stop:focus-visible { filter: brightness(1.1); }
+@keyframes ats-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .atp-send .ats-now-dot { animation: none; } }
+.ssend-ctl > summary .ssend-live { color: var(--bad); font-weight: 600; }
 /* 📡 Automatic test sends in a Quansheng card (serial-send.js): the panel sits in a fold, so no second frame. */
 .ssend-ctl .atp-send.panel { border: 0; padding: 0; background: none; box-shadow: none; }
 .atp-send .ats-watts { width: 5.5rem; }

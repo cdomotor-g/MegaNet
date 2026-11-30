@@ -392,13 +392,29 @@ aLog.length = 0; aRefuseFrom = Infinity;
 AP.set('everyM', 5); AP.set('times', 4);
 const aP = AP.auto(1021);
 await new Promise(r => setTimeout(r, 150));
+html = AP.panelHtml(aEnv.plan());
 ok('while it waits for the next go the other buttons are off and Stop is offered', AP.state.auto.on && AP.state.auto.nextAt > Date.now()
-  && /Stop sending automatically/.test(AP.panelHtml(aEnv.plan())) && /onclick="TestAuto.start\(1021, null\)" disabled/.test(AP.panelHtml(aEnv.plan())));
+  && /■ Stop the automatic sends/.test(html) && /onclick="TestAuto.start\(1021, null\)" disabled/.test(html));
+const nowBar = html.slice(html.indexOf('ats-now'), html.indexOf('ats-now') + 2000).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+ok('…in a bar at the top saying what is under way: the test, the go, the next go\'s time, and that nothing is on air',
+  html.indexOf('ats-now') < html.indexOf('Sends at each power') && /Sending automatically to address 1021/.test(nowBar) && /go 1 of 4/.test(nowBar)
+  && /waiting for the next go, at/.test(nowBar) && /Nothing is on air/.test(nowBar), nowBar);
+ok('…and what Stop ends: the wait, and the goes still to come', /Stop ends the wait and cancels the 3 goes still to come/.test(nowBar), nowBar);
 await AP.start(1021, null);
 ok('…and a hand-pressed send is refused meanwhile', aLog.length === 1);
 AP.stopAuto();
 await aP;
-ok('Stop ends it after the go in hand', !AP.state.auto.on && AP.state.auto.log.length === 1 && /Stopped after 1 go/.test(AP.state.auto.note));
+ok('Stop ends it, says so, and the bar goes', !AP.state.auto.on && AP.state.auto.log.length === 1 && /Stopped at .* after 1 go: nothing more will be sent/.test(AP.state.auto.note)
+  && !AP.panelHtml(aEnv.plan()).includes('ats-now'));
+aLog.length = 0;
+AP.set('apartS', 5); AP.set('rounds', 2);
+const one2 = AP.start(1021, null);
+await new Promise(r => setTimeout(r, 60));
+html = AP.panelHtml(aEnv.plan()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+ok('a single test under way: its own bar, how far it has got, and a Stop that says what it stops',
+  /Send and check under way at address 1021/.test(html) && /1 of 2 bursts sent/.test(html) && /■ Stop sending/.test(html) && /sends no more bursts/.test(html), html.slice(0, 500));
+AP.stop(); await one2;
+AP.set('apartS', 0); AP.set('rounds', 1);
 ok('the simulator\'s panel has it too, a minute apart at the least', QS.send.state.auto.everyM === 1);
 
 // ── 📡 Automatic test sends on the Serial Monitor (serial-send.js) ──────────
@@ -431,6 +447,9 @@ const sP = cPanel.start(one.ids[0], null);
 await new Promise(r => setTimeout(r, 30));
 SS.setX('c1', 'y');
 ok('the addresses are kept from the first send, and the repeater cannot be changed mid-run', SS.planOf('c1').locked && J(SS.planOf('c1').ids) === J(one.ids) && SS.panel(conns.c1).includes('kept until you choose another repeater'));
+ok('while a test runs the fold stays open and its heading says Stop is inside', /ssend-c1"[^>]* open/.test((SS.toggle('c1', false), SS.panel(conns.c1)))
+  && /class="ssend-live"[^>]*>● A test is under way — Stop is inside/.test(SS.panel(conns.c1)) && SS.panel(conns.c1).includes('ats-now'));
+SS.toggle('c1', true);
 cPanel.stop(); await sP;
 ok('each card has a panel of its own', SS.at('c2') !== cPanel && SS.at('c2').state.ack === false);
 ok('a card following a PuTTY log says it cannot send', (SS.toggle('c3', true), /PuTTY holds the radio/.test(SS.panel({ id: 'c3', kind: 'quansheng', phase: 'follow', follow: {} }))));

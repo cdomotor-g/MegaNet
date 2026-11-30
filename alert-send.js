@@ -344,6 +344,7 @@ const AlertSend = (function () {
       const dis = busy ? ' disabled' : '';
       const out = [];
       const runs = Object.values(S.runs).filter(r => P.ids.includes(r.id)).sort((a, b) => b.started - a.started);
+      out.push(nowHtml());
       out.push(stripHtml(runs[0] || null, P));
       const freq = R.freqMhz ? `<strong>${esc(R.freqMhz)} MHz</strong>` : 'the frequency it listens on';
       out.push(list.length > 1
@@ -378,9 +379,7 @@ const AlertSend = (function () {
         out.push(fadeControlsHtml(addr, can, dis));
         out.push(autoHtml(addr, can, dis));
       }
-      if (S.auto.on) out.push(`<div class="button-group"><button type="button" onclick="${NS}.stopAuto()">■ Stop sending automatically</button></div>`);
-      else if (busy) out.push(`<div class="button-group"><button type="button" onclick="${NS}.stop()">■ ${S.active.waiting ? 'Stop checking' : 'Stop sending'}</button></div>`);
-      else if (!S.ack) out.push('<p class="small txt-muted">Tick the licence box to send.</p>');
+      if (!busy && !S.ack) out.push('<p class="small txt-muted">Tick the licence box to send.</p>');
       runs.forEach(run => out.push(run.kind === 'fade' ? fadeRunHtml(run) : runHtml(run)));
       return wrap(out.join(''));
     }
@@ -433,9 +432,7 @@ const AlertSend = (function () {
     function autoHtml(addr, can, dis) {
       const A = S.auto;
       const kinds = [['plain', `📡 Send ${S.rounds} and check`], ['fade', '⚡ Fade margin test']];
-      const status = A.on
-        ? `<p class="small" role="status" aria-live="polite"><strong>Sending automatically</strong> to address ${Number(A.id)}: ${termHtml('go', WORDS.go)} ${A.i} of ${A.of}${
-            A.nextAt ? `, the next at ${esc(fmtT(A.nextAt))}` : ', under way'}. Keep this page open and the computer awake: the sends stop if the page closes or the radio is unplugged.</p>`
+      const status = A.on ? ''
         : A.note ? `<p class="small${A.noteOk ? '' : ' txt-warn'}" role="status" aria-live="polite">${esc(A.note)}</p>` : '';
       return `<div class="ats-auto" data-tour="auto-send">
         <p class="small"><strong>🔁 ${termHtml('Send automatically', WORDS.auto)}</strong> — set it going and walk away: Flood-Net runs the test above at address
@@ -449,6 +446,57 @@ const AlertSend = (function () {
         </div>
         <p class="small txt-muted">${A.times} go${A.times === 1 ? '' : 'es'}, ${A.everyM} min apart: about ${fmtSpan(Math.max(0, A.times - 1) * A.everyM)} from the first to the last.</p>
         ${status}${autoLogHtml()}</div>`;
+    }
+
+    // ── What is under way now, and its Stop button: the bar at the top of the
+    // panel while anything runs. It says what is happening this moment, what
+    // Stop ends, and what it cannot take back (bursts already on air).
+    const fmtLeft = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return t >= 60 ? `${Math.floor(t / 60)} min ${t % 60} s` : `${t} s`; };
+
+    function phaseText(run) {
+      const sent = run.sends.filter(s => s.at != null).length;
+      const test = run.kind === 'fade' ? 'Fade margin test' : 'Send and check';
+      let say;
+      if (run.sending) {
+        const s = run.sends[run.sends.length - 1];
+        say = run.note && /busy/i.test(run.note) ? 'The channel is busy — waiting for it to clear before the next burst.'
+          : `Sending burst ${run.sends.length} of ${run.of}${s && s.power ? ` at ${esc(s.power)} power` : ''}.`;
+      } else if (run.waiting) {
+        say = `All ${sent} burst${sent === 1 ? '' : 's'} sent. ${run.demo ? 'Listening for the pretend repeater to pass them back' : 'Checking Flood-Net for them to arrive'}: ${fmtLeft(waitMs(run) - (now() - run.lastAt))} to go.`;
+      } else {
+        say = `${sent} of ${run.of} bursts sent; the next in under ${S.apartS} s.`;
+      }
+      return { test, now: say, sent, sending: !run.waiting };
+    }
+
+    function nowHtml() {
+      const A = S.auto, run = S.active;
+      if (!A.on && !run) return '';
+      const lines = [];
+      let stopLabel, stopFn, stopSays;
+      if (A.on) {
+        const left = A.of - A.i;
+        lines.push(`<strong>🔁 Sending automatically</strong> to address ${Number(A.id)}: ${A.run === 'fade' ? '⚡ fade margin test' : '📡 send and check'}, ${termHtml('go', WORDS.go)} <strong>${A.i} of ${A.of}</strong>.`);
+        if (run) lines.push(`Now: ${phaseText(run).now}`);
+        else if (A.nextAt) lines.push(`Now: waiting for the next go, at <strong>${esc(fmtT(A.nextAt))}</strong> (in about ${fmtLeft(A.nextAt - now())}). Nothing is on air.`);
+        stopLabel = '■ Stop the automatic sends';
+        stopFn = 'stopAuto()';
+        stopSays = `Stop ends ${run ? 'the go under way' : 'the wait'}${left > 0 ? ` and cancels the ${left} go${left === 1 ? '' : 'es'} still to come` : ''}. Bursts already sent can still arrive.`;
+      } else {
+        const ph = phaseText(run);
+        lines.push(`<strong>${run.kind === 'fade' ? '⚡' : '📡'} ${ph.test} under way</strong> at address ${Number(run.id)}.`);
+        lines.push(`Now: ${ph.now}`);
+        stopLabel = ph.sending ? '■ Stop sending' : '■ Stop checking';
+        stopFn = 'stop()';
+        stopSays = ph.sending ? 'Stop sends no more bursts and stops checking. Bursts already sent can still arrive.'
+          : 'Nothing more will be sent; Stop only stops checking Flood-Net for arrivals.';
+      }
+      lines.push('<span class="small txt-muted">Keep this page open and the computer awake: closing the page or unplugging the radio also stops it.</span>');
+      return `<div class="ats-now" role="status" aria-live="polite">
+        <span class="ats-now-dot" aria-hidden="true"></span>
+        <div class="ats-now-text">${lines.map(l => `<p>${l}</p>`).join('')}</div>
+        <div class="ats-now-stop"><button type="button" class="ats-stop" onclick="${NS}.${stopFn}">${stopLabel}</button>
+          <p class="small">${stopSays}</p></div></div>`;
     }
 
     const fmtSpan = m => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
@@ -771,7 +819,7 @@ const AlertSend = (function () {
         if (i) {
           A.nextAt = nextGoAt(lastStart, A.everyM * 60000, now());
           repaint();
-          await sleep(A.nextAt - now(), guard);
+          while (A.on && now() < A.nextAt) { await sleep(Math.min(5000, A.nextAt - now()), guard); repaint(); }
           if (!A.on) break;
         }
         A.i = i + 1; A.nextAt = null;
@@ -794,7 +842,7 @@ const AlertSend = (function () {
       const A = S.auto;
       if (!A.on) return;
       A.on = false;
-      A.note = `Stopped after ${A.log.length} go${A.log.length === 1 ? '' : 'es'}. Sends already made can still arrive.`;
+      A.note = `Stopped at ${fmtT(now())} after ${A.log.length} go${A.log.length === 1 ? '' : 'es'}: nothing more will be sent. Sends already made can still arrive.`;
       if (S.active) stop();
       repaint();
     }

@@ -25,6 +25,10 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 299, date: '2026-11-30', items: [
+      '■ <strong>A clear Stop.</strong> While the radio is sending — one test or the automatic sends — a red bar at the top of <em>Send from the radio</em> says what is under way '
+        + '(which burst, how long the check has left, when the next go starts) and holds the Stop button, with what Stop will end. On the Serial Monitor the fold stays open while it runs.',
+    ] },
     { n: 298, date: '2026-11-30', items: [
       '🔁 <strong>Test sends that run by themselves.</strong> Each Quansheng card on the <em>Serial Monitor</em> now has a <em>📡 Automatic test sends</em> fold. '
         + 'Pick the repeater to test, tick that you hold a licence, choose the test (send and check, or the ⚡ fade-margin test), how many minutes apart and how many times, '

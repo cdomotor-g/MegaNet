@@ -89,8 +89,8 @@ const SerialSend = (function () {
     const e = panels.get(c.id);
     if (!e || !e.panel) return '· send test readings from this radio, by itself';
     const A = e.panel.state.auto;
-    if (A.on) return `· sending automatically, go ${A.i} of ${A.of}`;
-    if (e.panel.state.active) return '· sending';
+    if (A.on) return `● Sending automatically, go ${A.i} of ${A.of} — Stop is inside`;
+    if (e.panel.state.active) return '● A test is under way — Stop is inside';
     return A.log.length ? `· last run: ${A.log.length} go${A.log.length === 1 ? '' : 'es'}` : '· send test readings from this radio, by itself';
   }
 
@@ -128,16 +128,17 @@ const SerialSend = (function () {
   function panel(c) {
     if (!c || c.kind !== 'quansheng' || !safeId(c.id)) return '';
     const id = c.id;
-    return `<details class="qs-ctl ssend-ctl" id="ssend-${id}" data-tour="serial-auto-send"${S.open[id] ? ' open' : ''} ontoggle="SerialSend.toggle('${id}', this.open)">
-      <summary>📡 Automatic test sends <span class="qs-dim" id="ssend-sum-${id}">${esc(summary(c))}</span></summary>
-      <div id="ssend-body-${id}" class="stack">${S.open[id] || isBusy(panels.get(id)) ? bodyHtml(c) : ''}</div></details>`;
+    const busy = isBusy(panels.get(id));
+    return `<details class="qs-ctl ssend-ctl" id="ssend-${id}" data-tour="serial-auto-send"${S.open[id] || busy ? ' open' : ''} ontoggle="SerialSend.toggle('${id}', this.open)">
+      <summary>📡 Automatic test sends <span class="${busy ? 'ssend-live' : 'qs-dim'}" id="ssend-sum-${id}">${esc(summary(c))}</span></summary>
+      <div id="ssend-body-${id}" class="stack">${S.open[id] || busy ? bodyHtml(c) : ''}</div></details>`;
   }
 
   function repaint(cid) {
     if (typeof document === 'undefined') return;
     const c = conn(cid);
     const sum = document.getElementById('ssend-sum-' + cid);
-    if (sum && c) sum.textContent = summary(c);
+    if (sum && c) { sum.textContent = summary(c); sum.className = isBusy(panels.get(cid)) ? 'ssend-live' : 'qs-dim'; }
     const el = document.getElementById('ssend-body-' + cid);
     if (!el || !c) return;
     const had = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : '';
