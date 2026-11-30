@@ -25,6 +25,13 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 300, date: '2026-11-30', items: [
+      '🏞️ <strong>Test a station\u2019s route, not just a repeater.</strong> In <em>📡 Automatic test sends</em> on the Serial Monitor, choose <em>By station</em> and type the station\u2019s name, number or one of its ALERT addresses. '
+        + 'Flood-Net lists the repeaters that pass its address (nearest first, with the bases that hear each), the base stations its own readings came through over the last day, '
+        + 'and a <em>stand-in</em> address the same repeaters pass that no station uses, so the test travels the station\u2019s route without writing into its record. '
+        + 'No stand-in free? It offers the station\u2019s battery address, the usual one for a fade-margin test. Or type any address of your own: Flood-Net says who holds it and whether it takes the same route.',
+      '📻 One press sets the radio to the frequency the station sends on, and <em>🪜 Test hop by hop</em> sends the station-route address and then an address for each repeater on the route in turn, to show where a path breaks.',
+    ] },
     { n: 299, date: '2026-11-30', items: [
       '■ <strong>A clear Stop.</strong> While the radio is sending — one test or the automatic sends — a red bar at the top of <em>Send from the radio</em> says what is under way '
         + '(which burst, how long the check has left, when the next go starts) and holds the Stop button, with what Stop will end. On the Serial Monitor the fold stays open while it runs.',

@@ -455,5 +455,81 @@ ok('each card has a panel of its own', SS.at('c2') !== cPanel && SS.at('c2').sta
 ok('a card following a PuTTY log says it cannot send', (SS.toggle('c3', true), /PuTTY holds the radio/.test(SS.panel({ id: 'c3', kind: 'quansheng', phase: 'follow', follow: {} }))));
 ok('an odd connection id is refused, not written into the page', SS.panel({ id: 'c1\'"><x', kind: 'quansheng' }) === '' && SS.at('a\'b') === null);
 
+// ── A station's route (station-path.js) ──────────────────────────────────────
+console.log('\nA station\'s route\n');
+const st2 = [
+  { id: 'rA', name: 'Rptr A', roles: ['repeater'], hub_id: 'b', lat: -27, lon: 153, repeater: { rx_mhz: 151.5, tx_mhz: 151.5, pass_ranges: [{ low: 100, high: 199 }] } },
+  { id: 'rB', name: 'Rptr B', roles: ['repeater'], hub_id: 'b', lat: -27.5, lon: 153, repeater: { rx_mhz: 151.5, tx_mhz: 152.0, pass_ranges: [{ low: 150, high: 249 }] } },
+  { id: 'rFar', name: 'Far Rptr', roles: ['repeater'], hub_id: 'n', lat: -12, lon: 140, repeater: { pass_ranges: [{ low: 100, high: 299 }] } },
+  { id: 'f', name: 'Creek AL', station_number: '540001', roles: ['field'], hub_id: 'b', lat: -27.2, lon: 153,
+    sensors: [{ alert_id: 160, type: 'Rainfall' }, { alert_id: 161, type: 'Battery' }] },
+  { id: 'g', name: 'Other Gauge', roles: ['field'], hub_id: 'b', sensors: [{ alert_id: 170, type: 'Battery' }] },
+];
+const ctx2 = vm.createContext({ console, Math, Number, String, Array, JSON, Object, Set, Map, Date, isFinite, window: {},
+  state: { data: { stations: st2, hubs: [{ id: 'b', name: 'B' }, { id: 'n', name: 'N' }], radio_networks: [] } }, localStorage: { getItem: () => null, setItem() {} } });
+vm.runInContext(fs.readFileSync(repo('address-space.js'), 'utf8') + '\n;this.AddressSpace = AddressSpace;', ctx2, { filename: 'address-space.js' });
+vm.runInContext(fs.readFileSync(repo('station-path.js'), 'utf8') + '\n;this.StationPath = StationPath;', ctx2, { filename: 'station-path.js' });
+const SPx = ctx2.StationPath, I2 = ctx2.AddressSpace.index();
+const fSt = st2[3];
+ok('found by its number, by an address it holds, by its name', SPx.find(st2, '540001')[0].st.id === 'f' && SPx.find(st2, '170')[0].st.id === 'g'
+  && /holds ALERT address 170/.test(SPx.find(st2, '170')[0].why) && SPx.find(st2, 'creek')[0].st.id === 'f' && !SPx.find(st2, 'zzz').length);
+ok('its addresses, each with what it reads; the battery picked out', J(SPx.sensorsOf(fSt).map(x => x.id)) === '[160,161]' && J(SPx.batteries(fSt)) === '[161]');
+const r2 = SPx.route(I2, fSt, 161);
+ok('the route: the repeaters near it that pass its address, nearest first; a far one in another hub is not on it', J(r2.reps.map(x => x.id)) === '["rA","rB"]', J(r2.reps.map(x => x.id)));
+ok('stand-ins: the same two repeaters pass them, no station holds them, nearest the station\'s own first', J(SPx.standIns(I2, fSt, r2, 5)) === '[162,159,163,158,164]', J(SPx.standIns(I2, fSt, r2, 5)));
+ok('an address only one of them passes is not a stand-in', !SPx.standIns(I2, fSt, r2, 100).some(a => a < 150 || a > 199));
+const ck = SPx.check(I2, fSt, r2, 170);
+ok('a typed address: who holds it, and that it takes the same route', ck.holders[0].name === 'Other Gauge' && !ck.holders[0].own && ck.same);
+ok('…one only Rptr A passes is not the station\'s route, and says who passes it', !SPx.check(I2, fSt, r2, 120).same && J(SPx.check(I2, fSt, r2, 120).passers) === '["Rptr A"]');
+ok('…the station\'s own battery is its own, and a battery', SPx.check(I2, fSt, r2, 161).battery && SPx.check(I2, fSt, r2, 161).holders[0].own);
+ok('…and a number that is not an address is refused', /1 to 8191/.test(SPx.check(I2, fSt, r2, 9000).bad || ''));
+const fq = SPx.freqs(r2);
+ok('send on the first repeater\'s input', fq.send === 151.5 && !fq.split);
+ok('a repeater that answers on another frequency is flagged (the radio cannot hear it pass a burst back)', SPx.freqs({ reps: [r2.reps[1]] }).split === true);
+const rq = SPx.recentQuery([160, 161], t0);
+ok('the station\'s last day: bounded on received_at, its own addresses', rq.startsWith('reading?received_at=gte.' + encodeURIComponent(new Date(t0 - 86400000).toISOString())) && rq.includes('alert_id=in.(160,161)'));
+const up = SPx.usualPaths([{ path: 'a/base1', received_at: '2026-11-30T01:00:00Z', dup_paths: ['b/base2'] }, { path: 'a/base1', received_at: '2026-11-30T02:00:00Z' }, { path: 'serial-monitor/x' }]);
+ok('its usual paths, most used first, duplicates counted, a Serial Monitor last', up[0].path === 'a/base1' && up[0].n === 2 && up[1].path === 'b/base2' && up[2].local);
+
+// ── The station test on the Serial Monitor (serial-send.js) ─────────────────
+console.log('\nThe station test on the Serial Monitor\n');
+vm.runInContext(fs.readFileSync(repo('station-path.js'), 'utf8') + '\n;this.StationPath = StationPath;', ctx, { filename: 'station-path.js' });
+const sTx = [];
+ctx.SerialRadio.transmit = async (rid, id, value) => { sTx.push({ id, value }); return { id, value, ms: 0 }; };
+ctx.SerialRadio.applySetting = async (rid, name, v) => { ctx.__set = [rid, name, v]; };
+ctx.dbSelect = async q => (/received_at=gte/.test(q) && /alert_id=in\.\(1030\)/.test(q) && !/value_raw/.test(q)
+  ? [{ alert_id: 1030, received_at: new Date().toISOString(), path: 'mt-test/pi-base' }]
+  : sTx.map(x => ({ alert_id: x.id, value_raw: x.value, received_at: new Date().toISOString(), path: 'mt-test/pi-base', dup_paths: [] })));
+SS.toggle('c1', true);
+SS.setMode('c1', 'station');
+fold = SS.panel(conns.c1);
+ok('By station: a box for the name, number or address', fold.includes('id="ss-c1-q"') && /aria-pressed="true"[^>]*>By station/.test(fold.replace(/\n\s*/g, ' ')) || fold.includes('By station'));
+SS.find('c1', 'Gauge One');
+await new Promise(r => setTimeout(r, 20));
+const SPl = SS.planOf('c1');
+ok('one match is chosen straight away; the route is the repeater that passes its address', SPl.sp.st.id === 'f1' && J(SPl.sp.r.reps.map(x => x.id)) === '["x"]', J(SPl.sp && SPl.sp.r.reps.map(x => x.id)));
+ok('a stand-in on that route is chosen by default, and the repeater\'s own address follows for hop by hop', SPl.ids[0] === 1029 && SPl.ids.includes(1004) && /only Mt Test/.test(SPl.labels[1004]), J(SPl.ids));
+fold = SS.panel(conns.c1);
+const fT = fold.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+ok('the page: the route table, the usual path from the last day, the address choice, the panel, hop by hop',
+  /Mt Test/.test(fT) && /Usually arrives through \(1 reading/.test(fT) && /mt-test\/pi-base/.test(fT) && /Address to send/.test(fT) && /Send from the radio/.test(fT) && /Test hop by hop/.test(fT), fT.slice(0, 900));
+ok('…no battery on record: that choice is offered but off', /no battery address on record/.test(fT) && /value="battery"[^>]* disabled/.test(fold));
+ok('…every word has its meaning', Object.values(SS.WORDS).every(w => w.length > 40 && /\.$/.test(w) && fold.includes(esc(w))));
+SS.setOwn('c1', '1030');
+ok('your own address that is a real station\'s: nothing to send until you tick that you know', !SS.planOf('c1').ids && /show as a real reading/.test(SS.panel(conns.c1)));
+SS.setOwnOk('c1', true);
+ok('…ticked, it is the address sent', SS.planOf('c1').ids[0] === 1030);
+SS.setUse('c1', 'standin');
+cPanel.set('waitS', 30);
+const hp = SS.hops('c1');
+ok('hop by hop: the radio sends while the bar says which address of how many', /Testing hop by hop/.test(SS.panel(conns.c1)) && /Stop the hop-by-hop test/.test(SS.panel(conns.c1)));
+await hp;
+ok('…each address once, the route\'s first, then the repeater\'s, and each reached a base', J(sTx.slice(-2).map(x => x.id)) === '[1029,1004]'
+  && cPanel.state.auto.log.length === 2 && cPanel.state.auto.log.every(g => g.state === 'confirmed') && /Mt Test/.test(cPanel.state.auto.log[1].label), J(cPanel.state.auto.log));
+ok('…and the results say how many addresses got through', /2 of 2 addresses reached a base/.test(SS.panel(conns.c1)));
+ctx.SerialRadio.radios = () => [{ id: 'c1', name: 'Bench V3', demo: false, freqMhz: '150.0000' }];
+ok('the radio on another frequency: a button to set it to the station\'s', SS.panel(conns.c1).includes('Set the radio to'));
+SS.setMode('c1', 'repeater');
+
 console.log(`\n${failures ? 'FAIL' : 'PASS'} — ${passes} passed, ${failures} failed.`);
 process.exit(failures ? 1 : 0);

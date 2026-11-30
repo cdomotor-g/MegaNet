@@ -32061,6 +32061,14 @@ details.tm-fold summary { cursor: pointer; }
 @keyframes ats-pulse { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .atp-send .ats-now-dot { animation: none; } }
 .ssend-ctl > summary .ssend-live { color: var(--bad); font-weight: 600; }
+/* The station test (serial-send.js): the matches, the address choice, hop by hop. */
+.ssend-ctl .ss-hits { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.ssend-ctl .ss-addr { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); display: grid; gap: var(--sp-2); }
+.ssend-ctl .ss-addr legend { font-weight: 600; padding: 0 var(--sp-1); }
+.ssend-ctl .ss-use { display: block; }
+.ssend-ctl .ss-use input[type=number] { width: 6rem; display: inline-block; }
+.ssend-ctl .ss-use select { width: auto; display: inline-block; max-width: 100%; }
+.ssend-ctl .ats-hops { margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); }
 /* 📡 Automatic test sends in a Quansheng card (serial-send.js): the panel sits in a fold, so no second frame. */
 .ssend-ctl .atp-send.panel { border: 0; padding: 0; background: none; box-shadow: none; }
 .atp-send .ats-watts { width: 5.5rem; }

@@ -374,7 +374,7 @@ const AlertSend = (function () {
         const addr = P.ids.includes(S.addr) ? S.addr : P.ids[0];
         out.push(`<div class="atp-controls">
           <label class="tdp-ctl">Address <select id="${IDP}ats-addr" onchange="${NS}.set('addr', this.value)"${dis}>${P.ids.map(id =>
-            `<option value="${Number(id)}"${id === addr ? ' selected' : ''}>${Number(id)}</option>`).join('')}</select></label>
+            `<option value="${Number(id)}"${id === addr ? ' selected' : ''}>${Number(id)}${P.labels && P.labels[id] ? ` — ${esc(P.labels[id])}` : ''}</option>`).join('')}</select></label>
           <button type="button" onclick="${NS}.start(${Number(addr)}, null)"${can ? '' : ' disabled'}>📡 Send ${S.rounds} and check</button></div>`);
         out.push(fadeControlsHtml(addr, can, dis));
         out.push(autoHtml(addr, can, dis));
@@ -476,12 +476,16 @@ const AlertSend = (function () {
       let stopLabel, stopFn, stopSays;
       if (A.on) {
         const left = A.of - A.i;
-        lines.push(`<strong>🔁 Sending automatically</strong> to address ${Number(A.id)}: ${A.run === 'fade' ? '⚡ fade margin test' : '📡 send and check'}, ${termHtml('go', WORDS.go)} <strong>${A.i} of ${A.of}</strong>.`);
+        const g = (A.goes || [])[A.i - 1];
+        lines.push(A.mode === 'hops'
+          ? `<strong>🪜 Testing hop by hop</strong>: address <strong>${A.i} of ${A.of}</strong> — ${Number(A.id)}${g && g.label ? `, ${esc(g.label)}` : ''}.`
+          : `<strong>🔁 Sending automatically</strong> to address ${Number(A.id)}: ${A.run === 'fade' ? '⚡ fade margin test' : '📡 send and check'}, ${termHtml('go', WORDS.go)} <strong>${A.i} of ${A.of}</strong>.`);
         if (run) lines.push(`Now: ${phaseText(run).now}`);
         else if (A.nextAt) lines.push(`Now: waiting for the next go, at <strong>${esc(fmtT(A.nextAt))}</strong> (in about ${fmtLeft(A.nextAt - now())}). Nothing is on air.`);
-        stopLabel = '■ Stop the automatic sends';
+        stopLabel = A.mode === 'hops' ? '■ Stop the hop-by-hop test' : '■ Stop the automatic sends';
         stopFn = 'stopAuto()';
-        stopSays = `Stop ends ${run ? 'the go under way' : 'the wait'}${left > 0 ? ` and cancels the ${left} go${left === 1 ? '' : 'es'} still to come` : ''}. Bursts already sent can still arrive.`;
+        const unit = A.mode === 'hops' ? ['address', 'addresses'] : ['go', 'goes'];
+        stopSays = `Stop ends ${run ? 'the send under way' : 'the wait'}${left > 0 ? ` and cancels the ${left} ${unit[left === 1 ? 0 : 1]} still to come` : ''}. Bursts already sent can still arrive.`;
       } else {
         const ph = phaseText(run);
         lines.push(`<strong>${run.kind === 'fade' ? '⚡' : '📡'} ${ph.test} under way</strong> at address ${Number(run.id)}.`);
@@ -507,9 +511,10 @@ const AlertSend = (function () {
       const tone = { confirmed: 'txt-ok', good: 'txt-ok', partial: 'txt-warn', fair: 'txt-warn', unclear: 'txt-warn', none: 'txt-bad', poor: 'txt-bad', stopped: 'txt-muted', demo: 'txt-muted' };
       const ok = L.filter(g => g.state === 'confirmed' || g.state === 'good').length;
       const tally = L.every(g => g.state === 'demo') ? `${L.length} demo go${L.length === 1 ? '' : 'es'}: nothing goes on air, so Flood-Net is not asked.`
+        : S.auto.mode === 'hops' ? `${ok} of ${L.length} address${L.length === 1 ? '' : 'es'} reached a base.`
         : `${ok} of ${L.length} go${L.length === 1 ? '' : 'es'} ${L[0].kind === 'fade' ? 'rated Good' : 'confirmed'} so far.`;
       const rows = L.map((g, i) => `<tr><th scope="row" class="tdp-num">${i + 1}</th><td>${esc(fmtT(g.started))}</td><td class="tdp-num">${Number(g.id)}</td>
-          <td>${g.kind === 'fade' ? '⚡ Fade margin' : '📡 Send and check'}</td><td><span class="${tone[g.state] || ''}">${esc(g.text)}</span></td></tr>`).join('');
+          <td>${g.label ? `🪜 ${esc(g.label)}` : g.kind === 'fade' ? '⚡ Fade margin' : '📡 Send and check'}</td><td><span class="${tone[g.state] || ''}">${esc(g.text)}</span></td></tr>`).join('');
       return `<div class="table-wrap" role="region" tabindex="0" aria-label="Each go of the automatic test"><table class="tdp-table atp-table ats-auto-log">
           <caption class="sr-only">How each go of the automatic test went</caption>
           <thead><tr><th scope="col" class="tdp-num">${termHtml('Go', WORDS.go)}</th><th scope="col">Started</th><th scope="col" class="tdp-num">Address</th><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
@@ -806,36 +811,62 @@ const AlertSend = (function () {
     // the last is over, when it ran longer). A go the radio refuses outright
     // (not in its app, a flat battery, unplugged) ends the lot: the next would
     // be refused too. A busy channel only costs that go.
-    async function auto(id) {
+    // Goes in turn: [{ id, kind, label }], each starting everyMs after the
+    // last began (0: as soon as it is over). A go the radio refuses outright
+    // (not in its app, a flat battery, unplugged) ends the lot: the next
+    // would be refused too. A busy channel only costs that go.
+    //   mode 'auto': 🔁 one address, again and again; 'hops': 🪜 one address
+    //   a hop, once each (serial-send.js's station test).
+    async function runGoes(goes, everyMs, mode) {
       const A = S.auto;
-      if (A.on || S.active || !S.ack || !chosenRadio()) return;
+      if (A.on || S.active || !S.ack || !chosenRadio() || !goes.length) return;
       const P = env.plan ? env.plan() : null;
-      if (!P || !(P.ids || []).includes(Number(id))) return;
-      Object.assign(A, { on: true, id: Number(id), i: 0, of: A.times, nextAt: null, log: [], note: '', noteOk: false, run: A.kind });
+      if (!P || !goes.every(g => (P.ids || []).includes(Number(g.id)))) return;
+      Object.assign(A, { on: true, mode, goes, id: Number(goes[0].id), i: 0, of: goes.length, nextAt: null, log: [], note: '', noteOk: false, run: goes[0].kind });
       const guard = { get stopped() { return !A.on; } };
+      const what = mode === 'hops' ? 'The hop-by-hop test' : 'The automatic sends';
       repaint();
       let lastStart = 0;
       for (let i = 0; i < A.of && A.on; i++) {
-        if (i) {
-          A.nextAt = nextGoAt(lastStart, A.everyM * 60000, now());
+        if (i && everyMs > 0) {
+          A.nextAt = nextGoAt(lastStart, everyMs, now());
           repaint();
           while (A.on && now() < A.nextAt) { await sleep(Math.min(5000, A.nextAt - now()), guard); repaint(); }
           if (!A.on) break;
         }
-        A.i = i + 1; A.nextAt = null;
+        const g = goes[i];
+        A.i = i + 1; A.nextAt = null; A.id = Number(g.id); A.run = g.kind;
         lastStart = now();
-        const run = A.run === 'fade' ? await fade(A.id, true) : await start(A.id, null, true);
-        if (!run) { A.note = 'The automatic sends stopped: the radio is no longer there to send from.'; break; }
+        const run = g.kind === 'fade' ? await fade(g.id, true) : await start(g.id, null, true);
+        if (!run) { A.note = `${what} stopped: the radio is no longer there to send from.`; break; }
         await run.over;
-        A.log.push(Object.assign({ id: run.id, kind: run.kind, started: run.started }, goSummary(run, now(), waitMs(run), goodDb(), okDb())));
-        if (run.halt) { A.note = `The automatic sends stopped after go ${A.i}: ${run.note || 'the radio refused to send.'}`; break; }
+        A.log.push(Object.assign({ id: run.id, kind: run.kind, started: run.started, label: g.label || '' }, goSummary(run, now(), waitMs(run), goodDb(), okDb())));
+        if (run.halt) { A.note = `${what} stopped after go ${A.i}: ${run.note || 'the radio refused to send.'}`; break; }
         repaint();
       }
       const was = A.on;
       A.on = false; A.nextAt = null;
-      if (was && !A.note) { A.note = `Done: ${A.log.length} go${A.log.length === 1 ? '' : 'es'} at address ${A.id}.`; A.noteOk = true; }
-      if (typeof announce === 'function') announce(A.note || 'Automatic sends stopped.');
+      if (was && !A.note) {
+        A.note = mode === 'hops' ? `Done: ${A.log.length} address${A.log.length === 1 ? '' : 'es'} tested, one a hop.`
+          : `Done: ${A.log.length} go${A.log.length === 1 ? '' : 'es'} at address ${A.id}.`;
+        A.noteOk = true;
+      }
+      if (typeof announce === 'function') announce(A.note || `${what} stopped.`);
       repaint();
+    }
+
+    // 🔁 Send automatically: the chosen test at one address, S.auto.times
+    // goes, each starting S.auto.everyM after the last started (or as soon as
+    // the last is over, when it ran longer).
+    function auto(id) {
+      const A = S.auto;
+      return runGoes(Array.from({ length: A.times }, () => ({ id: Number(id), kind: A.kind })), A.everyM * 60000, 'auto');
+    }
+
+    // 🪜 Hop by hop: a send-and-check at each address in turn, straight after
+    // one another — items: [{ id, label }].
+    function hops(items) {
+      return runGoes((items || []).map(x => ({ id: Number(x.id), kind: 'plain', label: String(x.label || '') })), 0, 'hops');
     }
 
     function stopAuto() {
@@ -856,7 +887,7 @@ const AlertSend = (function () {
       dlText(`floodnet-auto-sends-${new Date(now()).toISOString().slice(0, 10)}.csv`, lines.join('\n') + '\n');
     }
 
-    return { panelHtml, set, setWatts, start, fade, stop, auto, stopAuto, saveLog, state: S };
+    return { panelHtml, set, setWatts, start, fade, stop, auto, hops, stopAuto, saveLog, state: S };
   }
 
   // ── 3. the live panel ──────────────────────────────────────────────────────
