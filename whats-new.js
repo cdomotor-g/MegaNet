@@ -25,6 +25,13 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 298, date: '2026-11-30', items: [
+      '🔁 <strong>Test sends that run by themselves.</strong> Each Quansheng card on the <em>Serial Monitor</em> now has a <em>📡 Automatic test sends</em> fold. '
+        + 'Pick the repeater to test, tick that you hold a licence, choose the test (send and check, or the ⚡ fade-margin test), how many minutes apart and how many times, '
+        + 'and press <em>Start sending automatically</em>: the radio sends on its own and Flood-Net checks each go arrived, a line a go, which you can save as a CSV file. '
+        + 'It sends only addresses the chosen repeater alone passes on, the same ones the 🧪 Path test planner picks, so no real station’s readings are touched.',
+      'The same <em>Send automatically</em> is in the Path test planner and on the Quansheng path test simulator. Keep the page open and the computer awake while it runs.',
+    ] },
     { n: 297, date: '2026-11-29', items: [
       '📻 <strong>Watch a test reading travel.</strong> <em>Send from the radio</em> now has a strip across its top: the radio, the repeater, a base station and Flood-Net. '
         + 'Each part moves while Flood-Net waits on it and turns green with a tick once it is proved — the repeater when the radio hears it pass the burst back, the base and '

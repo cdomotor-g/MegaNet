@@ -118,7 +118,7 @@ const QuanshengSim = (function () {
     ack: true,                             // nothing goes on air here
     ns: 'QuanshengSim.send',
     pollMs: 1000,
-    limits: { rounds: [1, 10, 2], apartS: [2, 60, 3], waitS: [20, 300, 90], tries: [1, 3, 2] },
+    limits: { rounds: [1, 10, 2], apartS: [2, 60, 3], waitS: [20, 300, 90], tries: [1, 3, 2], everyM: [1, 10, 1], times: [1, 10, 3] },
     radios: () => [RADIO],
     transmit, heard, select,
     plan: () => PLAN,
@@ -134,7 +134,7 @@ const QuanshengSim = (function () {
 
   function controlsHtml() {
     const panel = panelOf();
-    const busy = panel && panel.state.active ? ' disabled' : '';
+    const busy = panel && (panel.state.active || panel.state.auto.on) ? ' disabled' : '';
     return `<fieldset class="qsim-ctl" data-tour="sim-scenario"><legend>The pretend network</legend>
       <label class="tdp-ctl">${termHtml('Scenario', WORDS.scenario)}
         <select id="qsim-scenario" onchange="QuanshengSim.set('scenario', this.value)"${busy}>${Object.entries(SCENARIOS).map(([k, v]) =>
@@ -185,6 +185,7 @@ const QuanshengSim = (function () {
 
   function stopAll() {
     const panel = built;
+    if (panel && panel.state.auto.on) panel.stopAuto();
     if (panel && panel.state.active) panel.stop();
     S.timers.forEach(t => clearTimeout(t));
     S.timers.clear();
@@ -194,7 +195,7 @@ const QuanshengSim = (function () {
     stopAll();
     S.heard = []; S.rows = []; S.log = []; S.lastTx = 0;
     if (S.scenario === 'busy') S.busyUntil = Date.now() + 7000;
-    if (built) built.state.runs = {};
+    if (built) { built.state.runs = {}; Object.assign(built.state.auto, { log: [], note: '' }); }
     repaint();
   }
 

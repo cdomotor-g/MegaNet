@@ -46,6 +46,10 @@
 // strip over it (path-anim.js) follows each burst leg by leg, and its ⚡ test
 // steps the radio's own power down for the fade margin, with no attenuator.
 //
+// The Serial Monitor's 📡 Automatic test sends (serial-send.js) asks planFor
+// for the addresses of whichever repeater is picked there, so both pages send
+// the same safe addresses.
+//
 // The pure parts (steps, choose, candidates, infer, arrivals) take plain
 // values, for test/alert-test.mjs.
 //
@@ -239,37 +243,50 @@ const AlertTest = (function () {
       .map(p => ({ id: p.b.id, name: p.b.name, hub: p.b.hub_id || '', km: p.km })).sort((a, b) => a.km - b.km);
   }
 
-  // The plan as it stands (or as locked).
-  function current() {
-    const p = proto();
-    const out = { proto: p, x: S.x, mode: S.mode };
-    out.res = S.res;
-    const st = S.x ? stationOf(S.x) : null;
+  // The test addresses for repeater x: the safe ones, or failing that the
+  // fewest-shared (fallback). The planner's card reads it through current();
+  // the Serial Monitor's 📡 Automatic test sends (serial-send.js) asks it for
+  // any repeater, legacy ALERT and one ID, without touching the card.
+  //   o: { proto, mode, count, stepDb, a2From } — the card's own by default.
+  function planFor(x, o) {
+    o = Object.assign({ proto: proto(), mode: S.mode, count: S.count, stepDb: S.stepDb, a2From: S.a2From }, o || {});
+    const p = o.proto;
+    const out = { proto: p, x: x || '', mode: o.mode };
+    const st = x ? stationOf(x) : null;
     out.station = st;
     if (!st) return out;
-    out.bases = directBases(S.x);
-    const dbs = steps(S.count, S.stepDb, 0);
+    out.bases = directBases(x);
+    const dbs = steps(o.count, o.stepDb, 0);
     out.steps = dbs;
-    const want = S.mode === 'one' ? 5 : dbs.length;
+    const want = o.mode === 'one' ? 5 : dbs.length;
     if (p === 'alert') {
       const I = typeof AddressSpace !== 'undefined' && AddressSpace.index ? AddressSpace.index() : null;
       const hubs = [...new Set([st.hub_id].concat((out.bases || []).map(b => b.hub)).filter(Boolean))];
-      out.cand = I ? candidates(I, S.x, hubs) : null;
+      out.cand = I ? candidates(I, x, hubs) : null;
       if (out.cand) {
-        out.pick = choose(out.cand.safe, S.mode, dbs.length, 5);
+        out.pick = choose(out.cand.safe, o.mode, dbs.length, 5);
         out.ids = out.pick.ids;
         if (!out.ids.length && out.cand.shared.length) {
-          out.fallback = out.cand.shared.slice(0, S.mode === 'one' ? 5 : dbs.length);
+          out.fallback = out.cand.shared.slice(0, o.mode === 'one' ? 5 : dbs.length);
           out.ids = out.fallback.map(f => f.a).sort((a, b) => a - b);
         }
       }
     } else if (typeof Alert2Ids !== 'undefined') {
       const rows = Alert2Ids.current();
-      const free = a2Free(rows, S.a2From, Alert2Ids.free);
-      out.pick = choose(free, S.mode, dbs.length, 5);
+      const free = a2Free(rows, o.a2From, Alert2Ids.free);
+      out.pick = choose(free, o.mode, dbs.length, 5);
       out.ids = out.pick.ids;
     }
     out.want = want;
+    return out;
+  }
+
+  // The plan as it stands (or as locked).
+  function current() {
+    const p = proto();
+    const out = planFor(S.x);
+    out.res = S.res;
+    if (!out.station) return out;
     // Locked: the kept addresses and steps stand, whatever the list says now.
     if (S.locked && S.locked.proto === p && S.locked.x === S.x) {
       out.ids = S.locked.ids; out.steps = S.locked.steps; out.mode = S.locked.mode; out.startedAt = S.locked.startedAt;
@@ -457,7 +474,7 @@ const AlertTest = (function () {
   }
   function stopFollow() { if (S.timer) { clearInterval(S.timer); S.timer = 0; } }
 
-  return { WORDS, cardHtml, set, lock, restart, check, setFollow, repaint, current,
+  return { WORDS, cardHtml, set, lock, restart, check, setFollow, repaint, current, planFor, repeaters,
            // Pure, for the tests.
            steps, runs, choose, candidates, infer, arrivals, queryPath };
 })();

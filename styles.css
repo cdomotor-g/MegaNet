@@ -32047,6 +32047,10 @@ details.tm-fold summary { cursor: pointer; }
 }
 /* The ⚡ fade-margin test under it. */
 .atp-send .ats-fade { margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px dashed var(--border); }
+.atp-send .ats-auto { margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px dashed var(--border); }
+.atp-send .ats-auto-log td { vertical-align: top; }
+/* 📡 Automatic test sends in a Quansheng card (serial-send.js): the panel sits in a fold, so no second frame. */
+.ssend-ctl .atp-send.panel { border: 0; padding: 0; background: none; box-shadow: none; }
 .atp-send .ats-watts { width: 5.5rem; }
 .atp-send .ats-margins tr.ats-aim > * { font-weight: 600; }
 .atp-send .ats-band { padding: 0 .45em; border-radius: var(--r-pill); border-left: 4px solid var(--border); background: var(--panel-sub); }

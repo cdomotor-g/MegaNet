@@ -351,7 +351,8 @@ const SerialRadio = (function () {
     mark(c, 'notes');
   }
 
-  // ── for the Path test planner (alert-send.js) ──────────────────────────────
+  // ── for sending test bursts (alert-send.js: the Path test planner's panel,
+  //    and 📡 Automatic test sends on this card, serial-send.js) ─────────────
 
   // The radios that can take a console command now: open ports and the demo,
   // not a log being followed (PuTTY holds that port).
@@ -371,7 +372,7 @@ const SerialRadio = (function () {
     const res = await cmd(c, Quansheng.txCommand(alertId, value, opts));
     const tx = Quansheng.parseTx(res.detail);
     if (!tx) throw Object.assign(new Error('The radio said OK but not what it sent'), { reason: 'UNKNOWN' });
-    note(c, 'Test burst sent for the Path test planner: address ' + tx.id + ', value ' + tx.value + ', on ' + tx.freqMhz + ' MHz.', '');
+    note(c, 'Test burst sent: address ' + tx.id + ', value ' + tx.value + ', on ' + tx.freqMhz + ' MHz.', '');
     return tx;
   }
 
@@ -1182,6 +1183,7 @@ const SerialRadio = (function () {
       + ' onchange="SerialRadio.screenAuto(\'' + id + '\',this.checked)"> mirror</label>'
       + btn('Save PNG', 'screenSave(\'' + id + '\')') + btn('Reboot radio…', 'reboot(\'' + id + '\')', dis) + '</div></details>'
       + '<details class="qs-ctl"><summary>Events</summary><ul class="qs-events" id="qs-events-' + id + '"></ul></details>'
+      + (typeof SerialSend !== 'undefined' ? SerialSend.panel(c) : '')
       + (typeof SerialIngest !== 'undefined' ? SerialIngest.panel(c) : '')
       + (typeof RxLog !== 'undefined' ? RxLog.panel(c) : '')
       + '<details class="qs-ctl"' + (c.radio && c.radio.consoleOpen || following ? ' open' : '') + '><summary>Console and raw stream</summary>'

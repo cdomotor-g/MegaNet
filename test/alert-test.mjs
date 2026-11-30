@@ -19,7 +19,10 @@
 //               value, the verdict, a run on a stand-in radio; the strip over
 //               it (path-anim.js), each part moving, green, amber or red as it
 //               should; the ⚡ fade-margin test by power steps, read at 1, 5 and
-//               25 W; and the simulator's pretend path (quansheng-sim.js).
+//               25 W; the simulator's pretend path (quansheng-sim.js); 🔁 Send
+//               automatically, go after go, stopping on a refusal or Stop;
+//               and the Serial Monitor's fold (serial-send.js), with only the
+//               planner's safe addresses on offer.
 //   The card    names the bases that hear the repeater, says a miss cannot tell
 //               "it did not hear you" from "no base hears it", escapes names,
 //               and every word has a meaning of its own.
@@ -347,6 +350,91 @@ ok('the simulator builds the same panel, licence box already ticked, linking bac
 ok('every scenario has words, and the simulator\'s own words are sentences',
   Object.keys(QS.SCENARIOS).length === 6 && Object.values(QS.WORDS).every(w => w.length > 40 && /\.$/.test(w)));
 ok('the live panel links to the simulator', /switchTab\('qsim'\)/.test(SND.panelHtml(T.current())));
+
+// ── 🔁 Send automatically (alert-send.js) ────────────────────────────────────
+console.log('\nSend automatically\n');
+ok('the next go: so many minutes after the last began, or now when that has gone by',
+  SND.nextGoAt(t0, 600000, t0 + 1000) === t0 + 600000 && SND.nextGoAt(t0, 600000, t0 + 900000) === t0 + 900000);
+const gRun = (o) => Object.assign({ kind: 'plain', demo: false, stopped: false, note: '', sends: [{ id: 1, value: 5, at: t0 }, { id: 1, value: 6, at: t0 + 1000 }],
+  arrivals: [{ base: ['b'], local: [] }, { base: ['b'], local: [] }], heard: [true, false] }, o);
+ok('a go\'s line: confirmed, with what was heard back', /^Confirmed: 2 of 2 reached a base, 1 heard back\.$/.test(SND.goSummary(gRun(), t0 + 5000, W, 15, 6).text));
+ok('…partly, and nothing sent', SND.goSummary(gRun({ arrivals: [{ base: ['b'], local: [] }, null] }), t0 + W + 2000, W, 15, 6).state === 'partial'
+  && SND.goSummary(gRun({ sends: [{ id: 1, value: 5, at: null, err: 'BUSY' }], arrivals: [null], heard: [false] }), t0, W, 15, 6).state === 'stopped');
+ok('…a fade-margin go is read at 1 W', /^At 1 W: 6 to 9 dB \(Fair\)\.$/.test(SND.goSummary({ kind: 'fade', demo: false, sends: fs1, arrivals: fa1, heard: fh1, table: tbl, adjDb: 0 }, t0, W, 15, 6).text));
+
+const aLog = [];
+let aRefuseFrom = Infinity;
+const aEnv = {
+  ns: 'TestAuto', idp: 'ta-', ack: true, pollMs: 20,
+  limits: { rounds: [1, 3, 1], apartS: [0, 10, 0], waitS: [1, 60, 5], everyM: [0, 10, 0], times: [1, 5, 3] },
+  radios: () => [{ id: 'r', name: 'Bench V3', demo: false, freqMhz: '151.5000' }],
+  transmit: async (rid, id, value) => {
+    if (aLog.length >= aRefuseFrom) throw Object.assign(new Error('BATT'), { reason: 'BATT' });
+    aLog.push({ id, value }); return { id, value, ms: 0, freqMhz: '151.5000' };
+  },
+  heard: () => [],
+  select: async () => aLog.map(x => ({ alert_id: x.id, value_raw: x.value, received_at: new Date().toISOString(), path: 'mt-test/pi-base', dup_paths: [] })),
+  plan: () => ({ proto: 'alert', mode: 'one', locked: true, station: { name: 'Mt Test' }, ids: [1021] }),
+};
+const AP = SND.make(aEnv);
+html = AP.panelHtml(aEnv.plan());
+ok('the panel offers it under the one-ID tests, with its own words and ids', html.includes('Start sending automatically') && html.includes('id="ta-ats-every"')
+  && html.includes(esc(SND.WORDS.auto)) && !html.includes('id="ats-every"'));
+await AP.auto(1021);
+ok('three goes, one burst each, every one with its own value, each confirmed', aLog.length === 3 && new Set(aLog.map(x => x.value)).size === 3
+  && AP.state.auto.log.length === 3 && AP.state.auto.log.every(g => g.state === 'confirmed'), J(AP.state.auto.log));
+html = AP.panelHtml(aEnv.plan());
+ok('…then a table a go, a count, a way to save it, and the scheduler is free again', /3 of 3 goes confirmed so far/.test(html) && !AP.state.auto.on && /Done: 3 goes/.test(html));
+aLog.length = 0; aRefuseFrom = 1;
+await AP.auto(1021);
+ok('a radio that refuses (a flat battery) ends the automatic sends, and says why', aLog.length === 1 && AP.state.auto.log.length === 2 && /stopped after go 2/.test(AP.state.auto.note) && /battery/.test(AP.state.auto.note), AP.state.auto.note);
+aLog.length = 0; aRefuseFrom = Infinity;
+AP.set('everyM', 5); AP.set('times', 4);
+const aP = AP.auto(1021);
+await new Promise(r => setTimeout(r, 150));
+ok('while it waits for the next go the other buttons are off and Stop is offered', AP.state.auto.on && AP.state.auto.nextAt > Date.now()
+  && /Stop sending automatically/.test(AP.panelHtml(aEnv.plan())) && /onclick="TestAuto.start\(1021, null\)" disabled/.test(AP.panelHtml(aEnv.plan())));
+await AP.start(1021, null);
+ok('…and a hand-pressed send is refused meanwhile', aLog.length === 1);
+AP.stopAuto();
+await aP;
+ok('Stop ends it after the go in hand', !AP.state.auto.on && AP.state.auto.log.length === 1 && /Stopped after 1 go/.test(AP.state.auto.note));
+ok('the simulator\'s panel has it too, a minute apart at the least', QS.send.state.auto.everyM === 1);
+
+// ── 📡 Automatic test sends on the Serial Monitor (serial-send.js) ──────────
+console.log('\nAutomatic test sends on the Serial Monitor\n');
+const one = T.planFor('x', { proto: 'alert', mode: 'one' });
+ok('the planner\'s rule, asked for any repeater: the same safe addresses the card picks in One ID', J(one.ids) === J(T.choose(C.safe, 'one', 0, 5).ids) || one.ids.every(id => C.safe.includes(id)), J(one.ids));
+ok('…legacy ALERT even while Pass Ranges is showing ALERT2', (ctx.__proto = 'alert2', T.planFor('x', { proto: 'alert', mode: 'one' }).proto === 'alert'));
+ctx.__proto = 'alert';
+const conns = { c1: { id: 'c1', kind: 'quansheng', name: 'Bench V3', phase: 'open', radio: {} }, c2: { id: 'c2', kind: 'quansheng', name: 'Other', phase: 'open', radio: {} } };
+ctx.Serial = { findConn: id => conns[id] || null };
+ctx.SerialRadio = { radios: () => [{ id: 'c1', name: 'Bench V3', demo: false, freqMhz: '151.5000' }, { id: 'c2', name: 'Other', demo: false, freqMhz: '151.5000' }],
+  transmit: async (rid, id, value) => ({ id, value, ms: 0 }), heard: () => [] };
+vm.runInContext(fs.readFileSync(repo('serial-send.js'), 'utf8') + '\n;this.SerialSend = SerialSend;', ctx, { filename: 'serial-send.js' });
+const SS = ctx.SerialSend;
+let fold = SS.panel(conns.c1);
+ok('a fold in a Quansheng card, shut until opened', /<details class="qs-ctl ssend-ctl" id="ssend-c1"/.test(fold) && fold.includes('Automatic test sends') && !/ssend-c1"[^>]* open/.test(fold));
+ok('…and none in another kind of card', SS.panel({ id: 'c9', kind: 'ert' }) === '');
+SS.toggle('c1', true);
+store['mn-serial-send'] = JSON.stringify({ x: '' });
+SS.setX('c1', 'x');
+fold = SS.panel(conns.c1);
+ok('opened, with a repeater picked: the repeater list, then the same send panel, its ids its own', fold.includes('id="ss-c1-x"') && fold.includes('Mt Test')
+  && fold.includes('id="ss-c1-ats-ack"') && fold.includes('Start sending automatically') && fold.includes(esc(SS.WORDS.repeater)), fold.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 500));
+ok('…for this card\'s radio only, with the buttons calling this card\'s panel', !/ats-radio/.test(fold) && fold.includes(`SerialSend.at('c1').auto(`));
+ok('…and nowhere to type an address in: only the safe ones are offered', !/type="number"[^>]*ats-addr/.test(fold) && (fold.match(/<option value="(\d+)"/g) || []).every(o => one.ids.includes(Number(o.match(/\d+/)[0]))));
+ok('the repeater picked is kept on this device', JSON.parse(store['mn-serial-send']).x === 'x');
+const cPanel = SS.at('c1');
+cPanel.set('ack', true); cPanel.set('rounds', 1);
+const sP = cPanel.start(one.ids[0], null);
+await new Promise(r => setTimeout(r, 30));
+SS.setX('c1', 'y');
+ok('the addresses are kept from the first send, and the repeater cannot be changed mid-run', SS.planOf('c1').locked && J(SS.planOf('c1').ids) === J(one.ids) && SS.panel(conns.c1).includes('kept until you choose another repeater'));
+cPanel.stop(); await sP;
+ok('each card has a panel of its own', SS.at('c2') !== cPanel && SS.at('c2').state.ack === false);
+ok('a card following a PuTTY log says it cannot send', (SS.toggle('c3', true), /PuTTY holds the radio/.test(SS.panel({ id: 'c3', kind: 'quansheng', phase: 'follow', follow: {} }))));
+ok('an odd connection id is refused, not written into the page', SS.panel({ id: 'c1\'"><x', kind: 'quansheng' }) === '' && SS.at('a\'b') === null);
 
 console.log(`\n${failures ? 'FAIL' : 'PASS'} — ${passes} passed, ${failures} failed.`);
 process.exit(failures ? 1 : 0);
