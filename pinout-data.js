@@ -425,14 +425,15 @@ const PinoutData = (function () {
         P('C', 'Loop supply +24 V', 'power', 'out', 'Switched 24 V for a loop-powered sensor, 50 mA at most.'),
         P('D', 'Common', 'ground', '', 'Common.'),
       ],
-      warn: MIL_SEX,
+      warn: '<strong>Pin C is 24 V, not 12 V.</strong> ELPRO\'s ERT-A2 manuals and wiring sheet show only a switched +24 V loop supply on this plug, and no 12 V wiring for it. Before a sensor rated only to 12 or 16 V goes on C, check its label; and on a legacy ERRTS canister, whose own manual we do not have, meter C to D with the loop switched on (Diagnostics, force a sample) before connecting. ' + MIL_SEX,
       notes: [
         'Sensor with its own power: its + to A, its − to B.',
+        'A four-wire sensor that needs 12 V gets its power from somewhere else: the ERT-A2\'s +12 V comes out only for SDI-12 (Serial pin D, and River Digital pin D in SDI-12 mode) and as the battery on Solar pin C. ELPRO shows no drawing for powering a 4–20 mA sensor from those — ask ELPRO before you do.',
         'Sensor powered by the ERT-A2 (two-wire): its + to C, its − to A, and a link from B to D. An HS40\'s WL3100 wired this way gets 24 V on its loop — plenty for its 9 V.',
         'Only AI1 comes out on this connector; AI2 is on the internal terminals.',
         'Insert: 14S-2 turned about 120° (Amphenol\'s X) — our reading; Campbell\'s ALERT205 canister uses the same, as its A1.',
       ],
-      find: 'elpro ert-a2 erta2 errts canister river analog analogue 4-20 water level loop 24v mil milspec circular',
+      find: 'elpro ert-a2 erta2 errts canister river analog analogue 4-20 water level loop 24v 12v mil milspec circular',
     },
     {
       id: 'erta2-solar', cat: 'alert', name: 'ELPRO ERT-A2 / ERRTS canister — Solar (3-pin MIL)',

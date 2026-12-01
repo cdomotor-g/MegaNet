@@ -178,6 +178,7 @@ ok('values: as many as asked, all different, 1–2046, none of those to avoid',
   vals.length === 10 && new Set(vals).size === 10 && vals.every(v => v >= 1 && v <= 2046 && ![5, 6, 7].includes(v)), J(vals));
 const many = SND.pickValues(3000, rnd, []);
 ok('values: asking for more than exist stops rather than looping, still all different', many.length <= 2046 && new Set(many).size === many.length);
+ok('a typed value: the first send carries it, the rest count up and wrap past 2047', J(SND.countUp(1234, 3)) === J([1234, 1235, 1236]) && J(SND.countUp(2046, 3)) === J([2046, 2047, 0]), J(SND.countUp(2046, 3)));
 
 const t0 = Date.parse('2026-11-29T01:00:00Z');
 const iso = ms => new Date(ms).toISOString();
@@ -424,6 +425,18 @@ ok('a single test under way: its own bar, how far it has got, and a Stop that sa
   /Send and check under way at address 1021/.test(html) && /1 of 2 bursts sent/.test(html) && /■ Stop sending/.test(html) && /sends no more bursts/.test(html), html.slice(0, 500));
 AP.stop(); await one2;
 AP.set('apartS', 0); AP.set('rounds', 1);
+aLog.length = 0;
+AP.set('value', '1500');
+ok('a Value box is offered, blank for random', /id="TestAuto-ats-value"|ats-value/.test(AP.panelHtml(aEnv.plan())) && /placeholder="random"/.test(AP.panelHtml(aEnv.plan())));
+await AP.start(1021, null);
+ok('…and a typed value is the one the radio sends', aLog.length === 1 && aLog[0].value === 1500, J(aLog));
+AP.set('value', '');
+aLog.length = 0;
+await AP.start(1021, null);
+ok('…cleared, Flood-Net picks again', aLog.length === 1 && aLog[0].value >= 1 && aLog[0].value <= 2046, J(aLog));
+AP.set('value', '9999');
+ok('…and a value past full scale is held at 2047', AP.state.value === 2047, J(AP.state.value));
+AP.set('value', '');
 ok('the simulator\'s panel has it too, a minute apart at the least', QS.send.state.auto.everyM === 1);
 
 // ── 📡 Automatic test sends on the Serial Monitor (serial-send.js) ──────────

@@ -92,7 +92,8 @@ const AlertSend = (function () {
 
   const WORDS = {
     send: 'Flood-Net has the radio on the Serial Monitor send the test address itself, one burst at a time, the way a field station sends a reading.',
-    value: 'A number from 1 to 2046 that Flood-Net picks at random for each send. A reading only counts as yours when it has your address and that exact value, so an old message or someone else\'s cannot pass for one of yours.',
+    value: 'The number each send carries: one from 1 to 2046 that Flood-Net picks at random, unless you typed a value to send. A reading only counts as yours when it has your address and that exact value, so an old message or someone else\'s cannot pass for one of yours.',
+    pick: 'Leave it blank and Flood-Net picks each send\'s value at random. Type a number from 0 to 2047 to send that value instead: the first send carries it and any more count up from it (1234, 1235, …), so each one can still be told apart. The fade-margin and automatic tests still pick their own. Pick one no station would send at this address, or the reading lands in its record.',
     round: 'One burst from the radio, with its own value. Several, a while apart, show the path works more than once and not by luck.',
     base: 'Flood-Net received the address with that value through a base station after the send: the repeater heard the radio and a base heard the repeater.',
     lag: 'How long after the send Flood-Net received it: the repeater\'s delay, any further hops and the base station\'s upload. Rough to a few seconds, as this computer\'s clock and the database\'s can differ.',
@@ -110,7 +111,7 @@ const AlertSend = (function () {
     every: 'How long from the start of one go to the start of the next. When a go takes longer than this (its sends and the wait for arrivals), the next one starts as soon as it is over.',
     go: 'One go of the automatic test: a plain send-and-check, or a whole fade-margin test, with values of its own.',
   };
-  const GLOSSARY = [['send', 'Send from the radio'], ['value', 'Value'], ['round', 'Send (round)'], ['base', 'Reached a base'], ['lag', 'After'],
+  const GLOSSARY = [['send', 'Send from the radio'], ['value', 'Value'], ['pick', 'Value to send'], ['round', 'Send (round)'], ['base', 'Reached a base'], ['lag', 'After'],
                     ['heard', 'Heard back'], ['local', 'Via a Serial Monitor'], ['stray', 'Stray'], ['confirmed', 'Confirmed'], ['licence', 'Licence'],
                     ['fade', 'Fade margin'], ['power', 'Power level'], ['tries', 'Sends at each power'], ['adj', 'Station vs this radio'], ['band', 'Good / Fair / Poor'],
                     ['auto', 'Send automatically'], ['every', 'Minutes apart'], ['go', 'Go']];
@@ -129,6 +130,14 @@ const AlertSend = (function () {
   };
 
   // ── 1. pure ────────────────────────────────────────────────────────────────
+
+  // n values counting up from a chosen one (0..2047, wrapping past full
+  // scale), so each send of a run can still be told from the others.
+  function countUp(v, n) {
+    const out = [];
+    for (let i = 0; i < n; i++) out.push((Number(v) + i) % 2048);
+    return out;
+  }
 
   // n distinct values in 1..2046, none of `avoid`. rnd() is in [0, 1).
   function pickValues(n, rnd, avoid) {
@@ -301,7 +310,8 @@ const AlertSend = (function () {
     const LIM = Object.assign({}, LIMITS, env.limits || {});
     const now = () => (env.clock ? env.clock() : Date.now());
     // ack: ticked for this page load only — a licence is not a preference.
-    const S = { ack: !!env.ack, radio: '', addr: null, rounds: LIM.rounds[2], apartS: LIM.apartS[2], waitS: LIM.waitS[2],
+    // value: '' (Flood-Net picks) or the number to send, 0..2047.
+    const S = { ack: !!env.ack, radio: '', addr: null, value: '', rounds: LIM.rounds[2], apartS: LIM.apartS[2], waitS: LIM.waitS[2],
                 tries: LIM.tries[2], adjDb: 0, measured: loadMeasured(), runs: {}, active: null,
                 auto: { kind: 'plain', everyM: LIM.everyM[2], times: LIM.times[2], on: false, id: null, i: 0, of: 0, nextAt: null, log: [], note: '' } };
 
@@ -368,6 +378,7 @@ const AlertSend = (function () {
           <label class="tdp-ctl">${termHtml('Sends', WORDS.round)} <input type="number" id="${IDP}ats-rounds" min="${LIM.rounds[0]}" max="${LIM.rounds[1]}" value="${S.rounds}" onchange="${NS}.set('rounds', this.value)"${dis}></label>
           <label class="tdp-ctl">Seconds apart <input type="number" id="${IDP}ats-apart" min="${LIM.apartS[0]}" max="${LIM.apartS[1]}" value="${S.apartS}" onchange="${NS}.set('apartS', this.value)"${dis}></label>
           <label class="tdp-ctl">Wait for arrivals, s <input type="number" id="${IDP}ats-wait" min="${LIM.waitS[0]}" max="${LIM.waitS[1]}" value="${S.waitS}" onchange="${NS}.set('waitS', this.value)"${dis}></label>
+          ${P.mode === 'steps' ? '' : `<label class="tdp-ctl">${termHtml('Value to send', WORDS.pick)} <input type="number" id="${IDP}ats-value" min="0" max="2047" step="1" placeholder="random" value="${S.value === '' ? '' : Number(S.value)}" onchange="${NS}.set('value', this.value)"${dis}></label>`}
         </div>`);
       out.push(`<label class="small ats-ack"><input type="checkbox" id="${IDP}ats-ack" ${S.ack ? 'checked' : ''} onchange="${NS}.set('ack', this.checked)"${dis}>
         I hold a ${termHtml('licence', WORDS.licence)} that covers sending on this frequency, and the network's OK to send test readings.</label>`);
@@ -643,6 +654,7 @@ const AlertSend = (function () {
       if (k === 'ack') S.ack = !!v;
       else if (k === 'radio') S.radio = String(v || '');
       else if (k === 'addr') S.addr = Number(v);
+      else if (k === 'value') { const n = Number(v); S.value = String(v ?? '').trim() === '' || !Number.isInteger(n) ? '' : Math.max(0, Math.min(2047, n)); }
       else if (k === 'adjDb') { const n = Number(v); S.adjDb = Number.isFinite(n) ? Math.max(-20, Math.min(20, n)) : 0; }
       else if (k === 'autoKind') S.auto.kind = v === 'fade' ? 'fade' : 'plain';
       else if (k === 'everyM' || k === 'times') S.auto[k] = clamp(v, LIM[k]);
@@ -792,7 +804,8 @@ const AlertSend = (function () {
     async function start(id, step, byAuto) {
       const run = begin(id, step, false, byAuto);
       if (!run) return null;
-      await sendAll(run, pickValues(S.rounds, Math.random, run.avoid).map(value => ({ value })));
+      const values = S.value === '' || byAuto ? pickValues(S.rounds, Math.random, run.avoid) : countUp(S.value, S.rounds);
+      await sendAll(run, values.map(value => ({ value })));
       return run;
     }
 
@@ -929,6 +942,6 @@ const AlertSend = (function () {
 
   return Object.assign({ WORDS, make, liveEnv,
     // Pure, for the tests.
-    pickValues, match, strays, verdict, queryPath, powerTable, fadeLevels, fadeMargin, nextGoAt, goSummary, SKEW_MS }, live);
+    pickValues, countUp, match, strays, verdict, queryPath, powerTable, fadeLevels, fadeMargin, nextGoAt, goSummary, SKEW_MS }, live);
 })();
 if (typeof window !== 'undefined') window.AlertSend = AlertSend;
