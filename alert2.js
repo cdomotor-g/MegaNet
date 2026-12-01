@@ -73,6 +73,15 @@
 // here and checked against the receiver's own decode. Its view "Where the IDs
 // come from" asks of each legacy address which concentrator heard it and
 // whether it was misheard on the way in (legacyWord, concentrators, twins).
+//
+// And a fourth, for a rig in the field with no computer on it: a data logger's
+// table (parseTable). A Campbell logger on the ERT-A2's serial port, running a
+// program that decodes each frame, writes a row per reading — a TOA5 file —
+// and so might any other logger, under headings of its own. logger-table.js
+// works out which column is which from the headings; parseTable puts the rows
+// back into frames, so the table reads exactly as a PuTTY log does: the
+// summary, the map, the readings and the frames. Export PDF writes all of that
+// to one file to send on (exportPdf, through pdf-doc.js).
 
 const Alert2 = (function () {
 
@@ -1154,6 +1163,136 @@ const Alert2 = (function () {
     };
   }
 
+  // ── the fourth way in: a data logger's table ──────────────────────────────────
+  //
+  // LoggerTable (logger-table.js) has worked out which column is which; this
+  // puts the rows back into frames. Rows of one frame share a source, a stamp
+  // and a count of readings, number 1, 2, 3 in order, and were logged within a
+  // few seconds of each other; a table without those numbers gets a frame per
+  // row. Like the reception log, a row keeps a record's four bytes and not the
+  // MANT header's other bits or the payload's control byte, so those are not
+  // drawn — and where the row has both the bytes and the logger's own decode,
+  // the two are checked against each other.
+  function parseTable(text, overrides) {
+    const t = typeof LoggerTable !== 'undefined' ? LoggerTable.read(text, overrides) : null;
+    const frames = [];
+    let mismatched = 0, rebuilt = 0, setAside = 0, copies = 0, prev = null, cur = null;
+    const hints = new Map();
+    (t && t.ok ? t.rows : []).forEach(row => {
+      const same = cur && prev && row.recNo != null && prev.recNo != null && row.recNo === prev.recNo + 1
+        && row.source === prev.source && row.stamp === prev.stamp && row.nRecs === prev.nRecs && row.copy === prev.copy
+        && (row.ms == null || prev.ms == null || Math.abs(row.ms - prev.ms) <= 5000);
+      prev = row;
+      let b = row.bytes;
+      if (!b && (row.alertId == null || row.value == null)) { setAside++; return; }
+      if (!same) {
+        cur = blankFrame({ kind: 'table', seq: frames.length, lineNo: row.lineNo, fields: [], rows: [],
+                           tbl: { copy: row.copy, timeText: row.timeText } });
+        cur.hdr = { source: row.source, path: row.path, hopLimit: row.hopLimit, port: row.port, dest: row.dest, pduId: row.pduId,
+                    timeLock: row.timeLock, nRecs: row.nRecs, decoder: null, agency: null, clockMs: row.ms,
+                    rssi: row.rssi, snr: row.snr };
+        cur.payload = { bytes: [], ctl: { test: !!row.test, logged: true }, stamp: row.stamp, hdrLen: 0, body: [] };
+        frames.push(cur);
+        if (row.copy) copies++;
+      }
+      const f = cur;
+      if (!b) {
+        // No bytes in the table: rebuilt from the logger's decode, so there is nothing to check it against.
+        const aid = row.alertId, val = row.value;
+        b = [aid & 0xff, ((val >> 8) << 5) | ((aid >> 8) & 0x1f), val & 0xff, Number(row.offset) || 0];
+        rebuilt++;
+      }
+      const r = decodeRecord(b, f.records.length * REC_BYTES);
+      r.frame = f; r.idx = f.records.length; r.lineNo = row.lineNo;
+      r.logged = { alertId: row.alertId, value: row.value, before: row.offset };
+      r.tbl = { stationName: row.stationName, sensorName: row.sensorName, stationNumber: row.stationNumber,
+                extras: row.extras, timeText: row.timeText, loggerRec: row.loggerRec, copy: row.copy };
+      if (row.bytes && ((row.alertId != null && row.alertId !== r.alertId) || (row.value != null && row.value !== r.value)
+                     || (row.offset != null && row.offset !== r.offset))) {
+        mismatched++;
+        f.warn.push('line ' + row.lineNo + ': the logger wrote ' + row.alertId + ' = ' + row.value
+                  + (row.offset != null ? ', held ' + row.offset + ' s' : '') + ', and its own bytes ' + b.map(hx).join(' ')
+                  + ' decode to ' + r.alertId + ' = ' + r.value + ', held ' + r.offset + ' s');
+      }
+      if (row.damaged) damage(f, 'the logger program marked line ' + row.lineNo + ' as damaged');
+      if (!hints.has(r.alertId) && (row.stationName || row.stationNumber != null))
+        hints.set(r.alertId, { name: row.stationName, number: row.stationNumber, sensor: row.sensorName });
+      f.records.push(r);
+      f.rows.push(row);
+    });
+
+    const bases = { local: 0, utc: 0, either: 0, none: 0 };
+    const skews = [];
+    frames.forEach(f => {
+      if (f.damaged) f.records.forEach(r => { r.ok = false; });
+      if (f.hdr.nRecs != null && f.hdr.nRecs !== f.records.length)
+        f.warn.push('the frame carried ' + f.hdr.nRecs + ' reading' + (f.hdr.nRecs === 1 ? '' : 's') + ', and the table has '
+                  + f.records.length + ' of ' + (f.hdr.nRecs === 1 ? 'it' : 'them'));
+      if (f.payload.stamp != null && f.hdr.clockMs) {
+        f.time = placeStamp(f.payload.stamp, f.hdr.clockMs);
+        if (!f.damaged) {
+          bases[f.time.base || 'none']++;
+          skews.push((f.hdr.clockMs - (f.time.ms != null ? f.time.ms : f.time.local)) / 1000);
+        }
+      }
+      const lines = f.rows.map(x => x.lineNo);
+      f.raw = 'logged ' + (f.hdr.clockMs ? clockText(f.hdr.clockMs) : f.tbl.timeText || '—')
+            + ' · table line' + (lines.length > 1 ? 's ' + lines[0] + '–' + lines[lines.length - 1] : ' ' + lines[0])
+            + (f.hdr.source != null ? ' · source ' + f.hdr.source : '')
+            + (f.hdr.path ? (f.hdr.path.length ? ' · via ' + f.hdr.path.join(' → ') : ' · direct') : '')
+            + (f.hdr.hopLimit != null ? ' · hop limit ' + f.hdr.hopLimit : '')
+            + (f.payload.stamp != null ? ' · stamp ' + f.payload.stamp : '')
+            + (f.hdr.rssi != null ? ' · ' + f.hdr.rssi + ' dBm' : '')
+            + (f.tbl.copy ? ' · copy ' + f.tbl.copy : '')
+            + ' · ' + f.records.map(r => r.bytes.map(hx).join('')).join(' ');
+    });
+    const skew = median(skews);
+    const recs = [];
+    frames.forEach(f => f.records.forEach(x => recs.push(x)));
+    const clocks = frames.map(f => f.hdr.clockMs).filter(x => x);
+
+    const ingest = [];
+    if (!t) ingest.push('<b>this does not look like a table</b> — a logger table has a heading row and one row per reading');
+    else if (!t.ok) ingest.push('<b>no column could be read as the reading</b> — the table needs a column of record bytes (four hex bytes), or an ALERT ID column and a value column. Say which column is which under <i>Columns read</i>');
+    else {
+      const m = t.meta;
+      // The parse runs with no page behind it (the tests), so not core.js's esc.
+      const esc = x => String(x == null ? '' : x).replace(/[<>&"]/g, '');
+      ingest.push(t.total.toLocaleString() + ' row' + (t.total === 1 ? '' : 's')
+        + (m && m.kind === 'toa5' ? ' from a Campbell ' + esc(m.model) + ' logger, station name ' + esc(m.station)
+             + (m.program ? ', program ' + esc(m.program) : '') + (m.table ? ', table ' + esc(m.table) : '') : ''));
+      const read = t.columns.filter(c => c.field).length;
+      ingest.push(read + ' of ' + t.columns.length + ' columns understood, the rest kept as the logger wrote them');
+      ingest.push(mismatched
+        ? '<b>' + mismatched + ' row' + (mismatched === 1 ? '' : 's') + ' where the logger\'s decode disagrees with its own bytes</b> — open the frames marked with a warning'
+        : t.columns.some(c => c.field === 'hex') && t.columns.some(c => c.field === 'alertId')
+          ? 'every row\'s bytes decode here to the address and value the logger wrote' : '');
+      if (rebuilt) ingest.push(rebuilt + ' reading' + (rebuilt === 1 ? '' : 's') + ' had no bytes, rebuilt from the logger\'s decode');
+      if (setAside) ingest.push(setAside + ' row' + (setAside === 1 ? '' : 's') + ' with no reading in, set aside');
+      if (copies) ingest.push(copies + ' frame' + (copies === 1 ? ' was' : 's were') + ' a copy of one already heard (the logger\'s Copy column)');
+      if (t.skipped.length) ingest.push(t.skipped.length + ' row' + (t.skipped.length === 1 ? '' : 's') + ' of words under the headings skipped');
+    }
+    return {
+      text, mode: 'table', frames, records: recs, sensors: [], table: t, loggerHints: hints,
+      stats: {
+        mode: 'table', frames: frames.length, wrapped: 0, prefixed: 0,
+        errors: frames.filter(f => f.error).length,
+        warned: frames.filter(f => f.warn.length).length,
+        records: recs.length, sensors: 0, selfReports: 0,
+        tests: frames.filter(f => f.payload.ctl.test).length,
+        badRecords: recs.filter(r => !r.ok).length,
+        banners: 0, junk: [], ingest: ingest.filter(Boolean), mismatched, rebuilt, copies,
+        decoders: [], agencies: [],
+        sources: [...new Set(frames.map(f => f.hdr.source).filter(x => x != null))],
+        firstMs: clocks.length ? Math.min(...clocks) : null,
+        lastMs: clocks.length ? Math.max(...clocks) : null,
+        skew, skewN: skews.length,
+        skewSpread: skews.length ? Math.max(...skews) - Math.min(...skews) : null,
+        bases,
+      },
+    };
+  }
+
   // Which format a capture is in. The two are unmistakable from a few bytes —
   // one starts every line with the literal word ALERT2A, the other carries the
   // same word as hex — so sniffing beats making the operator classify a paste
@@ -1162,13 +1301,16 @@ const Alert2 = (function () {
   // frames, and the summary says which was chosen.
   const BIN_MAGIC_HEX = /4\s*1\W*4\s*C\W*4\s*5\W*5\s*2\W*5\s*4\W*3\s*2/i;
 
-  function parse(text, mode) {
+  function parse(text, mode, overrides) {
     const src = String(text || '');
     if (mode === 'ascii') return parseAscii(src);
     if (mode === 'bin')   return parseBin(src);
+    if (mode === 'table') return parseTable(src, overrides);
 
     const hasAscii = src.indexOf(TAG) >= 0;
     const hasBin   = BIN_MAGIC_HEX.test(src);
+    // A logger's table names neither, and says so in its heading row.
+    if (!hasAscii && typeof LoggerTable !== 'undefined' && LoggerTable.looksLike(src)) return mark(parseTable(src, overrides), 'auto');
     if (hasAscii && !hasBin) return mark(parseAscii(src), 'auto');
     if (hasBin && !hasAscii) return mark(parseBin(src), 'auto');
     if (!hasAscii && !hasBin) return mark(parseAscii(src), 'auto');   // nothing recognisable; the ASCII path reports why
@@ -1298,10 +1440,15 @@ const Alert2 = (function () {
                         || (b.siblings - a.siblings));
 
       const pin = state.a2.picks[aid];
+      // A logger table may say which station it means, by number.
+      const hint = parsed.loggerHints ? parsed.loggerHints.get(aid) : null;
+      const byNumber = hint && hint.number != null
+        ? cands.filter(c => c.station.station_number != null && String(c.station.station_number) === String(hint.number)) : [];
       let conf, chosen = null;
       if (!cands.length) conf = 'unknown';
       else if (pin != null && cands.some(c => c.station.id === pin)) { chosen = cands.find(c => c.station.id === pin); conf = 'pinned'; }
       else if (cands.length === 1) { chosen = cands[0]; conf = 'sole'; }
+      else if (byNumber.length === 1) { chosen = byNumber[0]; conf = 'logger'; }
       else {
         chosen = cands[0];
         const a = cands[0], b = cands[1];
@@ -1314,7 +1461,10 @@ const Alert2 = (function () {
                      far: !!(chosen && chosen.distKm != null && chosen.distKm > FAR_KM),
                      // Only worth asking the bundled national address file about
                      // ids MegaNet has never heard of.
-                     fileName: cands.length ? null : Packets.stationName(aid) });
+                     // A logger table's own name for it comes first: it is
+                     // the name the network that sent it gives it.
+                     fileName: cands.length ? null
+                       : hint && hint.name ? { text: hint.name, logger: true } : Packets.stationName(aid) });
     });
     // Self-report values, by gauge and sensor slot. No geography to settle:
     // an ALERT2 address is the gauge's own, set when it was commissioned, so it
@@ -1420,6 +1570,7 @@ const Alert2 = (function () {
   const CONF = {
     sole:      { badge: 'ok',   text: 'unique',    note: 'only one station in the database carries this address' },
     pinned:    { badge: 'ok',   text: 'pinned',    note: 'you chose this station for this address' },
+    logger:    { badge: 'ok',   text: 'by logger', note: 'several stations share this address; the logger table named this one by its station number' },
     resolved:  { badge: 'ok',   text: 'resolved',  note: 'several stations share this address; the others are far outside this capture\'s area' },
     likely:    { badge: 'warn', text: 'likely',    note: 'several nearby candidates — this one has more of its other addresses in the capture' },
     ambiguous: { badge: 'bad',  text: 'ambiguous', note: 'candidates too close together to choose between — pin one below' },
@@ -1446,9 +1597,9 @@ const Alert2 = (function () {
       }
       return a.parsed;
     }
-    const key = a.mode + ' ' + a.text;
+    const key = a.mode + ' ' + JSON.stringify(a.tableMap || {}) + ' ' + a.text;
     if (!a.parsed || a.parsedKey !== key) {
-      a.parsed = a.text.trim() ? parse(a.text, a.mode) : null;
+      a.parsed = a.text.trim() ? parse(a.text, a.mode, a.tableMap) : null;
       a.parsedKey = key;
     }
     return a.parsed;
@@ -1620,7 +1771,9 @@ const Alert2 = (function () {
     if (info.conf === 'unknown') {
       const f = info.fileName;
       return f && !f.none
-        ? '<span class="stn">' + esc(f.text) + '</span> <span class="badge warn">address file</span>'
+        ? '<span class="stn">' + esc(f.text) + '</span> ' + (f.logger
+            ? '<span class="badge warn" title="No station in Flood-Net carries this address; this is the name the logger table gave it">logger\'s name</span>'
+            : '<span class="badge warn">address file</span>')
         : '<span class="stn none">no match</span>';
     }
     const c = CONF[info.conf];
@@ -1765,13 +1918,41 @@ const Alert2 = (function () {
       + '</div>';
   }
 
+  // A logger table's frame: what the logger wrote about it. Each chip's
+  // meaning is the one the Columns read panel gives the column.
+  function tableChips(f) {
+    const h = f.hdr, lines = (f.rows || []).map(x => x.lineNo);
+    const m = k => (typeof LoggerTable !== 'undefined' && LoggerTable.field(k) ? LoggerTable.field(k).meaning : '');
+    const chip = (v, label, role, note) => '<span class="a2-chip r-' + role + '" title="' + esc(label + (note ? ' — ' + note : '')) + '">'
+      + '<b>' + esc(String(v)) + '</b><i>' + esc(label) + '</i></span>';
+    return '<div class="a2-chips">'
+      + chip(lines.length > 1 ? lines[0] + '–' + lines[lines.length - 1] : lines[0], 'Table line' + (lines.length > 1 ? 's' : ''), 'ident', 'where this frame\'s rows sit in what was pasted')
+      + chip(h.clockMs ? clockText(h.clockMs) : f.tbl.timeText || '—', 'Logged', 'time', m('time'))
+      + (h.source != null ? chip(h.source, 'Source address', 'addr', m('source')) : '')
+      + (h.path ? chip(h.path.length ? h.path.join(' → ') : 'direct', 'Path', 'addr', m('path')) : '')
+      + (h.hopLimit != null ? chip(h.hopLimit, 'Hop limit', 'status', m('hopLimit')) : '')
+      + (f.payload.stamp != null ? chip(f.payload.stamp, 'Stamp', 'time', m('stamp')) : '')
+      + (h.rssi != null ? chip(h.rssi + ' dBm', 'RSSI', 'status', m('rssi')) : '')
+      + (h.snr != null ? chip(h.snr + ' dB', 'SNR', 'status', m('snr')) : '')
+      + (h.nRecs != null ? chip(h.nRecs, 'Readings in frame', 'len', m('nRecs')) : '')
+      + (h.dest != null ? chip(h.dest, 'Destination', 'addr', m('dest')) : '')
+      + (h.pduId != null ? chip(h.pduId, 'PDU ID', 'ident', m('pduId')) : '')
+      + (h.timeLock != null ? chip(h.timeLock, 'Time quality', 'time', m('timeLock')) : '')
+      + (f.tbl.copy != null ? chip(f.tbl.copy, 'Copy', 'status', m('copy')) : '')
+      + '</div>';
+  }
+
+  // The rx and table kinds keep a record's four bytes and not the rest of the
+  // payload, so the strip starts at the first record.
+  const logged = f => f.kind === 'rx' || f.kind === 'table';
+
   function payloadStrip(f) {
     const p = f.payload;
     const cell = (txt, lbl, cls, attrs) =>
       '<span class="a2-byte ' + cls + '"' + (attrs || '') + '><b>' + esc(txt) + '</b><i>' + esc(lbl) + '</i></span>';
     let html = '<div class="a2-bytes">';
-    // The reception log keeps the records and not the bytes ahead of them.
-    if (f.kind !== 'rx') {
+    // The reception log and a logger table keep the records and not the bytes ahead of them.
+    if (!logged(f)) {
       html += '<span class="a2-bgroup">' + cell(hx(p.bytes[0]), 'control', 'r-ident');
       let at = 1;
       if (p.ctl.ext) html += cell(hx(p.bytes[at++]), 'control 2', 'r-ident');
@@ -1807,7 +1988,7 @@ const Alert2 = (function () {
       html += '</span>';
     });
     const used = p.hdrLen + f.records.length * REC_BYTES + f.reports.reduce((a, r) => a + r.bytes.length, 0);
-    if (f.kind !== 'rx' && used < p.bytes.length && (f.records.length || f.reports.length || f.damaged)) {
+    if (!logged(f) && used < p.bytes.length && (f.records.length || f.reports.length || f.damaged)) {
       html += '<span class="a2-bgroup">';
       p.bytes.slice(used).forEach(b => { html += cell(hx(b), 'spare', 'r-bad'); });
       html += '</span>';
@@ -1834,7 +2015,8 @@ const Alert2 = (function () {
     const eng = engValue(info ? info.kind : null, r.value, st);
     const [b0, b1, b2, b3] = r.bytes;
     return '<div class="a2-rec' + (r.ok ? '' : ' bad') + '" data-rec="' + i + '">'
-      + '<div class="a2-rec-head">Reading ' + (i + 1) + ' <span class="spec">' + (r.frame && r.frame.kind === 'rx' ? 'as logged' : 'payload bytes ' + r.off + '–' + (r.off + 3))
+      + '<div class="a2-rec-head">Reading ' + (i + 1) + ' <span class="spec">' + (r.frame && r.frame.kind === 'rx' ? 'as logged'
+          : r.frame && r.frame.kind === 'table' ? 'table line ' + r.lineNo : 'payload bytes ' + r.off + '–' + (r.off + 3))
       + ' · <code>' + r.bytes.map(hx).join(' ') + '</code></span></div>'
       + '<div class="a2-rec-body">'
       +   '<div class="a2-rec-bits">' + packedBits(b1) + '<div class="spec">the packed byte</div></div>'
@@ -1852,8 +2034,22 @@ const Alert2 = (function () {
       +       (r.ok ? '' : ' · <span class="txt-bad">the frame around it does not add up, so the reading is not vouched for</span>') + '</div>'
       +     '<div><span class="swatch" style="--dot:var(--c-ident)"></span>' + wrappedText(r.frame) + '</div>'
       +     '<div><span class="swatch" style="--dot:var(--c-hd)"></span>' + legacyText(r) + '</div>'
+      +     (r.tbl ? '<div><span class="swatch" style="--dot:var(--c-crc)"></span>' + loggerText(r) + '</div>' : '')
       +   '</div>'
       + '</div></div>';
+  }
+
+  // What the logger table said of the reading besides its bytes: its own name
+  // for the station and sensor, and every column it worked out for itself.
+  function loggerText(r) {
+    const t = r.tbl, bits = [];
+    if (t.stationName || t.sensorName)
+      bits.push('The logger calls it <b>' + esc([t.stationName, t.sensorName].filter(Boolean).join(', ')) + '</b>'
+              + (t.stationNumber != null ? ' (station ' + esc(String(t.stationNumber)) + ')' : ''));
+    else if (t.stationNumber != null) bits.push('The logger gives station ' + esc(String(t.stationNumber)));
+    const ex = Object.entries(t.extras || {});
+    if (ex.length) bits.push('it also wrote ' + ex.map(([k, v]) => '<code>' + esc(k) + '</code> ' + esc(v)).join(' · '));
+    return (bits.join('; ') || 'The logger wrote nothing else about it') + '.';
   }
 
   // ── where a legacy reading came from ──────────────────────────────────────────
@@ -1977,9 +2173,11 @@ const Alert2 = (function () {
     else                     badges.push('<span class="badge ok">clean</span>');
     if (f.wrapped) badges.push('<span class="badge warn">re-joined</span>');
 
-    const bin = f.kind === 'bin', rx = f.kind === 'rx';
+    const bin = f.kind === 'bin', rx = f.kind === 'rx', tbl = f.kind === 'table';
     if (bin) badges.push('<span class="badge ok" title="Read from the binary framing the USB port emits">USB</span>');
     if (rx) badges.push('<span class="badge" title="From Flood-Net\'s reception log: each record\'s bytes as the receiver heard them. The header\'s other bits and the control byte are not kept.">log</span>');
+    if (tbl) badges.push('<span class="badge" title="From a data logger\'s table: each reading\'s bytes as the logger wrote them down. The header\'s other bits and the control byte are not kept.">logger</span>');
+    if (tbl && f.tbl.copy) badges.push('<span class="badge" title="The logger had already heard this reading — usually again, by another repeater">repeat</span>');
     if (rx && f.rx.duplicate) badges.push('<span class="badge" title="The receiver had already heard this frame by another path">repeat</span>');
     const self = f.hdr.port === PORT_SELF;
     if (self) badges.push('<span class="badge" title="Port 0 — an ALERT2 gauge\'s own report">self-report</span>');
@@ -2005,7 +2203,11 @@ const Alert2 = (function () {
     }
     if (f.warn.length) body += '<ul class="a2-warn">' + f.warn.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>';
     if (!f.error) {
-      if (rx) {
+      if (tbl) {
+        body += '<h5 class="a2-h">Logger table</h5>' + tableChips(f);
+        body += '<div class="spec">What the data logger wrote of this frame, one row per reading. Each reading\'s four '
+              + 'bytes are decoded again below, beside what the logger made of them; the MANT header\'s other bits and the payload\'s control byte are not in the table, so they are not drawn.</div>';
+      } else if (rx) {
         body += '<h5 class="a2-h">Reception log</h5>' + rxChips(f);
         body += '<div class="spec">What the receiver logged of this frame. It decoded the ALERT2 frame itself and kept each record\'s four '
               + 'bytes, which are decoded again below; the MANT header\'s other bits and the payload\'s control byte are not kept, so they are not drawn.</div>';
@@ -2018,10 +2220,10 @@ const Alert2 = (function () {
         body += '<div class="spec">Every field named from the ALERT2 IND API v1.1 §5.2 — hover a chip for what it says.</div>';
       }
       const what = self ? 'self-report' : f.hdr.port === PORT_CONC || f.hdr.port == null ? 'ALERT concentration' : 'port ' + f.hdr.port;
-      body += rx
+      body += rx || tbl
         ? '<h5 class="a2-h">Records — ' + what + ', ' + f.records.length + '</h5>' + (f.records.length ? payloadStrip(f) : '')
         : '<h5 class="a2-h">Payload — ' + what + ', ' + f.payload.bytes.length + ' bytes</h5>' + payloadStrip(f);
-      body += '<div class="spec">' + (rx ? '' : controlText(f.payload.ctl) + ' ') + stampText(f)
+      body += '<div class="spec">' + (rx || tbl ? '' : controlText(f.payload.ctl) + ' ') + stampText(f)
             + (bin
                 ? ' Received at <b>' + (f.hdr.rssi != null ? f.hdr.rssi + ' dBm' : 'an unreported level')
                   + '</b>. This framing carries no receiver clock, so the payload\'s stamp is the only time in it.'
@@ -2037,7 +2239,7 @@ const Alert2 = (function () {
     // the summary is a disclosure a keyboard and a screen reader get for free.
     return '<details class="fmtcard"' + (open ? ' open' : '') + '>'
       + '<summary class="fmthead">'
-      + '<h4>' + (bin || rx ? 'Frame ' + (f.seq + 1) : 'Line ' + f.lineNo) + '</h4>' + badges.join(' ')
+      + '<h4>' + (bin || rx || tbl ? 'Frame ' + (f.seq + 1) : 'Line ' + f.lineNo) + '</h4>' + badges.join(' ')
       + '<span class="caret">' + esc(summary.slice(0, 400)) + ' ▾</span></summary>'
       + '<div class="fmtbody">' + body + '</div></details>';
   }
@@ -2050,6 +2252,7 @@ const Alert2 = (function () {
 
   function summaryPanel(p, res) {
     const s = p.stats;
+    const clk = s.mode === 'table' ? 'logger\'s' : 'ERT-A2';
     const rssis = p.frames.filter(f => !f.error && f.hdr.rssi != null).map(f => f.hdr.rssi);
     const heavy = p.records.filter(r => r.ok && r.ones >= BIT_HEAVY).length;
     const chips =
@@ -2068,6 +2271,8 @@ const Alert2 = (function () {
     const ingest = [];
     ingest.push(s.mode === 'bin'
       ? 'Read as the <b>binary framing</b> the ERT-A2 emits on USB'
+      : s.mode === 'table'
+      ? 'Read as a <b>data logger\'s table</b> of ERT-A2 output, its columns worked out from their headings'
       : s.mode === 'rx'
       ? 'Read from Flood-Net\'s <b>reception log</b> — every concentration record ' + esc((s.receivers || []).join(', ') || 'the receiver') + ' heard, with its four bytes, its concentrator and its path'
       : 'Read as the <b>ALERT2 ASCII protocol</b> the ERT-A2 writes to its RS232 port');
@@ -2083,7 +2288,7 @@ const Alert2 = (function () {
     const rssiNote = rssis.length
       ? '<div class="spec">RSSI ranges ' + Math.min(...rssis) + ' to ' + Math.max(...rssis)
         + ' dBm across ' + rssis.length + ' frame' + (rssis.length === 1 ? '' : 's') + '.</div>'
-      : (s.mode === 'bin' || s.mode === 'rx' ? '' : '<div class="spec">This format carries no signal level. To get RSSI against each packet, '
+      : (s.mode === 'bin' || s.mode === 'rx' || s.mode === 'table' ? '' : '<div class="spec">This format carries no signal level. To get RSSI against each packet, '
         + 'capture the USB port instead and paste the hex — see the protocol reference above.</div>');
 
     let clock = '';
@@ -2097,13 +2302,16 @@ const Alert2 = (function () {
         : ', though it ranges over ' + durText(s.skewSpread) + ' — the offset is not constant, so the clock drifted or was reset part-way through this capture';
       clock = '<div class="note compact pkt-block">'
         + (Math.abs(s.skew) < 2
-            ? 'The ERT-A2 clock <b>agrees</b> with the ALERT2 frame time to within a couple of seconds across '
+            ? 'The ' + clk + ' clock <b>agrees</b> with the ALERT2 frame time to within a couple of seconds across '
               + s.skewN + ' frame' + (s.skewN === 1 ? '' : 's') + '.'
-            : 'The ERT-A2 header clock reads <b>' + durText(s.skew) + ' '
+            : 'The ' + (s.mode === 'table' ? 'logger\'s' : 'ERT-A2 header') + ' clock reads <b>' + durText(s.skew) + ' '
               + (s.skew > 0 ? 'ahead of' : 'behind') + '</b> the ALERT2 frame time across '
               + s.skewN + ' frame' + (s.skewN === 1 ? '' : 's') + spread + '. '
-              + 'The frame time comes from the transmitting network and the header time from the receiver\'s own RTC, '
-              + 'so it is the unit\'s clock that needs setting — not the readings.')
+              + (s.mode === 'table'
+                  ? 'The frame time comes from the transmitting network and the logged time from the logger\'s own clock, '
+                    + 'so it is the logger\'s clock that needs setting — not the readings.'
+                  : 'The frame time comes from the transmitting network and the header time from the receiver\'s own RTC, '
+                    + 'so it is the unit\'s clock that needs setting — not the readings.'))
         + ' ' + basesText(s.bases)
         + '</div>';
     }
@@ -2114,7 +2322,7 @@ const Alert2 = (function () {
       s.agencies.length ? 'agency '          + esc(s.agencies.join(', ')) : '',
     ].filter(Boolean).join(' · ');
     const span = (s.firstMs && s.lastMs)
-      ? '<div class="spec">ERT-A2 clock spans ' + esc(clockText(s.firstMs)) + ' → ' + esc(clockText(s.lastMs)) + '.'
+      ? '<div class="spec">' + (s.mode === 'table' ? 'Logger' : 'ERT-A2') + ' clock spans ' + esc(clockText(s.firstMs)) + ' → ' + esc(clockText(s.lastMs)) + '.'
         + (idents ? ' ' + idents.charAt(0).toUpperCase() + idents.slice(1) : '') + '</div>'
       : (idents ? '<div class="spec">' + idents.charAt(0).toUpperCase() + idents.slice(1) + '.</div>' : '');
 
@@ -2195,9 +2403,10 @@ const Alert2 = (function () {
     let html = '<div class="table-wrap a2-tablewrap"><table class="fields a2-table">'
       + '<caption class="sr-only">Decoded readings — one row per reading, in capture order</caption>'
       + '<thead><tr>'
-      + '<th scope="col">FRAME TIME</th>' + (c.clock ? '<th scope="col">' + (p.stats.mode === 'rx' ? 'HEARD' : 'ERT-A2 CLOCK') + '</th>' : '')
+      + '<th scope="col">FRAME TIME</th>' + (c.clock ? '<th scope="col">' + (p.stats.mode === 'rx' ? 'HEARD'
+          : p.stats.mode === 'table' ? termHtml('LOGGED', 'When the data logger wrote the row, by its own clock. FRAME TIME is the frame\'s own stamp, set by the network.') : 'ERT-A2 CLOCK') + '</th>' : '')
       + '<th scope="col">ID</th><th scope="col">STATION</th><th scope="col">SENSOR</th><th scope="col">VALUE</th>'
-      + (c.rssi ? '<th scope="col">RSSI</th>' : '') + '<th scope="col">' + (p.stats.mode === 'ascii' ? 'LINE' : 'FRAME') + '</th>'
+      + (c.rssi ? '<th scope="col">RSSI</th>' : '') + '<th scope="col">' + (p.stats.mode === 'ascii' || p.stats.mode === 'table' ? 'LINE' : 'FRAME') + '</th>'
       + '</tr></thead><tbody>';
     shown.forEach(row => {
       const w = readingWhen(row.f, row.x ? 0 : row.r.offset);
@@ -2213,7 +2422,7 @@ const Alert2 = (function () {
         + (c.rssi ? '<td>' + rssiCell(row.f.hdr.rssi) + '</td>' : '')
         + '<td><button type="button" class="link-btn a2-link" onclick="event.stopPropagation();Alert2.openFrame(' + row.f.seq + ')" '
         + 'title="Open this frame in the anatomy view">'
-        + (p.stats.mode === 'ascii' ? row.f.lineNo : row.f.seq + 1) + ' ▸</button></td>'
+        + (p.stats.mode === 'ascii' ? row.f.lineNo : p.stats.mode === 'table' ? row.r.lineNo : row.f.seq + 1) + ' ▸</button></td>'
         + '</tr>';
     });
     html += '</tbody></table></div>';
@@ -3103,13 +3312,14 @@ const Alert2 = (function () {
       <div class="panel a2-capture">
         <div class="a2-capbar">
           <textarea id="a2-text" class="a2-input" spellcheck="false" rows="3"
-                  aria-label="Capture — paste an ALERT2 ASCII log or USB hex here"
+                  aria-label="Capture — paste an ALERT2 ASCII log, USB hex or a data logger's table here"
                   placeholder="ALERT2A,1,9999,ELPRO,N,1,2026,6,8,19,10,41.296,0,0,0,0,0,1,0,0,0,7,7,9999,74,64,F0,7E,18,15,00&#10;41 4C 45 52 54 32 4D 75 01 01 18 02 27 0F 77 05 45 4C 50 52 4F …"
                   oninput="state.a2.text=this.value" onpaste="Alert2.onPaste()">${esc(a.text)}</textarea>
           <div class="a2-capbtns">
             <button class="primary" onclick="Alert2.decode()" title="Decode what is in the box (pasting decodes on its own)">Decode</button>
             <button class="ghost" onclick="Alert2.loadSample('ascii')">Sample — RS232 ASCII</button>
             <button class="ghost" onclick="Alert2.loadSample('bin')">Sample — USB hex</button>
+            <button class="ghost" onclick="Alert2.loadSample('table')" title="Rows from a Campbell logger recording a field rig's ERT-A2">Sample — logger table</button>
             <button class="ghost" onclick="Alert2.clear()">Clear</button>
           </div>
         </div>
@@ -3120,7 +3330,10 @@ const Alert2 = (function () {
           <p class="sub">Three things can go in here. Paste an <b>ALERT2 ASCII log</b> from the RS232 port —
           session banners, wrapped lines and terminal timestamps are all handled, so paste it as it comes. Or paste
           the <b>hex from the USB port</b>, straight out of Ranger's Serial Data pane or any terminal: that one
-          carries the RSSI. Either way, pick a file instead if that is easier. Or, signed in as an editor, read what a
+          carries the RSSI. Or paste a <b>data logger's table</b> — a Campbell TOA5 file, or any CSV with a heading
+          row, one row per reading: Flood-Net works out which column is which from the headings, and lists what it
+          decided under <i>Columns read</i> so a wrong guess can be put right. Any of these, pick a file instead if
+          that is easier. Or, signed in as an editor, read what a
           receiver sending to Flood-Net heard — a Raspberry Pi's RTL-SDR or the Serial Monitor — out of the
           <b>reception log</b>.</p>
           <div class="a2-modes">
@@ -3128,6 +3341,7 @@ const Alert2 = (function () {
           ${modeBtn('auto', 'Auto-detect', 'Look at the capture and decide — right for anything pasted whole')}
           ${modeBtn('ascii', 'ALERT2A ASCII', 'The comma-delimited protocol on the secondary RS232 port')}
           ${modeBtn('bin', 'USB hex', 'The binary framing the USB port emits — the one with RSSI in it')}
+          ${modeBtn('table', 'Logger table', 'A data logger\'s table of ERT-A2 output: a Campbell TOA5 file, or any CSV with a heading row')}
         </div>
           <div class="row pkt-block">
             <div class="fit"><button class="ghost" onclick="Alert2.chooseFile()">Choose log file…</button></div>
@@ -3206,9 +3420,63 @@ const Alert2 = (function () {
           <span class="a2-vspacer"></span>
           <button class="ghost" onclick="Alert2.exportCsv()">Export CSV</button>
           <button class="ghost" onclick="Alert2.exportJson()">Export JSON</button>
+          <button class="ghost" onclick="Alert2.exportPdf()" title="A PDF of the summary, the map, the stations and every reading the filters leave — one file to email or keep">Export PDF</button>
         </div>
         ${optionsRow()}
         <div id="a2-view">${body}</div>
+      </div>`;
+  }
+
+  // ── Columns read: what each heading of a logger table was taken to be ───────
+  //
+  // Every column, its heading and first value, what it was read as and why —
+  // by its heading, by its values, or by the person reading — with a choice to
+  // put a wrong guess right. A choice is kept by heading, so it survives
+  // pasting the next day's table from the same logger program.
+  const HOW = {
+    heading:  { text: 'by heading', note: 'The heading is one of the names this kind of column goes by.' },
+    values:   { text: 'by values',  note: 'The heading was not one Flood-Net knows, so it went by what is in the column: four hex bytes, dates, or signal levels between −140 and −20.' },
+    override: { text: 'your choice', note: 'You chose what this column is. Kept for tables with the same heading until you undo it.' },
+  };
+  function columnsPanel(p) {
+    const t = p.table;
+    if (!t || typeof LoggerTable === 'undefined') return '';
+    const groups = { core: 'The reading', link: 'How it arrived', place: 'Where it is from', logger: 'The logger\'s own' };
+    const options = cur => '<option value=""' + (cur ? '' : ' selected') + '>kept as it is</option>'
+      + Object.keys(groups).map(g => '<optgroup label="' + escAttr(groups[g]) + '">'
+          + LoggerTable.FIELDS.filter(f => f.group === g)
+              .map(f => '<option value="' + f.k + '"' + (cur === f.k ? ' selected' : '') + '>' + esc(f.label) + '</option>').join('')
+          + '</optgroup>').join('');
+    const read = t.columns.filter(c => c.field).length;
+    const mine = Object.keys(state.a2.tableMap || {}).length;
+    const rows = t.columns.map(c => {
+      const f = c.field ? LoggerTable.field(c.field) : null;
+      const how = c.how && HOW[c.how];
+      return '<tr><th scope="row"><code>' + esc(c.heading) + '</code>' + (c.unit ? ' <span class="spec">' + esc(c.unit) + '</span>' : '') + '</th>'
+        + '<td><code>' + esc(String(c.sample).slice(0, 40)) + '</code></td>'
+        + '<td><select aria-label="' + escAttr('What the column ' + c.heading + ' is') + '" onchange="Alert2.setColumn(' + c.i + ',this.value)">'
+        + options(c.field) + '</select></td>'
+        + '<td>' + (f ? '<span class="spec">' + esc(f.meaning) + '</span>'
+                      : '<span class="spec">' + esc(c.extra || 'Not one Flood-Net reads') + ' — shown and exported with each reading as the logger wrote it.</span>') + '</td>'
+        + '<td>' + (how ? '<span class="term-chip badge' + (c.how === 'heading' ? ' ok' : '') + '" title="' + escAttr(how.note) + '">' + esc(how.text) + '</span>' : '') + '</td></tr>';
+    }).join('');
+    const key = Object.keys(HOW).map(k => '<li><b>' + esc(HOW[k].text) + '</b> — ' + esc(HOW[k].note) + '</li>').join('');
+    return `
+      <div class="panel">
+        <details class="a2-more a2-colmap"${!t.ok || state.a2.colsOpen ? ' open' : ''} ontoggle="state.a2.colsOpen=this.open">
+          <summary><b>Columns read</b> — ${read} of ${t.columns.length} understood${t.ok ? '' : ', and the reading itself not found: say which column is which below'}</summary>
+          <p class="sub">What Flood-Net took each heading of this table to be. Different logger programs name their columns
+            differently and put them in a different order, so they are read by heading and, failing that, by what is in them.
+            If a guess is wrong, choose what the column really is; the choice is kept for tables with the same heading.</p>
+          ${mine ? '<div class="pkt-block"><button class="ghost" onclick="Alert2.resetColumns()">Undo my ' + mine + ' choice' + (mine === 1 ? '' : 's') + '</button></div>' : ''}
+          <div class="table-wrap"><table class="fields a2-table">
+            <caption class="sr-only">Columns of the pasted table and what each was read as</caption>
+            <thead><tr><th scope="col">HEADING</th><th scope="col">FIRST VALUE</th><th scope="col">READ AS</th><th scope="col">WHAT IT IS</th>
+              <th scope="col">${termHtml('HOW', 'How Flood-Net decided: by the heading\'s name, by the values in the column, or by your choice.')}</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table></div>
+          <details class="a2-more"><summary>What the words on this panel mean</summary><ul class="spec">${key}</ul></details>
+        </details>
       </div>`;
   }
 
@@ -3231,6 +3499,7 @@ const Alert2 = (function () {
       ${inputPanel()}
       ${p ? '' : '<div class="note compact">Paste a capture above, or press a Sample button, and it decodes straight away, right here.</div>'}
       ${p ? summaryPanel(p, res) : ''}
+      ${p && p.table ? columnsPanel(p) : ''}
       ${p && res ? ambiguityPanel(res) : ''}
       ${p && res ? mapPanel(p, res) : ''}
       ${p ? viewPanel(p, res) : ''}
@@ -3293,11 +3562,13 @@ const Alert2 = (function () {
   function setMode(m)   { state.a2.mode = m; state.a2.sel = null; state.a2.mapView = null; refresh(); }
 
   function loadSample(which) {
-    const bin = which === 'bin';
-    state.a2.text = bin ? SAMPLE_BIN : SAMPLE;
+    const bin = which === 'bin', tbl = which === 'table' && typeof LoggerTable !== 'undefined';
+    state.a2.text = tbl ? LoggerTable.SAMPLE : bin ? SAMPLE_BIN : SAMPLE;
     state.a2.mode = 'auto';
     state.a2.sel = null; state.a2.mapView = null;
-    state.a2.source = bin
+    state.a2.source = tbl
+      ? 'Sample capture — rows from a Campbell CR300 logging a field rig\'s ERT-A2 in the Lockyer Valley, November 2026.'
+      : bin
       ? 'Sample capture — real binary frames off a test ERT-A2\'s USB port, the ones this decoder was checked against Ranger with.'
       : 'Sample capture — real ALERT2 ASCII lines from a test ERT-A2\'s RS232 port.';
     state.a2.limit = ROW_STEP;
@@ -3324,6 +3595,19 @@ const Alert2 = (function () {
     a[key] = val;
     refresh();
   }
+
+  // A column of a logger table read as something else (Columns read).
+  function setColumn(i, k) {
+    const p = current();
+    const c = p && p.table ? p.table.columns[i] : null;
+    if (!c) return;
+    state.a2.tableMap = Object.assign({}, state.a2.tableMap, { [c.heading]: k || '' });
+    state.a2.colsOpen = true;
+    state.a2.sel = null; state.a2.mapView = null;
+    announce(k ? c.heading + ' is read as ' + LoggerTable.field(k).label : c.heading + ' is kept as it is');
+    refresh();
+  }
+  function resetColumns() { state.a2.tableMap = {}; state.a2.sel = null; state.a2.mapView = null; refresh(); }
 
   // An address traced, or a concentrator opened, on the Where the IDs come
   // from view — from anywhere a reading shows its address.
@@ -3513,6 +3797,19 @@ const Alert2 = (function () {
 
   // ── export ────────────────────────────────────────────────────────────────────
 
+  const FORMAT_NAME = { bin: 'usb-binary', rx: 'reception-log', table: 'logger-table' };
+
+  // What a logger table said of a reading besides its bytes, as export columns:
+  // its own names, then every column it worked out for itself, by heading.
+  function loggerCols(r) {
+    if (!r.tbl) return {};
+    const out = { logger_station: r.tbl.stationName || '', logger_sensor: r.tbl.sensorName || '',
+                  logger_station_number: r.tbl.stationNumber == null ? '' : r.tbl.stationNumber,
+                  logger_copy: r.tbl.copy == null ? '' : r.tbl.copy, logger_time: r.tbl.timeText || '' };
+    Object.entries(r.tbl.extras || {}).forEach(([k, v]) => { out['logger_' + k] = v; });
+    return out;
+  }
+
   function exportRows() {
     const p = current();
     if (!p) return [];
@@ -3528,7 +3825,7 @@ const Alert2 = (function () {
       return isoText(ms - (offset || 0) * 1000);
     };
     const common = f => ({
-      format: f.kind === 'bin' ? 'usb-binary' : f.kind === 'rx' ? 'reception-log' : 'rs232-ascii',
+      format: FORMAT_NAME[f.kind] || 'rs232-ascii',
       line: f.lineNo,
       ert_a2_clock: isoText(f.hdr.clockMs),
       stamp_base: f.time ? (f.time.base || 'none') : '',
@@ -3567,7 +3864,7 @@ const Alert2 = (function () {
           ones_of_24: r.ones,
           looks_misheard: r.ones >= BIT_HEAVY ? 'yes' : '',
           km_away: info && info.chosen && info.chosen.distKm != null ? Math.round(info.chosen.distKm) : '',
-        }));
+        }, r.tbl ? { line: r.lineNo } : {}, loggerCols(r)));
       });
       f.sensors.forEach(x => {
         const info = res.byA2 ? res.byA2.get(a2Key(x.source, x.sensor)) : null;
@@ -3597,7 +3894,11 @@ const Alert2 = (function () {
   function exportCsv() {
     const rows = exportRows();
     if (!rows.length) return;
-    const cols = Object.keys(rows[0]);
+    // Every column any row has, in the order they first appear: a logger
+    // table's own columns are on some readings and not others.
+    const seen = new Set();
+    rows.forEach(r => Object.keys(r).forEach(k => seen.add(k)));
+    const cols = [...seen];
     const csv = [cols.join(',')].concat(rows.map(r => cols.map(c => csvEscape(r[c])).join(','))).join('\n');
     dlText('alert2-readings.csv', csv);
   }
@@ -3608,7 +3909,8 @@ const Alert2 = (function () {
     const rssis = p.frames.filter(f => !f.error && f.hdr.rssi != null).map(f => f.hdr.rssi);
     dlText('alert2-readings.json', JSON.stringify({
       generated: new Date().toISOString(),
-      capture: { format: p.stats.mode === 'bin' ? 'usb-binary' : p.stats.mode === 'rx' ? 'reception-log' : 'rs232-ascii',
+      capture: { format: FORMAT_NAME[p.stats.mode] || 'rs232-ascii',
+                 logger: p.table ? { meta: p.table.meta, columns: p.table.columns.map(c => ({ heading: c.heading, read_as: c.field || null, how: c.how || null })) } : undefined,
                  frames: p.stats.frames, records: p.stats.records, self_report_values: p.stats.sensors || 0,
                  errors: p.stats.errors,
                  clock_skew_seconds: p.stats.skew, stamp_bases: p.stats.bases,
@@ -3617,6 +3919,249 @@ const Alert2 = (function () {
                    : null },
       readings: exportRows(),
     }, null, 2));
+  }
+
+  // ── PDF ───────────────────────────────────────────────────────────────────────
+  //
+  // What the tab shows, as one file to send on: the capture summary, the map,
+  // the stations heard, every reading the filters leave (not just the rows
+  // drawn so far) and, for a logger table, how its columns were read. Drawn
+  // with PdfDoc (pdf-doc.js), so it is real text and comes down like any other
+  // export. The map is drawn from the stations' positions — the pins, coloured
+  // as on screen, on a grid of latitude and longitude — not a picture of the
+  // map tiles, which belong to their providers and do not travel.
+  function exportPdf() {
+    const p = current();
+    if (!p || typeof PdfDoc === 'undefined') return;
+    const res = resolve(p);
+    const s = p.stats;
+    const doc = PdfDoc.create({ landscape: true, title: 'Flood-Net ERT-A2 capture report' });
+    const M = 36, PW = doc.width, PH = doc.height, IW = PW - 2 * M;
+    const INK = [20, 24, 28], MUTED = [92, 102, 112], RULE = [200, 205, 210], SHADE = [240, 243, 246], ACCENT = [14, 124, 124];
+    const plain = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    let y = 0;
+    const newPage = () => { doc.page(); y = M; };
+    const need = h => { if (y + h > PH - M - 16) newPage(); };
+    const para = (t, o) => {
+      const st = Object.assign({ size: 8.5, color: MUTED }, o || {});
+      PdfDoc.wrap(plain(t), st.w || IW, st.size, st.bold).forEach(l => { need(st.size + 3); doc.text(st.x || M, y + st.size, l, st); y += st.size + 3; });
+    };
+    const heading = t => { need(40); y += 8; doc.text(M, y + 12, t, { size: 12, bold: true, color: INK }); y += 18; doc.line(M, y, M + IW, y, { color: ACCENT, w: 1 }); y += 6; };
+
+    // A table: columns of { h, w (share of the width), get(row) → text, color?(row) }.
+    function table(cols, rows, o) {
+      const size = (o && o.size) || 7.5, rh = size + 5;
+      const total = cols.reduce((a, c) => a + c.w, 0);
+      const xs = []; let x = M;
+      cols.forEach(c => { xs.push(x); x += IW * c.w / total; });
+      const head = () => {
+        doc.rect(M, y, IW, rh + 1, { fill: SHADE });
+        cols.forEach((c, i) => doc.text(xs[i] + 3, y + size + 2, PdfDoc.fit(c.h, IW * c.w / total - 6, size, true), { size, bold: true, color: INK }));
+        y += rh + 1;
+      };
+      need(rh * 3); head();
+      rows.forEach((r, n) => {
+        if (y + rh > PH - M - 16) { newPage(); head(); }
+        if (n % 2) doc.rect(M, y, IW, rh, { fill: [249, 250, 251] });
+        cols.forEach((c, i) => {
+          const v = plain(c.get(r));
+          const col = c.color ? c.color(r) : null;
+          if (col && c.dot) { doc.circle(xs[i] + 6, y + rh / 2, 2.6, { fill: col }); }
+          doc.text(xs[i] + 3 + (col && c.dot ? 8 : 0), y + size + 1.5, PdfDoc.fit(v, IW * c.w / total - 6 - (col && c.dot ? 8 : 0), size, c.bold),
+                   { size, bold: c.bold, color: col && !c.dot ? col : INK });
+        });
+        y += rh;
+      });
+      doc.line(M, y, M + IW, y, { color: RULE });
+      y += 6;
+    }
+
+    // ── page 1: the summary and the map
+    newPage();
+    doc.text(M, y + 18, 'Flood-Net — ERT-A2 capture report', { size: 18, bold: true, color: INK });
+    y += 26;
+    const fmtName = { ascii: 'ALERT2 ASCII lines from the ERT-A2\'s RS232 port', bin: 'binary frames from the ERT-A2\'s USB port',
+                      rx: 'Flood-Net\'s reception log', table: 'a data logger\'s table of ERT-A2 output' }[s.mode] || s.mode;
+    doc.text(M, y + 9, 'Made ' + clockText(Date.now()) + ' · read as ' + fmtName
+      + (state.a2.source ? ' · ' + PdfDoc.fit(state.a2.source, 380, 9) : ''), { size: 9, color: MUTED });
+    y += 18;
+
+    const rssis = p.frames.filter(f => !f.error && f.hdr.rssi != null).map(f => f.hdr.rssi);
+    const heavy = p.records.filter(r => r.ok && r.ones >= BIT_HEAVY).length;
+    const stats = [
+      [s.frames - s.errors, 'frames decoded'], [s.records + (s.sensors || 0), 'readings'], [res.byAlertId.size, 'ALERT addresses'],
+      rssis.length ? [median(rssis) + ' dBm', 'median RSSI'] : null,
+      rssis.length ? [Math.max(...rssis) + ' / ' + Math.min(...rssis), 'best / worst dBm'] : null,
+      [res.unknown, 'unmatched addresses'], [res.ambiguous, 'need a choice'],
+      heavy ? [heavy, 'look misheard'] : null, s.copies ? [s.copies, 'repeat copies'] : null,
+      [s.errors + s.badRecords, 'errors'],
+    ].filter(Boolean);
+    const sw = 84, sh = 34;
+    const perRow = Math.floor((IW * 0.42 + 6) / (sw + 6));
+    const statTop = y;
+    stats.forEach((st, i) => {
+      const cx = M + (i % perRow) * (sw + 6), cy = statTop + Math.floor(i / perRow) * (sh + 6);
+      doc.rect(cx, cy, sw, sh, { fill: SHADE });
+      doc.text(cx + 6, cy + 15, PdfDoc.fit(String(st[0]), sw - 12, 12, true), { size: 12, bold: true, color: INK });
+      doc.text(cx + 6, cy + 27, PdfDoc.fit(st[1], sw - 12, 7), { size: 7, color: MUTED });
+    });
+    y = statTop + Math.ceil(stats.length / perRow) * (sh + 6) + 4;
+
+    const left = IW * 0.42;
+    const notes = [];
+    if (s.ingest) s.ingest.forEach(x => notes.push(x));
+    if (s.firstMs && s.lastMs) notes.push('Clock spans ' + clockText(s.firstMs) + ' → ' + clockText(s.lastMs) + '.');
+    if (s.sources && s.sources.length) notes.push('Source address' + (s.sources.length === 1 ? ' ' : 'es ') + s.sources.join(', ') + '.');
+    if (s.skew != null) notes.push('The ' + (s.mode === 'table' ? 'logger\'s' : 'ERT-A2\'s') + ' clock reads ' + durText(s.skew) + ' '
+      + (s.skew >= 0 ? 'ahead of' : 'behind') + ' the frames\' own stamps (median of ' + s.skewN + ').');
+    if (p.table && p.table.meta && p.table.meta.kind === 'toa5') {
+      const m = p.table.meta;
+      notes.push('Logger: Campbell ' + m.model + ', serial ' + m.serial + ', OS ' + m.os + ', program ' + m.program + ', table ' + m.table + '.');
+    }
+    const filt = [state.a2.onlyErrors && 'only problems', state.a2.hideUnknown && 'unmatched addresses hidden', state.a2.hideHeavy && 'readings that look misheard hidden'].filter(Boolean);
+    if (filt.length) notes.push('Filters on: ' + filt.join(', ') + '.');
+    notes.forEach(n => para('• ' + n, { w: left }));
+
+    // The map, on the right of page 1.
+    const pts = mapPoints(p, res);
+    const mx = M + left + 18, my = statTop, mw = IW - left - 18, mh = PH - M - 24 - statTop;
+    doc.rect(mx, my, mw, mh, { stroke: RULE });
+    doc.text(mx + 6, my + 13, 'Where these packets came from — ' + pts.length + ' station' + (pts.length === 1 ? '' : 's'), { size: 9, bold: true, color: INK });
+    if (pts.length) {
+      const lats = pts.map(e => e.st.lat), lons = pts.map(e => e.st.lon);
+      let la0 = Math.min(...lats), la1 = Math.max(...lats), lo0 = Math.min(...lons), lo1 = Math.max(...lons);
+      const midLat = (la0 + la1) / 2, kx = Math.cos(midLat * Math.PI / 180);
+      const padLa = Math.max(0.02, (la1 - la0) * 0.08), padLo = Math.max(0.02, (lo1 - lo0) * 0.08);
+      la0 -= padLa; la1 += padLa; lo0 -= padLo; lo1 += padLo;
+      const ax = mx + 34, ay = my + 22, aw = mw - 44, ah = mh - 56;
+      const sc = Math.min(aw / ((lo1 - lo0) * kx), ah / (la1 - la0));
+      const ox = ax + (aw - (lo1 - lo0) * kx * sc) / 2, oy = ay + (ah - (la1 - la0) * sc) / 2;
+      const X = lon => ox + (lon - lo0) * kx * sc, Yp = lat => oy + (la1 - lat) * sc;
+      // A graticule at a round step.
+      const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5].find(v => (la1 - la0) / v <= 6) || 5;
+      for (let v = Math.ceil(la0 / step) * step; v <= la1; v += step) {
+        doc.line(X(lo0), Yp(v), X(lo1), Yp(v), { color: [225, 228, 232], w: 0.4 });
+        doc.text(X(lo0) - 3, Yp(v) + 2.5, Math.abs(v).toFixed(step < 0.1 ? 2 : 1) + '°' + (v < 0 ? 'S' : 'N'), { size: 6, color: MUTED, align: 'right' });
+      }
+      for (let v = Math.ceil(lo0 / step) * step; v <= lo1; v += step) {
+        doc.line(X(v), Yp(la1), X(v), Yp(la0), { color: [225, 228, 232], w: 0.4 });
+        doc.text(X(v), Yp(la0) + 9, v.toFixed(step < 0.1 ? 2 : 1) + '°E', { size: 6, color: MUTED, align: 'center' });
+      }
+      // A scale bar.
+      const kmPerPt = 111.32 / sc;
+      const bar = [1, 2, 5, 10, 20, 50, 100, 200, 500].find(v => v / kmPerPt >= 40) || 500;
+      const bx = mx + mw - 12 - bar / kmPerPt, by = my + mh - 12;
+      doc.line(bx, by, bx + bar / kmPerPt, by, { color: INK, w: 1.2 });
+      doc.text(bx + bar / kmPerPt / 2, by - 3, bar + ' km', { size: 6.5, color: INK, align: 'center' });
+      // The receiver, where it is known, and the pins.
+      if (res.ref) {
+        const rx = X(res.ref.lon), ry = Yp(res.ref.lat);
+        if (rx >= ax && rx <= ax + aw && ry >= ay && ry <= ay + ah) {
+          doc.line(rx - 5, ry, rx + 5, ry, { color: INK, w: 1 }); doc.line(rx, ry - 5, rx, ry + 5, { color: INK, w: 1 });
+        }
+      }
+      const maxN = Math.max(...pts.map(e => e.n));
+      const sorted = [...pts].sort((a, b) => b.n - a.n);
+      sorted.forEach(e => {
+        const b = rssiBand(e.rssiMed);
+        const r = 3 + 5 * Math.sqrt(e.n / maxN);
+        doc.circle(X(e.st.lon), Yp(e.st.lat), r, { fill: b ? b.color : '#2f6fb8', stroke: [255, 255, 255], w: 0.8 });
+      });
+      // Labels for the busiest, so a crowded valley stays readable.
+      sorted.slice(0, 40).forEach(e => {
+        doc.text(X(e.st.lon) + 7, Yp(e.st.lat) + 2.5, PdfDoc.fit(e.st.name, 110, 6), { size: 6, color: INK });
+      });
+      // The legend.
+      let lx = mx + 8;
+      const ly = my + mh - 12;
+      if (rssis.length) RSSI_BANDS.forEach(b => {
+        doc.circle(lx + 3, ly - 2, 3, { fill: b.color });
+        doc.text(lx + 9, ly, b.label, { size: 6.5, color: MUTED });
+        lx += 14 + PdfDoc.width(b.label, 6.5);
+      });
+      doc.text(lx + 4, ly, rssis.length ? 'pin colour is RSSI; size is readings sent' : 'pin size is readings sent', { size: 6.5, color: MUTED });
+    } else {
+      doc.text(mx + 6, my + 30, state.data ? 'No address in this capture resolved to a station with a position.' : 'No station file was loaded, so nothing could be placed.', { size: 8, color: MUTED });
+    }
+
+    // ── the stations heard
+    newPage();
+    heading('Stations heard');
+    const roll = stationRollup(p, res);
+    const stName = e => e.st ? e.st.name : e.info && e.info.fileName && !e.info.fileName.none ? e.info.fileName.text + (e.info.fileName.logger ? ' (logger\'s name)' : ' (address file)') : 'no match';
+    const sensorOf = info => info && info.chosen && info.chosen.types && info.chosen.types.length ? info.chosen.types.join(' / ') : '';
+    const confText = info => info ? (info.conf === 'unknown' ? 'no match' : (CONF[info.conf] || {}).text || info.conf) : '';
+    const bandCol = v => { const b = rssiBand(v); return b ? b.color : null; };
+    table([
+      { h: 'ID', w: 5, get: e => e.aid, bold: true },
+      { h: 'Station', w: 22, get: stName },
+      { h: 'Sensor', w: 11, get: e => sensorOf(e.info) },
+      { h: 'Match', w: 7, get: e => confText(e.info) + (e.info && e.info.far ? ', ' + Math.round(e.info.chosen.distKm) + ' km' : '') },
+      { h: 'Heard', w: 5, get: e => e.n + (e.heavy ? ' (' + e.heavy + ' misheard?)' : '') },
+      { h: 'First → last', w: 16, get: e => (e.first ? e.first.text : '—') + ' → ' + (e.last ? e.last.text : '—') },
+      { h: 'Range', w: 8, get: e => e.min + ' – ' + e.max },
+      { h: 'Latest', w: 10, get: e => e.lastVal + (e.eng ? ' (' + e.eng.text + ')' : '') },
+    ].concat(rssis.length ? [
+      { h: 'RSSI median', w: 8, get: e => e.rssiMed == null ? '—' : e.rssiMed + ' dBm', color: e => bandCol(e.rssiMed), dot: true },
+      { h: 'Best / worst', w: 8, get: e => e.rssiBest == null ? '—' : e.rssiBest + ' / ' + e.rssiWorst },
+    ] : []), roll);
+
+    // ── every reading
+    heading('Readings — ' + rowsFor(p, res).length.toLocaleString() + (filt.length ? ' (filters on: ' + filt.join(', ') + ')' : ''));
+    const c = cols(p);
+    table([
+      { h: 'Frame time', w: 9, get: row => readingWhen(row.f, row.x ? 0 : row.r.offset).text },
+    ].concat(c.clock ? [{ h: s.mode === 'rx' ? 'Heard' : s.mode === 'table' ? 'Logged' : 'ERT-A2 clock', w: 13, get: row => clockText(row.f.hdr.clockMs) }] : [])
+     .concat([
+      { h: 'ID', w: 5, get: row => row.x ? 'a2:' + a2Key(row.x.source, row.x.sensor) : row.r.alertId, bold: true },
+      { h: 'Station', w: 22, get: row => row.st ? row.st.name : row.info && row.info.fileName && !row.info.fileName.none ? row.info.fileName.text : 'no match' },
+      { h: 'Sensor', w: 11, get: row => sensorOf(row.info) || (row.r.tbl ? row.r.tbl.sensorName : '') || (row.x ? row.x.name || '' : '') },
+      { h: 'Value', w: 12, get: row => (row.x ? a2ValueText(row.x) : row.r.value) + (row.eng ? ' (' + row.eng.text + ')' : '') + (row.r.ok ? '' : ' — not vouched for') },
+    ]).concat(c.rssi ? [{ h: 'RSSI', w: 8, get: row => row.f.hdr.rssi == null ? '—' : row.f.hdr.rssi + ' dBm', color: row => bandCol(row.f.hdr.rssi), dot: true }] : [])
+     .concat([
+      { h: 'Source', w: 5, get: row => row.f.hdr.source == null ? '' : row.f.hdr.source },
+      { h: s.mode === 'ascii' || s.mode === 'table' ? 'Line' : 'Frame', w: 5, get: row => s.mode === 'table' ? row.r.lineNo : s.mode === 'ascii' ? row.f.lineNo : row.f.seq + 1 },
+      { h: 'Notes', w: 10, get: row => [row.f.payload && row.f.payload.ctl.test ? 'test' : '', row.r.tbl && row.r.tbl.copy ? 'copy ' + row.r.tbl.copy : '',
+                                        row.r.ones >= BIT_HEAVY ? 'looks misheard' : '', row.f.warn.length ? row.f.warn.length + ' warning' + (row.f.warn.length === 1 ? '' : 's') : ''].filter(Boolean).join(', ') },
+    ]), rowsFor(p, res));
+
+    // ── how a logger table's columns were read
+    if (p.table) {
+      heading('Columns read');
+      para('What Flood-Net took each heading of the logger table to be: by its heading, by the values in it, or by the choice of the person reading.');
+      y += 4;
+      table([
+        { h: 'Heading', w: 18, get: col => col.heading, bold: true },
+        { h: 'First value', w: 14, get: col => col.sample },
+        { h: 'Read as', w: 14, get: col => col.field ? LoggerTable.field(col.field).label : 'kept as it is' },
+        { h: 'How', w: 8, get: col => col.how ? HOW[col.how].text : '' },
+        { h: 'What it is', w: 46, get: col => col.field ? LoggerTable.field(col.field).meaning : (col.extra || 'not one Flood-Net reads') },
+      ], p.table.columns);
+    }
+
+    // ── what the words mean
+    heading('What the words in this report mean');
+    [
+      ['Frame time', 'when the reading was taken, from the frame\'s own stamp (seconds since 00:00 or 12:00) less the seconds a repeater held it.'],
+      ['RSSI', 'how strongly the frame was heard, in dBm. Bands: strong above −90, good −90 to −100, fair −100 to −107, marginal −107 to −112, weak below −112.'],
+      ['Source', 'the ALERT2 station that sent the frame — for legacy readings, the repeater that heard them and wrapped them up.'],
+      ['Match', 'how the ALERT address was tied to a station: unique (only one carries it), resolved (the others are far away), by logger (the logger named it by station number), likely, ambiguous, pinned (chosen by hand), or no match.'],
+      ['Looks misheard', BIT_HEAVY + ' or more of the reading\'s 24 address and value bits set — the mark of a legacy word a repeater misheard.'],
+      ['Copy', 'a reading the logger had already heard once, usually again by another repeater.'],
+    ].forEach(([k, v]) => { need(14); doc.text(M, y + 9, k, { size: 8.5, bold: true, color: INK }); para(v, { x: M + 90, w: IW - 90 }); y += 2; });
+
+    // Footers, now the page count is known.
+    const N = doc.pageCount;
+    for (let i = 0; i < N; i++) {
+      doc.onPage(i);
+      doc.line(M, PH - M + 6, M + IW, PH - M + 6, { color: RULE });
+      doc.text(M, PH - M + 18, 'Flood-Net · ERT-A2 decoder · floodwarning.net', { size: 7, color: MUTED });
+      doc.text(M + IW, PH - M + 18, 'Page ' + (i + 1) + ' of ' + N, { size: 7, color: MUTED, align: 'right' });
+    }
+    const stamp = new Date();
+    const name = 'ert-a2-report-' + stamp.getFullYear() + pad2(stamp.getMonth() + 1) + pad2(stamp.getDate()) + '-' + pad2(stamp.getHours()) + pad2(stamp.getMinutes()) + '.pdf';
+    dlText(name, doc.bytes(), 'application/pdf');
+    if (typeof announce === 'function') announce('PDF report downloaded — ' + N + ' page' + (N === 1 ? '' : 's'));
   }
 
   // ── init ──────────────────────────────────────────────────────────────────────
@@ -3666,7 +4211,8 @@ const Alert2 = (function () {
   return { render, init, stop, onPaste, decode, clear, loadSample, more, setView, setMode, setOpt,
            openFrame, pick, clearPicks, select, trace: traceId, traceSource, openInPackets,
            loadReceptions, setRxWindow, setRxPoint, parseRx, concentrators, twins, traceAddress: trace,
-           chooseFile, onFile, watchFile, stopWatch, stopWatching, dragOver, dropFile, exportCsv, exportJson,
+           chooseFile, onFile, watchFile, stopWatch, stopWatching, dragOver, dropFile, exportCsv, exportJson, exportPdf,
+           setColumn, resetColumns, parseTable, exportRows,
            parse, parseAscii, parseBin, decodeRecord, legacyWord, onesOf, BIT_HEAVY, FAR_KM,
            // for the Serial Monitor's ERT-A2 card (serial-ert.js), which decodes
            // the same two wire formats as they arrive rather than pasted whole

@@ -368,6 +368,14 @@ jobs:
         working-directory: test
         run: npm run alert2
 
+      # Node-only and fast. A data logger's table of ERT-A2 output (a Campbell
+      # TOA5 file) read by its headings, whatever they are called and in
+      # whatever order, back into frames; and the PDF writer behind Export PDF.
+      - name: Logger table and PDF — read by heading, written as a file
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run loggertable
+
       # Node-only and fast. The Longley–Rice port has one honest oracle — the
       # NTIA reference library's own numbers — and 53 of them are recorded in
       # test/baseline/itm-vectors.json. A port that drifts by 1e-6 dB fails.

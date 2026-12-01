@@ -31845,6 +31845,12 @@ details.tm-fold summary { cursor: pointer; }
 .a2 details.a2-more { margin-top: 10px; }
 .a2 details.a2-more > summary, .a2 details.a2-fold > summary { cursor: pointer; font-weight: 600; }
 .a2 details.a2-more[open] { max-height: 60vh; overflow-y: auto; }
+/* Columns read (a logger table): what each heading was taken to be, with a
+   choice to put a wrong guess right. The choice box needs room for its label. */
+.a2 details.a2-colmap select { min-width: 12em; max-width: 100%; }
+.a2 details.a2-colmap th[scope="row"] { white-space: nowrap; }
+.a2 details.a2-colmap td { white-space: normal; }
+.a2 details.a2-colmap td:nth-child(4) { min-width: 18em; }
 @media (max-height: 640px) { .a2 .a2-capture { position: static; } }
 
 /* ── 🕰️ Imagery over time (map-history.js) ──────────────────────────────────

@@ -12,7 +12,8 @@
 //            eight hex digits — what Packets' own box takes;
 //   HFEM     a line of NAME=value fields between bars, :HS=1|I1=…|NN: —
 //            the Bureau's Hydro Field Event Message;
-//   ERT-A2   the ALERT2A tag an ERT-A2 puts on its ASCII lines, the same
+//   ERT-A2   a data logger's table of its output (logger-table.js), the
+//            ALERT2A tag an ERT-A2 puts on its ASCII lines, the same
 //            word in hex in a binary dump, or anything Alert2.parse finds a
 //            frame in.
 // Anything else is said to be none of them, with what each looks like.
@@ -32,6 +33,8 @@ const DecoderSniff = (function () {
     if (/^[01]{32}$|^[01]{40}$/.test(flat)) return { kind: 'packets', value: flat };
     if (/^(0x)?[0-9a-f]{8}$/i.test(flat)) return { kind: 'packets', value: /^0x/i.test(flat) ? flat : '0x' + flat };
     if (/(^|\n)\s*:?[A-Z][A-Z0-9_]*=[^|\n]*\|[A-Z][A-Z0-9_-]*=/.test(t)) return { kind: 'hfem', value: t };
+    // A data logger's table of ERT-A2 output: headings, then a row per reading.
+    if (typeof LoggerTable !== 'undefined' && LoggerTable.looksLike(t)) return { kind: 'alert2', value: t, table: true };
     if (/ALERT2A/.test(t) || /4\s*1\W*4\s*C\W*4\s*5\W*5\s*2\W*5\s*4\W*3\s*2/i.test(t)) return { kind: 'alert2', value: t };
     try {
       if (typeof Alert2 !== 'undefined' && Alert2.parse) {
@@ -48,7 +51,7 @@ const DecoderSniff = (function () {
       <div class="dec-sniff" role="group" aria-labelledby="dec-sniff-h">
         <label id="dec-sniff-h" for="dec-sniff-in" class="dec-sniff-h">Not sure which kind? Paste it here</label>
         <textarea id="dec-sniff-in" class="dec-sniff-in" rows="2" spellcheck="false"
-                  placeholder="ALERT bits or 8 hex digits, ERT-A2 serial output, or HFEM lines — Flood-Net works out which"
+                  placeholder="ALERT bits or 8 hex digits, ERT-A2 serial output or a logger's table of it, or HFEM lines — Flood-Net works out which"
                   onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();DecoderSniff.go();}"></textarea>
         <button type="button" class="primary" onclick="DecoderSniff.go()">Work it out</button>
         <p class="small txt-muted dec-sniff-said" id="dec-sniff-said" role="status">${esc(said)}</p>
@@ -68,7 +71,7 @@ const DecoderSniff = (function () {
       announce(said);
       return;
     }
-    said = `Read as ${NAMES[k.kind]}, and opened in that view.`;
+    said = `Read as ${k.table ? 'a data logger\'s table of ERT-A2 output' : NAMES[k.kind]}, and opened in that view.`;
     if (k.kind === 'packets') {
       state.pkt.decInput = k.value;
       switchTab('packets');

@@ -25,6 +25,13 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 302, date: '2026-12-01', items: [
+      '📋 <strong>Paste a data logger\u2019s table into the ERT-A2 decoder.</strong> A Campbell logger\u2019s TOA5 file of ERT-A2 output \u2014 or any CSV with a heading row, one row per reading \u2014 now decodes like a PuTTY log: '
+        + 'the capture summary, the map of where the packets came from, the readings with station, value and RSSI, and each frame put back together. '
+        + 'Flood-Net works out which column is which from the headings, whatever the logger program called them and in whatever order, and lists what it decided under <em>Columns read</em>, so a wrong guess can be put right. '
+        + 'Columns it does not read are kept and exported beside each reading.',
+      '📄 <strong>Export PDF.</strong> The ERT-A2 decoder\u2019s new <em>Export PDF</em> button (and ⤓ Export in the banner) downloads one file with the summary, a map of the stations heard, the stations and every reading \u2014 ready to attach to an email or keep on a server.',
+    ] },
     { n: 301, date: '2026-11-30', items: [
       '📡 <strong>Send on the input, listen on the output.</strong> <em>📡 Automatic test sends</em> now has the radio send each test burst on the first repeater\u2019s input frequency, '
         + 'the way the station does, while it keeps listening on the repeater\u2019s output. So the radio can now hear a repeater that answers on another frequency pass the burst back. '

@@ -5109,7 +5109,12 @@ const state = {
     // Which of the two wire formats the capture is read as. 'auto' sniffs, and
     // is right for everything an operator actually pastes; the explicit modes
     // exist for the case where a file holds both and only one is wanted.
-    mode:      'auto',      // auto | ascii | bin
+    mode:      'auto',      // auto | ascii | bin | table
+    // A logger table's columns, read as something other than Flood-Net
+    // guessed: heading -> LoggerTable field key ('' keeps it as it is). By
+    // heading, so tomorrow's table from the same logger program reads the same.
+    tableMap:  {},
+    colsOpen:  false,       // the Columns read fold, open
     view:      'readings',  // readings | frames | stations | origin
     frameIdx:  0,           // frame open in the anatomy panel
     onlyErrors: false,

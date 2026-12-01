@@ -116,6 +116,9 @@ const ExportMenu = (function () {
         empty: 'Nothing is decoded yet — paste a capture, drop a log, or load a sample, then Decode.' },
       { label: 'The readings decoded — JSON', sub: 'the same, as structured data', call: ['Alert2.exportJson'],
         empty: 'Nothing is decoded yet — paste a capture, drop a log, or load a sample, then Decode.' },
+      { label: 'The capture as a report — PDF', sub: 'the summary, a map of the stations heard, the stations and every reading, to email or keep',
+        call: ['Alert2.exportPdf'],
+        empty: 'Nothing is decoded yet — paste a capture, drop a log, or load a sample, then Decode.' },
     ],
     hfem: () => [
       { label: 'The measurements decoded — CSV', sub: 'one row per measurement', call: ['HfemTab.exportCsv'],
