@@ -25,6 +25,10 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 307, date: '2026-12-02', items: [
+      '🗒 <strong>Where and when, on the report\u2019s first page.</strong> With a <em>Receiver location</em> set, the ERT-A2 decoder now offers a <em>Description</em> box for your own words about the place \u2014 a station Flood-Net knows or anywhere else, \u201ctest rig on the comms tower\u201d. '
+        + 'The PDF report opens with that location and description, and with the <em>testing period</em>: the first message, the last, and how long between, in plain terms (\u201c42 minutes\u201d, \u201c1 day 8 hours\u201d). The tab\u2019s summary shows the testing period too.',
+    ] },
     { n: 306, date: '2026-12-02', items: [
       '📍 <strong>Say where the receiver is.</strong> A pasted ERT-A2 capture or logger table does not say where the radio that heard it was, so the ERT-A2 decoder measured its distances from the middle of the stations heard. '
         + 'Its capture summary now has a <em>Receiver location</em> box: type a station\u2019s name or number, or a latitude and longitude, and the Km column, the far-away warnings and the choice between stations sharing an address are measured from there. '

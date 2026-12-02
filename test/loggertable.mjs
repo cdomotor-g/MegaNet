@@ -135,7 +135,20 @@ ctx.state.a2.rxPos = Alert2.readPlace('-27.56, 151.95');
 const r1 = Alert2.resolve(pr);
 const km = r1.byAlertId.get(4048).chosen.distKm;
 check('with one set, they are from it', r1.ref.kind === 'receiver' && r1.ref.how === 'set' && Math.abs(km - 25.1) < 1, String(km));
+ctx.state.a2.rxPos = Alert2.readPlace('540600');
+check('a station picked as the receiver keeps its number', ctx.state.a2.rxPos.stationNumber === '540600');
+ctx.state.a2.rxPos.desc = 'Test rig on the comms tower';
+const r2 = Alert2.resolve(pr);
+check('and the description travels with it to the report', r2.ref.desc === 'Test rig on the comms tower' && r2.ref.stationNumber === '540600');
 ctx.state.a2.rxPos = null;
+
+// ── the testing period ────────────────────────────────────────────────────────
+const per = Alert2.testPeriod(pr);
+check('the testing period runs from the first message to the last',
+      per.start === new Date(2026, 10, 24, 14, 53, 6).getTime() && per.stop === new Date(2026, 10, 25, 23, 5, 55).getTime() && per.byClock);
+const words = [[42, '42 seconds'], [60, '1 minute'], [125, '2 minutes 5 seconds'], [42 * 60, '42 minutes'], [3600, '1 hour'],
+               [3 * 3600 + 5 * 60, '3 hours 5 minutes'], [86400, '1 day'], [per.secs, '1 day 8 hours']];
+words.forEach(([sec, w]) => check(`${sec} s reads "${w}"`, Alert2.durWords(sec) === w, Alert2.durWords(sec)));
 
 // ── the PDF ────────────────────────────────────────────────────────────────────
 const doc = PdfDoc.create({ landscape: true, title: 'Test (with brackets)' });

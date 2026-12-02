@@ -1425,7 +1425,8 @@ const Alert2 = (function () {
     // which wins: it is the one thing they told the tab outright.
     const set = receiverPos();
     const rx = set || (parsed.receiver && parsed.receiver.lat != null && parsed.receiver.lon != null ? parsed.receiver : null);
-    const ref = rx ? { lat: rx.lat, lon: rx.lon, kind: 'receiver', how: set ? 'set' : 'log', label: set ? set.label : '' }
+    const ref = rx ? { lat: rx.lat, lon: rx.lon, kind: 'receiver', how: set ? 'set' : 'log', label: set ? set.label : '',
+                       desc: set ? set.desc || '' : '', stationNumber: set ? set.stationNumber || null : null }
               : centre ? { lat: centre.lat, lon: centre.lon, kind: 'capture' } : null;
 
     const out = new Map();
@@ -2325,8 +2326,10 @@ const Alert2 = (function () {
       s.sources.length  ? 'source address '  + esc(s.sources.join(', '))  : '',
       s.agencies.length ? 'agency '          + esc(s.agencies.join(', ')) : '',
     ].filter(Boolean).join(' · ');
+    const per = testPeriod(p);
     const span = (s.firstMs && s.lastMs)
-      ? '<div class="spec">' + (s.mode === 'table' ? 'Logger' : 'ERT-A2') + ' clock spans ' + esc(clockText(s.firstMs)) + ' → ' + esc(clockText(s.lastMs)) + '.'
+      ? '<div class="spec">' + termHtml('Testing period', PERIOD_MEANING) + ': ' + esc(clockText(per.start)) + ' → ' + esc(clockText(per.stop))
+        + ' — <b>' + esc(durWords(per.secs)) + '</b>, by the ' + (s.mode === 'table' ? 'logger\'s' : s.mode === 'rx' ? 'receiver\'s' : 'ERT-A2\'s') + ' clock.'
         + (idents ? ' ' + idents.charAt(0).toUpperCase() + idents.slice(1) : '') + '</div>'
       : (idents ? '<div class="spec">' + idents.charAt(0).toUpperCase() + idents.slice(1) + '.</div>' : '');
 
@@ -2353,6 +2356,36 @@ const Alert2 = (function () {
       </div>`;
   }
 
+  // ── the testing period ────────────────────────────────────────────────────────
+  //
+  // When the capture started and stopped: the first and last message, by the
+  // receiver's (or logger's) clock where the capture has one, and by the
+  // frames' own placed stamps where it has none (the USB framing).
+  const PERIOD_MEANING = 'From the first message in this capture to the last, and how long that is.';
+  function testPeriod(p) {
+    const ts = [];
+    p.frames.forEach(f => {
+      if (f.error) return;
+      const t = f.hdr.clockMs || (f.time ? (f.time.ms != null ? f.time.ms : f.time.local) : null);
+      if (t) ts.push(t);
+    });
+    if (!ts.length) return { start: null, stop: null, secs: null };
+    const start = Math.min(...ts), stop = Math.max(...ts);
+    return { start, stop, secs: (stop - start) / 1000, byClock: p.frames.some(f => f.hdr.clockMs) };
+  }
+  // A length of time the way a person says it: "42 minutes", "3 hours 5
+  // minutes", "1 day 8 hours" — the two largest parts, no zeros.
+  function durWords(secs) {
+    if (secs == null || !Number.isFinite(secs)) return '—';
+    const s = Math.round(secs);
+    const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    if (s < 60) return pl(s, 'second');
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    if (d) return pl(d, 'day') + (h ? ' ' + pl(h, 'hour') : '');
+    if (h) return pl(h, 'hour') + (m ? ' ' + pl(m, 'minute') : '');
+    return pl(m, 'minute') + (m < 10 && sec ? ' ' + pl(sec, 'second') : '');
+  }
+
   // ── where the receiver is ─────────────────────────────────────────────────────
   //
   // A capture pasted from a terminal or a data logger says nothing of where the
@@ -2364,6 +2397,7 @@ const Alert2 = (function () {
   // it. Kept on this browser, so the next day's capture from the same rig is
   // measured from the same place; Clear goes back to the middle.
   const RX_POS_KEY = 'mn-a2-receiver';
+  const RX_DESC_MEANING = 'Your own words for where the receiver was — the site, the mast, the vehicle — whether or not it is a station Flood-Net knows. Printed with the location on the PDF report.';
   const RX_POS_MEANING = 'Where the ERT-A2 that heard these frames was. The Km column, the far-away warnings and the choice between stations sharing an address are measured from here. Without it, they are measured from the middle of the stations heard.';
   function receiverPos() {
     const a = state.a2;
@@ -2396,7 +2430,8 @@ const Alert2 = (function () {
     const q = t.toLowerCase();
     const exact = sts.filter(x => String(x.name || '').toLowerCase() === q || String(x.station_number || '') === t || String(x.id) === t);
     const hits = exact.length ? exact : sts.filter(x => String(x.name || '').toLowerCase().includes(q));
-    if (hits.length === 1) return { lat: Number(hits[0].lat), lon: Number(hits[0].lon), label: hits[0].name, stationId: hits[0].id };
+    if (hits.length === 1) return { lat: Number(hits[0].lat), lon: Number(hits[0].lon), label: hits[0].name, stationId: hits[0].id,
+                                    stationNumber: hits[0].station_number || null };
     if (!hits.length) return { error: state.data ? 'No station with a position is called that. Try its number, or type a latitude and longitude.' : 'No station file is loaded, so only a latitude and longitude can be placed.' };
     return { error: hits.length + ' stations match — say which: ' + hits.slice(0, 6).map(x => x.name).join(', ') + (hits.length > 6 ? ', …' : '') + '.' };
   }
@@ -2415,7 +2450,14 @@ const Alert2 = (function () {
       + '<button type="button" class="ghost" onclick="Alert2.setReceiver(document.getElementById(\'a2-rxpos-in\').value)">Use</button> '
       + (set ? '<button type="button" class="ghost" onclick="Alert2.clearReceiver()">Clear</button> ' : '')
       + '<span class="spec" role="status">' + (a.rxPosNote ? esc(a.rxPosNote) : now) + '</span>'
-      + '</div>';
+      + '</div>'
+      + (set ? '<div class="a2-rxpos pkt-block">'
+          + '<label for="a2-rxdesc-in">' + termHtml('Description', RX_DESC_MEANING) + '</label> '
+          + '<input id="a2-rxdesc-in" type="text" maxlength="160" spellcheck="true"'
+          + ' placeholder="what the place is — e.g. Toowoomba Radar, test rig on the comms tower" value="' + escAttr(set.desc || '') + '"'
+          + ' onchange="Alert2.setReceiverDesc(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}">'
+          + ' <span class="spec">printed with the location on the PDF report</span></div>'
+        : '');
   }
 
   // The station names to pick from, built the first time the box is used.
@@ -2431,11 +2473,21 @@ const Alert2 = (function () {
   function setReceiver(text) {
     const a = state.a2, r = readPlace(text);
     if (r.error) { a.rxPosNote = r.error; announce(r.error); refresh(); return; }
+    const old = receiverPos();
+    if (old && old.desc) r.desc = old.desc;
     a.rxPos = r; a.rxPosNote = '';
     try { localStorage.setItem(RX_POS_KEY, JSON.stringify(r)); } catch (_) { /* kept for this visit only */ }
     a.mapView = null;
     announce('Distances are now measured from ' + r.label);
     refresh();
+  }
+  // The description is kept without redrawing the tab, so typing is not lost.
+  function setReceiverDesc(text) {
+    const r = receiverPos();
+    if (!r) return;
+    r.desc = String(text || '').trim().slice(0, 160);
+    try { localStorage.setItem(RX_POS_KEY, JSON.stringify(r)); } catch (_) { /* kept for this visit only */ }
+    announce(r.desc ? 'Receiver described as ' + r.desc : 'Receiver description cleared');
   }
   function clearReceiver() {
     const a = state.a2;
@@ -4016,7 +4068,8 @@ const Alert2 = (function () {
     dlText('alert2-readings.json', JSON.stringify({
       generated: new Date().toISOString(),
       capture: { format: FORMAT_NAME[p.stats.mode] || 'rs232-ascii',
-                 receiver: (() => { const r = resolve(p).ref; return r && r.kind === 'receiver' ? { lat: r.lat, lon: r.lon, label: r.label || null, from: r.how === 'set' ? 'set by hand' : 'reception log' } : null; })(),
+                 receiver: (() => { const r = resolve(p).ref; return r && r.kind === 'receiver' ? { lat: r.lat, lon: r.lon, label: r.label || null, description: r.desc || null, station_number: r.stationNumber || null, from: r.how === 'set' ? 'set by hand' : 'reception log' } : null; })(),
+                 testing_period: (() => { const t = testPeriod(p); return t.start ? { start: isoText(t.start), stop: isoText(t.stop), seconds: Math.round(t.secs), duration: durWords(t.secs) } : null; })(),
                  logger: p.table ? { meta: p.table.meta, columns: p.table.columns.map(c => ({ heading: c.heading, read_as: c.field || null, how: c.how || null })) } : undefined,
                  frames: p.stats.frames, records: p.stats.records, self_report_values: p.stats.sensors || 0,
                  errors: p.stats.errors,
@@ -4241,6 +4294,43 @@ const Alert2 = (function () {
     doc.text(M, y + 9, PdfDoc.fit('Read as ' + fmtName + (state.a2.source ? ' · ' + state.a2.source : ''), IW, 9), { size: 9, color: MUTED });
     y += 18;
 
+    // Where the receiver was, and when the testing ran: two boxes across the page.
+    {
+      const bh = 54, gap = 12, bw1 = IW * 0.5 - gap / 2, bw2 = IW - bw1 - gap, x2 = M + bw1 + gap;
+      const box = (x, w, title) => {
+        doc.rect(x, y, w, bh, { fill: SHADE });
+        doc.rect(x, y, 4, bh, { fill: BAND });
+        doc.text(x + 12, y + 12, title, { size: 7.5, bold: true, color: BAND });
+      };
+      const r = res.ref;
+      box(M, bw1, 'RECEIVER LOCATION');
+      if (r && r.kind === 'receiver') {
+        const main = r.desc || r.label || 'The receiver';
+        doc.text(M + 12, y + 29, PdfDoc.fit(main, bw1 - 24, 12.5, true), { size: 12.5, bold: true, color: INK });
+        const bits = [];
+        if (r.desc && r.label && r.label !== r.desc) bits.push(r.label);
+        if (r.stationNumber) bits.push('station ' + r.stationNumber);
+        bits.push(r.lat.toFixed(4) + ', ' + r.lon.toFixed(4));
+        bits.push(r.how === 'set' ? 'set on the tab' : 'from the reception log');
+        doc.text(M + 12, y + 44, PdfDoc.fit(bits.join(' · '), bw1 - 24, 8.5), { size: 8.5, color: MUTED });
+      } else {
+        doc.text(M + 12, y + 29, 'Not set', { size: 12.5, bold: true, color: INK });
+        doc.text(M + 12, y + 44, PdfDoc.fit(r ? 'Distances are measured from the middle of the stations heard (' + r.lat.toFixed(3) + ', ' + r.lon.toFixed(3) + ').'
+                                              : 'No station could be placed, so no distances are given.', bw1 - 24, 8.5), { size: 8.5, color: MUTED });
+      }
+      const per = testPeriod(p);
+      box(x2, bw2, 'TESTING PERIOD' + (per.start ? (per.byClock ? ' — by the ' + (s.mode === 'table' ? 'logger\'s' : s.mode === 'rx' ? 'receiver\'s' : 'ERT-A2\'s') + ' clock' : ' — by the frames\' own time stamps') : ''));
+      const cw = (bw2 - 24) / 3;
+      [['Start', per.start ? clockText(per.start) : '—', 'first message'], ['Stop', per.stop ? clockText(per.stop) : '—', 'last message'],
+       ['Duration', durWords(per.secs), '']].forEach(([k, v, sub], i) => {
+        const cx = x2 + 12 + i * cw;
+        doc.text(cx, y + 24, k, { size: 7.5, color: MUTED });
+        doc.text(cx, y + 38, PdfDoc.fit(v, cw - 8, 11, true), { size: 11, bold: true, color: INK });
+        if (sub) doc.text(cx, y + 49, sub, { size: 7, color: MUTED });
+      });
+      y += bh + 10;
+    }
+
     const stats = [
       [summary.stations.length, 'stations heard'], [roll.length, 'sensors heard'],
       [s.records + (s.sensors || 0), 'readings'], [s.frames - s.errors, 'frames decoded'],
@@ -4264,7 +4354,6 @@ const Alert2 = (function () {
 
     const notes = [];
     if (s.ingest) s.ingest.forEach(x => notes.push(x));
-    if (s.firstMs && s.lastMs) notes.push('Clock spans ' + clockText(s.firstMs) + ' → ' + clockText(s.lastMs) + '.');
     if (s.sources && s.sources.length) notes.push('Source address' + (s.sources.length === 1 ? ' ' : 'es ') + s.sources.join(', ') + '.');
     if (s.skew != null) notes.push('The ' + (s.mode === 'table' ? 'logger\'s' : 'ERT-A2\'s') + ' clock reads ' + durText(s.skew) + ' '
       + (s.skew >= 0 ? 'ahead of' : 'behind') + ' the frames\' own stamps (median of ' + s.skewN + ').');
@@ -4525,7 +4614,7 @@ const Alert2 = (function () {
            openFrame, pick, clearPicks, select, trace: traceId, traceSource, openInPackets,
            loadReceptions, setRxWindow, setRxPoint, parseRx, concentrators, twins, traceAddress: trace,
            chooseFile, onFile, watchFile, stopWatch, stopWatching, dragOver, dropFile, exportCsv, exportJson, exportPdf,
-           setColumn, resetColumns, parseTable, exportRows, setReceiver, clearReceiver, fillReceiverList, readPlace,
+           setColumn, resetColumns, parseTable, exportRows, setReceiver, setReceiverDesc, clearReceiver, fillReceiverList, readPlace, testPeriod, durWords,
            parse, parseAscii, parseBin, decodeRecord, legacyWord, onesOf, BIT_HEAVY, FAR_KM,
            // for the Serial Monitor's ERT-A2 card (serial-ert.js), which decodes
            // the same two wire formats as they arrive rather than pasted whole
