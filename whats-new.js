@@ -29,6 +29,9 @@ const WhatsNew = (() => {
       '🕘 <strong>Recent tabs, a press away.</strong> The new <em>Recent</em> button beside Search lists the tabs you have opened in the last week, newest first, up to eight, '
         + 'each tab once: opening one again moves it to the top. Pick one to go straight back to it as you left it, with the station that was open, where the map was and how far down the page you were. '
         + 'The list is kept on this browser, one for each person who signs in on it.',
+      '🩺 <strong>Station Health opens from a shared snapshot.</strong> The tab no longer reads a week of readings from the database every time somebody opens it. '
+        + 'The server\u2019s station health check, which reads them every fifteen minutes anyway, now saves them for everybody, and the tab reads that copy, so flicking between tabs costs nothing. '
+        + 'The line under the heading says how old the snapshot is. <em>Refresh</em> renews it now for everyone, in a minute or two.',
     ] },
     { n: 302, date: '2026-12-01', items: [
       '📋 <strong>Paste a data logger\u2019s table into the ERT-A2 decoder.</strong> A Campbell logger\u2019s TOA5 file of ERT-A2 output \u2014 or any CSV with a heading row, one row per reading \u2014 now decodes like a PuTTY log: '

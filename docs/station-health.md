@@ -1166,6 +1166,45 @@ The run's log ends `Reported: N open — …`, and
 `select * from meganet.health_refresh` shows a `stations` row from a minute ago.
 Until the secret is there, every run says so in a notice and does nothing else.
 
+### The shared snapshot — the tab without a read of the database
+
+Opening the tab used to read its whole window of readings from the database —
+a week is well over a hundred thousand rows — for every person, every page
+load. The workflow above already holds the last fortnight every fifteen
+minutes, so each run now also leaves it on the server as the tab's **shared
+snapshot** (`worker/health-snapshot.js`, in R2 beside the field photos): the
+last 7 days (for the 3 and 7 day windows) and the last 14, gzipped, two or
+three MB. The tab reads that, so opening it, flicking away and coming back reads
+nothing from the database. The status line says which snapshot it is and how
+old.
+
+**Refresh** asks the server to renew the snapshot now, for everybody: the
+Worker starts this workflow (GitHub's *Run workflow*, done for you), and the
+tab waits a minute or two and reads the new one. A snapshot under five minutes
+old counts as fresh already, and a renewal somebody asked for in the last five
+minutes is waited on rather than asked again — so however many people press
+it, the database is read once.
+
+Where the tab falls back to reading the database itself, as it always did: no
+snapshot yet, one over a day old (the workflow stopped), a browser that cannot
+unpack it, or Refresh when the server cannot renew it.
+
+**Setting up Refresh** — one Worker secret, needing a person:
+
+1. GitHub → your picture → **Settings** → **Developer settings** → **Personal
+   access tokens** → **Fine-grained tokens** → **Generate new token**. Name
+   `floodnet-health-refresh`; **Repository access** → **Only select
+   repositories** → `cdomotor-g/MegaNet`; **Permissions** → **Actions** →
+   **Read and write**. **Generate token** and copy it.
+2. Cloudflare dashboard → **Workers & Pages** → `meganet` → **Settings** →
+   **Variables and Secrets** → **Add** → type **Secret**, name
+   `GITHUB_DISPATCH_TOKEN`, value the token → **Deploy**.
+
+Until it is there, Refresh reads the database for whoever pressed it, as before;
+the snapshot itself needs nothing new (it is written with the
+`SUPABASE_SECRET_KEY` the workflow already has). `npm run healthsnapshot` holds
+the door, the format and the tab to all of this.
+
 `npm run healthreport` holds the run to the demo week: what it reports is exactly
 this tab's findings of those kinds, the planted silent station among them, and
 each station's card exactly the tab's findings about it, its schedule and its

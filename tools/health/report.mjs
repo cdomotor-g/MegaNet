@@ -44,6 +44,7 @@
 //       … --cards 3,7      the windows to make cards for (3,7,14 by default;
 //                          `none` for none)
 //       … --cache DIR      keep the register and the week in DIR between runs
+//       … --no-snapshot    leave the Station Health tab's shared snapshot alone
 //                          (the workflow's actions/cache; see "the database")
 //
 // Env:  SUPABASE_SECRET_KEY   the project's secret key — reporting only
@@ -56,6 +57,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { CARD_WINDOWS, stationCards } from './cards.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -363,6 +365,43 @@ async function reportCards(fetch, { url, secret, at, days, complete, detail, car
   return sum;
 }
 
+// ── the tab's snapshot ───────────────────────────────────────────────────────
+//
+// The Station Health tab reads the readings this run already holds, rather
+// than the database, every time somebody opens it (worker/health-snapshot.js).
+// Two copies — the last 7 days (the tab's 3 and 7 day windows) and the last
+// 14 — each the tab's columns once and then a row of values per reading, so
+// the names are not repeated a hundred thousand times; gzipped, a fortnight is
+// two or three MB.
+
+export const SNAPSHOT_DAYS = [7, 14];
+export const SNAPSHOT_COLS = SELECT.split(',');
+const DEFAULT_SNAPSHOT_URL = 'https://floodwarning.net/api/health-snapshot';
+
+export function snapshotBody(rows, { at, t1, days, capped }) {
+  const body = {
+    v: 1, at: new Date(at).toISOString(), t1: new Date(t1).toISOString(), days, capped: !!capped,
+    cols: SNAPSHOT_COLS,
+    rows: rows.map(r => SNAPSHOT_COLS.map(c => (r[c] === undefined ? null : r[c]))),
+  };
+  return gzipSync(Buffer.from(JSON.stringify(body)), { level: 9 });
+}
+
+async function putSnapshot(fetch, { base, secret, days, at, readings, bytes }) {
+  const res = await fetch(`${base}/${days}`, {
+    method: 'PUT',
+    headers: {
+      apikey: secret, Authorization: `Bearer ${secret}`, 'Content-Type': 'application/gzip',
+      'Content-Length': String(bytes.length), 'X-Snapshot-At': new Date(at).toISOString(), 'X-Snapshot-Readings': String(readings),
+    },
+    body: bytes,
+  });
+  return answer(res, `the ${days}-day snapshot`).catch(err => {
+    if (err.status === 409) return { stale: true };
+    throw err;
+  });
+}
+
 // ── the run ──────────────────────────────────────────────────────────────────
 
 export async function run({ fetch = globalThis.fetch, argv = process.argv.slice(2), env = process.env, log = console.log, retryMs } = {}) {
@@ -454,6 +493,27 @@ export async function run({ fetch = globalThis.fetch, argv = process.argv.slice(
     }
     if (!res.stale) log(`Cards reported, ${set.days} days: ${set.cards.length} stations — ${res.upserted} changed, ${res.unchanged} unchanged, ${res.removed} no longer heard.`);
     out.cards.push(Object.assign({ days: set.days, stations: set.cards.length }, res));
+  }
+
+  // The tab's snapshot. A failure here is said and does not fail the run: the
+  // findings and cards are in, and the tab falls back to reading the database.
+  out.snapshots = [];
+  if (!argv.includes('--no-snapshot')) {
+    const base = (env.HEALTH_SNAPSHOT_URL || DEFAULT_SNAPSHOT_URL).replace(/\/+$/, '');
+    for (const d of SNAPSHOT_DAYS) {
+      if (now - d * DAY < tRead - MIN) continue;     // not read this far back
+      const sub = within(now - d * DAY);
+      try {
+        const bytes = snapshotBody(sub, { at: now, t1: now, days: d, capped });
+        const res = await putSnapshot(fetch, { base, secret, days: d, at: now, readings: sub.length, bytes });
+        log(res.stale ? `Snapshot, ${d} days: a newer one is already there.`
+          : `Snapshot, ${d} days: ${sub.length.toLocaleString()} readings, ${(bytes.length / 1e6).toFixed(2)} MB.`);
+        out.snapshots.push({ days: d, readings: sub.length, bytes: bytes.length, stale: !!res.stale });
+      } catch (err) {
+        log(`::warning::The ${d}-day snapshot for the Station Health tab was not written: ${err.message || err}`);
+        out.snapshots.push({ days: d, error: String(err.message || err) });
+      }
+    }
   }
   return out;
 }

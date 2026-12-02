@@ -9,8 +9,11 @@
 # schedule day by day, its battery's night lows — for each of the tab's
 # windows (3, 7, 14 days), reported to meganet.report_station_cards() (0085)
 # for the agent API's /stations/{id}/health and /health/findings; so it reads
-# a fortnight. tools/health/report.mjs is the run (tools/health/cards.mjs the
-# cards); docs/station-health.md is the rest.
+# a fortnight. And that fortnight, as read, is left on the server as the
+# Station Health tab's shared snapshot (worker/health-snapshot.js), so the tab
+# reads it instead of the database; the tab's Refresh starts this workflow by
+# hand (workflow_dispatch) to renew it. tools/health/report.mjs is the run
+# (tools/health/cards.mjs the cards); docs/station-health.md is the rest.
 #
 # Why a scheduled workflow. The rules are the browser's and must stay one copy,
 # so whatever runs them runs JavaScript; working a week out takes over a second

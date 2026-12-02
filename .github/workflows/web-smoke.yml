@@ -32,6 +32,8 @@ on:
       # The Access-to-Supabase exchange and the config that routes to it: the
       # gate check is the only thing asserting the verifier still refuses (#173).
       - 'worker/**'
+      # The unattended health run and the tab's snapshot it writes.
+      - 'tools/health/**'
       - 'wrangler.toml'
       # The agent instruction files test/agent-docs.mjs holds to worker/api.js.
       - 'AGENTS.md'
@@ -143,6 +145,8 @@ on:
       # The Access-to-Supabase exchange and the config that routes to it: the
       # gate check is the only thing asserting the verifier still refuses (#173).
       - 'worker/**'
+      # The unattended health run and the tab's snapshot it writes.
+      - 'tools/health/**'
       - 'wrangler.toml'
       # The agent instruction files test/agent-docs.mjs holds to worker/api.js.
       - 'AGENTS.md'
@@ -548,6 +552,14 @@ jobs:
         if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
         working-directory: test
         run: npm run healthreport
+
+      # Station Health's shared snapshot (worker/health-snapshot.js): only the
+      # secret key writes it, never over a newer one; Refresh starts one renewal
+      # for everybody; and the tab reads it instead of the database.
+      - name: Station Health snapshot — one read of the database for everybody
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run healthsnapshot
 
       # 📺 Network Bulletin (health-bulletin.js, tools/bulletin/): every bulletin
       # published in data/bulletins/ valid and drawable, the validator's

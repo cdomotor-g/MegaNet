@@ -44,8 +44,13 @@
 // And a fifth, in health-agent.js: Claude, handed these findings and tools
 // over the same readings, asked to investigate and write the briefing.
 //
-// Readings are public (0006), so this tab needs no sign-in. Seven days of the
-// Raspberry Pi feed is about 17,000 readings: seventeen pages, fetched in
+// Readings are public (0006), so this tab needs no sign-in. It reads them from
+// the shared snapshot (worker/health-snapshot.js): the fortnight the station
+// health workflow already reads every fifteen minutes, left where every
+// visitor can have it, so opening the tab reads nothing from the database.
+// Refresh asks the server to renew that snapshot for everybody; where that
+// cannot be done, or there is no snapshot, the tab reads the database itself
+// as it always did — a week is well over a hundred thousand readings, paged in
 // parallel twelve hours at a time, analysed in a few hundred milliseconds.
 
 const Health = (() => {
@@ -60,6 +65,13 @@ const Health = (() => {
     ['7d',  '7 days',  7],
     ['14d', '14 days', 14],
   ];
+  // The shared snapshot: where it is, how old it may be before the tab reads
+  // the database instead, and how long a renewal is waited for.
+  const SNAP_ORIGIN = 'https://floodwarning.net';
+  const SNAP_MAX_AGE = 26 * HOUR;
+  const RENEW_POLL_MS = 15000, RENEW_WAIT_MS = 8 * MIN;
+  const SNAPSHOT_MEANS = 'One copy of the readings, saved on the server for everybody, so opening this tab does not read the database. '
+    + 'The station health check renews it every fifteen minutes; Refresh renews it now, for everyone.';
   const SELECT = 'addr,alert_id,a2_station,a2_sensor,station_number,channel,station_id,'
                + 'reading_ts,received_at,value_raw,value,unit,protocol,source,path,'
                + 'dup_count,dup_paths,freq_mhz,rssi_dbm,level_dbfs,snr_db';
@@ -102,6 +114,10 @@ const Health = (() => {
     win: storedWin() || '7d',
     rows: null, t0: null, t1: null, at: null,
     loading: false, fetched: 0, error: '', capped: false, seq: 0, demo: false,
+    // Where the readings came from: { kind: 'snapshot', at } or { kind: 'live' };
+    // null for the demo and the seed door. `from` is what is being read now.
+    source: null, from: null,
+    renew: null,             // a renewal under way: { asked, until, timer }
     A: null,                 // HealthAnalysis.run() result
     cat: 'all', showInfo: false,
     sel: null,               // the station open below
@@ -260,11 +276,51 @@ const Health = (() => {
     renderStatus();
   }
 
-  async function run() {
+  function snapOrigin() {
+    return typeof dbProxyAvailable === 'function' && dbProxyAvailable() ? '' : SNAP_ORIGIN;
+  }
+
+  // The shared snapshot of the last `days` days → { at, t1, days, rows, capped },
+  // or null where there is none, it cannot be read, or this browser cannot
+  // unpack it (then the database is read, as before).
+  async function loadSnapshot(days) {
+    if (typeof fetch !== 'function' || typeof DecompressionStream === 'undefined' || typeof Response === 'undefined') return null;
+    const res = await fetch(`${snapOrigin()}/api/health-snapshot/${days}`);
+    if (!res.ok || !res.body) return null;
+    const text = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text();
+    const body = JSON.parse(text);
+    if (!body || body.v !== 1 || !Array.isArray(body.cols) || !Array.isArray(body.rows)) return null;
+    const at = Date.parse(body.at), t1 = Date.parse(body.t1);
+    if (!Number.isFinite(at) || !Number.isFinite(t1)) return null;
+    const cols = body.cols, n = cols.length;
+    const rows = body.rows.map(v => { const o = {}; for (let i = 0; i < n; i++) o[cols[i]] = v[i]; return o; });
+    return { at, t1, days: Number(body.days) || days, rows, capped: !!body.capped };
+  }
+
+  // `live`: read the database, not the snapshot (Refresh where the server
+  // cannot renew it).
+  async function run(opts) {
+    const live = !!(opts && opts.live);
     const seq = ++H.seq;
     loadServer();
-    const t1 = Date.now(), t0 = t1 - windowMs();
     H.loading = true; H.error = ''; H.fetched = 0; H.capped = false; H.demo = false;
+    if (!live) {
+      H.from = 'snapshot';
+      renderStatus();
+      const want = windowMs() / DAY, days = want <= 7 ? 7 : 14;
+      let snap = null;
+      try { snap = await loadSnapshot(days); } catch (_) { snap = null; }
+      if (H.seq !== seq) return;
+      if (snap && Date.now() - snap.at < SNAP_MAX_AGE) {
+        const t1 = snap.t1, t0 = t1 - windowMs();
+        const rows = want < snap.days ? snap.rows.filter(r => Date.parse(r.reading_ts) >= t0) : snap.rows;
+        H.capped = snap.capped;
+        adopt(rows, { t0, t1, now: t1, source: { kind: 'snapshot', at: snap.at } });
+        return;
+      }
+    }
+    H.from = 'live';
+    const t1 = Date.now(), t0 = t1 - windowMs();
     renderStatus();
     let rows;
     try {
@@ -279,7 +335,59 @@ const Health = (() => {
       return;
     }
     if (H.seq !== seq) return;
-    adopt(rows, { t0, t1, now: t1 });
+    adopt(rows, { t0, t1, now: t1, source: { kind: 'live' } });
+  }
+
+  // ── Refresh: renew the shared snapshot, for everybody ──────────────────────
+  //
+  // The server starts the station health workflow, which writes a new
+  // snapshot a minute or two later; the tab asks every fifteen seconds whether
+  // it has landed and then reads it. A snapshot under five minutes old is
+  // fresh already, and a renewal somebody else asked for is waited on rather
+  // than asked again. Where the server cannot renew it (not set up, GitHub
+  // refusing, no answer), or the renewal never lands, whoever pressed reads
+  // the database themselves, as Refresh always did.
+  async function refresh() {
+    if (H.renew) return;
+    if (H.demo) { run(); return; }
+    H.renew = { asked: null, until: Date.now() + RENEW_WAIT_MS, timer: null };
+    renderStatus();
+    let res = null, body = null;
+    try {
+      res = await fetch(`${snapOrigin()}/api/health-snapshot/refresh`, { method: 'POST' });
+      try { body = await res.json(); } catch (_) { body = null; }
+    } catch (_) { res = null; }
+    if (res && res.status === 200 && body && body.fresh) { H.renew = null; run(); return; }
+    if (res && res.status === 202 && body && Number.isFinite(Date.parse(body.asked))) {
+      H.renew.asked = Date.parse(body.asked);
+      renderStatus();
+      watchRenewal();
+      return;
+    }
+    H.renew = null;
+    run({ live: true });
+  }
+  function watchRenewal() {
+    const R = H.renew;
+    if (!R) return;
+    R.timer = setTimeout(async () => {
+      if (H.renew !== R) return;
+      let at = null;
+      try {
+        const res = await fetch(`${snapOrigin()}/api/health-snapshot`, { cache: 'no-store' });
+        const body = res.ok ? await res.json() : null;
+        const s = body && body.snapshots && body.snapshots[7];
+        at = s ? Date.parse(s.at) : null;
+      } catch (_) { at = null; }
+      if (H.renew !== R) return;
+      if (at != null && at >= R.asked - MIN) { H.renew = null; run(); return; }
+      if (Date.now() > R.until) { H.renew = null; run({ live: true }); return; }
+      watchRenewal();
+    }, RENEW_POLL_MS);
+  }
+  function stopRenewal() {
+    if (H.renew && H.renew.timer) clearTimeout(H.renew.timer);
+    H.renew = null;
   }
 
   // The seed door — rows in exactly the shape meganet.reading returns them,
@@ -291,6 +399,8 @@ const Health = (() => {
     H.error = '';
     H.t0 = win && win.t0 != null ? win.t0 : null;
     H.t1 = win && win.t1 != null ? win.t1 : null;
+    H.source = win && win.source ? win.source : null;
+    H.from = null;
     H.loading = false;
     H.at = Date.now();
     renderStatus('Working it out…');
@@ -326,6 +436,7 @@ const Health = (() => {
     const w = HealthAnalysis.demoWorld();
     H.seq++;                       // a fetch still in flight must not land over it
     H.demo = true;
+    stopRenewal();
     H.sel = null; H.lens = null; H.want = null; H.missing = null;
     adopt(w.rows, { t0: w.t0, t1: w.t1, now: w.now });
   }
@@ -355,7 +466,7 @@ const Health = (() => {
                       onclick="Health.setWin('${k}')">${esc(label)}</button>`).join('')}
             </span>
             <span id="hl-ownpick-wrap">${ownerPickHtml()}</span>
-            <button onclick="Health.refresh()" title="Fetch the window again and work it out afresh">Refresh</button>
+            <button onclick="Health.refresh()" title="Renew the shared snapshot of the readings now, for everybody who opens this tab, and work it out afresh — a minute or two">Refresh</button>
             <button class="ghost" onclick="Health.demo()" title="A made-up week of real stations with one of every fault planted in it — what each finding looks like">Demo week</button>
             <button class="ghost" onclick="Health.exportCsv()" title="Every finding, with its evidence and the station's owner, as a spreadsheet — only the owners picked, while the owner filter is on">Export findings</button>
           </div>
@@ -367,7 +478,8 @@ const Health = (() => {
           A missed check only counts against a station when a receiver that hears it was listening at the time,
           and a station more than ${SensorValues.FAR_KM} km from where every receiver hears is out of range: stray readings on its addresses are not taken for it.
           All of it is what Flood-Net's own receivers heard: a station not heard here may still be reporting to the Bureau,
-          and ARRO, the Bureau's record, says whether it is.</p>
+          and ARRO, the Bureau's record, says whether it is.
+          The readings come from the <strong>shared snapshot</strong>: ${esc(SNAPSHOT_MEANS)}</p>
         <div id="hl-status" class="small hl-status" role="status">${statusHtml()}</div>
         <div id="hl-ownnote" class="small hl-ownnote">${ownNoteHtml()}</div>
         <div id="hl-kpis">${kpisHtml()}</div>
@@ -435,10 +547,19 @@ const Health = (() => {
   function statusHtml(msg) {
     if (msg) return esc(msg);
     if (H.error) return `<span class="txt-bad">${esc(H.error)}</span>`;
+    const snapWord = termHtml('shared snapshot', SNAPSHOT_MEANS);
+    if (H.renew) {
+      return H.renew.asked == null ? 'Asking the server to renew the ' + snapWord + '…'
+        : `Renewing the ${snapWord} for everybody — usually a minute or two. The readings below stay until it lands.`;
+    }
+    if (H.loading && H.from === 'snapshot') return `Reading the ${snapWord}…${serverHtml()}`;
     if (H.loading) return `Fetching readings from ${esc(dbHostLabel())}… ${H.fetched ? `${H.fetched.toLocaleString()} so far.` : ''}${serverHtml()}`;
     if (!H.rows) return 'Nothing fetched yet.';
     const span = H.t0 != null ? `${fmtTs(H.t0)} to ${fmtTs(H.t1)}` : 'the readings given';
-    const src = H.demo ? '<strong>Demo week</strong> — made-up readings of real stations, with one of every fault planted' : esc(dbHostLabel());
+    const S = H.source;
+    const src = H.demo ? '<strong>Demo week</strong> — made-up readings of real stations, with one of every fault planted'
+      : S && S.kind === 'snapshot' ? `the ${snapWord} taken ${esc(fmtAgo(S.at))} — Refresh renews it for everyone`
+      : `${esc(dbHostLabel())}, read live`;
     return `${num(H.rows.length)} readings, ${esc(span)}, from ${src}. Worked out ${esc(fmtAgo(H.at))}.`
       + (H.capped ? ` <span class="txt-warn">Stopped at ${num(MAX_ROWS)} readings — pick a shorter window for the rest.</span>` : '')
       + serverHtml();
@@ -1875,7 +1996,6 @@ const Health = (() => {
     rerender();
     run();
   }
-  function refresh() { run(); }
   function setCat(k) { H.cat = k; const el = document.getElementById('hl-findings'); if (el) { rerenderAttn(); } }
   function setInfo(v) { H.showInfo = !!v; rerenderAttn(); }
   function attnFind(q) {
