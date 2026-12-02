@@ -139,6 +139,7 @@ const SerialSend = (function () {
     e.panel = AlertSend.make(AlertSend.liveEnv({
       ns: `SerialSend.at('${cid}')`,
       idp: `ss-${cid}-`,
+      where: 'Serial Monitor',
       radios: () => (typeof SerialRadio !== 'undefined' && SerialRadio.radios ? SerialRadio.radios() : []).filter(r => r.id === cid),
       plan: () => planOf(cid),
       lock: () => { const P = planOf(cid); if (P && P.ids && P.ids.length) e.locked = Object.assign({}, P, { locked: true, ids: P.ids.slice() }); },

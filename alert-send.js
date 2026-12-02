@@ -64,16 +64,23 @@
 // what it shows is exactly the live panel. PathAnim (path-anim.js) draws the
 // strip over all three.
 //
+// ── 📄 The report ────────────────────────────────────────────────────────────
+// Every fade-margin run that sent something is kept, when it finishes, as a
+// plain record (fadeSnapshot) under env.reportKey, and fade-report.js
+// (FadeReport) makes any of them into a PDF to pass on. ⚡📄 Run the test and
+// save a PDF report does the whole test and saves the PDF when the last
+// answer is in.
+//
 // The pure parts (pickValues, match, strays, verdict, queryPath, powerTable,
-// fadeLevels, fadeMargin, nextGoAt, goSummary) take plain values, for
-// test/alert-test.mjs.
+// fadeLevels, fadeMargin, fadeHeadline, fadeSnapshot, nextGoAt, goSummary)
+// take plain values, for test/alert-test.mjs.
 //
 // Exposes: AlertSend.
 // Requires at call time: core.js (esc, escAttr, termHtml, announce),
 // datastore.js (dbSelect), serial-radio.js (SerialRadio), app.js (switchTab),
 // alert-test.js (AlertTest, for the repaint, the lock and infer), quansheng.js
 // (Quansheng.TX_POWERS), path-anim.js (PathAnim, the strip), core.js (dlText,
-// for the automatic results' CSV).
+// for the automatic results' CSV), fade-report.js (FadeReport, the PDF).
 
 const AlertSend = (function () {
   const POLL_MS = 5000;
@@ -258,6 +265,43 @@ const AlertSend = (function () {
     return { lo, hi, mixed, band, all: hi == null && lo != null, none: lo == null };
   }
 
+  // What a finished fade-margin run says, in a sentence or two of plain text
+  // (the panel's verdict, for the report). margins: fadeMargin at 1, 5, 25 W.
+  function fadeHeadline(margins, good) {
+    const one = margins[0], five = margins[1] || {};
+    if (one.none) return 'Nothing got through at any power. Check the frequency, the address and the antenna before reading anything into it.';
+    if (one.band === 'good') return `A 1 W station would have room to spare here: ${one.all ? 'at least' : 'about'} ${one.lo} dB of fade margin, ${good} dB or more being Good.`;
+    if (one.band === 'poor') return `Too thin for 1 W. ${five.band === 'good' || five.band === 'fair' ? '5 W would do better: see the table.' : 'Even 5 W falls short here; look at a better spot, a higher antenna or another repeater.'}`;
+    if (one.band === 'fair') return `Workable at 1 W, short of Good (${good} dB). The table shows what more power buys.`;
+    return `Between ${one.lo} and ${one.hi} dB at 1 W: either side of Good (${good} dB), and the radio's steps are too coarse to tell which. A ${Math.max(3, Math.ceil(good - one.lo))} dB attenuator in line for a second run would settle it.`;
+  }
+
+  // A fade-margin run → the plain record the report is made from, and that is
+  // kept (FadeReport.store). ctx: { good, ok, where, finished }.
+  function fadeSnapshot(run, ctx) {
+    ctx = ctx || {};
+    const good = Number(ctx.good) > 0 ? Number(ctx.good) : 15, ok = Number(ctx.ok) > 0 ? Number(ctx.ok) : 6;
+    const adj = Number(run.adjDb) || 0;
+    const levels = fadeLevels(run.table, run.sends, run.arrivals, run.heard);
+    const margins = [1, 5, 25].map(w => fadeMargin(levels, w, adj, good, ok));
+    return {
+      v: 1, id: `${run.started}-${run.id}`, where: String(ctx.where || ''), demo: !!run.demo, stopped: !!run.stopped, halted: !!run.halt,
+      station: { name: String(run.name || 'the repeater') }, address: Number(run.id), radio: Object.assign({}, run.radioInfo || {}),
+      started: run.started, finished: ctx.finished == null ? null : ctx.finished, tries: run.tries, adjDb: adj, good, ok,
+      levels: levels.map(l => Object.assign({}, l, { att: Math.round((30 + adj - l.dbm) * 10) / 10 })),
+      margins: margins.map(m => ({ w: m.w, lo: m.lo, hi: m.hi, band: m.band, all: !!m.all, none: !!m.none, mixed: !!m.mixed })),
+      mixed: margins.some(m => m.mixed),
+      sends: run.sends.map((s, i) => {
+        const a = run.arrivals[i];
+        return { value: s.value, power: s.power || '', at: s.at, err: s.err || '', heard: !!run.heard[i],
+                 base: a ? a.base.slice() : [], local: a ? a.local.slice() : [], lagS: a ? a.lagS : null, rssi: a ? a.rssi : null };
+      }),
+      strays: (run.strays || []).slice(0, 20).map(x => ({ value: x.value, rx: x.rx })),
+      note: String(run.note || ''), err: String(run.err || ''),
+      headline: fadeHeadline(margins, good),
+    };
+  }
+
   // ── 1c. 🔁 Send automatically, pure ────────────────────────────────────────
   // When the next go starts: `everyMs` after the last one started, or now if
   // that has passed (a go that ran long is not followed by a burst of catch-up).
@@ -339,6 +383,10 @@ const AlertSend = (function () {
       });
     }
     const waitMs = run => (run.demo ? DEMO_WAIT_MS : S.waitS * 1000);
+    // 📄 the fade-margin tests kept (fade-report.js loads after this file).
+    let kept = null;
+    const reports = () => (kept || (typeof FadeReport === 'undefined' ? null : (kept = FadeReport.store(env.reportKey || null))));
+    const RW = () => (typeof FadeReport !== 'undefined' ? FadeReport.WORDS : {});
     const goodDb = () => (typeof state !== 'undefined' && state.mapFadeGoodDb > 0 ? state.mapFadeGoodDb : 15);
     const okDb = () => (typeof state !== 'undefined' && state.mapFadeOkDb > 0 ? state.mapFadeOkDb : 6);
 
@@ -433,7 +481,9 @@ const AlertSend = (function () {
           <label class="tdp-ctl">${termHtml('Sends at each power', WORDS.tries)} <input type="number" id="${IDP}ats-tries" min="${LIM.tries[0]}" max="${LIM.tries[1]}" value="${S.tries}" onchange="${NS}.set('tries', this.value)"${dis}></label>
           <label class="tdp-ctl">${termHtml('Station vs this radio, dB', WORDS.adj)} <input type="number" id="${IDP}ats-adj" min="-20" max="20" step="0.5" value="${S.adjDb}" onchange="${NS}.set('adjDb', this.value)"${dis}></label>
           <button type="button" onclick="${NS}.fade(${Number(addr)})"${can ? '' : ' disabled'}>⚡ Step the power down and check</button>
+          ${reports() ? `<button type="button" data-tour="fade-report" onclick="${NS}.fadeReport(${Number(addr)})"${can ? '' : ' disabled'}>⚡📄 Run the test and save a ${termHtml('PDF report', RW().report)}</button>` : ''}
         </div>
+        ${reports() ? FadeReport.historyHtml(reports().list(), NS) : ''}
         <details class="tdp-more"><summary>This radio's power levels${table.some(p => p.measured) ? ' (some measured)' : ''}</summary>
           <p class="small">Rough figures from the firmware's own notes; a radio can be a dB or two off them. Measure each level into a dummy load or through
             the ${typeof switchTab === 'function' ? '<button type="button" class="link-btn" onclick="switchTab(\'swr\')">SWR Meter</button>' : 'SWR meter'} and type the watts in for a figure to rely on. Kept on this device.</p>
@@ -638,14 +688,16 @@ const AlertSend = (function () {
             <thead><tr><th scope="col">A station of</th><th scope="col">${termHtml('Fade margin', WORDS.fade)}</th><th scope="col">${termHtml('Rated', WORDS.band)}</th></tr></thead>
             <tbody>${verdictRows}</tbody></table></div>` : ''}
           ${over && margins.some(m => m.mixed) ? '<p class="small txt-warn">A weaker level got through after a stronger one was lost: a fade, or someone else on the channel. Run it again before trusting the edge.</p>' : ''}
-          ${notesHtml(run)}</div>
+          ${notesHtml(run)}
+          ${over && run.recId && reports() ? `<p class="small">${run.report && run.pdf ? `📄 Saved the report as <strong>${esc(run.pdf)}</strong>. ` : ''}<button type="button" class="link-btn" onclick="${NS}.reportPdf('${escAttr(run.recId)}')">📄 ${run.report && run.pdf ? 'Save it again' : 'Save this test as a PDF report'}</button></p>` : ''}</div>
         ${straysHtml(run)}</div>`;
     }
 
     function wordsHtml() {
       return `<details class="tdp-more"><summary>What the words in Send from the radio mean</summary>
         ${typeof PathAnim !== 'undefined' ? PathAnim.keyHtml() : ''}
-        <dl class="tds-words small">${GLOSSARY.map(([k, l]) => `<dt>${esc(l)}</dt><dd>${esc(WORDS[k])}</dd>`).join('')}</dl></details>`;
+        <dl class="tds-words small">${GLOSSARY.map(([k, l]) => `<dt>${esc(l)}</dt><dd>${esc(WORDS[k])}</dd>`).join('')}${
+          reports() ? [['report', 'PDF report'], ['kept', 'Past fade margin tests'], ['result', 'Pass / Marginal / Fail']].map(([k, l]) => `<dt>${esc(l)}</dt><dd>${esc(RW()[k])}</dd>`).join('') : ''}</dl></details>`;
     }
 
     // ── actions ──────────────────────────────────────────────────────────────
@@ -730,6 +782,15 @@ const AlertSend = (function () {
       run.done = true;
       run.sending = false;
       if (S.active === run) S.active = null;
+      if (run.kind === 'fade' && reports() && run.sends.some(s => s.at != null)) {
+        const rec = fadeSnapshot(run, { good: goodDb(), ok: okDb(), where: env.where || 'Path test planner', finished: now() });
+        reports().add(rec);
+        run.recId = rec.id;
+        if (run.report) {
+          FadeReport.download(rec, WORDS).then(name => { run.pdf = name; if (typeof announce === 'function') announce(`Fade margin report saved: ${name}.`); repaint(); })
+            .catch(e => { run.note = `Could not make the PDF report (${String((e && e.message) || e).slice(0, 60)}). Try the button below.`; repaint(); });
+        }
+      }
       if (run.resolveOver) run.resolveOver();
       if (typeof announce === 'function' && !run.demo) {
         if (run.kind === 'fade') {
@@ -756,7 +817,8 @@ const AlertSend = (function () {
       const run = S.runs[id] = { id: Number(id), step: step == null ? null : Number(step), radio: R.id, demo: !!R.demo, kind: fade ? 'fade' : 'plain',
         name: (P.station && P.station.name) || 'the repeater', started: now(), avoid: prev ? prev.sends.map(s => s.value) : [],
         sends: [], arrivals: [], heard: [], strays: [], heardAt: null, lastAt: null, of: 0, sending: false,
-        stopped: false, halt: false, waiting: false, done: false, note: '', err: '', timer: 0 };
+        stopped: false, halt: false, waiting: false, done: false, note: '', err: '', timer: 0,
+        radioInfo: { name: R.name || '', freqMhz: R.freqMhz || '', fw: R.fw || '', battV: R.battV || null } };
       run.over = new Promise(res => { run.resolveOver = res; });
       S.active = run;
       run.timer = setInterval(() => poll(run), POLL);
@@ -810,9 +872,10 @@ const AlertSend = (function () {
     }
 
     // The fade-margin test: every level, strongest first, S.tries sends each.
-    async function fade(id, byAuto) {
+    async function fade(id, byAuto, report) {
       const run = begin(id, null, true, byAuto);
       if (!run) return null;
+      run.report = !!report;
       run.table = powerTable(S.measured);
       run.tries = S.tries;
       run.adjDb = S.adjDb;
@@ -820,6 +883,23 @@ const AlertSend = (function () {
       const values = pickValues(levels.length * S.tries, Math.random, run.avoid);
       await sendAll(run, values.map((value, i) => ({ value, power: levels[Math.floor(i / S.tries)].level })));
       return run;
+    }
+
+    // ⚡📄 The whole fade-margin test, then its PDF report.
+    function fadeReport(id) { return fade(id, false, true); }
+
+    // 📄 A kept test as a PDF; '' / an id to forget one, or all.
+    function reportPdf(id) {
+      const r = reports(), rec = r && r.get(String(id));
+      if (!rec) return Promise.resolve(null);
+      return FadeReport.download(rec, WORDS);
+    }
+    function reportForget(id) {
+      const r = reports();
+      if (!r) return;
+      if (id) r.remove(String(id));
+      else if (typeof confirm !== 'function' || confirm('Forget every fade margin test kept on this device?')) r.clear();
+      repaint();
     }
 
     function stop() {
@@ -911,7 +991,7 @@ const AlertSend = (function () {
       dlText(`floodnet-auto-sends-${new Date(now()).toISOString().slice(0, 10)}.csv`, lines.join('\n') + '\n');
     }
 
-    return { panelHtml, set, setWatts, start, fade, stop, auto, hops, stopAuto, saveLog, state: S };
+    return { panelHtml, set, setWatts, start, fade, fadeReport, reportPdf, reportForget, stop, auto, hops, stopAuto, saveLog, state: S };
   }
 
   // ── 3. the live panel ──────────────────────────────────────────────────────
@@ -921,6 +1001,7 @@ const AlertSend = (function () {
   function liveEnv(over) {
     return Object.assign({
       storeKey: 'mn-qs-power',
+      reportKey: 'mn-fade-reports',
       radios: () => (typeof SerialRadio !== 'undefined' && SerialRadio.radios ? SerialRadio.radios() : []),
       transmit: (rid, id, value, opts) => SerialRadio.transmit(rid, id, value, opts),
       heard: (rid, id, value, since) => (typeof SerialRadio !== 'undefined' && SerialRadio.heard ? SerialRadio.heard(rid, id, value, since) : []),
@@ -930,6 +1011,7 @@ const AlertSend = (function () {
 
   const live = make(liveEnv({
     ns: 'AlertSend',
+    where: 'Path test planner',
     plan: () => (typeof AlertTest !== 'undefined' ? AlertTest.current() : null),
     lock: () => { if (typeof AlertTest !== 'undefined' && AlertTest.lock) AlertTest.lock(); },
     repaint: () => { if (typeof AlertTest !== 'undefined' && AlertTest.repaint) AlertTest.repaint(); },
@@ -942,6 +1024,6 @@ const AlertSend = (function () {
 
   return Object.assign({ WORDS, make, liveEnv,
     // Pure, for the tests.
-    pickValues, countUp, match, strays, verdict, queryPath, powerTable, fadeLevels, fadeMargin, nextGoAt, goSummary, SKEW_MS }, live);
+    pickValues, countUp, match, strays, verdict, queryPath, powerTable, fadeLevels, fadeMargin, fadeHeadline, fadeSnapshot, nextGoAt, goSummary, SKEW_MS }, live);
 })();
 if (typeof window !== 'undefined') window.AlertSend = AlertSend;

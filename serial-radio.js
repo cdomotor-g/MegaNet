@@ -376,7 +376,11 @@ const SerialRadio = (function () {
   function radios() {
     const list = typeof Serial !== 'undefined' && Serial.list ? Serial.list() : [];
     return list.filter(c => c.kind === 'quansheng' && c.radio && !c.follow && (c.demo || c.phase === 'open'))
-      .map(c => ({ id: c.id, name: c.name || 'Quansheng radio', demo: !!c.demo, freqMhz: c.radio.settings.FREQ_MHZ || '' }));
+      .map(c => {
+        const s = last(c.radio.sta || []);
+        return { id: c.id, name: c.name || 'Quansheng radio', demo: !!c.demo, freqMhz: c.radio.settings.FREQ_MHZ || '',
+                 fw: (c.radio.schema && c.radio.schema.fw) || '', battV: s && s.batt_mv != null ? Math.round(s.batt_mv / 10) / 100 : null };
+      });
   }
 
   // §7.6: one test burst. Resolves to what the radio says went out

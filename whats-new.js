@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 312, date: '2026-12-02', items: [
+      '📄 <strong>A PDF report of the fade margin test.</strong> On the Serial Monitor\u2019s Quansheng card (and in the Path test planner), <em>\u26a1\ud83d\udcc4 Run the test and save a PDF report</em> steps the radio\u2019s power down as before and, when the last answer is in, saves a PDF to pass on: '
+        + 'a Pass, Marginal or Fail result for a 1 W station, what was tested and with which radio, a chart of what got through at each power level, the margin at 1, 5 and 25 W, every send, and what the words mean. '
+        + 'Every fade margin test that finishes is also kept on this device under <em>Past fade margin tests</em>, so a PDF of any of them can be made later.',
+    ] },
     { n: 311, date: '2026-12-02', items: [
       '⭕ <strong>30 km is a hard limit: ACMA has confirmed it.</strong> Asked directly, ACMA said the 30 km service area round a licensed repeater '
         + 'must be kept, and a station operating beyond it needs a separate licence for its site. Knowledge base › 🪪 Radio Licensing › The 30 km '

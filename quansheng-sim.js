@@ -117,6 +117,7 @@ const QuanshengSim = (function () {
     built = AlertSend.make({
     ack: true,                             // nothing goes on air here
     ns: 'QuanshengSim.send',
+    where: 'Quansheng path test simulator',
     pollMs: 1000,
     limits: { rounds: [1, 10, 2], apartS: [2, 60, 3], waitS: [20, 300, 90], tries: [1, 3, 2], everyM: [1, 10, 1], times: [1, 10, 3] },
     radios: () => [RADIO],

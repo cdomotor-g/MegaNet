@@ -348,6 +348,75 @@ ok('a burst that went out, but not where asked: counted as sent (it can still ar
   offRun.sends.length === 1 && offRun.sends[0].at != null && offRun.halt && /did not send where it was asked/.test(SND.panelHtml(T.current())));
 SND.stop();
 
+// ── 📄 The fade-margin report (fade-report.js) ──────────────────────────────
+console.log('\nThe fade-margin report\n');
+vm.runInContext(fs.readFileSync(repo('pdf-doc.js'), 'utf8') + '\n;this.PdfDoc = PdfDoc;', ctx, { filename: 'pdf-doc.js' });
+vm.runInContext(fs.readFileSync(repo('fade-report.js'), 'utf8') + '\n;this.FadeReport = FadeReport;', ctx, { filename: 'fade-report.js' });
+const FR = ctx.FadeReport;
+const fRun = o => Object.assign({ id: 5093, name: 'Mt Test', started: t0, sends: fs1, arrivals: fa1.map(a => a && Object.assign({ lagS: 8, rssi: -99 }, a)), heard: fh1,
+  table: tbl, tries: 2, adjDb: 0, demo: false, stopped: false, note: '', err: '', strays: [], radioInfo: { name: 'Bench V3', freqMhz: '151.5000', fw: 'v3-test', battV: 7.9 } }, o);
+const rec = SND.fadeSnapshot(fRun(), { good: 15, ok: 6, where: 'Serial Monitor', finished: t0 + 300000 });
+ok('the record: the repeater, address, radio, every level placed below 1 W, the margins and every send',
+  rec.station.name === 'Mt Test' && rec.address === 5093 && rec.radio.fw === 'v3-test' && rec.levels.length === 7 && rec.levels[0].att === -7
+  && rec.margins.map(m => m.w).join() === '1,5,25' && rec.sends.length === 14 && rec.sends[0].base[0] === 'b' && rec.id === `${t0}-5093`, J(rec.levels[0]));
+ok('…and it is plain values, so it can be kept', JSON.parse(JSON.stringify(rec)).margins[0].lo === 6);
+ok('6 to 9 dB at 1 W: Marginal', FR.result(rec).key === 'marginal' && /Workable at 1 W/.test(rec.headline));
+ok('the station 10 dB better than this radio: Pass', FR.result(SND.fadeSnapshot(fRun({ adjDb: 10 }), { good: 15, ok: 6 })).key === 'pass');
+ok('only HIGH through: Fail', FR.result(SND.fadeSnapshot(fRun({ arrivals: fs1.map(() => null), heard: fs1.map(s => s.power === 'HIGH') }), {})).key === 'fail');
+ok('stopped part way: Incomplete, not a fail', FR.result(SND.fadeSnapshot(fRun({ stopped: true, sends: fs1.slice(0, 4), arrivals: fa1.slice(0, 4), heard: fh1.slice(0, 4) }), {})).key === 'incomplete');
+ok('the demo radio: Demo, and nothing sent: says so', FR.result(SND.fadeSnapshot(fRun({ demo: true }), {})).key === 'demo'
+  && FR.result(SND.fadeSnapshot(fRun({ sends: [{ id: 1, value: 2, at: null, power: 'HIGH', err: 'BUSY' }], arrivals: [null], heard: [false] }), {})).key === 'none');
+const pdf = FR.pdfBytes(Object.assign({}, rec, { station: { name: '📡 Mt Test' } }), t0 + 301000, { bytes: new Uint8Array([0xFF, 0xD8, 0xFF, 0xD9]), w: 10, h: 10 }, SND.WORDS);
+const pdfS = Array.from(pdf, b => String.fromCharCode(b)).join('');
+const xrefAt = Number(pdfS.match(/startxref\n(\d+)/)[1]);
+const offs = pdfS.slice(xrefAt).match(/^\d{10} 00000 n $/mg).map(l => Number(l.slice(0, 10)));
+ok('the PDF: its header, its end, and every object where the table says it is',
+  pdfS.startsWith('%PDF-1.4') && pdfS.trimEnd().endsWith('%%EOF') && pdfS.slice(xrefAt, xrefAt + 4) === 'xref'
+  && offs.every((o, i) => pdfS.slice(o).startsWith(`${i + 1} 0 obj`)), J(offs.slice(0, 4)));
+ok('…several pages, the logo, the result and the readings in it', /\/Count [2-9]/.test(pdfS) && pdfS.includes('/DCTDecode') && pdfS.includes('(MARGINAL)')
+  && pdfS.includes('(Mt Test)') && !pdfS.includes('?Mt') && pdfS.includes('(6 to 9 dB \\(Fair\\))') && pdfS.includes('(LOW3)'));
+ok('…and Flood-Net, never the old name', pdfS.includes('Flood-Net') && !/MegaNet/i.test(pdfS));
+ok('the file is named floodnet-…pdf after the repeater and address', /^floodnet-fade-margin-report-mt-test-5093-\d{4}-\d\d-\d\d-\d{4}\.pdf$/.test(FR.fileName(rec)), FR.fileName(rec));
+const kStore = FR.store('mn-fade-test');
+for (let i = 0; i < FR.MAX_KEPT + 3; i++) kStore.add(Object.assign({}, rec, { id: `r${i}`, started: t0 + i }));
+ok('tests kept: newest first, only the newest 30', kStore.list().length === FR.MAX_KEPT && kStore.list()[0].id === `r${FR.MAX_KEPT + 2}` && !kStore.get('r0'));
+kStore.remove(`r${FR.MAX_KEPT + 2}`);
+ok('…one forgotten, then all', !kStore.get(`r${FR.MAX_KEPT + 2}`) && (kStore.clear(), kStore.list().length === 0));
+ok('the report\'s words are sentences', Object.values(FR.WORDS).every(w => w.length > 40 && /\.$/.test(w)));
+
+const rGot = [];
+const realDl = FR.download;
+FR.download = async (r) => { rGot.push(r); return 'floodnet-x.pdf'; };
+const rEnv = {
+  ns: 'TestRep', idp: 'tr-', ack: true, pollMs: 20, reportKey: 'mn-fade-rep', where: 'Serial Monitor',
+  limits: { rounds: [1, 3, 1], apartS: [0, 10, 0], waitS: [1, 60, 2], tries: [1, 3, 1], everyM: [0, 10, 0], times: [1, 5, 1] },
+  radios: () => [{ id: 'r', name: 'Bench V3', demo: false, freqMhz: '151.5000', fw: 'v3-test', battV: 7.9 }],
+  transmit: async (rid, id, value, opts) => ({ id, value, ms: 0, freqMhz: '151.5000', power: opts && opts.power }),
+  heard: (rid, id, value, since) => [],
+  select: async () => [],
+  plan: () => ({ proto: 'alert', mode: 'one', locked: true, station: { name: 'Mt Test' }, ids: [1021] }),
+};
+const RP = SND.make(rEnv);
+html = RP.panelHtml(rEnv.plan());
+ok('the panel offers the test with its PDF report, and a fold of past tests', html.includes('TestRep.fadeReport(1021)') && /Run the test and save a/.test(html)
+  && html.includes('Past fade margin tests') && html.includes(esc(FR.WORDS.report)) && html.includes(esc(FR.WORDS.result)));
+const repRun = await RP.fadeReport(1021);
+await repRun.over;
+await new Promise(r => setTimeout(r, 10));
+ok('it runs every level, keeps the test and saves its PDF when the last answer is in',
+  repRun.sends.length === 7 && rGot.length === 1 && rGot[0].address === 1021 && rGot[0].radio.fw === 'v3-test' && rGot[0].where === 'Serial Monitor'
+  && JSON.parse(store['mn-fade-rep']).length === 1, J({ n: repRun.sends.length, got: rGot.length }));
+html = RP.panelHtml(rEnv.plan());
+ok('…then says where it saved it, offers it again, and lists it as a past test', html.includes('floodnet-x.pdf') && /Save it again/.test(html)
+  && html.includes(`TestRep.reportPdf('${repRun.recId}')`) && /Past fade margin tests<\/span> \(1\)|Past fade margin tests[^(]*\(1\)/.test(html));
+const plainRun = await RP.fade(1021); await plainRun.over;
+ok('a plain fade test is kept too, without a PDF unasked', rGot.length === 1 && JSON.parse(store['mn-fade-rep']).length === 2);
+await RP.reportPdf(repRun.recId);
+ok('a past test makes its PDF again', rGot.length === 2 && rGot[1].id === repRun.recId);
+RP.reportForget(repRun.recId);
+ok('…and can be forgotten', JSON.parse(store['mn-fade-rep']).length === 1);
+FR.download = realDl;
+
 // ── The simulator's pretend path (quansheng-sim.js) ─────────────────────────
 console.log('\nThe simulator\n');
 vm.runInContext(fs.readFileSync(repo('quansheng-sim.js'), 'utf8') + '\n;this.QuanshengSim = QuanshengSim;', ctx, { filename: 'quansheng-sim.js' });

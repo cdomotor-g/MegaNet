@@ -32176,6 +32176,10 @@ details.tm-fold summary { cursor: pointer; }
 .ssend-ctl .atp-send.panel { border: 0; padding: 0; background: none; box-shadow: none; }
 .atp-send .ats-watts { width: 5.5rem; }
 .atp-send .ats-margins tr.ats-aim > * { font-weight: 600; }
+/* 📄 Past fade margin tests (fade-report.js): the fold under the ⚡ test. */
+.atp-send .ats-reports { margin-top: var(--sp-2); }
+.atp-send .ats-rep-act { white-space: nowrap; }
+.atp-send .ats-rep-act .link-btn + .link-btn { margin-left: var(--sp-2); }
 .atp-send .ats-band { padding: 0 .45em; border-radius: var(--r-pill); border-left: 4px solid var(--border); background: var(--panel-sub); }
 .atp-send .ats-band.atp-good { border-left-color: var(--ok); }
 .atp-send .ats-band.atp-fair, .atp-send .ats-band.atp-unclear { border-left-color: var(--warn); }
