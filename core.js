@@ -773,15 +773,15 @@ const HELP = {
     summary: 'What this network\'s transmitters and receivers need by way of a radio licence, in plain words. <strong>Who needs one</strong> '
            + '(anything that sends; nothing that only listens), how a <strong>point-to-multipoint</strong> licence covers one named repeater and the '
            + 'unlisted gauges round it, and the <strong>30 km question</strong> — set out as what the law says, what the licence says and what '
-           + 'ACMA\'s planning policy says, with a station you can slide in and out of the circle. A <strong>checker</strong> holds a gauge\'s '
+           + 'ACMA\'s planning policy says, with ACMA\'s answer (a station beyond 30 km needs its own licence) and a station you can slide in and out of the circle. A <strong>checker</strong> holds a gauge\'s '
            + 'radio, cable, antenna and timing to the six limits for a remote station. Further down: a repeater\'s limits, a licence '
            + 'document read line by line, the <strong>label</strong> a transmitter at a shared site must carry, receivers, <strong>EIRP</strong> '
            + 'and decibels taken apart word by word, the antennas with their patterns, a six-question helper for one station, the Bureau\'s '
-           + 'licences counted, ACMA\'s own pages and a question to send. Every rule has a 📖 link that opens its document at the sentence.',
+           + 'licences counted, ACMA\'s own pages and the follow-up questions to send. Every rule has a 📖 link that opens its document at the sentence.',
     watch: [
       '<strong>The network is shared</strong>: the Bureau, councils and water authorities each hold the licences for their own transmitters, and Flood-Net only shows it. <strong>Base stations only receive</strong>, so none needs a licence. Where a licence or the law says “base station” it means the transmitting station the licence names — in this network, always a repeater.',
       '<strong>A guide, not legal advice.</strong> It was written from copies of the documents saved on one day. Rules change and a licence can carry its own conditions: read the licence document and ask ACMA before acting.',
-      '<strong>30 km is ACMA\'s planning circle, not a distance in the law.</strong> A gauge beyond it is outside what its licence was planned for — unprotected, and it must not interfere — but it is not unlicensed for that reason alone. A repeater that carries the signal further is different and needs its own licence.',
+      '<strong>30 km is a hard limit.</strong> ACMA confirmed in December 2026 that the 30 km service area round a licensed repeater must be kept: a gauge beyond it is not covered by that repeater\'s licence and needs a licence of its own. The same goes for a repeater that carries the signal further.',
       'Each rule is marked <strong>The law</strong> or <strong>ACMA policy</strong>. The law binds; a RALI decides what licence is issued and what is protected.',
       'The 📖 reader shows a saved copy as plain words with the quoted sentence marked. Its two links open the saved PDF at that page and the version in force now.',
       'The checker takes the figures you type; it does not know a station\'s real radio. The antenna patterns are drawn from published figures, not measured.',
@@ -1134,7 +1134,8 @@ const HELP = {
       + 'site with what it covers shaded: a circle round a point-to-multipoint base, a line between '
       + 'the two ends of a point-to-point link. The circle is the radius ACMA plans such a licence '
       + 'on (30 km unless you change it, or the licence states its own) — the licence itself names '
-      + 'only the base, so read it as a first look, not a boundary. Type a station, an ALERT '
+      + 'only the base. ACMA has confirmed the 30 km must be kept: a gauge beyond it needs its own '
+      + 'licence. Type a station, an ALERT '
       + 'address, a licence number, a holder or a frequency into the box to check one: a station '
       + 'answers with its licensing state and the licences near it, a licence zooms the map to '
       + 'itself and lists its entries, conditions and a link to ACMA\'s own licence document. '

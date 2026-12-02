@@ -79,53 +79,57 @@ The panel's holder list is the same set, with a tick box each.
 ### The 30 km question
 
 **Must a station more than 30 km from the licensed repeater it reports to
-have a licence of its own? Not a gauge, and not for that reason alone.**
+have a licence of its own? Yes.**
 
-**In the simplest terms: a gauge beyond 30 km is legal, but unprotected.**
-"The law sets no distance" and "all stations must be within 30 km" are both
-true, because they are two different kinds of rule.
+**ACMA confirmed in December 2026, in reply to an enquiry, that the 30 km
+service area must be maintained: a station operating beyond it needs a
+separate licence for its site.** Treat 30 km as a hard limit. Where a licence
+states a shorter service area in a special condition ("a service area of
+20 km"), that distance is the limit for that licence; a low-power system is
+planned on 2 km.
 
-| | The law | ACMA's policy (RALI FX16) |
-|---|---|---|
-| What it is | The Act and the licence conditions. Binding; breaking it is an offence. | The rulebook ACMA plans and hands out licences by. Not law; being outside it is not, in itself, an offence. |
-| What it says about 30 km | Nothing — no distance at all. | "All stations must be contained within" 30 km of the repeater. |
-| A gauge at 45 km is… | Legal: under the repeater's licence, if it keeps a gauge's limits and interferes with nobody. | Outside the plan: ACMA planned, and protects, only the circle. |
-| What that costs | Nothing. | No protection; it must give way if it interferes; no new licence would be issued that way. |
+| | The law | ACMA's policy (RALI FX16) | ACMA, asked directly (Dec 2026) |
+|---|---|---|---|
+| What it is | The Act and the licence conditions. | The rulebook ACMA plans and hands out licences by. | ACMA's reply to an enquiry. |
+| What it says about 30 km | Nothing in so many words — no distance is written in it or on the licences. | "All stations must be contained within" 30 km of the repeater. | The 30 km service area must be kept; a station beyond it needs a separate licence for its site. |
+| A gauge at 45 km is… | Not settled by the words alone, which is why ACMA was asked. | Outside the system the licence was planned for. | Not covered by the repeater's licence: it needs its own. |
 
-The policy's "must" is the price of being *protected*, not of being *legal*.
-A repeater is different: one that carries the signal past the licensed
-repeater's reach needs its own licence, and that is the law. ACMA has not yet
-confirmed this reading in writing (#286).
+**This page used to say otherwise.** Until December 2026 it read the law's
+silence on distance as leaving a far gauge "legal, but unprotected". ACMA has
+said that is not so, and ACMA issues and enforces the licences.
 
-There are three places a rule can live, and they say different things:
+The three places a rule can live:
 
-1. **The law** — the Act and the Fixed Licence determination — **sets no
-   distance.** It lists what a remote station must do: talk to its own
-   licence's stations, on the licensed repeater's frequencies, briefly, at low power,
-   without harmful interference. ACMA's explanatory statement to the
-   determination says a licence's unlisted transmitters "can be located
-   anywhere, although for most practical purposes, they need to be located in
-   relatively close physical proximity" to the one that is named.
+1. **The law** — the Act and the Fixed Licence determination — **writes no
+   distance down.** It lists what a remote station must do: talk to its own
+   licence's stations, on the licensed repeater's frequencies, briefly, at low
+   power, without harmful interference. ACMA's explanatory statement says a
+   licence's unlisted transmitters "can be located anywhere, although for most
+   practical purposes, they need to be located in relatively close physical
+   proximity" to the one that is named. ACMA's answer makes clear that
+   "anywhere" does not reach past the service area.
 2. **The licence document** names the repeater's site, frequency, power and
    antenna, and — as a rule — no distance. A few licences write one into a
-   special condition ("a service area of 20 km"), and a licence's own condition
-   binds; where one is given the tool draws it.
-3. **ACMA's planning policy**, RALI FX16, is where 30 km comes from, and it is
-   put firmly: "All stations must be contained within the service area." A
-   RALI is applied when a licence is issued — the assigner certifies the station
-   fits it — and allows exceptions case by case. It is not legislation.
+   special condition, and a licence's own condition binds; where one is given
+   the tool draws it.
+3. **ACMA's planning policy**, RALI FX16, is where 30 km comes from: "All
+   stations must be contained within the service area." ACMA has confirmed it
+   holds for what a licence covers, not only for how it was planned.
 
-So a gauge beyond the circle is **outside what its licence was planned for**:
-unprotected, since only the licensed repeater is coordinated; bound not to interfere, which
-is law at any distance; and on the back foot in a dispute. It is not
-unlicensed. A **repeater** is different: a transmitter that carries the signal
-further than a licensed repeater reaches may not run on that repeater's licence at all
-(s 14(4); FX16 s 4.3) and needs a licence naming its own site.
+So a gauge beyond the circle **needs a licence of its own**. The ways through,
+least effort first: check which repeater it really reports to (one within
+30 km may already hear it); move it to a licensed repeater within 30 km;
+license the repeater nearer to it; or give the gauge a licence naming its own
+site. Beyond the circle it would also have no protection, and it must not
+interfere at any distance. A **repeater** that carries the signal further than
+a licensed repeater reaches is the same: it needs a licence naming its own
+site (s 14(4); FX16 s 4.3).
 
-What nobody has written down, as far as could be found, is what ACMA does about
-an *existing* gauge beyond the service area of a licence already issued. The
-reading above follows from the documents; only ACMA can confirm it, and the
-lesson carries a draft of the question to send.
+Still open, and in the lesson's draft of follow-up questions for ACMA: which
+kind of licence ACMA prefers for a far gauge (point to point, or point to
+multipoint at its site), whether a licence's stated smaller service area is
+the one that applies, and which RALI the 151.5 MHz licences were assigned
+under.
 
 ### What was read, and what was not
 
@@ -150,7 +154,7 @@ For a station that transmits — it has an ALERT address, or is a repeater:
 |---|---|
 | **Licence at the site** | A licence in force has a transmitter within 500 m, on a channel the station uses (or its channel is not on record). |
 | **Inside a licence's area** | Otherwise: it is inside the circle of a point-to-multipoint licence in force, on its channel. For a **repeater** the verdict adds that a circle covers it only as a fill-in, and that it normally needs its own licence. |
-| **Beyond a licence's area** | Otherwise, for a gauge: a repeater that carries it (by its pass ranges), within the map's Max TX distance, stands within 500 m of the transmitter of a point-to-multipoint licence in force on its channel. Covered in law by that licence; outside the service area ACMA planned it on. |
+| **Beyond a licence's area** | Otherwise, for a gauge: a repeater that carries it (by its pass ranges), within the map's Max TX distance, stands within 500 m of the transmitter of a point-to-multipoint licence in force on its channel. It talks to that licence from beyond its service area, so it is **not covered** and needs a licence of its own (ACMA, December 2026). On the coverage view it is red, with none found. |
 | **None found** | None of those. Never "unlicensed": the weekly copy can lag, the holder may not be in the list, or a transmitter of 100 mW EIRP or less may run under the class licence. |
 | **Not a transmitter** | No ALERT address and not a repeater. Receiving needs no licence. Every base station is here: it only receives. |
 

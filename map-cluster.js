@@ -91,7 +91,7 @@ const MapCluster = (function () {
       + 'their licensing (📜 ACMA licences, or the Licence coverage view). With the pins in their '
       + 'role colours every bubble is a mix: a role is a kind, not better or worse.',
     Worst: 'The colour of the worst station in the bubble: under Colour pins by health a fault before a watch before OK; '
-      + 'under ⏱️ Latency the slowest, quietest or weakest band any of them is in; under licensing none found before uncertain '
+      + 'under ⏱️ Latency the slowest, quietest or weakest band any of them is in; under licensing not covered before uncertain '
       + 'before covered. One station in trouble shows from across the map.',
     Average: 'Under ⏱️ Latency, the band the stations\' average falls in — their mean age, delay, share of checks missed or SNR '
       + '(Protocol, which has no average, takes the most common). Under Colour pins by health, the class most of them are in.',

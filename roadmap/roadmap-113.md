@@ -2,7 +2,7 @@ This is a living tracking issue, not a task to complete. It's the single point o
 
 **Maintenance:** kept up to date whenever any issue in this repo is opened, closed, or edited — see `CLAUDE.md`'s Git workflow section. If this looks stale, that's a bug in that process — flag it. **Since revision 29 the roadmap lives at `roadmap/roadmap-113.md` in the repo; `.github/workflows/roadmap-sync.yml` publishes an excerpt of it into this issue on every push that touches it — edit the file, not this box, or the next sync overwrites the edit.** The issue box holds the allocation, priority and sequencing views; the rest of the roadmap, including the full revision history, is in the file.
 
-Snapshot taken: **2026-11-29** (revision 265 — see "What changed" at the bottom of [the file](https://github.com/cdomotor-g/MegaNet/blob/main/roadmap/roadmap-113.md)).
+Snapshot taken: **2026-12-02** (revision 266 — see "What changed" at the bottom of [the file](https://github.com/cdomotor-g/MegaNet/blob/main/roadmap/roadmap-113.md)).
 
 ---
 
@@ -464,7 +464,7 @@ Two new Leaflet overlay layers for the Stations map, both from QLD Globe/QSpatia
 - **#303** `[Standalone]` `[Opus5/High]` — **OPEN, opened by CI doctor 2026-11-29** — `CI doctor: Data archive into R2`: the reading_raw "days due" question timed out on the database (29 Nov run); may be the disk-budget slowdown, so the next run decides. No dependencies.
 - **#304** `[Standalone]` `[Opus5/High]` — **OPEN, opened by CI doctor 2026-11-30** — `CI doctor: Digital Twin, Flood water, 3-D view`: since 398c7cf the map's right-hand button column is tall enough to cover the twin's compass and flood scale; needs a call on which map buttons stand down while the twin is up. No dependencies.
 - **#287** `[Standalone]` `[Sonnet5/High]` — **OPEN, opened revision 253** — the inspection form records whether a licensed transmitter's ACMA label is fitted (its frequency assignment number and "Do Not Remove": Radiocommunications (Labelling) Determination 2023), shows the number it should carry from `MapAcma`, reads back in Inspection History and its CSV, and the ACMA licences tool says what the last inspection found. Migration `0112`. Touches `inspections.js`, `history.js` and `map-acma.js`: not at once with #283, #284 or another inspection-form change. Depends on nothing.
-- **#286** `[Standalone]` `[Human]` — **OPEN, opened revision 253** — the owner sends ACMA's Spectrum Planning Section the question drafted in the 🪪 Radio Licensing lesson: is a gauge that reports to a licensed repeater from beyond the 30 km service area covered by that licence, unprotected and bound not to interfere, as the documents imply? 203 gauges and 37 repeaters turn on the answer. Blocks nothing in the code; an agent updates the lesson, the tool's wording and `docs/acma-licences.md` once the reply is on the issue. On the Atlas as `acma-30km-confirmation`.
+- ~~**#286**~~ `[Standalone]` `[Human]` — **CLOSED at revision 266, opened at 253** — ACMA answered: the 30 km service area must be kept, and a station beyond it needs a separate licence for its site. The lesson, the ACMA licences tool and `docs/acma-licences.md` now say so; the Atlas blocker `acma-30km-confirmation` is gone.
 - **#289** `[Standalone]` `[Sonnet5/High]` — **OPEN, opened revision 255** — a finding raised with the tab closed when a steady signal sits on a channel a base station decodes, from `base_station_spectrum_hourly` (`0111`) by the same rule as `base-station-bands.js`; one migration, a check file and how the Base Stations tab shows it. Depends on nothing; not at once with another `base-stations.js` change.
 - **#285** `[Standalone]` `[Haiku4.5/Low]` — **OPEN, opened revision 250** — regenerate the private repository's derived benchmarks file now that the reader (`tools/ingest/benchmarks.py`) drops a private person's name from one comment (`0110` already took it out of the live table). Needs a session with `cdomotor-g/flood-net-private` attached; the raw report there is the owner's call. Depends on nothing.
 - **#284** `[Standalone]` `[Sonnet5/Med]` — **OPEN, opened revision 250** — a licensing-state column and filter on the Stations list, and the same columns in the station exports, read from `MapAcma.stateOf`. Touches the Stations list and `export.js`; independent of #283. *Since revision 252 there are four states for a transmitter, not three — Beyond a licence's area is new — and `stateOf` also says whether the station is a repeater and which repeater it reports through.*
@@ -804,7 +804,7 @@ Two new Leaflet overlay layers for the Stations map, both from QLD Globe/QSpatia
 ### Human
 | Issues |
 |---|
-| #66, #156, #157, #158, #166, #185, #207, #210, #233, #234, #236, #237, #239, #261, #269, #270, #273, #281, #286, #300 |
+| #66, #156, #157, #158, #166, #185, #207, #210, #233, #234, #236, #237, #239, #261, #269, #270, #273, #281, #300 |
 
 > **The Human column shrank for a reason worth recording.** #145 was `[Human]` because applying a migration and creating a Storage bucket "needs the dashboard and the database password". That is no longer true: #149 applied `0010` and created the bucket from an agent session over the Supabase MCP connection, and verified both with read-only queries afterwards. **Before allocating anything else to a human on the grounds that it touches the live database, check whether that connection is available.** #146 and #148 were both allocated partly on that assumption, were re-noted at revision 15, and at revision 16 were done that way: `0011` applied over the same connection and verified with read-only queries. **Two migrations applied by an agent now, so this is a settled fact rather than one project's luck.** The Human column is #66, #156 and #157 — and each is `[Human]` for the right reason rather than the dashboard one: #156 is a product decision (which suggested features to want), and **#157 is the first one on this board that is `[Human]` because of the *toolchain*, not the credentials.** CRBasic Editor is Windows-only and Campbell's, and every `campbellsci.com` host is unreachable from the agent environment's egress policy, so a datalogger program cannot be compiled — or its instruction reference read — by any session, however it is allocated. That is a new category, and it is worth naming: the test above ("check whether that connection is available") does not dispose of it, because no connection would help.
 >
@@ -903,6 +903,15 @@ Two new Leaflet overlay layers for the Stations map, both from QLD Globe/QSpatia
 ---
 
 ## What changed
+
+### Revision 266 — 2026-12-02: ⭕ ACMA says 30 km is a hard limit — #286 closed
+
+The owner relayed ACMA's reply to an enquiry: the 30 km service area must be maintained, and a station operating beyond it should have a separate licence for its site. That reverses the reading of revisions 252–253 ("legal, but unprotected"). **Closes #286**; opens nothing.
+
+- **🪪 Radio Licensing** (`kb-licensing.js`): the 30 km question's TL;DR, short answer and law-beside-policy table (now with a third column, ACMA's answer), the station slider (a gauge outside the circle: *Needs a licence of its own*), the options table, *How sure is this*, the six-question helper's `r-beyond` and the worked case at 44 km. The draft email now asks the follow-ups: which licence ACMA prefers for a far gauge, whether a licence's stated smaller service area applies, which RALI the 151.5 MHz licences come under.
+- **📜 ACMA licences** (`map-acma.js`): *Beyond a licence's area* moves from the amber band to the red one, renamed *Not covered* (none found, or beyond); its verdict, hover meaning, list, CSV note and guide fold say it needs its own licence. The state's colour is a red-orange now.
+- **Also:** `licensing-words.js`, `core.js` help, `docs/acma-licences.md`, the README, What's new (311), `atlas.json` (blocker removed), and the tests in `test/licensing.mjs` and `test/acma-map.mjs`.
+- **Unblocks:** the licensing decisions for the 203 gauges beyond a licence's area, and whether the 37 repeaters need their own; #287 and #284 may now use *Not covered* wording. No issue is opened for licensing the far stations — that is the licence holders' work, not this repo's.
 
 ### Revision 265 — 2026-11-29: 💾 Supabase's third Disk IO warning — `0128`; opens and closes nothing
 

@@ -6565,9 +6565,10 @@ advice, and says so first.
   point-to-point link.
 - **The 30 km question** — set out as what the law says (no distance), what the
   licence says (usually none) and what ACMA's planning policy says (30 km,
-  "must be contained"), with a station to slide in and out of the circle. A
-  gauge beyond it is outside what its licence was planned for, not unlicensed;
-  a repeater that carries the signal further needs its own licence.
+  "must be contained") and ACMA's answer (December 2026: the 30 km must be
+  kept), with a station to slide in and out of the circle. A gauge beyond it
+  needs a licence of its own, as does a repeater that carries the signal
+  further.
 - **A gauge's limits** — 1 W into the antenna, bursts of 2 seconds, 10 seconds
   apart, 1 in 30 of the time — with a checker for a radio, a cable and an
   antenna, a picture of the power on its way out and a minute of bursts.

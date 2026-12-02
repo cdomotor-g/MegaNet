@@ -44,10 +44,10 @@
 // ACMA plans a point-to-multipoint service on — 30 km for a high-power
 // system, 2 km for a low-power one — and RALI FX16, read in full in November
 // 2026, says of it "All stations must be contained within the service area".
-// So it is ACMA's planning rule, firmly put, and not a boundary in the law:
-// inside it is what the licence was planned for; outside it a remote station
-// is unprotected and must not interfere, but is not unlicensed for that
-// alone. It is a setting. Where a licence's own special conditions state a
+// The law's words set no distance, but ACMA confirmed in December 2026, in
+// reply to an enquiry, that the 30 km service area must be kept and a station
+// operating beyond it needs a separate licence for its site. So outside the
+// circle a remote station is not covered by that licence. It is a setting. Where a licence's own special conditions state a
 // service area in kilometres, that figure is drawn instead and the panel
 // says so. The Knowledge base's 🪪 Radio Licensing tab (kb-licensing.js) sets
 // the whole argument out; licence-docs.js holds the documents' words.
@@ -64,9 +64,9 @@
 //   site   a current licence has a transmitter within SITE_KM of it;
 //   area   it is inside the circle of a current point-to-multipoint licence;
 //   beyond it is outside every circle, but a repeater that carries it stands
-//          at a licensed point-to-multipoint transmitter on its channel: covered in
-//          law by that licence, outside what ACMA planned it for (a gauge
-//          only — a repeater out there needs its own licence);
+//          at a licensed point-to-multipoint transmitter on its channel: it
+//          talks to that licence's transmitter from beyond its service area,
+//          so it needs a licence of its own (ACMA, December 2026);
 //   none   none of those — never "unlicensed": the extract can lag, the
 //          holder may not be in the list, a class licence may apply.
 // A licence on a channel the station is known not to use counts for neither.
@@ -79,13 +79,14 @@
 // for covered, red for not covered, and maybe orange or yellow for unclear"),
 // so each state is put in a band (bandOf):
 //   covered  a licence at its site, or inside a circle — as a remote station;
-//   unsure   beyond a circle; a repeater inside somebody else's circle with no
+//   unsure   a repeater inside somebody else's circle with no
 //            licence at its own site (a fill-in at most); or inside only a
 //            low-power licence's 30 km circle and more than its 2 km — the
 //            register does not say which model ACMA assigned it on, so the
 //            licence's power (no more than 8.3 W EIRP, RALI FX16 s 3.2) is the
 //            only clue, and the map draws both circles;
-//   none     none found;
+//   none     not covered: none found, or beyond the circle of the licensed
+//            repeater it reports through (needs its own licence);
 //   na       not a transmitter — every base station.
 // The rings and, zoomed out, MapCluster's bubbles (clusterStyle) wear the
 // band, or the four states where Colour by says so. A ring whose station is in
@@ -138,7 +139,7 @@ const MapAcma = (() => {
   const STATES = [
     ['site', 'Licence at the site', '--lic-site', '#2e7d32'],
     ['area', 'Inside a licence’s area', '--lic-area', '#0277bd'],
-    ['beyond', 'Beyond a licence’s area', '--lic-beyond', '#a56a00'],
+    ['beyond', 'Beyond a licence’s area', '--lic-beyond', '#e64a19'],
     ['none', 'None found', '--lic-none', '#c62828'],
     ['na', 'Not a transmitter', '--muted', '#888888'],
   ];
@@ -146,7 +147,7 @@ const MapAcma = (() => {
   const BANDS = [
     ['covered', 'Covered', '--lic-site', '#2e7d32'],
     ['unsure', 'Uncertain', '--lic-unsure', '#e08a00'],
-    ['none', 'None found', '--lic-none', '#c62828'],
+    ['none', 'Not covered', '--lic-none', '#c62828'],
     ['na', 'Not a transmitter', '--muted', '#888888'],
   ];
   const bandLabel = k => (BANDS.find(b => b[0] === k) || BANDS[3])[1];
@@ -220,18 +221,17 @@ const MapAcma = (() => {
       ptp: 'Point to point: a radio link between two named sites. Both ends are on the licence; it covers nothing else.',
       area: `The circle round a point-to-multipoint transmitter: ${R} km here. It is the service area ACMA plans such a licence `
         + 'on — 30 km for a high-power system, 2 km for a low-power one — and its policy says every station of the system '
-        + 'must be inside it (RALI FX16). It is not in the law and not on the licence: the law sets no distance for a '
-        + 'remote station. So inside the circle is what the licence was planned for. Outside it a station is unprotected '
-        + 'and must not interfere, but is not unlicensed for that reason alone. Where a licence’s own special conditions '
-        + 'give a distance, that is drawn instead.',
+        + 'must be inside it (RALI FX16). ACMA confirmed in December 2026 that the service area must be kept: a station '
+        + 'beyond it is not covered by the licence and needs a separate licence for its site. Where a licence’s own special '
+        + 'conditions give a distance, that is drawn instead.',
       site: `A current licence has a transmitter within ${Math.round(SITE_KM * 1000)} m of the station, on a channel the `
         + 'station uses (or its channel is not on record).',
       inarea: 'No licence names the station’s own site, but it stands inside the circle of a current point-to-multipoint '
         + 'licence on its channel — the kind of licence that covers remote stations talking to its transmitter.',
       beyond: 'No licence names the station’s site and it is outside every circle on its channel — but a repeater that '
-        + 'carries it, within the map’s Max TX distance, stands at a licensed point-to-multipoint transmitter on that channel. The law sets no distance for a remote '
-        + 'station, so that licence still covers it. It is outside the service area ACMA planned the licence on, so it is '
-        + 'unprotected and must stop if it causes interference. Something to decide about, not a finding that it is unlicensed.',
+        + 'carries it, within the map’s Max TX distance, stands at a licensed point-to-multipoint transmitter on that channel. It talks to that '
+        + 'licence’s transmitter from beyond its service area, and ACMA confirmed in December 2026 that a station beyond the service area '
+        + 'needs a separate licence for its site. So it needs its own licence, or to report to a licensed repeater it is within reach of.',
       relay: 'A repeater passes on other stations’ messages, so in a licence’s terms it is the base station, not a remote one. Standing inside '
         + 'another licence’s circle covers it only as a fill-in for gaps in that transmitter’s own coverage, on the same channel, and '
         + 'never to carry the signal further. A repeater normally needs a licence naming its own site.',
@@ -247,7 +247,7 @@ const MapAcma = (() => {
         + 'needs no licence. Every base station is of this kind: it only receives.',
       nearmiss: `A station with none found whose nearest point-to-multipoint transmitter on its channel is ${NEAR_MISS_KM} km or less `
         + 'beyond the circle, though no repeater on record carries it to that transmitter. Most likely it talks to it and is '
-        + 'a little outside the service area ACMA plans on; widen Service area to see them fall inside.',
+        + 'a little outside the service area — which ACMA says must be kept, so it still needs a licence of its own or a nearer licensed repeater.',
       farout: `A station with none found that is more than ${NEAR_MISS_KM} km beyond the nearest circle on its channel. `
         + 'These are the likelier real gaps: check which repeater it reports through and whether that repeater is licensed.',
       nochan: 'A station with none found and no point-to-multipoint transmitter on its channel among the ticked holders. Either '
@@ -272,8 +272,10 @@ const MapAcma = (() => {
         + 'frequency’s), checked against the register copy.',
       covered: 'Green. The station transmits under a licence: one names its own site (within 500 m), or it is a field '
         + 'station inside a point-to-multipoint licence’s circle on its channel.',
-      unsure: 'Amber. A licence probably covers it, but not cleanly: it is beyond the circle of the licensed repeater it '
-        + 'reports through; or it is a repeater standing in somebody else’s circle with no licence at its own site; or the '
+      notcovered: 'Red. No licence covers it as things stand: nothing was found for it among the ticked holders’ licences '
+        + '(which is a prompt to look, not proof it is unlicensed), or it is beyond the circle of the licensed repeater it reports '
+        + 'through, which ACMA confirmed in December 2026 needs a separate licence for its site.',
+      unsure: 'Amber. A licence probably covers it, but not cleanly: it is a repeater standing in somebody else’s circle with no licence at its own site; or the '
         + `only circle it is in belongs to a low-power licence (${LOW_EIRP_W} W EIRP or less) and it is more than ${LOW_KM} km `
         + 'from that transmitter. Worth a look, not a finding.',
       lowpower: `A point-to-multipoint licence whose transmitters are all ${LOW_EIRP_W} W EIRP or less. ACMA plans a low-power `
@@ -285,7 +287,7 @@ const MapAcma = (() => {
       oval: 'A point-to-point licence covers its two ends and nothing between them: the oval only shows which two sites '
         + 'belong together. A station inside an oval is not covered by it.',
       colourBy: 'What the rings round the stations — and the bubbles, zoomed out — are coloured by: three colours '
-        + '(covered, uncertain, none found), or the four licensing states this panel reads one station by.',
+        + '(covered, uncertain, not covered), or the four licensing states this panel reads one station by.',
     };
   }
 
@@ -297,7 +299,7 @@ const MapAcma = (() => {
     ['txpower', 'TX power'], ['eirp', 'EIRP'], ['emission', 'Emission'], ['fan', 'Frequency assignment number'], ['label', 'Transmitter label'],
     ['cond', 'Special condition'],
     ['under', 'Stations under it'], ['recorded', 'On the station’s record'],
-    ['covered', 'Covered'], ['unsure', 'Uncertain'], ['lowpower', 'Low-power licence'], ['power', 'Size by power'],
+    ['covered', 'Covered'], ['unsure', 'Uncertain'], ['notcovered', 'Not covered'], ['lowpower', 'Low-power licence'], ['power', 'Size by power'],
     ['oval', 'Point-to-point oval'], ['colourBy', 'Colour by'],
   ];
 
@@ -551,9 +553,9 @@ const MapAcma = (() => {
       a.area.sort((x, y) => (y.via ? 1 : 0) - (x.via ? 1 : 0) || x.txKm - y.txKm);
     }
     // Outside every circle, but a repeater that carries it stands at a licensed
-    // point-to-multipoint transmitter on its channel: a remote station of that
-    // licence in law, beyond the service area ACMA planned it on. A gauge
-    // only — a repeater out there needs its own licence.
+    // point-to-multipoint transmitter on its channel: it talks to that licence
+    // from beyond its service area, so it needs a licence of its own (ACMA,
+    // December 2026). Kept apart from none found because the fix differs.
     // The carrier must be within the map's Max TX distance: a pass range
     // matches an ALERT address anywhere in the country, and a repeater two
     // states away that happens to pass the same number carries nothing of it.
@@ -579,11 +581,11 @@ const MapAcma = (() => {
   }
 
   // The Licence coverage view's three colours (the header says why):
-  // { band: 'covered' | 'unsure' | 'none' | 'na', why: '' | 'beyond' | 'relay' | 'lowpower' }.
+  // { band: 'covered' | 'unsure' | 'none' | 'na', why: '' | 'beyond' | 'relay' | 'lowpower' } — 'none' is the red band, “not covered”.
   function bandOf(a) {
     if (!a || a.state === 'na' || !a.transmits) return { band: 'na', why: '' };
     if (a.state === 'none') return { band: 'none', why: '' };
-    if (a.state === 'beyond') return { band: 'unsure', why: 'beyond' };
+    if (a.state === 'beyond') return { band: 'none', why: 'beyond' };
     if (a.state === 'site') return { band: 'covered', why: '' };
     if (a.relay) return { band: 'unsure', why: 'relay' };
     if (F.power && a.area.length && a.area.every(m => m.lic.low && m.txKm > LOW_KM)) return { band: 'unsure', why: 'lowpower' };
@@ -637,9 +639,9 @@ const MapAcma = (() => {
         : `Its readings are carried by ${m.via.name} — most likely by way of a nearer repeater, which relays and so needs a licence of its own — and ${m.via.name} stands`;
       return `No licence names this site, and it is outside every licence’s area on its channel. ${how} `
         + `at the transmitter of point-to-multipoint licence ${l.no} (${holderName(l)}, ${freqText(l)}) — ${fmtKm(m.txKm)} away, `
-        + `${fmtKm(Math.max(0, m.gap))} beyond ${areaWords(l)}. The law sets no distance for a remote station, so that licence still `
-        + `covers it; but it is outside what the licence was planned for — unprotected, and it must stop if it causes `
-        + `interference.${offNote}${lapsedNote}`;
+        + `${fmtKm(Math.max(0, m.gap))} beyond ${areaWords(l)}. ACMA confirmed in December 2026 that a station beyond a licence’s `
+        + `service area needs a separate licence for its site, so that licence does not cover it out here: it needs a licence of its `
+        + `own, or to report to a licensed repeater it is within reach of.${offNote}${lapsedNote}`;
     }
     const n = a.nearestPmp;
     const nearest = n ? ` The nearest point-to-multipoint transmitter on its channel is ${n.lic.no} (${holderName(n.lic)}), ${fmtKm(n.txKm)} away — `
@@ -922,7 +924,7 @@ const MapAcma = (() => {
       '# Flood-Net — ACMA licensing state of every transmitting station',
       `# register copy,${asAt()},holders ticked,${D.holders.filter(holderOn).length},service area radius km,${F.radius}`,
       '# none found is not the same as unlicensed: the register copy can lag; a holder may not be in the list; a class licence may apply',
-      '# the service area is the radius ACMA plans a point-to-multipoint licence on (RALI FX16) - not a distance in the law; beyond it a station is unprotected and must not interfere',
+      '# the service area is the radius ACMA plans a point-to-multipoint licence on (RALI FX16); ACMA confirmed in December 2026 that it must be kept - a station beyond it needs a separate licence for its site',
       ['station_id', 'station', 'station_number', 'lat', 'lon', 'owner', 'roles', 'tx_channels_mhz', 'state', 'licence', 'licence_holder',
        'licence_type', 'licence_mhz', 'licence_expiry', 'distance_km', 'nearest_pmp_licence', 'nearest_pmp_km', 'gap_km', 'reports_through', 'note'].join(','),
     ];
@@ -930,7 +932,7 @@ const MapAcma = (() => {
       const s = a.st, m = a.site[0] || a.area[0] || a.beyond[0] || null, n = a.nearestPmp;
       const gapKm = a.state === 'beyond' ? Math.max(0, a.beyond[0].gap) : n && a.state === 'none' ? Math.max(0, n.gap) : null;
       const note = [a.relay && a.state === 'area' ? 'a repeater: covered only as a fill-in, else it needs its own licence' : '',
-        a.state === 'beyond' ? 'covered in law by the licence of the repeater it reports through; outside the planned service area' : '',
+        a.state === 'beyond' ? 'beyond the service area of the licence of the repeater it reports through: needs its own licence' : '',
         a.off.length ? `licence on another channel here: ${a.off[0].lic.no}` : '', a.lapsed.length ? `not in force here: ${a.lapsed[0].lic.no}` : '']
         .filter(Boolean).join('; ');
       lines.push([q(s.id), q(s.name), q(s.station_number || ''), s.lat, s.lon, q(ownerText(s)), q((s.roles || []).join(' ')),
@@ -1025,7 +1027,7 @@ const MapAcma = (() => {
           ? ` · ${term('txpower', 'TX power')} ${esc(watt(x.txW))} · ${term('eirp', 'EIRP')} ${esc(watt(x.eirpW))}` : ''}${x.antM != null ? ` · antenna ${esc(String(x.antM))} m up` : ''}${x.fan
           ? `<br><span class="lic-muted">${term('fan', 'frequency assignment')} ${esc(x.fan)}</span>` : ''}</li>`).join('');
     const reach = l.kind === 'pmp'
-      ? `Its circle is ${radiusOf(l)} km — ${l.statedKm != null ? 'the service area written in its special conditions' : 'the service area ACMA plans such a licence on (set above); neither the law nor the licence states a distance'}.`
+      ? `Its circle is ${radiusOf(l)} km — ${l.statedKm != null ? 'the service area written in its special conditions' : 'the service area ACMA plans such a licence on (set above), which ACMA says its stations must stay within'}.`
       : l.links.length ? `A link between ${l.links.map(([a, b]) => `${a.name} and ${b.name} (${fmtKm(acmaHaversineKm(a.lat, a.lon, b.lat, b.lon))})`).join('; ')}. It covers those ends and nothing between.`
       : 'The register copy holds one end of this link only.';
     return `<div class="lic-picked" id="acmalic-picked" data-lic="${escAttr(l.no)}">
@@ -1153,10 +1155,11 @@ const MapAcma = (() => {
             An ALERT gauge of a watt or more is ten times over that limit, so the class licence does not cover it.</dd>
         </dl>`)}
       ${fold('reach', 'How far a point-to-multipoint licence reaches — the 30 km question', `
-        <p><strong>The short answer.</strong> A gauge more than 30 km from the licensed repeater it reports to is not unlicensed for that reason alone.
-          It is outside what its licence was planned for. A <em>repeater</em> that carries the signal further than that one reaches is
-          different: it needs a licence of its own.</p>
-        <p><strong>The law sets no distance.</strong> Nor does it name the remote stations: they are on neither the licence nor the register
+        <p><strong>The short answer.</strong> A gauge more than 30 km from the licensed repeater it reports to is not covered by that
+          repeater’s licence: it needs a licence of its own. ACMA confirmed in December 2026, in reply to an enquiry, that the 30 km service
+          area must be kept and that a station operating beyond it needs a separate licence for its site. A <em>repeater</em> that carries
+          the signal further is the same.</p>
+        <p><strong>The law’s words set no distance.</strong> Nor do they name the remote stations: they are on neither the licence nor the register
           (${src('fixed', 's 5(2) note')}; ${cite('lcd-not-listed', 'read it')}). What it requires is that a remote station talks to the licensed station, on
           that station’s own frequencies, briefly and at low power, without harmful interference (${src('fixed', 'ss 13, 15 and 23')}). ACMA’s own
           explanation: such transmitters “can be located anywhere, although for most practical purposes, they need to be located in relatively
@@ -1168,15 +1171,15 @@ const MapAcma = (() => {
         <p><strong>30 km is ACMA’s planning rule.</strong> It comes from RALI FX16, ACMA’s policy for assigning these channels: “A service
           area radius of 30 km. All stations must be contained within the service area” — 2 km for a low-power system
           (${src('fx16', 'RALI FX16, s 3.1 and 3.2')}; ${cite('fx16-30km', 'read it')}). A RALI is applied when a licence is issued and allows
-          exceptions case by case; it is not legislation. So the circle is the right first look — and this tool draws it — but a station
-          beyond it is one the plan did not allow for, not one the law forbids.</p>
-        <p><strong>What being beyond it costs.</strong> No protection: only the licence’s own transmitter is checked against other users, so nobody is kept off the
+          exceptions case by case. ACMA has confirmed that it holds: the circle is the edge of what the licence covers.</p>
+        <p><strong>What else being beyond it means.</strong> No protection: only the licence’s own transmitter is checked against other users, so nobody is kept off the
           channel out there (${cite('fx16-coordination', 'FX16 on coordination')}). It must not cause harmful interference, at any distance —
           that is law (${src('fixed', 's 15(1)')}). And a transmitter that <em>extends</em> the licensed repeater’s coverage is not covered at all: a
           fill-in may not be used to stretch the area (${src('fixed', 's 14(4)')}), and FX16 calls such a transmitter “another master
           station” to be licensed separately (${cite('fx16-another-master', 'read it')}).</p>
         <p><strong>What the tool does with it.</strong> A gauge outside every circle that reports through a repeater with a licence at its
-          site is marked ${term('beyond', 'beyond a licence’s area')}, not none found. Change the radius with <em>Service area</em> above.</p>
+          site is marked ${term('beyond', 'beyond a licence’s area')}, and counts as not covered. Change the radius with <em>Service area</em> above
+          only to see a licence that states its own distance; ACMA’s is 30 km.</p>
         <p>For comparison, a land mobile licence defines its service area as 40 km from its fixed station
           (${src('lm', 'Land Mobile Licence determination')}).</p>
         <p><button type="button" class="pill" onclick="MapAcma.learn('km30')"><span aria-hidden="true">🪪</span> The whole argument, with a station to move in and out of the circle</button></p>`)}
@@ -1296,7 +1299,7 @@ const MapAcma = (() => {
             onchange="MapAcma.set('radius', this.value)"> km</label>
         </div>
         <p class="small txt-muted" id="acmalic-shown">${D ? `${nShown} of ${D.lics.length} licences match${F.show ? ' and are drawn' : ''}. A circle is a point-to-multipoint
-          licence’s service area — the ground ACMA plans the licence to serve, not a boundary in the law — the guide below says why.` : ''}</p>
+          licence’s service area — the ground ACMA plans the licence to serve, which a station must be inside to be covered — the guide below says why.` : ''}</p>
       </fieldset>`;
   }
 
@@ -1312,10 +1315,10 @@ const MapAcma = (() => {
       inner = `
         <ul class="lic-counts lic-bands" id="acmalic-bands" data-tour="acma-bands">
           ${BANDS.map(([k, label]) => `<li data-band="${k}"><span class="lic-dot" style="--dot:${bandColour(k)}" aria-hidden="true"></span>
-            <strong>${b[k]}</strong> ${term(k === 'none' ? 'none' : k === 'na' ? 'na' : k, label)}${k === 'na' ? '' : ` <span class="lic-muted">${bpct(k)}</span>`}</li>`).join('')}
+            <strong>${b[k]}</strong> ${term(k === 'none' ? 'notcovered' : k === 'na' ? 'na' : k, label)}${k === 'na' ? '' : ` <span class="lic-muted">${bpct(k)}</span>`}</li>`).join('')}
         </ul>
         <div class="sites-row lic-selects"><label>${term('colourBy', 'Colour by')} <select id="acmalic-colour-by" onchange="MapAcma.set('colourBy', this.value)">
-          ${[['band', 'Covered, uncertain or none'], ['state', 'Each licensing state']]
+          ${[['band', 'Covered, uncertain or not covered'], ['state', 'Each licensing state']]
             .map(([v, t]) => `<option value="${v}" ${F.colourBy === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
         ${unsure.length ? `<details class="lic-more" id="acmalic-unsure">
           <summary>${unsure.length} more ${term('unsure', 'uncertain')} — a repeater with no licence at its site, or only a low-power licence</summary>
@@ -1327,7 +1330,7 @@ const MapAcma = (() => {
               <td>${esc(WHY_WORDS[a.why])}</td>
               <td>${a.area[0] ? `${esc(a.area[0].lic.no)} <span class="lic-muted">${esc(holderName(a.area[0].lic))}</span>` : '—'}</td>
               <td class="num">${a.area[0] ? esc(fmtKm(a.area[0].txKm)) : '—'}</td></tr>`).join('')}</tbody></table></div>
-          <p class="small txt-muted">The stations beyond a circle are in their own list below.</p>
+          <p class="small txt-muted">The stations beyond a circle are not covered; they are in their own list below.</p>
         </details>` : ''}
         <p class="small txt-muted lic-states-h">The same stations by the four licensing states:</p>
         <ul class="lic-counts" id="acmalic-counts">
@@ -1342,7 +1345,8 @@ const MapAcma = (() => {
         <details class="lic-more" id="acmalic-beyond">
           <summary>${far.length} station${far.length === 1 ? '' : 's'} ${term('beyond', 'beyond a licence’s area')}</summary>
           <p class="small txt-muted">Each reports through a repeater that stands at a licensed transmitter on its channel, from further out than the
-            service area. Covered in law; outside the plan — unprotected, and to stop if it interferes. Furthest out first.</p>
+            service area. ACMA confirmed in December 2026 that a station beyond the service area needs a separate licence for its site,
+            so each of these needs its own licence or a licensed repeater within reach. Furthest out first.</p>
           <div class="lic-scroll"><table class="sites-table lic-table" id="acmalic-beyond-table">
             <thead><tr><th scope="col">Station</th><th scope="col">Owner</th><th scope="col" title="The repeater that carries it and stands at a licensed point-to-multipoint transmitter, and that licence.">Reports through</th>
               <th scope="col" title="Its distance from that licence’s transmitter.">Distance</th><th scope="col">${term('gap', 'Beyond by')}</th></tr></thead>
@@ -1455,7 +1459,7 @@ const MapAcma = (() => {
   }
 
   const CAVEAT = 'Indicative. A weekly copy of ACMA’s public register, matched to stations by position and channel; a '
-    + 'point-to-multipoint circle is the service area ACMA plans the licence on, not a boundary in the law. Read the licence document and check with ACMA before acting on it. '
+    + 'point-to-multipoint circle is the service area ACMA plans the licence on, which ACMA says its stations must stay within. Read the licence document and check with ACMA before acting on it. '
     + 'Contains data from the Australian Communications and Media Authority (CC BY 4.0).';
 
   function render() {
@@ -1477,8 +1481,8 @@ const MapAcma = (() => {
   function legendHtml() {
     const bits = [];
     if (F.show || (picked && picked.type === 'licence')) {
-      bits.push(`ACMA licences — a circle is a point-to-multipoint licence’s ${F.radius} km service area round its transmitter (ACMA’s plan, not a
-        boundary in the law), an ${termHtml('oval', meaning('oval'))} a point-to-point link round its two ends; ${CLASSES.map(([k, label]) =>
+      bits.push(`ACMA licences — a circle is a point-to-multipoint licence’s ${F.radius} km service area round its transmitter (ACMA’s plan, and
+        the edge of what it covers), an ${termHtml('oval', meaning('oval'))} a point-to-point link round its two ends; ${CLASSES.map(([k, label]) =>
           `<span class="lic-dot" style="--dot:${classColour(k)}" aria-hidden="true"></span>${esc(label)}`).join(' ')};
         dashed where the licence is not in force, amber where it expires within ${SOON_DAYS} days.`);
     }
@@ -1488,7 +1492,7 @@ const MapAcma = (() => {
     if (F.cover) {
       const list = F.colourBy === 'state'
         ? STATES.slice(0, NA).map(([k, label]) => `<span class="lic-dot" style="--dot:${stateColour(k)}" aria-hidden="true"></span>${esc(label.toLowerCase())}`)
-        : BANDS.map(([k, label]) => `<span class="lic-dot" style="--dot:${bandColour(k)}" aria-hidden="true"></span>${termHtml(label.toLowerCase(), meaning(k))}`);
+        : BANDS.map(([k, label]) => `<span class="lic-dot" style="--dot:${bandColour(k)}" aria-hidden="true"></span>${termHtml(label.toLowerCase(), meaning(k === 'none' ? 'notcovered' : k))}`);
       bits.push(`Licensing — a ring on every transmitting station${F.colourBy === 'state' ? '' : ', dashed on a repeater with no licence at its own site'}: ${list.join(' ')};
         zoomed out, the bubbles take the same colours.`);
     }

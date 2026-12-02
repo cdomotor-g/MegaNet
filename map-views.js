@@ -330,11 +330,11 @@ const MapViews = (function () {
       // 📜 ACMA licences tool's circles, ovals and rings (map-acma.js) on a
       // light map, each field station's best path faint underneath so the
       // repeater it reports through can be seen, the bubbles coloured by
-      // covered, uncertain or none found.
+      // covered, uncertain or not covered.
       id: 'licensing', group: 'tech', label: 'Licence coverage',
       say: 'Where the network is licensed to transmit: each point-to-multipoint licence\'s service area as a circle, each '
         + 'point-to-point link as an oval round its two ends, and every transmitting station ringed — green covered, amber '
-        + 'uncertain, red none found, grey for base stations, which only receive. Zoomed out, the bubbles take the same colours.',
+        + 'uncertain, red not covered (none found, or beyond the circle of the repeater it reports through), grey for base stations, which only receive. Zoomed out, the bubbles take the same colours.',
       caution: 'Reads the weekly register copy (under 200 KB) the first time. Indicative: not legal advice.',
       knobs: {
         base: 'Light', links: true, roles: ALL_ROLES, backbone: false, arrows: false, colour: 'freq', health: false,

@@ -25,6 +25,16 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 311, date: '2026-12-02', items: [
+      '⭕ <strong>30 km is a hard limit: ACMA has confirmed it.</strong> Asked directly, ACMA said the 30 km service area round a licensed repeater '
+        + 'must be kept, and a station operating beyond it needs a separate licence for its site. Knowledge base › 🪪 Radio Licensing › The 30 km '
+        + 'question now says so: a gauge beyond 30 km of the licensed repeater it reports to <em>needs a licence of its own</em> (it used to say '
+        + '“legal, but unprotected”). The station slider, the six-question helper and the worked cases agree, and the draft email to ACMA now asks '
+        + 'the follow-up: which kind of licence ACMA prefers for those stations.',
+      '📜 <strong>ACMA licences on the Stations map, to match.</strong> A gauge <em>Beyond a licence’s area</em> is now counted as '
+        + '<em>Not covered</em> — red on the Licence coverage view, not amber — and its verdict, hover and CSV say it needs its own licence. '
+        + 'The red band, once <em>None found</em>, is now <em>Not covered</em>: none found, or beyond the circle.',
+    ] },
     { n: 310, date: '2026-12-02', items: [
       '📶 <strong>Fade margin in the ERT-A2 report.</strong> <em>Stations heard</em> now gives each station\u2019s <em>measured</em> fade margin (its RSSI less the ERT-A2\u2019s \u2212117 dBm sensitivity, from ELPRO\u2019s datasheet) '
         + 'beside the fade margin Flood-Net <em>predicts</em> for the path from the station to your receiver location, against the same \u2212117 dBm, so the two compare like with like. Set the receiver\u2019s antenna (height, gain, cable loss) under its location; a 3 dBd collinear is the starting figure. '

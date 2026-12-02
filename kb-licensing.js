@@ -90,7 +90,7 @@ const KbLicensing = (function () {
         ${fact('Send = licence', 'Transmitting needs a licence. Listening does not — so a base station, which only receives, needs none.', 'who')}
         ${fact('1 repeater, many gauges', 'A licence names one repeater. The gauges that report to it ride on it, unlisted.', 'pmp')}
         ${fact('1 W · 2 s · 10 s', 'A gauge on a repeater’s licence: 1 W into its antenna, bursts of 2 seconds, 10 seconds apart.', 'gauge')}
-        ${fact('30 km', 'ACMA’s planning circle round a licensed repeater. Not a distance written in the law.', 'km30')}
+        ${fact('30 km', 'The service area round a licensed repeater. ACMA confirms a station beyond it needs a licence of its own.', 'km30')}
         ${fact('Relays', 'A repeater carries other stations’ messages, so it needs a licence naming its own site.', 'base')}
         ${fact('A label', 'A licensed transmitter over 2 W at a shared site must carry its frequency assignment number.', 'label')}
       </ul>
@@ -241,15 +241,17 @@ const KbLicensing = (function () {
     if (e.relay && !e.inside) { verdict = 'Needs a licence of its own'; vcls = 'bad'; }
     else if (e.relay) { verdict = 'Allowed only as a fill-in — safer with its own licence'; vcls = 'warn'; }
     else if (e.inside) { verdict = 'Inside what the licence was planned for'; vcls = 'ok'; }
-    else { verdict = 'Beyond the plan — not unlicensed for that alone'; vcls = 'warn'; }
+    else { verdict = 'Needs a licence of its own'; vcls = 'bad'; }
     const law = e.relay
       ? (e.inside
         ? row('warn', '!', 'The law', `A transmitter that relays may work here on the repeater’s licence only as a fill-in: to patch a gap in the repeater’s own coverage, on the repeater’s frequencies (${c('lcd-fill-gaps', 's 14(3)')}).`)
         : row('bad', '✕', 'The law', `A fill-in may not be used “to extend the coverage area of a base station” (${c('lcd-no-extend', 's 14(4)')}). Out here that is what a relay does, so this licence does not cover it.`))
-      : row('ok', '✓', 'The law', `Sets no distance for a gauge. It must talk to this repeater, on the repeater’s frequencies, inside the power and timing limits, and cause no harmful interference (${c('es-anywhere', 'ACMA: “can be located anywhere”')}).`);
+      : e.inside
+        ? row('ok', '✓', 'The law', `It must talk to this repeater, on the repeater’s frequencies, inside the power and timing limits, and cause no harmful interference (${c('lcd-no-harm', 's 15(1)')}).`)
+        : row('bad', '✕', 'ACMA’s answer', `ACMA confirmed in December 2026 that the service area must be kept: a station beyond it needs a separate licence for its site. The repeater’s licence does not cover it out here.`);
     const plan = e.inside
       ? row('ok', '✓', 'ACMA’s plan', `Inside the ${num(m.radius)} km service area the ${m.name.toLowerCase()} model plans on (${c(S.model === 'low' ? 'fx16-2km' : 'fx16-30km', 'RALI FX16')}).`)
-      : row('bad', '✕', 'ACMA’s plan', `Outside it. FX16 says every station “must be contained within the service area” (${c(S.model === 'low' ? 'fx16-2km' : 'fx16-30km', 'RALI FX16')}); a new system would not be assigned this way without an agreed exception.`);
+      : row('bad', '✕', 'ACMA’s plan', `Outside it. FX16 says every station “must be contained within the service area” (${c(S.model === 'low' ? 'fx16-2km' : 'fx16-30km', 'RALI FX16')}).`);
     const prot = e.inside
       ? row('ok', '✓', 'Protection', 'The channel is kept clear of other licensed users out to here, because the plan counts on stations being here.')
       : e.other
@@ -259,7 +261,7 @@ const KbLicensing = (function () {
       ? (e.inside ? 'Confirm it only fills a gap in the repeater’s coverage. If it carries gauges the licensed repeater could not otherwise hear, give it a licence of its own.'
         : 'Give it a licence naming its own site, coordinated like any other.')
       : (e.inside ? 'Nothing more as far as distance goes. Check its power and timing in the next section.'
-        : 'Do not record it as unlicensed. Pick one: ask ACMA whether it may stay on this licence; get a licence for the nearer repeater it really reports to; or accept it as unprotected. If it ever interferes with anyone, it must stop.');
+        : 'Bring it inside a circle or license it. Pick one: move it to a licensed repeater within the service area; get a licence for the nearer repeater it really reports to; or give the gauge a licence naming its own site.');
     return `<p class="rlc-ex-verdict rlc-ex-${vcls}" id="rlc-ex-verdict"><span class="rlc-ex-d">${num(e.km)} km from the repeater</span> ${esc(verdict)}</p>
       <ul class="rlc-ex-rows">${law}${plan}${prot}</ul>
       <p class="rlc-ex-todo"><strong>What to do:</strong> ${todo}</p>`;
@@ -282,76 +284,72 @@ const KbLicensing = (function () {
     return sect('km30', `${head('km30', '⭕', 'The 30 km question', 'Must a station more than 30 km from a licensed repeater have a licence of its own?')}
       <div class="rlc-tldr" data-rlc="tldr">
         <p class="rlc-answer-h">TL;DR — for a team deciding what to license</p>
-        <p>A gauge more than 30 km from the licensed repeater it reports to does <strong>not need a licence of its own</strong>. It is still covered by that
-          repeater’s licence, so it is legal, provided it keeps a gauge’s limits (1 W, bursts of 2 seconds at most, at least 10 seconds apart) and interferes
-          with nobody. The 30 km is not in the law or on the licences: it is the circle ACMA plans round each licensed repeater. There is no second line at
-          45 km; that is only the example this page works through.</p>
-        <p>What a gauge loses beyond 30 km is ${t('protection', 'protection')}: ACMA’s undertaking not to license a later transmitter that its planning shows
-          would interfere. It is not a promise that nobody ever interferes. Outside the circle a gauge has no claim if another user’s signal drowns it out,
-          and it must be fixed or switched off if it ever interferes with somebody else.</p>
+        <p>A gauge more than 30 km from the licensed repeater it reports to <strong>needs a licence of its own</strong>. ACMA confirmed in
+          December 2026, in reply to an enquiry, that the 30 km ${t('servicearea', 'service area')} must be kept: a station operating beyond it
+          needs a separate licence for its site. Treat 30 km as a hard limit, not a guideline.</p>
+        <p>Where a licence writes its own, shorter distance into a ${t('special', 'special condition')} (“a service area of 20 km”), that distance is
+          the limit for that licence. A low-power system is planned on 2 km.</p>
         <ul>
-          <li><strong>Know which gauges are beyond 30 km</strong> of their licensed repeater.</li>
-          <li><strong>Move one to a nearer licensed repeater</strong> where that is easy.</li>
-          <li><strong>Pay for a separate licence only</strong> where a gauge’s readings matter enough that it must be protected.</li>
-          <li><strong>A repeater is different.</strong> A transmitter that relays signals on past the licensed repeater’s reach cannot run on that
-            repeater’s licence and needs its own. That one is the law.</li>
+          <li><strong>Know which gauges are beyond 30 km</strong> of their licensed repeater. The ACMA licences tool on the Stations map lists them.</li>
+          <li><strong>Move one to a licensed repeater within 30 km</strong> where that is easy.</li>
+          <li><strong>License the rest:</strong> a licence for the repeater nearer to it, or a licence naming the gauge’s own site.</li>
+          <li><strong>A repeater is the same, and always was.</strong> A transmitter that relays signals on past the licensed repeater’s reach cannot run on that
+            repeater’s licence and needs its own.</li>
         </ul>
-        <p class="small txt-muted">A working position, not legal advice: ACMA has not yet confirmed this reading in writing. The reasoning, and the documents
-          it rests on, follow.</p>
+        <p class="small txt-muted">A guide, not legal advice. ACMA’s answer, and the documents behind it, follow.</p>
       </div>
       <div class="rlc-answer" data-rlc="plain">
         <p class="rlc-answer-h">The short answer</p>
-        <p class="rlc-answer-big"><strong>A gauge more than 30 km from its licensed repeater is still licensed. It is legal, but unprotected.</strong></p>
-        <p>You will read two things that sound like opposites: “the law sets no distance” and “all stations must be within 30 km”.
-          <strong>Both are true, because they are two different kinds of rule.</strong></p>
+        <p class="rlc-answer-big"><strong>A station more than 30 km from its licensed repeater is not covered by that repeater’s licence. It needs a licence of its own.</strong></p>
+        <p>The law and the licence documents do not write a distance down. ACMA’s planning policy does — “all stations must be contained within”
+          30 km of the repeater — and ACMA, which issues the licences and enforces them, has confirmed that the 30 km applies.</p>
         <div class="table-wrap"><table class="rlc-table rlc-lawpol">
-          <caption>The law beside ACMA’s policy, for a gauge 45 km from the licensed repeater it reports to</caption>
-          <thead><tr><th scope="col">&nbsp;</th><th scope="col">${kind('law')} The law</th><th scope="col">${kind('policy')} ACMA’s policy</th></tr></thead>
+          <caption>The law, ACMA’s policy and ACMA’s answer, for a gauge 45 km from the licensed repeater it reports to</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">${kind('law')} The law</th><th scope="col">${kind('policy')} ACMA’s policy</th><th scope="col">ACMA, asked directly</th></tr></thead>
           <tbody>
-            <tr><th scope="row">What it is</th><td>The Act and the licence conditions. Everybody is bound by it; breaking it is an offence.</td>
-              <td>RALI FX16: the rulebook ACMA plans and hands out licences by. It is not law, and being outside it is not, in itself, an offence.</td></tr>
-            <tr><th scope="row">What it says about 30 km</th><td><strong>Nothing.</strong> It sets no distance at all, and none is written on the licences themselves.</td>
-              <td><strong>“All stations must be contained within”</strong> 30 km of the repeater.</td></tr>
-            <tr><th scope="row">So the gauge at 45 km is…</th><td><strong>Legal.</strong> It runs under the repeater’s licence, so long as it keeps a gauge’s limits (1 W, short bursts) and interferes with nobody.</td>
-              <td><strong>Outside the plan.</strong> ACMA planned, and protects, only the 30 km circle.</td></tr>
-            <tr><th scope="row">What that costs</th><td>Nothing. No offence, no penalty.</td>
-              <td>No protection if another user’s signal drowns it out. It must be fixed or switched off if it ever interferes with somebody. ACMA would not issue a <em>new</em> licence designed that way.</td></tr>
+            <tr><th scope="row">What it is</th><td>The Act and the licence conditions.</td>
+              <td>RALI FX16: the rulebook ACMA plans and hands out licences by.</td>
+              <td>ACMA’s reply to an enquiry, December 2026.</td></tr>
+            <tr><th scope="row">What it says about 30 km</th><td>Nothing in so many words. No distance is written in it, or on the licences themselves.</td>
+              <td><strong>“All stations must be contained within”</strong> 30 km of the repeater.</td>
+              <td><strong>The 30 km service area must be kept.</strong> A station beyond it needs a separate licence for its site.</td></tr>
+            <tr><th scope="row">So the gauge at 45 km is…</th><td>Not settled by the words alone — which is why ACMA was asked.</td>
+              <td>Outside the system the licence was planned for.</td>
+              <td><strong>Not covered. It needs its own licence.</strong></td></tr>
           </tbody></table></div>
-        <p><strong>So is it one or the other?</strong> The policy’s “must” is the price of being <em>protected</em>, not of being <em>legal</em>.
-          Inside 30 km a gauge is legal and protected. Beyond it, the gauge is legal, not protected, and must give way if it troubles anybody.</p>
-        <p><strong>What that means in practice:</strong> no gauge needs a licence of its own just because of its distance. It is worth knowing which gauges are beyond
-          30 km, moving one to a nearer licensed repeater where that is easy, and licensing one separately only where it must be protected.</p>
-        <p><strong>A repeater is different.</strong> A transmitter that carries the signal past the licensed repeater’s reach may not run on that repeater’s licence at all.
-          It needs its own — and that <em>is</em> the law.</p>
-        <p class="small txt-muted">This is what the documents say when read together. ACMA has not yet confirmed it in writing; the question to send is in
-          <button type="button" class="link-btn" onclick="KbLicensing.go('ask')">ACMA’s pages</button> below.</p>
+        <p><strong>This guide used to say otherwise.</strong> Until December 2026 it read the law’s silence on distance as leaving a far gauge covered,
+          though unprotected. ACMA has said that is not so, and ACMA’s reading is the one that counts.</p>
+        <p><strong>What that means in practice:</strong> list the gauges beyond 30 km of the licensed repeater they report to, move the ones that can
+          move to a licensed repeater within reach, and license the rest.</p>
       </div>
 
       <h4>Three places a rule can live — and what each says about distance</h4>
       <ol class="rlc-layers">
         <li class="rlc-layer rlc-layer-law">
           <p class="rlc-layer-h">${kind('law')} <strong>1 · The law</strong> — the Act and the Fixed Licence determination</p>
-          <p><strong>No distance.</strong> The determination lists what a remote station must do — talk only to its own licence’s stations
+          <p><strong>No distance written down.</strong> The determination lists what a remote station must do — talk only to its own licence’s stations
             (${c('lcd-talk-to', 's 13')}), on the repeater’s frequencies (${c('lcd-frequency', 's 15(2)')}, ${c('lcd-vhf', 's 23(2)')}), briefly
             (${c('lcd-timing', 's 15(3)')}), at low power (${c('lcd-power', 's 15(4)')}), without harmful interference (${c('lcd-no-harm', 's 15(1)')}).
             None of it is a distance. ACMA’s own explanation of the determination puts it this way:</p>
           ${L().quote('es-anywhere')}
+          <p>That “anywhere” is not the last word: ACMA has confirmed that the stations must stay within the service area (layer 3).</p>
         </li>
         <li class="rlc-layer rlc-layer-lic">
           <p class="rlc-layer-h"><span class="term-chip ld-kind" title="${escAttr(W().meaning('special'))}">The licence</span> <strong>2 · The licence document itself</strong></p>
-          <p><strong>Usually no distance — but read it.</strong> A Bureau licence names the repeater’s site, frequency, power and antenna and stops there
+          <p><strong>Usually no distance of its own — but read it.</strong> A Bureau licence names the repeater’s site, frequency, power and antenna and stops there
             ${pdf ? `(${out('licence 1463975/1, Takura Hill', pdf)} is typical)` : ''}. A licence <em>can</em> carry a condition of its own, and where it does, that
             condition is the one that binds: ${c('lcd-own-conditions', 's 12(2)')}.</p>
           <div id="rlc-lic-counts">${licenceCounts()}</div>
         </li>
         <li class="rlc-layer rlc-layer-policy">
           <p class="rlc-layer-h">${kind('policy')} <strong>3 · ACMA’s plan</strong> — RALI FX16</p>
-          <p><strong>30 km, and firmly.</strong> This is where the figure comes from:</p>
+          <p><strong>30 km, and firmly — ACMA confirms it applies.</strong> This is where the figure comes from:</p>
           ${L().quote('fx16-30km')}
           ${L().quote('fx16-expected')}
           <p>A ${t('rali')} is ACMA’s policy for the people who hand out frequencies (${c('fx16-policy', 'its own description')}). It bites when a licence
             is issued: the assigner certifies that the station fits it (${c('fac-consistent', 'how a RALI enters a licence')}). It allows exceptions,
-            case by case (${c('fx16-exceptions', 's 6')}). It is not legislation, and breaking it is not by itself an offence.</p>
+            case by case (${c('fx16-exceptions', 's 6')}). Asked in December 2026, ACMA said the 30 km service area must be kept and a station beyond it
+            needs a separate licence for its site — so the figure decides what a licence covers, not only how it was planned.</p>
         </li>
       </ol>
 
@@ -375,16 +373,15 @@ const KbLicensing = (function () {
         <div class="rlc-ex-read" id="rlc-ex-read" aria-live="polite">${explorerReadout()}</div>
       </div>
 
-      <h4>What “outside the plan” costs</h4>
+      <h4>Beyond the service area, besides needing a licence</h4>
       <ul class="rlc-list">
-        <li><strong>No protection.</strong> Only the repeater is checked against other users; the gauges are protected because the plan assumes where they are:
+        <li><strong>No protection either.</strong> Only the repeater is checked against other users; the gauges are protected because the plan assumes where they are:
           ${c('fx16-coordination')}. In another point-to-multipoint instruction ACMA says what that means beyond the planned range:
           ${L().quote('fx19-fortuitous')}
           <span class="small txt-muted">That is RALI FX19, written for wireless broadband at 1900 MHz — a different band, quoted because it states the principle in so many words.</span></li>
-        <li><strong>It must not interfere.</strong> That one <em>is</em> law, at any distance (${c('lcd-no-harm', 's 15(1)')}; ${c('fx16-interference', 'FX16 on the same point')}).
+        <li><strong>It must not interfere.</strong> That is law, at any distance (${c('lcd-no-harm', 's 15(1)')}; ${c('fx16-interference', 'FX16 on the same point')}).
           A gauge far outside its circle is nearer to somebody else’s — move the slider past ${num(MODELS.high.reuse - MODELS.high.radius)} km to see it.</li>
-        <li><strong>In a dispute, ACMA reads the RALI.</strong> ${c('fx19-dispute', 'It says so of FX19')}; a station outside the model starts on the back foot.</li>
-        <li><strong>A new licence would not be issued that way.</strong> An assigner certifies against FX16, so a system designed with gauges at 45 km needs an exception agreed first.</li>
+        <li><strong>In a dispute, ACMA reads the RALI.</strong> ${c('fx19-dispute', 'It says so of FX19')}.</li>
       </ul>
 
       <h4>So what can be done with a station beyond 30 km?</h4>
@@ -393,28 +390,27 @@ const KbLicensing = (function () {
         <thead><tr><th scope="col">Option</th><th scope="col">When it fits</th><th scope="col">What it takes</th></tr></thead>
         <tbody>
           <tr><th scope="row">Check which repeater it really reports to</th><td>Always first. Many gauges are far from one licensed repeater and close to another on the same channel.</td>
-            <td>The ACMA licences tool on the Stations map lists the nearest licensed repeaters for any station.</td></tr>
-          <tr><th scope="row">Leave it, knowingly</th><td>It reports to a licensed repeater, keeps the power and timing limits, and is nowhere near another user of the channel.</td>
-            <td>Record that it is outside the planned service area and unprotected. It must stop if it ever causes interference.</td></tr>
-          <tr><th scope="row">Ask ACMA</th><td>Several stations are in this position, or the answer decides money.</td>
-            <td>One email — a draft is in <button type="button" class="link-btn" onclick="KbLicensing.go('ask')">ACMA’s pages</button> below. A written answer settles it.</td></tr>
-          <tr><th scope="row">License the repeater nearer to it</th><td>A repeater closer to the gauge has no licence of its own, or only relays.</td>
+            <td>The ACMA licences tool on the Stations map lists the nearest licensed repeaters for any station. If one within 30 km hears it, it is covered.</td></tr>
+          <tr><th scope="row">Move it to a licensed repeater within 30 km</th><td>A licensed repeater on its channel is within 30 km and can hear it.</td>
+            <td>Point its antenna at that repeater, and set that repeater to pass its address on.</td></tr>
+          <tr><th scope="row">License the repeater nearer to it</th><td>A repeater within 30 km of the gauge has no licence of its own, or only relays.</td>
             <td>A new point-to-multipoint licence naming that repeater’s site, through an ${t('accredited', 'accredited person')}. The gauge is then inside its circle.</td></tr>
-          <tr><th scope="row">Give the station its own licence</th><td>It needs protection, or more than 1 W.</td>
+          <tr><th scope="row">Give the station its own licence</th><td>No repeater within 30 km will do, or it needs more than 1 W.</td>
             <td>A licence naming the gauge’s own site — point to point if it talks to one place.</td></tr>
         </tbody></table></div>
 
-      <details class="rlc-sure"><summary>How sure is this, and what would make it surer</summary>
+      <details class="rlc-sure"><summary>How sure is this</summary>
         <ul>
-          <li><strong>Certain:</strong> what the law says. The Act’s sections and the Fixed Licence determination were read in full, in the version in force
-            (Compilation No. 2, 21 March 2026), with ACMA’s explanatory statement. There is no distance in them.</li>
-          <li><strong>Certain:</strong> what RALI FX16 says. Read in full; the two sentences quoted above are its words.</li>
-          <li><strong>Checked on one licence, counted on the rest:</strong> that the Bureau’s licence documents state no distance. One was read; the register’s list of
-            special conditions was counted for all of them.</li>
-          <li><strong>Not written anywhere this guide’s author could find:</strong> what ACMA does about an <em>existing</em> gauge beyond the service area of a licence already issued.
-            The reading here — unprotected, must not interfere, not an offence in itself — follows from the documents, but only ACMA can confirm it.</li>
-          <li><strong>Not read:</strong> RALI MS42 (the band plan for 148–174 MHz) and RALI LM08; ACMA’s website would not let this guide’s author open them.
-            They would say which of FX16’s two routes the 151.5 MHz licences were assigned by. Both routes use the same 30 km.</li>
+          <li><strong>Confirmed by ACMA:</strong> that the 30 km service area must be kept, and that a station operating beyond it needs a separate licence
+            for its site. ACMA said so in December 2026, in reply to an enquiry.</li>
+          <li><strong>Certain:</strong> what RALI FX16 says. Read in full; the sentences quoted above are its words.</li>
+          <li><strong>Certain:</strong> that the Act and the Fixed Licence determination (Compilation No. 2, 21 March 2026) write no distance down. That silence is
+            why the question was put to ACMA; it is not a reason to keep a far gauge on its repeater’s licence.</li>
+          <li><strong>Checked on one licence, counted on the rest:</strong> that most of the Bureau’s licence documents state no distance of their own. One was read; the register’s list of
+            special conditions was counted for all of them. Where a licence states a shorter one, that is the limit.</li>
+          <li><strong>Still open:</strong> which kind of licence ACMA prefers for each far station, and whether the 151.5 MHz licences were assigned under FX16 or
+            another RALI (MS42 or LM08, which ACMA’s website would not let this guide’s author open). Both of FX16’s routes use the same 30 km.
+            The follow-up questions are in <button type="button" class="link-btn" onclick="KbLicensing.go('ask')">ACMA’s pages</button> below.</li>
         </ul>
       </details>`);
   }
@@ -796,7 +792,7 @@ const KbLicensing = (function () {
     'r-find': ['warn', 'Find out first', () => 'Everything else depends on this. Look the station up in the ACMA licences tool on the Stations map; “none found” there is a prompt to look further, not a finding.'],
     'r-own': ['bad', 'Yes — or turn it down', () => `Over the remote-station limits it cannot ride on somebody’s point-to-multipoint licence (${c('lcd-power', 's 15(4)')}; ${c('lcd-timing', 's 15(3)')}). Bring it inside the limits, or license its own site for the settings it needs.`],
     'r-covered': ['ok', 'No — the repeater’s licence covers it', () => `It is a remote station of that licence: covered without being listed (${c('lcd-not-listed')}), and inside what the licence was planned for. If somebody other than the licence holder owns it, the holder’s written permission is needed (${c('act-114', 'Act, s 114')}).`],
-    'r-beyond': ['warn', 'Not by law — but it is outside the plan', () => `The repeater’s licence still covers it in law; nothing there sets a distance. It is outside ACMA’s planned service area (${c('fx16-30km')}), so it is unprotected and must not interfere. See <button type="button" class="link-btn" onclick="KbLicensing.go('km30')">the 30 km question</button> for the ways through.`],
+    'r-beyond': ['bad', 'Yes — it needs a licence of its own', () => `It is outside the repeater’s service area (${c('fx16-30km')}), and ACMA confirmed in December 2026 that a station beyond the service area needs a separate licence for its site. Move it to a licensed repeater within reach, license the repeater nearer to it, or license the gauge’s own site. See <button type="button" class="link-btn" onclick="KbLicensing.go('km30')">the 30 km question</button> for the ways through.`],
   };
   function wizHtml() {
     let node = 'start';
@@ -916,23 +912,21 @@ const KbLicensing = (function () {
     ]],
   ];
   const ASK = `To: freqplan@acma.gov.au (copy info@acma.gov.au)
-Subject: RALI FX16 — remote stations beyond the 30 km service area of an existing point-to-multipoint licence
+Subject: RALI FX16 — licensing remote stations beyond the 30 km service area of an existing point-to-multipoint licence
 
 I am writing about the ALERT flood-warning telemetry network in the VHF high band, which the Bureau of Meteorology, councils and water authorities run between them. Rain and river gauges report as remote stations to repeaters, each the base station of a Fixed (Point to Multipoint) licence held by the body that runs it, most of them on 151.5 MHz, single frequency.
 
-RALI FX16 (25 March 2025), section 3.1, gives a service area radius of 30 km and says all stations must be contained within it. The Radiocommunications Licence Conditions (Fixed Licence) Determination 2025 sets no distance for a remote station, and its explanatory statement says such transmitters "can be located anywhere".
+ACMA has confirmed that the 30 km service area of these licences must be maintained, and that a station operating beyond it needs a separate licence for its site. Some gauges in the network are more than 30 km from the licensed base station (repeater) they report to. Could you advise:
 
-Some gauges in the network are more than 30 km from the licensed base station (repeater) they report to. Could you confirm:
-
-1. Is a remote station that reports to a licensed base station from beyond 30 km authorised by that base station's licence, provided it meets sections 13, 15 and 23 of the Determination and causes no harmful interference?
-2. If it is, is it right that it has no protection beyond the service area and operates on a no-interference basis?
-3. Would ACMA prefer such stations to be brought under a licence for a nearer base station, and is there a preferred way to do that for an existing network?
-4. Do the service models of FX16 apply to these single-frequency licences on 151.5 MHz, or were they assigned under another RALI?
+1. For a single gauge beyond 30 km, which licence does ACMA prefer: a point-to-point licence from the gauge to the repeater, or a point-to-multipoint licence at the gauge's site?
+2. Where several such gauges are near one unlicensed repeater, is a point-to-multipoint licence for that repeater the preferred way to bring them inside a service area?
+3. Where a licence's special conditions state a smaller service area (for example "a service area of 20 km"), is that the distance that applies to it?
+4. Were these single-frequency licences on 151.5 MHz assigned under RALI FX16, or under another RALI?
 
 Thank you.`;
 
   function askHtml() {
-    return sect('ask', `${head('ask', '☎️', 'ACMA’s pages, and who to ask', 'The regulator’s own words, and the one question worth sending.')}
+    return sect('ask', `${head('ask', '☎️', 'ACMA’s pages, and who to ask', 'The regulator’s own words, and the questions still worth sending.')}
       <div class="rlc-links">
         ${LINKS.map(([group, items]) => `<div class="rlc-linkgroup"><h4>${esc(group)}</h4><ul>
           ${items.map(([label, href, what]) => `<li>${out(label, href)}<span>${esc(what)}</span></li>`).join('')}</ul></div>`).join('')}
@@ -946,9 +940,11 @@ Thank you.`;
         <li><strong>An ${t('accredited', 'accredited person')}</strong> — to assign a channel and lodge a new licence. They deal with ACMA for you.</li>
         <li><strong>The licence holder</strong> — the Bureau, for most of this network — before putting anybody else’s transmitter on its licence.</li>
       </ul>
-      <h4>The question to send about 30 km</h4>
-      <p>A written answer from ACMA is the only thing that turns “follows from the documents” into “confirmed”. This draft asks it; change it to suit and send it from your own address.</p>
-      <label class="sr-only" for="rlc-ask-text">A draft question for ACMA</label>
+      <h4>About 30 km: answered, with questions to follow</h4>
+      <p><strong>ACMA has answered the main question.</strong> In December 2026, in reply to an enquiry, it confirmed that the 30 km service area must be
+        kept and that a station operating beyond it needs a separate licence for its site. What is left is how best to license those stations. This draft
+        asks; change it to suit and send it from your own address.</p>
+      <label class="sr-only" for="rlc-ask-text">A draft of the follow-up questions for ACMA</label>
       <textarea id="rlc-ask-text" class="rlc-ask-text" rows="14" readonly>${esc(ASK)}</textarea>
       <p><button type="button" class="primary" id="rlc-ask-copy" onclick="KbLicensing.copyAsk(this)">Copy the draft</button></p>`);
   }
@@ -966,7 +962,7 @@ Thank you.`;
     ['A new rain gauge, 1 W into a collinear antenna, 12 km from a Bureau repeater that has a point-to-multipoint licence on 151.5 MHz.',
       'Covered, with nothing more to do.', () => `It is a remote station of the repeater’s licence: unlisted, inside the 30 km service area, inside the power limit. It needs the Bureau’s agreement if it is not the Bureau’s gauge (${c('act-114', 'Act, s 114')}).`],
     ['The same gauge, but 44 km from that repeater, with no nearer licensed repeater.',
-      'Still covered in law. Outside the plan.', () => `No distance is set by law (${c('es-anywhere')}), so it is not unlicensed. It is outside FX16’s service area (${c('fx16-30km')}): unprotected, and it must stop if it interferes. Record it and consider asking ACMA.`],
+      'Needs a licence of its own.', () => `It is outside the 30 km service area (${c('fx16-30km')}), and ACMA confirmed in December 2026 that a station beyond it needs a separate licence for its site. License the gauge’s site, or a repeater within 30 km of it.`],
     ['A river gauge with a 5 W radio on half a metre of cable, reporting to a licensed repeater 8 km away.',
       'Over the power limit — close, but not covered as it stands.', () => `About 4.5 W reaches the antenna; the limit for a remote station is 1 W (${c('lcd-power', 's 15(4)')}). Turn it down or fit an attenuator, or license its own site for 5 W.`],
     ['A solar-powered repeater on a ridge 50 km from the nearest licensed repeater, relaying six gauges to it.',

@@ -160,7 +160,7 @@ ok('…an oval round both ends of every point-to-point link, the link down its m
    drawn.links > 0 && drawn.lines === 2 * drawn.links && drawn.ovals === drawn.links && drawn.ptpNoLink === 0, J(drawn));
 ok('…and a ring to press at every licensed site', drawn.rings === allSites, J({ rings: drawn.rings, allSites }));
 ok('the rail is lit and the legend says what the shapes mean', drawn.live && drawn.legend, J({ live: drawn.live, legend: drawn.legend }));
-ok('the panel says a circle is the service area ACMA plans on, not a boundary in the law', /service area — the ground ACMA plans the licence to serve, not a boundary in the law/.test(drawn.shown), drawn.shown);
+ok('the panel says a circle is the service area ACMA plans on, which a station must be inside to be covered', /service area — the ground ACMA plans the licence to serve, which a station must be inside to be covered/.test(drawn.shown), drawn.shown);
 
 // Hovering the ground inside a circle lists the licence — every licence whose area the cursor is in.
 const areaHov = await page.evaluate(() => {
@@ -285,9 +285,9 @@ const verdicts = await page.evaluate(ids => ids.map(id => (id == null ? '' : Map
 ok('the verdict of a licensed site names the licence', verdicts[0].startsWith('Licensed at this site:') && verdicts[0].includes(atSite.site.no), verdicts[0]);
 ok('…of a station inside a circle says no licence names the site, which licence covers it, and that the circle is a planning radius or the licence’s own',
    /^No licence names this site/.test(verdicts[1]) && verdicts[1].includes(inArea.area.no) && /(service area ACMA plans such a licence on|service area written on that licence)/.test(verdicts[1]), verdicts[1]);
-ok('…of a station beyond a circle names the repeater it reports through and that licence, says the law sets no distance, and never that it is unlicensed',
-   /outside every licence’s area on its channel/.test(verdicts[3]) && verdicts[3].includes(beyondRow.beyond.no) && /The law sets no distance for a remote station/.test(verdicts[3])
-   && /unprotected, and it must stop if it causes interference/.test(verdicts[3]) && !/unlicensed/i.test(verdicts[3]), verdicts[3]);
+ok('…of a station beyond a circle names the repeater it reports through and that licence, and says it needs a licence of its own (ACMA)',
+   /outside every licence’s area on its channel/.test(verdicts[3]) && verdicts[3].includes(beyondRow.beyond.no) && /ACMA confirmed in December 2026/.test(verdicts[3])
+   && /it needs a licence of its own/.test(verdicts[3]) && !/still covers it/.test(verdicts[3]), verdicts[3]);
 ok('…and of a repeater inside a circle says a circle covers it only as a fill-in, and that it normally needs its own licence',
    !relayRow || (/it is a repeater/.test(verdicts[4]) && /only as a fill-in/.test(verdicts[4]) && /needs a licence naming its own site/.test(verdicts[4])), verdicts[4]);
 ok('…and where none was found it never says unlicensed as a fact',
@@ -458,8 +458,8 @@ ok('it covers why, the types, how far a licence reaches, power, what a site shou
 ok('every claim’s source is a link to the Federal Register of Legislation or to ACMA',
    guide.srcs.length >= 25 && guide.srcs.every(h => /^https:\/\/www\.(legislation|acma)\.gov\.au\//.test(h)), J(guide.srcs.filter(h => !/^https:\/\/www\.(legislation|acma)\.gov\.au\//.test(h))));
 ok('…and each is listed once more with its date', guide.dated.length >= 12 && guide.dated.every(t => /(20\d\d)/.test(t)), J(guide.dated.slice(0, 2)));
-ok('it answers the 30 km question: the law sets no distance, the licence states none, 30 km is ACMA’s planning rule',
-   /The law sets no distance/.test(guide.text) && /The licence states no distance/.test(guide.text) && /30 km is ACMA’s planning rule/.test(guide.text)
+ok('it answers the 30 km question: beyond it a gauge needs its own licence (ACMA), the law’s words and the licence state no distance, 30 km is ACMA’s planning rule',
+   /needs a licence of its own/.test(guide.text) && /ACMA confirmed in December 2026/.test(guide.text) && /The law’s words set no distance/.test(guide.text) && /The licence states no distance/.test(guide.text) && /30 km is ACMA’s planning rule/.test(guide.text)
    && /Every base station only receives/.test(guide.text) && !/base that transmits/i.test(guide.text)
    && /All stations must be contained within the service area/.test(guide.text) && /100 mW EIRP/.test(guide.text), '');
 ok('…with a way to read each rule in the saved document, and the label a transmitter at a shared site must carry',
@@ -501,11 +501,11 @@ ok('the Licence coverage view is one of the technicians’ views, and pressing i
 ok('every transmitting station is in one band, and the bands add up to the states',
    view.rows.every(r => r.b && ['covered', 'unsure', 'none'].includes(r.b.band))
    && view.bands.covered + view.bands.unsure + view.bands.none === view.rows.length && view.bands.na === view.counts.na
-   && view.bands.none === view.counts.none, J({ bands: view.bands, counts: view.counts }));
-ok('…covered rests on a licence at the site or a circle, uncertain on beyond, a repeater in another’s circle or a low-power licence’s wider circle, none on none found',
+   && view.bands.none === view.counts.none + view.counts.beyond, J({ bands: view.bands, counts: view.counts }));
+ok('…covered rests on a licence at the site or a circle, uncertain on a repeater in another’s circle or a low-power licence’s wider circle, not covered on none found or beyond',
    view.rows.every(r => (r.b.band === 'covered' ? ['site', 'area'].includes(r.a) && !(r.a === 'area' && r.relay)
-     : r.b.band === 'unsure' ? (r.a === 'beyond' && r.b.why === 'beyond') || (r.a === 'area' && ['relay', 'lowpower'].includes(r.b.why))
-     : r.a === 'none')) && view.rows.filter(r => r.a === 'area' && r.relay).every(r => r.b.why === 'relay'),
+     : r.b.band === 'unsure' ? (r.a === 'area' && ['relay', 'lowpower'].includes(r.b.why))
+     : r.a === 'none' || (r.a === 'beyond' && r.b.why === 'beyond'))) && view.rows.filter(r => r.a === 'area' && r.relay).every(r => r.b.why === 'relay'),
    J(view.rows.filter(r => !r.b).slice(0, 3)));
 ok('…the band words carry their meanings, and the legend says the colours', view.chips.length === 4 && view.chips.every(Boolean)
    && /Licensing — a ring on every transmitting station/.test(view.legend) && /bubbles take the same colours/.test(view.legend), view.legend.slice(0, 200));
@@ -616,11 +616,11 @@ const hov = await page.evaluate(() => {
 ok('hovering a station in the view says its band and the licence it rests on, under its name',
    /Covered/.test(hov.covered) && /\d+\/\d+/.test(hov.covered) && hov.tipText.startsWith(hov.name) && /Covered/.test(hov.tipText),
    J({ tip: hov.tipText.slice(0, 120) }));
-ok('…none found names the nearest licence, uncertain says why, a base station that it only receives',
-   /None found/.test(hov.none) && /Uncertain/.test(hov.unsure) && /only receives/.test(hov.base), J({ none: hov.none.slice(0, 160), base: hov.base.slice(0, 120) }));
+ok('…not covered names the nearest licence, uncertain says why, a base station that it only receives',
+   /Not covered/.test(hov.none) && /Uncertain/.test(hov.unsure) && /only receives/.test(hov.base), J({ none: hov.none.slice(0, 160), base: hov.base.slice(0, 120) }));
 ok('…and a station under a council’s licence says it is not the Bureau’s', /Council licence — not the Bureau’s/.test(hov.council), hov.council.slice(0, 200));
 ok('a bubble’s hover lists its stations a line per band in the band’s colour, none found first and not a transmitter last',
-   hov.lines.length >= 3 && /none found/.test(hov.lines[0].t) && /not a transmitter/.test(hov.lines[hov.lines.length - 1].t)
+   hov.lines.length >= 3 && /not covered/i.test(hov.lines[0].t) && /not a transmitter/.test(hov.lines[hov.lines.length - 1].t)
    && hov.lines.every(l => !!l.dot) && hov.tagged, J(hov.lines));
 
 // The Views section's linked boxes: the tool's holder classes, both ways.

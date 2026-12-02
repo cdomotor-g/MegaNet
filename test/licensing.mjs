@@ -157,14 +157,13 @@ ok('a quotation set apart on the page is the document’s own words', pg.quotes.
 ok('every marked word has a meaning of a sentence or more', pg.terms.length >= 60 && pg.terms.every(t => t[1] >= 40), J(pg.terms.filter(t => t[1] < 40).slice(0, 5)));
 ok('every drawing has a name that says what it shows', pg.figs.length >= 9 && pg.figs.every(n => n >= 30), J(pg.figs));
 const whole0 = await page.evaluate(() => document.getElementById('rlc-page').textContent.replace(/\s+/g, ' '));
-ok('the short answer on 30 km: legal but unprotected, the law beside the policy, a repeater is different, not yet confirmed',
-   /still licensed\. It is legal, but unprotected/.test(pg.answer) && /Both are true, because they are two different kinds of rule/.test(pg.answer)
-   && /It sets no distance at all/.test(pg.answer) && /the price of being protected, not of being legal/.test(pg.answer)
-   && /A repeater is different/.test(pg.answer) && /ACMA has not yet confirmed it in writing/.test(pg.answer), pg.answer);
-ok('the 30 km section opens with the TL;DR: no licence of its own, what protection is, what to do, a repeater is different, not yet confirmed',
-   pg.tldrFirst && /does not need a licence of its own/.test(pg.tldr) && /ACMA’s undertaking not to license a later transmitter/.test(pg.tldr)
-   && /no second line at 45 km/.test(pg.tldr) && /Know which gauges are beyond 30 km/.test(pg.tldr) && /A repeater is different/.test(pg.tldr)
-   && /ACMA has not yet confirmed this reading in writing/.test(pg.tldr), pg.tldr);
+ok('the short answer on 30 km: ACMA confirms a station beyond it needs a licence of its own, the law beside the policy and ACMA’s answer',
+   /is not covered by that repeater’s licence\. It needs a licence of its own/.test(pg.answer) && /ACMA, asked directly/.test(pg.answer)
+   && /The 30 km service area must be kept/.test(pg.answer) && /This guide used to say otherwise/.test(pg.answer)
+   && !/legal, but unprotected/.test(pg.answer.replace('“legal, but unprotected”', '')), pg.answer);
+ok('the 30 km section opens with the TL;DR: a licence of its own, ACMA confirmed it, what to do, a repeater is the same',
+   pg.tldrFirst && /needs a licence of its own/.test(pg.tldr) && /ACMA confirmed in December 2026/.test(pg.tldr) && /hard limit/.test(pg.tldr)
+   && /Know which gauges are beyond 30 km/.test(pg.tldr) && /A repeater is the same/.test(pg.tldr) && !/does not need a licence of its own/.test(pg.tldr), pg.tldr);
 ok('the page says a hub is not a Bureau office, and sends no radar data to an office by radio',
    /not a Bureau hub, the office its technicians work from/.test(whole0) && !/radar site to an office/.test(whole0) && /goes over the internet, not by radio/.test(whole0), '');
 const whole = await page.evaluate(() => document.getElementById('rlc-page').textContent.replace(/\s+/g, ' '));
@@ -187,8 +186,8 @@ const at = async (set) => page.evaluate(v => {
 const inside = await at([['model', 'high'], ['kind', 'gauge'], ['km', 20]]);
 ok('a gauge at 20 km is inside what the licence was planned for', /Inside what the licence was planned for/.test(inside.verdict) && inside.st === 'rlc-st-in' && inside.e.inside, inside.verdict);
 const out = await at([['km', 42]]);
-ok('at 42 km it is beyond the plan — and the page does not call it unlicensed', /Beyond the plan — not unlicensed for that alone/.test(out.verdict) && out.st === 'rlc-st-out'
-   && /Sets no distance for a gauge/.test(out.read) && /must be contained within the service area/.test(out.read) && /Do not record it as unlicensed/.test(out.read), out.verdict);
+ok('at 42 km a gauge needs a licence of its own, as ACMA confirmed', /Needs a licence of its own/.test(out.verdict) && out.st === 'rlc-st-out'
+   && /ACMA confirmed in December 2026/.test(out.read) && /must be contained within the service area/.test(out.read) && /Bring it inside a circle or license it/.test(out.read), out.verdict);
 const other = await at([['km', 80]]);
 ok('at 80 km it is inside the next base’s service area, and the page says so', other.st === 'rlc-st-other' && other.e.other && /inside that licence’s service area/.test(other.read), other.read.slice(0, 200));
 const relay = await at([['kind', 'relay'], ['km', 42]]);
@@ -250,7 +249,7 @@ const path = await page.evaluate(() => {
   const r = document.querySelector('#rlc-wiz .rlc-wiz-result');
   return { result: r ? r.dataset.result : '', text: r ? r.textContent.replace(/\s+/g, ' ') : '', asked: document.querySelectorAll('#rlc-wiz .rlc-wiz-past li').length };
 });
-ok('a gauge that reports to a licensed base, keeps the limits and is further out: not by law, but outside the plan', path.result === 'r-beyond' && path.asked === 6 && /Not by law — but it is outside the plan/.test(path.text), J(path));
+ok('a gauge that reports to a licensed base, keeps the limits and is further out: it needs a licence of its own', path.result === 'r-beyond' && path.asked === 6 && /Yes — it needs a licence of its own/.test(path.text) && /ACMA confirmed/.test(path.text), J(path));
 
 // ── 8. the reader ────────────────────────────────────────────────────────────
 console.log('\nThe document reader');
