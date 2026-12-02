@@ -5115,6 +5115,11 @@ const state = {
     // heading, so tomorrow's table from the same logger program reads the same.
     tableMap:  {},
     colsOpen:  false,       // the Columns read fold, open
+    // Where the receiver was, said by the person reading ({ lat, lon, label,
+    // stationId? }) — distances are measured from it. undefined until read
+    // from this browser (Alert2.receiverPos, key mn-a2-receiver); null for none.
+    rxPos:     undefined,
+    rxPosNote: '',          // why the last location typed could not be placed
     view:      'readings',  // readings | frames | stations | origin
     frameIdx:  0,           // frame open in the anatomy panel
     onlyErrors: false,

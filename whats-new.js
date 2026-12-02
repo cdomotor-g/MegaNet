@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 306, date: '2026-12-02', items: [
+      '📍 <strong>Say where the receiver is.</strong> A pasted ERT-A2 capture or logger table does not say where the radio that heard it was, so the ERT-A2 decoder measured its distances from the middle of the stations heard. '
+        + 'Its capture summary now has a <em>Receiver location</em> box: type a station\u2019s name or number, or a latitude and longitude, and the Km column, the far-away warnings and the choice between stations sharing an address are measured from there. '
+        + 'The receiver is ringed on the map and labelled in the PDF report, and the place is kept on this browser for the next capture.',
+    ] },
     { n: 305, date: '2026-12-02', items: [
       '📄 <strong>The ERT-A2 PDF report, filled out.</strong> Its map now has the real map under the pins \u2014 the same light grey map with place names as the tab\u2019s Light map \u2014 and a new <em>Stations heard</em> table comes first: one row a station, '
         + 'with the sensors it sent, its readings, when it was first and last heard, its signal, its latest battery and how far away it is, busiest first, and a count of stations at the top. '

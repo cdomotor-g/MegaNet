@@ -115,6 +115,28 @@ const ascii = Alert2.samples().ascii;
 check('an ALERT2 ASCII log is not taken for a table', !LoggerTable.looksLike(ascii) && Alert2.parse(ascii, 'auto').mode === 'ascii');
 check('nor is a bare packet', !LoggerTable.looksLike('0x8F2C45A1'));
 
+// ── where the receiver is ───────────────────────────────────────────────────────
+ctx.state.data = { stations: [
+  { id: 's1', name: 'Goltz Rd AL', station_number: '540600', lat: -27.70, lon: 152.15, sensors: [{ alert_id: 4048 }, { alert_id: 4047 }] },
+  { id: 's2', name: 'Crows Nest AL', station_number: '540161', lat: -27.26, lon: 152.05, sensors: [{ alert_id: 6596 }] },
+  { id: 's3', name: 'Crows Nest Falls', station_number: '540999', lat: -27.27, lon: 152.11, sensors: [] },
+] };
+check('a latitude and longitude places the receiver', JSON.stringify(Alert2.readPlace('-27.56, 151.95')) === JSON.stringify({ lat: -27.56, lon: 151.95, label: '-27.5600, 151.9500' }));
+check('so does one written with S and E, longitude first', (r => r.lat === -27.56 && r.lon === 151.95)(Alert2.readPlace('151.95 E, 27.56 S')));
+check('a station number places it at the station', Alert2.readPlace('540600').label === 'Goltz Rd AL');
+check('part of a name that only one station holds does too', Alert2.readPlace('goltz').stationId === 's1');
+check('part of a name two stations hold asks which', /2 stations match/.test(Alert2.readPlace('crows nest').error || ''));
+check('nonsense says so', !!Alert2.readPlace('nowhere at all').error);
+const pr = Alert2.parse(LoggerTable.SAMPLE, 'auto');
+ctx.state.a2.rxPos = null;
+const r0 = Alert2.resolve(pr);
+check('with no receiver set, distances are from the middle of the capture', r0.ref && r0.ref.kind === 'capture');
+ctx.state.a2.rxPos = Alert2.readPlace('-27.56, 151.95');
+const r1 = Alert2.resolve(pr);
+const km = r1.byAlertId.get(4048).chosen.distKm;
+check('with one set, they are from it', r1.ref.kind === 'receiver' && r1.ref.how === 'set' && Math.abs(km - 25.1) < 1, String(km));
+ctx.state.a2.rxPos = null;
+
 // ── the PDF ────────────────────────────────────────────────────────────────────
 const doc = PdfDoc.create({ landscape: true, title: 'Test (with brackets)' });
 doc.page().text(36, 50, 'Hello (world) \\ — 5 → 6 · 20 °C', { size: 12, bold: true }).circle(100, 100, 5, { fill: '#137a3b' }).rect(30, 30, 100, 20, { stroke: [0, 0, 0] });

@@ -1421,8 +1421,12 @@ const Alert2 = (function () {
       : null;
     // Distances are from the receiver where the capture says where it is (the
     // reception log does), and from that middle otherwise.
-    const rx = parsed.receiver && parsed.receiver.lat != null && parsed.receiver.lon != null ? parsed.receiver : null;
-    const ref = rx ? { lat: rx.lat, lon: rx.lon, kind: 'receiver' } : centre ? { lat: centre.lat, lon: centre.lon, kind: 'capture' } : null;
+    // Or from where the person reading said the receiver was (receiverPos),
+    // which wins: it is the one thing they told the tab outright.
+    const set = receiverPos();
+    const rx = set || (parsed.receiver && parsed.receiver.lat != null && parsed.receiver.lon != null ? parsed.receiver : null);
+    const ref = rx ? { lat: rx.lat, lon: rx.lon, kind: 'receiver', how: set ? 'set' : 'log', label: set ? set.label : '' }
+              : centre ? { lat: centre.lat, lon: centre.lon, kind: 'capture' } : null;
 
     const out = new Map();
     seen.forEach((count, aid) => {
@@ -1786,7 +1790,7 @@ const Alert2 = (function () {
 
   // What the distances are measured from.
   function refName(res) {
-    return res && res.ref ? (res.ref.kind === 'receiver' ? 'the receiver' : 'the middle of this capture') : 'nowhere yet';
+    return res && res.ref ? (res.ref.kind === 'receiver' ? 'the receiver' + (res.ref.label ? ' at ' + res.ref.label : '') : 'the middle of this capture') : 'nowhere yet';
   }
 
   // A named station is a station the operator will want to look at in full —
@@ -2327,8 +2331,9 @@ const Alert2 = (function () {
       : (idents ? '<div class="spec">' + idents.charAt(0).toUpperCase() + idents.slice(1) + '.</div>' : '');
 
     const anchors = res.ref && res.ref.kind === 'receiver'
-      ? '<div class="spec">Distances, and the choice between stations sharing an address, are measured from the receiver ('
-        + res.ref.lat.toFixed(3) + ', ' + res.ref.lon.toFixed(3) + ', where the reception log puts it).</div>'
+      ? '<div class="spec">Distances, and the choice between stations sharing an address, are measured from the receiver'
+        + (res.ref.label ? ' at <b>' + esc(res.ref.label) + '</b>' : '') + ' ('
+        + res.ref.lat.toFixed(3) + ', ' + res.ref.lon.toFixed(3) + (res.ref.how === 'set' ? ', where you said it is' : ', where the reception log puts it') + ').</div>'
       : res.centre
       ? '<div class="spec">Ambiguous addresses were judged against the middle of this capture ('
         + res.centre.lat.toFixed(3) + ', ' + res.centre.lon.toFixed(3) + '), fixed by '
@@ -2343,8 +2348,102 @@ const Alert2 = (function () {
         ${rssiNote}
         ${span}
         ${anchors}
+        ${receiverRow(res)}
         ${clock}
       </div>`;
+  }
+
+  // ── where the receiver is ─────────────────────────────────────────────────────
+  //
+  // A capture pasted from a terminal or a data logger says nothing of where the
+  // ERT-A2 that heard it was, so distances fall back to the middle of the
+  // stations heard (resolve). The person reading can say instead: a station
+  // from the list, by name or number, or a latitude and longitude. Then every
+  // distance is the path from the receiver, a station far from it is flagged as
+  // far, and addresses several stations share are settled by which is nearer
+  // it. Kept on this browser, so the next day's capture from the same rig is
+  // measured from the same place; Clear goes back to the middle.
+  const RX_POS_KEY = 'mn-a2-receiver';
+  const RX_POS_MEANING = 'Where the ERT-A2 that heard these frames was. The Km column, the far-away warnings and the choice between stations sharing an address are measured from here. Without it, they are measured from the middle of the stations heard.';
+  function receiverPos() {
+    const a = state.a2;
+    if (a.rxPos === undefined) {
+      a.rxPos = null;
+      try {
+        const v = JSON.parse(localStorage.getItem(RX_POS_KEY) || 'null');
+        if (v && Number.isFinite(v.lat) && Number.isFinite(v.lon)) a.rxPos = v;
+      } catch (_) { /* no storage here: nothing set */ }
+    }
+    return a.rxPos;
+  }
+
+  // A latitude and longitude ("-27.56, 151.95", "27.56 S 151.95 E", either
+  // order), or a station from the list — by its name, number or Flood-Net id,
+  // whole or a part that only one station's name holds.
+  function readPlace(text) {
+    const t = String(text || '').trim();
+    if (!t) return { error: 'Type a station\'s name or number, or a latitude and longitude.' };
+    const m = /^(-?\d+(?:\.\d+)?)\s*°?\s*([NSEWnsew])?\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*°?\s*([NSEWnsew])?$/.exec(t);
+    if (m) {
+      const sign = (v, h) => Number(v) * (/[sw]/i.test(h || '') ? -1 : 1);
+      let a = sign(m[1], m[2]), o = sign(m[3], m[4]);
+      // Longitude first, by its letter or by being too big for a latitude.
+      if (/[ew]/i.test(m[2] || '') || /[ns]/i.test(m[4] || '') || (Math.abs(a) > 90 && Math.abs(o) <= 90)) [a, o] = [o, a];
+      if (Math.abs(a) > 90 || Math.abs(o) > 180) return { error: 'That is not a latitude and longitude Flood-Net can place.' };
+      return { lat: a, lon: o, label: a.toFixed(4) + ', ' + o.toFixed(4) };
+    }
+    const sts = (state.data && state.data.stations || []).filter(x => x && x.lat != null && x.lon != null);
+    const q = t.toLowerCase();
+    const exact = sts.filter(x => String(x.name || '').toLowerCase() === q || String(x.station_number || '') === t || String(x.id) === t);
+    const hits = exact.length ? exact : sts.filter(x => String(x.name || '').toLowerCase().includes(q));
+    if (hits.length === 1) return { lat: Number(hits[0].lat), lon: Number(hits[0].lon), label: hits[0].name, stationId: hits[0].id };
+    if (!hits.length) return { error: state.data ? 'No station with a position is called that. Try its number, or type a latitude and longitude.' : 'No station file is loaded, so only a latitude and longitude can be placed.' };
+    return { error: hits.length + ' stations match — say which: ' + hits.slice(0, 6).map(x => x.name).join(', ') + (hits.length > 6 ? ', …' : '') + '.' };
+  }
+
+  function receiverRow(res) {
+    const a = state.a2, set = receiverPos();
+    const now = set
+      ? 'Measured from <b>' + esc(set.label) + '</b>' + (set.stationId == null ? '' : ' (' + set.lat.toFixed(3) + ', ' + set.lon.toFixed(3) + ')') + '.'
+      : res && res.ref && res.ref.how === 'log' ? 'Measured from where the reception log puts the receiver.'
+      : 'Not set, so distances are from the middle of the stations heard.';
+    return '<div class="a2-rxpos pkt-block">'
+      + '<label for="a2-rxpos-in">' + termHtml('Receiver location', RX_POS_MEANING) + '</label> '
+      + '<input id="a2-rxpos-in" type="text" list="a2-rxpos-list" autocomplete="off" spellcheck="false"'
+      + ' placeholder="a station\'s name or number, or latitude, longitude" value="' + escAttr(set ? set.label : '') + '"'
+      + ' onfocus="Alert2.fillReceiverList()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();Alert2.setReceiver(this.value);}"> '
+      + '<button type="button" class="ghost" onclick="Alert2.setReceiver(document.getElementById(\'a2-rxpos-in\').value)">Use</button> '
+      + (set ? '<button type="button" class="ghost" onclick="Alert2.clearReceiver()">Clear</button> ' : '')
+      + '<span class="spec" role="status">' + (a.rxPosNote ? esc(a.rxPosNote) : now) + '</span>'
+      + '</div>';
+  }
+
+  // The station names to pick from, built the first time the box is used.
+  function fillReceiverList() {
+    if (typeof document === 'undefined' || document.getElementById('a2-rxpos-list') || !state.data) return;
+    const dl = document.createElement('datalist');
+    dl.id = 'a2-rxpos-list';
+    const names = [...new Set(state.data.stations.filter(x => x && x.lat != null && x.lon != null && x.name).map(x => x.name))].sort();
+    dl.innerHTML = names.map(n => '<option value="' + escAttr(n) + '"></option>').join('');
+    document.body.appendChild(dl);
+  }
+
+  function setReceiver(text) {
+    const a = state.a2, r = readPlace(text);
+    if (r.error) { a.rxPosNote = r.error; announce(r.error); refresh(); return; }
+    a.rxPos = r; a.rxPosNote = '';
+    try { localStorage.setItem(RX_POS_KEY, JSON.stringify(r)); } catch (_) { /* kept for this visit only */ }
+    a.mapView = null;
+    announce('Distances are now measured from ' + r.label);
+    refresh();
+  }
+  function clearReceiver() {
+    const a = state.a2;
+    a.rxPos = null; a.rxPosNote = '';
+    try { localStorage.removeItem(RX_POS_KEY); } catch (_) { /* nothing kept */ }
+    a.mapView = null;
+    announce('Receiver location cleared — distances are from the middle of the stations heard');
+    refresh();
   }
 
   // Which half-days the frame stamps count from, against the receiver's clock
@@ -2941,8 +3040,15 @@ const Alert2 = (function () {
       a.mapMarks.set(e.key, m);
     });
 
+    // The receiver, where it is known: a ring of its own, under the pins.
+    const rxAt = res.ref && res.ref.kind === 'receiver' ? [res.ref.lat, res.ref.lon] : null;
+    if (rxAt) {
+      L.circleMarker(rxAt, { radius: 8, color: cssVar('--text', '#14181c'), weight: 3, fillColor: '#fff', fillOpacity: 1 })
+        .bindTooltip('Receiver' + (res.ref.label ? ' — ' + res.ref.label : ''), { direction: 'top' })
+        .addTo(a.mapLayer).bringToBack();
+    }
     if (pts.length) {
-      const b = L.latLngBounds(pts.map(e => [e.st.lat, e.st.lon]));
+      const b = L.latLngBounds(pts.map(e => [e.st.lat, e.st.lon]).concat(rxAt ? [rxAt] : []));
       // A single pin has no extent to fit, and fitBounds on a degenerate box
       // zooms to the tile server's limit.
       if (pts.length === 1) map.setView(b.getCenter(), 11);
@@ -3910,6 +4016,7 @@ const Alert2 = (function () {
     dlText('alert2-readings.json', JSON.stringify({
       generated: new Date().toISOString(),
       capture: { format: FORMAT_NAME[p.stats.mode] || 'rs232-ascii',
+                 receiver: (() => { const r = resolve(p).ref; return r && r.kind === 'receiver' ? { lat: r.lat, lon: r.lon, label: r.label || null, from: r.how === 'set' ? 'set by hand' : 'reception log' } : null; })(),
                  logger: p.table ? { meta: p.table.meta, columns: p.table.columns.map(c => ({ heading: c.heading, read_as: c.field || null, how: c.how || null })) } : undefined,
                  frames: p.stats.frames, records: p.stats.records, self_report_values: p.stats.sensors || 0,
                  errors: p.stats.errors,
@@ -4166,6 +4273,9 @@ const Alert2 = (function () {
       notes.push('Logger: Campbell ' + m.model + ', serial ' + m.serial + ', OS ' + m.os + ', program ' + m.program + ', table ' + m.table + '.');
     }
     if (filt.length) notes.push('Filters on: ' + filt.join(', ') + '.');
+    notes.push('Distances (Km) are measured from ' + refName(res)
+      + (res.ref ? ' (' + res.ref.lat.toFixed(3) + ', ' + res.ref.lon.toFixed(3) + ')' : '')
+      + (res.ref && res.ref.how === 'set' ? ', as set on the tab.' : res.ref && res.ref.kind === 'capture' ? ' — no receiver location was set.' : '.'));
     notes.forEach(n => para('• ' + n, { w: left }));
 
     // The map, on the right of page 1.
@@ -4176,7 +4286,8 @@ const Alert2 = (function () {
     const ax = mx, ay = my + 18, aw = mw, ah = mh - 18 - 26;
     let tilesNote = '';
     if (pts.length) {
-      const v = pdfMapView(pts, aw, ah);
+      const rxRef = res.ref && res.ref.kind === 'receiver' ? res.ref : null;
+      const v = pdfMapView(rxRef ? pts.concat([{ st: { lat: rxRef.lat, lon: rxRef.lon } }]) : pts, aw, ah);
       const pic = await pdfTiles(v).catch(() => null);
       const X = lon => ax + (mercPx(0, lon, v.z).x - v.x0) / PDF_PX;
       const Yp = lat => ay + (mercPx(lat, 0, v.z).y - v.y0) / PDF_PX;
@@ -4210,9 +4321,13 @@ const Alert2 = (function () {
         doc.text(xx, ay + ah - 8.5, t, { size: 6, color: [70, 76, 84], align: 'center' });
       }
       // The receiver, where it is known.
-      if (res.ref && res.ref.kind === 'receiver') {
-        const rx = X(res.ref.lon), ry = Yp(res.ref.lat);
-        doc.line(rx - 6, ry, rx + 6, ry, { color: INK, w: 1.2 }); doc.line(rx, ry - 6, rx, ry + 6, { color: INK, w: 1.2 });
+      if (rxRef) {
+        const rx = X(rxRef.lon), ry = Yp(rxRef.lat);
+        doc.circle(rx, ry, 6, { fill: [255, 255, 255], stroke: INK, w: 2 });
+        doc.circle(rx, ry, 1.6, { fill: INK });
+        const t = 'Receiver' + (rxRef.label ? ' — ' + PdfDoc.fit(rxRef.label, 120, 6.5, true) : ''), tw = PdfDoc.width(t, 6.5, true);
+        doc.rect(rx - tw / 2 - 2, ry + 8, tw + 4, 9, { fill: INK });
+        doc.text(rx, ry + 14.5, t, { size: 6.5, bold: true, color: [255, 255, 255], align: 'center' });
       }
       const maxN = Math.max(...pts.map(e => e.n));
       const sorted = [...pts].sort((a, b) => b.n - a.n);
@@ -4410,7 +4525,7 @@ const Alert2 = (function () {
            openFrame, pick, clearPicks, select, trace: traceId, traceSource, openInPackets,
            loadReceptions, setRxWindow, setRxPoint, parseRx, concentrators, twins, traceAddress: trace,
            chooseFile, onFile, watchFile, stopWatch, stopWatching, dragOver, dropFile, exportCsv, exportJson, exportPdf,
-           setColumn, resetColumns, parseTable, exportRows,
+           setColumn, resetColumns, parseTable, exportRows, setReceiver, clearReceiver, fillReceiverList, readPlace,
            parse, parseAscii, parseBin, decodeRecord, legacyWord, onesOf, BIT_HEAVY, FAR_KM,
            // for the Serial Monitor's ERT-A2 card (serial-ert.js), which decodes
            // the same two wire formats as they arrive rather than pasted whole

@@ -31943,6 +31943,9 @@ details.tm-fold summary { cursor: pointer; }
 .a2 details.a2-colmap select { min-width: 12em; max-width: 100%; }
 .a2 details.a2-colmap th[scope="row"] { white-space: nowrap; }
 .a2 details.a2-colmap td { white-space: normal; }
+/* Receiver location (capture summary): where distances are measured from. */
+.a2 .a2-rxpos { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.a2 .a2-rxpos input { flex: 1 1 260px; max-width: 420px; min-width: 0; }
 .a2 details.a2-colmap td:nth-child(4) { min-width: 18em; }
 @media (max-height: 640px) { .a2 .a2-capture { position: static; } }
 
