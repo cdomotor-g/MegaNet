@@ -1019,6 +1019,7 @@ const HealthCards = (() => {
           <ul class="hc-d-why">${c.reasons.map(r => `<li class="hc-why--${r.b}"><b>${esc(r.k)}</b> ${esc(r.t)}</li>`).join('')}</ul>
           ${c.others.length ? `<p class="small">Station Health also found: ${c.others.map(f => esc(f.title)).join('; ')}.</p>` : ''}
           ${c.S ? `<button onclick="HealthCards.openStation()">Open it in Station Health</button>` : ''}
+          <button onclick="HealthCards.openOnMap()" title="Jump to this station on the Stations tab's map">Open it in Stations map</button>
         </div>
         <div class="small hc-d-what"><h4>What this shows</h4>
           <p>Each <b>dot</b> on the battery, signal and SNR lines is one report heard; a line joins dots heard close together, so a single report, or ones far apart, shows as a dot alone.</p>
@@ -1095,6 +1096,12 @@ const HealthCards = (() => {
     const c = C.cards[C.open];
     closeChart();
     if (c && c.S && typeof Health !== 'undefined') Health.select(c.id);
+  }
+
+  function openOnMap() {
+    const c = C.cards[C.open];
+    closeChart();
+    if (c && typeof goToStation === 'function') goToStation((c.st && c.st.id) || c.id);
   }
 
   function pointerTime(e, svg) {
@@ -1175,7 +1182,7 @@ const HealthCards = (() => {
   }
 
   return {
-    render, mount, stop, setCheckOnly, setHub, setSpan, setLayout, toggleGroup, zoomBy, toggleMag, fullscreen, closeChart, openStation,
+    render, mount, stop, setCheckOnly, setHub, setSpan, setLayout, toggleGroup, zoomBy, toggleMag, fullscreen, closeChart, openStation, openOnMap,
     // the pure parts, for test/health-cards.mjs
     weights, geoRows, fitGrid, catchmentGroups, mapCells, signalOf, snrOf, bandsOf, nightsOf, trafficBins, WORDS, GLOSSARY,
   };
