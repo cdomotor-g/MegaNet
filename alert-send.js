@@ -894,11 +894,18 @@ const AlertSend = (function () {
       if (!rec) return Promise.resolve(null);
       return FadeReport.download(rec, WORDS);
     }
-    function reportForget(id) {
+    async function reportForget(id) {
       const r = reports();
       if (!r) return;
       if (id) r.remove(String(id));
-      else if (typeof confirm !== 'function' || confirm('Forget every fade margin test kept on this device?')) r.clear();
+      else {
+        const go = typeof confirmDialog !== 'function' || await confirmDialog({
+          title: 'Forget every fade margin test kept on this device?',
+          message: 'The saved reports are removed from this device. A PDF you already downloaded is not touched.',
+          confirm: 'Forget them all', danger: true });
+        if (!go) return;
+        r.clear();
+      }
       repaint();
     }
 

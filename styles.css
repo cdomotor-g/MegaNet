@@ -11388,7 +11388,7 @@ body .map-panel.is-driving {
   .rpp-row { grid-template-columns: 3rem minmax(0, 1fr); }
   .rpp-what { grid-column: 2; text-align: left; }
 }
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .rpp-row { grid-template-columns: 3rem minmax(0, 1fr); }
   .rpp-what { grid-column: 2; text-align: left; }
   .rpp-range > summary { min-height: 2.75rem; box-sizing: border-box; }
