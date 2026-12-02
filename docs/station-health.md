@@ -1027,6 +1027,33 @@ transmitter, or an address and its station), *Receivers* and *Repeaters*. *A
 station* has a finder instead: any station heard in the window, by name,
 number or owner — press one of the matches, or Enter for the first.
 
+## 📇 Station cards
+
+Every station a maintenance hub looks after as a small card (`health-cards.js`):
+battery voltage on top, signal strength underneath, a bar for every check signal
+that went missing, and a border for its band (nominal, watch, act on, silent).
+The card under the pointer is magnified; a click opens its chart.
+
+- **Maintenance hub** picks whose stations. **All Queensland hubs**, first in the
+  list, is Brisbane Hub and Cairns Hub together: every station either looks
+  after, Brisbane Hub's northern NSW ones included. The biggest single hub is
+  still the one picked on a first visit.
+- **List** (the default) is rows north to south, each row west to east. With
+  **Catchment groups on** (the default) the rows come in one group per river
+  catchment, the station's first `catchment_ids` basin. The groups run north to
+  south by the average place of their stations, two within half a degree of
+  latitude of each other west to east, and *No catchment on file* last. Each has
+  a heading: the basin's name, with its number, division and area on hover, and
+  how many of its stations are act on, watch or silent.
+- **Map-shaped** puts each card roughly where its station is, on a grid with
+  about 1.6 cells per card: a station's place is half its true position across
+  the hub and half its rank (how many stations are north or west of it), so a
+  crowded corner spreads out. North first, each card takes the free cell nearest
+  its place, so no two overlap at any width; a run of empty rows is closed up to
+  one. It is a sketch of the map, not to scale, and it has no catchment groups.
+- The hub, layout, groups, days and magnifier are remembered on the browser
+  (`mn-hc`).
+
 ## On a station's card, and its pin
 
 The same rules reach the Stations tab (#218, `health-glance.js`), so somebody

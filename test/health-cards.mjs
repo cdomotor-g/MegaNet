@@ -11,13 +11,19 @@
 //     with the battery drawn red, a warning watch, a silent finding silent, a
 //     median weaker than −105 dBm act on with the signal drawn red, dBFS never
 //     banded, notes and other kinds of finding never counting.
+//   * Catchment groups north to south (level ones west to east, no catchment
+//     last), the fit counting each group's heading, and the Map-shaped grid:
+//     one card a cell, north-west top left to south-east bottom right.
 //   * The cards in Chromium, on the demo week: a card per station of the hub
 //     picked, every one placed by custom properties only; the card under the
 //     pointer grown to about 3× and still under it, with its chip and why;
 //     the magnifier turned off leaving every card the same size; − and + and
 //     Ctrl + scroll changing the columns; a click opening the chart, its
 //     callout naming the time and the battery under the pointer, Escape
-//     closing it and focus back on the card; a clean console.
+//     closing it and focus back on the card; catchment headings by default and
+//     gone with Catchment groups off; All Queensland hubs in the hub list;
+//     Map-shaped with no two cards overlapping, at 1440 px and at 375 px with
+//     no sideways scroll; a clean console.
 //
 // Run:  npm run healthcards
 
@@ -146,6 +152,42 @@ const NEAR = [3, 2, 1.25];
   ok('nights: two days hold two nights or three part ones, each 12 h or less', night.length >= 2 && night.length <= 3 && night.every(([a, b]) => b > a && b - a <= 12 * 3600000 + 1));
 }
 
+{
+  const items = [
+    { lat: -27.5, lon: 153.0, cat: 'brisbane', catName: 'Brisbane' },
+    { lat: -19.5, lon: 147.0, cat: 'burdekin', catName: 'Burdekin' },
+    { lat: -27.4, lon: 152.0, cat: 'brisbane', catName: 'Brisbane' },
+    { lat: NaN, lon: NaN, cat: '', catName: '' },
+    { lat: -19.6, lon: 146.0, cat: 'haughton', catName: 'Haughton' },
+    { lat: -28.0, lon: 153.2, cat: '', catName: '' },
+  ];
+  const g = HC.catchmentGroups(items);
+  ok('groups: north to south, two level ones west to east, no catchment last',
+    g.map(x => x.key).join(',') === 'haughton,burdekin,brisbane,', g.map(x => x.key).join(','));
+  ok('groups: every station once, and the ones with no catchment named so', g.flatMap(x => x.idx).sort().join() === '0,1,2,3,4,5' && /no catchment/i.test(g[g.length - 1].name));
+  const one = HC.fitGrid(40, 1200, 700, 1), many = HC.fitGrid(40, 1200, 700, 1, [10, 10, 10, 10], 26);
+  ok('fitGrid: groups start rows of their own, and still fit under their headings', many.rows >= 4 && many.rows * many.rh + 4 * 26 <= 700 + 1e-6, JSON.stringify({ one, many }));
+  const huge = HC.fitGrid(3000, 343, 600, 1, Array(30).fill(100), 26);
+  ok('fitGrid: never a cell narrower than 12 px, even when thousands will not fit', huge.cw >= 12 && huge.rh >= 9, JSON.stringify(huge));
+}
+{
+  // A made-up hub: a crowded south-east corner and a few far away.
+  const items = [];
+  for (let i = 0; i < 60; i++) items.push({ lat: -27 - (i % 6) * 0.05, lon: 152.5 + Math.floor(i / 6) * 0.05 });
+  items.push({ lat: -10.6, lon: 142.5 }, { lat: -16.9, lon: 145.7 }, { lat: -26.5, lon: 141 }, { lat: NaN, lon: NaN });
+  const cols = 10, m = HC.mapCells(items, cols, Math.ceil(items.length * 1.6 / cols), 0.75);
+  const keys = m.cell.map(p => p.r + ':' + p.c);
+  ok('map-shaped: one card a cell, every card placed', new Set(keys).size === items.length && m.cell.every(p => p && p.c >= 0 && p.c < cols && p.r >= 0 && p.r < m.rows), JSON.stringify(m.cell.slice(-4)));
+  const north = m.cell[60], south = m.cell[5], west = m.cell[62], east = m.cell[59];
+  ok('map-shaped: the far north at the top, the south-east lower down', north.r < south.r && north.r === 0, JSON.stringify({ north, south }));
+  ok('map-shaped: the far west on the left, the east on the right', west.c < east.c && west.c <= 1, JSON.stringify({ west, east }));
+  ok('map-shaped: a station with no place in the last row', m.cell[63].r === m.rows - 1);
+  const used = new Set(m.cell.map(p => p.r));
+  let gap = 0, worst = 0;
+  for (let r = 0; r < m.rows; r++) { gap = used.has(r) ? 0 : gap + 1; worst = Math.max(worst, gap); }
+  ok('map-shaped: a run of empty rows closed up to one', worst <= 1, String(worst));
+}
+
 // ── 2. the cards in Chromium, on the demo week ───────────────────────────────
 
 const server = await startServer();
@@ -257,6 +299,53 @@ try {
   await page.waitForTimeout(200);
   const back = await page.evaluate(() => ({ open: document.getElementById('hc-dialog').open, focus: !!(document.activeElement && document.activeElement.classList.contains('hc-card')) }));
   ok('chromium: Escape closes it, focus back on the card', !back.open && back.focus, JSON.stringify(back));
+
+  const overlaps = () => page.evaluate(() => {
+    const cs = [...document.querySelectorAll('.hc-card')].map(e => e.getBoundingClientRect());
+    let o = 0;
+    for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
+      const a = cs[i], b = cs[j];
+      if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) o++;
+    }
+    return { n: cs.length, o, heads: document.querySelectorAll('.hc-group').length, sideways: document.documentElement.scrollWidth - window.innerWidth,
+      groupBtn: (document.getElementById('hc-group') || {}).disabled, headTerm: !!document.querySelector('.hc-group .term[title]') };
+  });
+  const grouped = await overlaps();
+  ok('chromium: catchment groups by default, each heading with its meaning on hover, no card over another', grouped.heads >= 2 && grouped.headTerm && grouped.o === 0, JSON.stringify(grouped));
+  await page.evaluate(() => HealthCards.toggleGroup());
+  ok('chromium: Catchment groups off, no headings', (await overlaps()).heads === 0);
+  await page.evaluate(() => HealthCards.toggleGroup());
+  const opts = await page.evaluate(() => [...document.querySelectorAll('#hc-hub option')].map(o => o.value));
+  ok('chromium: All Queensland hubs in the hub list, not picked first', opts[0] === 'qld' && opts.length >= 2 && first.hub !== 'qld', JSON.stringify(opts));
+  await page.evaluate(() => { HealthCards.setHub('qld'); HealthCards.setLayout('map'); });
+  await page.waitForTimeout(200);
+  const map = await overlaps();
+  ok('chromium: Map-shaped, every station of every Queensland hub, no two cards overlapping, no groups', map.n >= first.n && map.o === 0 && map.heads === 0 && map.groupBtn === true, JSON.stringify(map));
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('mn-hc') || '{}'));
+  ok('chromium: the layout and the hub remembered', kept.layout === 'map' && kept.hub === 'qld' && kept.group === true, JSON.stringify(kept));
+
+  const phone = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage();
+  await applyNetworkPolicy(phone, server.origin);
+  phone.on('pageerror', e => errors.push(e.message));
+  await phone.goto(server.origin + '/index.html', { waitUntil: 'domcontentloaded' });
+  await phone.waitForFunction(() => typeof state !== 'undefined' && !!state.data && Array.isArray(state.data.stations), null, { timeout: 90000 });
+  await phone.evaluate(async () => {
+    switchTab('health');
+    Health.demo();
+    for (let i = 0; i < 300 && !document.querySelector('.hc-card'); i++) await new Promise(r => setTimeout(r, 50));
+    HealthCards.setLayout('map');
+  });
+  await phone.waitForTimeout(200);
+  const small = await phone.evaluate(() => {
+    const cs = [...document.querySelectorAll('.hc-card')].map(e => e.getBoundingClientRect());
+    let o = 0;
+    for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
+      const a = cs[i], b = cs[j];
+      if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) o++;
+    }
+    return { n: cs.length, o, sideways: document.documentElement.scrollWidth - window.innerWidth, inside: cs.every(b => b.right <= window.innerWidth + 0.5) };
+  });
+  ok('chromium: Map-shaped at 375 px, no overlaps and no sideways scroll', small.n > 20 && small.o === 0 && small.sideways <= 0 && small.inside, JSON.stringify(small));
 } finally {
   await browser.close();
   server.close();

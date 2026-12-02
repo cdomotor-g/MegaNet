@@ -31703,6 +31703,18 @@ details.tm-fold summary { cursor: pointer; }
 .hc-grid:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hc-inner { position: relative; height: var(--hc-h); }
 .hc-empty { padding: 24px; }
+/* A river catchment's heading above its cards (List, Catchment groups on):
+   placed like a row, by --hc-ry, 26 px high (HEAD in health-cards.js). */
+.hc-group {
+  position: absolute; left: 0; right: 0; top: var(--hc-ry); height: 26px; box-sizing: border-box;
+  display: flex; align-items: flex-end; gap: 8px; padding: 0 2px 3px; overflow: hidden; white-space: nowrap;
+  border-bottom: 1px solid var(--border); font-size: var(--fs-sm, 13px); font-weight: 700; color: var(--text);
+  transition: top 120ms ease-out;
+}
+.hc-group-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hc-group-n { color: var(--muted); font-weight: 400; flex: none; }
+/* Map-shaped: a faint wash, so the gaps between cards read as country. */
+.hc-grid--map { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 /* Not inherited, so moving a row restyles the row and not the card, the plot
    and the words inside it: 1,000 cards moved a pointer slowly before. */
 @property --hc-ry { syntax: '<length>'; inherits: false; initial-value: 0px; }

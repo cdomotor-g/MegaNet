@@ -25,6 +25,12 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 304, date: '2026-12-02', items: [
+      '📇 <strong>Station cards, by river catchment.</strong> In Station Health\u2019s <em>Station cards</em>, the cards now come in one group for each river catchment, '
+        + 'the groups north to south, each with a heading that says how many of its stations need a look. <em>Catchment groups off</em> puts them back in one run.',
+      '🗺 <strong>Map-shaped cards, and all of Queensland at once.</strong> <em>Map-shaped</em>, beside <em>List</em>, puts each card roughly where its station is, north at the top and west on the left, with no two overlapping, on a phone too. '
+        + 'The <em>Maintenance hub</em> list now starts with <em>All Queensland hubs</em>: every station Brisbane Hub and Cairns Hub look after, northern NSW included. Your choices are kept on this browser.',
+    ] },
     { n: 303, date: '2026-12-02', items: [
       '🕘 <strong>Recent tabs, a press away.</strong> The new <em>Recent</em> button beside Search lists the tabs you have opened in the last week, newest first, up to eight, '
         + 'each tab once: opening one again moves it to the top. Pick one to go straight back to it as you left it, with the station that was open, where the map was and how far down the page you were. '

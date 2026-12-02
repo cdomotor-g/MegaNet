@@ -61,6 +61,15 @@ const HealthCards = (() => {
   const VB = 1000;                  // a card's plot is 0..VB across, 0..100 down
   const BAND_WORD = { ok: 'Nominal', watch: 'Watch', act: 'Act on', silent: 'Silent' };
   const STORE = 'mn-hc';
+  // "All Queensland hubs": the Bureau's two hubs that look after Queensland,
+  // every station in either — Brisbane Hub's northern NSW ones too (asked).
+  const ALL_QLD = 'qld', QLD_HUBS = ['brisbane', 'cairns'];
+  const HEAD = 26;                  // px, a catchment's heading above its cards
+  const LEVEL = 0.5;                // degrees of latitude: two catchments this close sit level
+  const MAP_SLACK = 1.6;            // map-shaped: cells per card, room for the cards to sit near their place
+  const MAP_MIX = 0.5;              // map-shaped: half true position, half rank (see mapCells)
+  const NO_CAT = 'No catchment on file';
+  const MIN_CELL = 12;              // px, the narrowest a card's cell goes
 
   // What the words on the cards mean: the legend's hover and the fold below
   // the cards, from one list.
@@ -81,13 +90,20 @@ const HealthCards = (() => {
     offslot: 'A battery reading heard more than 30 minutes from any check slot. It is probably not this station\'s own scheduled check but another transmission or one delayed in a busy network, so it is drawn hollow and, by default, left out of the line.',
     snr: 'Signal-to-noise ratio, in dB: how far the signal stood above the background noise at the base station that heard it best. Bigger is better — 10 dB is marginal, 20 dB or more is comfortable. Only receivers that report a noise floor give one; a station without it shows no line.',
     size: '− and + (or Ctrl + scroll over the cards) make every card smaller or bigger; Fit all puts them all on the screen again.',
+    qld: 'Every station in Brisbane Hub and Cairns Hub together, the Bureau\'s two hubs that look after Queensland, including the northern NSW stations Brisbane Hub looks after.',
+    catchment: 'A river catchment (a drainage basin): the land whose rain drains to the same river system. Flood-Net puts each station in the basin it stands in, from the Bureau\'s Queensland basin boundaries.',
+    group: 'Puts the cards in one group per river catchment, the groups running north to south (west to east where two sit level), each with its stations north to south as before. Turn it off for one run of cards across the hub.',
+    list: 'Rows of cards, north to south, each row west to east, in catchment groups when those are on.',
+    mapshape: 'Each card sits roughly where its station is: north at the top, west on the left. No two cards overlap, so a crowded area such as the south-east is spread out and empty country is squeezed. It is a sketch of the map, not to scale, and has no catchment groups.',
+    nocat: 'Flood-Net has no river catchment recorded for these stations, mostly because they stand outside Queensland\'s drainage basins (northern NSW) or have no place on the map.',
   };
   const GLOSSARY = [['hub', 'Maintenance hub'], ['ok', 'Nominal'], ['watch', 'Watch'], ['act', 'Act on'], ['silent', 'Silent'],
                     ['check', 'Check signal'], ['miss', 'Missed check'], ['partial', 'Frames lost'], ['unknown', 'Not listening'],
-                    ['rssi', 'Signal strength'], ['night', 'Night'], ['mag', 'Magnifier'], ['size', 'Card size'], ['traffic', 'Network traffic'], ['snr', 'Signal-to-noise (SNR)']];
+                    ['rssi', 'Signal strength'], ['night', 'Night'], ['mag', 'Magnifier'], ['size', 'Card size'], ['traffic', 'Network traffic'], ['snr', 'Signal-to-noise (SNR)'],
+                    ['qld', 'All Queensland hubs'], ['catchment', 'River catchment'], ['group', 'Catchment groups'], ['list', 'List'], ['mapshape', 'Map-shaped'], ['nocat', NO_CAT]];
 
   const C = {
-    A: null, demo: false, hub: null, span: 4, zoom: 1, mag: true,
+    A: null, demo: false, hub: null, span: 4, zoom: 1, mag: true, group: true, layout: 'list',
     cards: [], G: null, focus: null, open: null, hov: null,
     els: [], raf: 0, ro: null, wheel: null, loaded: false,
   };
@@ -137,17 +153,110 @@ const HealthCards = (() => {
 
   // The card size that fits n cards in W × H at about RATIO wide to high; then
   // `zoom` times bigger, with whole columns across W and rows running on past H.
-  function fitGrid(n, W, H, zoom) {
+  // With `sizes` (the cards in each catchment group) every group starts a row
+  // of its own under a heading `head` px high, and the fit counts both.
+  function fitGrid(n, W, H, zoom, sizes, head) {
+    const S = sizes && sizes.length ? sizes : [n];
+    const rowsAt = c => S.reduce((a, k) => a + Math.ceil(k / c), 0);
+    const Hc = Math.max(H * 0.3, H - (sizes && sizes.length ? S.length * (head || 0) : 0));
+    const widest = Math.max(1, ...S);
     let best = null;
     for (let c = 1; c <= 120; c++) {
-      const rows = Math.ceil(n / c), cw = W / c, rh = H / rows;
+      const rows = rowsAt(c), cw = W / c, rh = Hc / rows;
       const sc = Math.min(cw / RATIO, rh);
       if (!best || sc > best.sc) best = { cw, rh: Math.min(rh, cw / 0.9), sc };
+      if (c >= widest) break;
     }
-    const ratio = best.rh / best.cw;
-    const cols = Math.max(1, Math.min(n || 1, Math.floor(W / (best.cw * (zoom || 1)) + 1e-6)));
+    // A card draws nothing useful below MIN_CELL (its border alone is 6 px),
+    // and many groups' headings can leave too little height to fit them all:
+    // then the cards keep a card's shape and the rows run on past H instead.
+    const ratio = clamp(best.rh / best.cw, 1 / (RATIO * 1.6), 1 / 0.9);
+    const cols = Math.max(1, Math.min(widest, Math.floor(W / MIN_CELL), Math.floor(W / (best.cw * (zoom || 1)) + 1e-6)));
     const cw = W / cols;
-    return { cols, cw, rh: cw * ratio, rows: Math.ceil(n / cols) };
+    return { cols, cw, rh: Math.max(MIN_CELL * 0.8, cw * ratio), rows: rowsAt(cols) };
+  }
+
+  // The catchment groups, north to south by where their stations are on
+  // average, two within LEVEL degrees of each other west to east; the stations
+  // with no catchment last. Items: {lat, lon, cat, catName}.
+  // → [{ key, name, idx: [index…] }]
+  function catchmentGroups(items) {
+    const by = new Map();
+    items.forEach((it, i) => {
+      const k = it.cat || '';
+      if (!by.has(k)) by.set(k, { key: k, name: k ? (it.catName || k) : NO_CAT, idx: [] });
+      by.get(k).idx.push(i);
+    });
+    const out = [...by.values()];
+    out.forEach(g => {
+      const p = g.idx.filter(i => isFinite(items[i].lat) && isFinite(items[i].lon));
+      g.lat = p.length ? p.reduce((a, i) => a + items[i].lat, 0) / p.length : NaN;
+      g.lon = p.length ? p.reduce((a, i) => a + items[i].lon, 0) / p.length : NaN;
+    });
+    const band = g => Math.round(g.lat / LEVEL);
+    return out.sort((a, b) => (!a.key - !b.key) || (isFinite(b.lat) - isFinite(a.lat))
+      || (isFinite(a.lat) && isFinite(b.lat) ? (band(b) - band(a)) || (a.lon - b.lon) : 0)
+      || a.name.localeCompare(b.name));
+  }
+
+  // Map-shaped: each card a cell of a cols × rows grid, near where its station
+  // is, one card to a cell so none overlap. A station's place on the grid is
+  // half its true position across the hub and half its rank (how many are
+  // north of it, how many west), so a crowded corner spreads out instead of
+  // piling every card onto the same few cells. Then, north first, each takes
+  // the free cell nearest its place (asp: a cell's height over its width, so
+  // "nearest" is on the screen). A run of empty rows is closed up to one.
+  // Stations with no place go in rows of their own at the end.
+  // → { rows, cell: [{ r, c }] }
+  function mapCells(items, cols, rows, asp) {
+    const n = items.length;
+    const has = i => isFinite(items[i].lat) && isFinite(items[i].lon);
+    const put = items.map((_, i) => i).filter(has), loose = items.map((_, i) => i).filter(i => !has(i));
+    const cell = new Array(n);
+    rows = Math.max(1, rows, Math.ceil(put.length / cols));
+    const frac = (key, flip) => {
+      const v = put.map(i => key(items[i]));
+      const lo = Math.min(...v), hi = Math.max(...v);
+      const byRank = [...put].sort((a, b) => key(items[a]) - key(items[b]));
+      const rank = new Map(byRank.map((i, k) => [i, put.length > 1 ? k / (put.length - 1) : 0.5]));
+      return new Map(put.map(i => {
+        const lin = hi > lo ? (key(items[i]) - lo) / (hi - lo) : 0.5;
+        const f = MAP_MIX * lin + (1 - MAP_MIX) * rank.get(i);
+        return [i, flip ? 1 - f : f];
+      }));
+    };
+    const fx = frac(it => it.lon, false), fy = frac(it => it.lat, true);
+    const taken = new Uint8Array(cols * rows);
+    const a = asp || 1;
+    [...put].sort((p, q) => fy.get(p) - fy.get(q) || fx.get(p) - fx.get(q)).forEach(i => {
+      const tx = fx.get(i) * (cols - 1), ty = fy.get(i) * (rows - 1);
+      let best = -1, bd = Infinity;
+      for (let r = 0; r < rows; r++) {
+        const dy = (r - ty) * a, dy2 = dy * dy;
+        if (dy2 > bd) continue;
+        for (let c = 0; c < cols; c++) {
+          if (taken[r * cols + c]) continue;
+          const dx = c - tx, d = dx * dx + dy2;
+          if (d < bd) { bd = d; best = r * cols + c; }
+        }
+      }
+      taken[best] = 1;
+      cell[i] = { r: Math.floor(best / cols), c: best % cols };
+    });
+    // Close up runs of empty rows.
+    const used = new Array(rows).fill(false);
+    put.forEach(i => { used[cell[i].r] = true; });
+    const map = [];
+    let k = 0, gap = false;
+    for (let r = 0; r < rows; r++) {
+      if (used[r]) { map[r] = k++; gap = false; }
+      else if (!gap && k > 0) { map[r] = k++; gap = true; }
+      else map[r] = k - 1;
+    }
+    while (k > 0 && !used.some((u, r) => u && map[r] === k - 1) && put.length) k--;
+    put.forEach(i => { cell[i] = { r: map[cell[i].r], c: cell[i].c }; });
+    loose.forEach((i, j) => { cell[i] = { r: k + Math.floor(j / cols), c: j % cols }; });
+    return { rows: k + Math.ceil(loose.length / cols), cell };
   }
 
   // A station's signal over [a, b): for each transmission, the strongest copy
@@ -220,6 +329,7 @@ const HealthCards = (() => {
   // ── 2. the cards' models ───────────────────────────────────────────────────
 
   function hubName(id) {
+    if (id === ALL_QLD) return 'All Queensland hubs';
     const h = ((state.data && state.data.hubs) || []).find(x => x.id === id);
     return h ? h.name : id ? id.charAt(0).toUpperCase() + id.slice(1) + ' Hub' : 'No hub';
   }
@@ -232,11 +342,33 @@ const HealthCards = (() => {
     return out;
   }
 
+  // The hubs to pick from, biggest first; "All Queensland hubs" ahead of them
+  // when either Queensland hub has a station, but never the one picked first.
   function hubsOf(A) {
     const n = new Map();
     everyStation(A).forEach(x => { const h = x.st.hub_id || ''; n.set(h, (n.get(h) || 0) + 1); });
-    return [...n.entries()].map(([id, count]) => ({ id, name: id ? hubName(id) : 'No hub', count }))
+    const out = [...n.entries()].map(([id, count]) => ({ id, name: id ? hubName(id) : 'No hub', count }))
       .sort((a, b) => b.count - a.count);
+    const qld = out.filter(h => QLD_HUBS.includes(h.id)).reduce((a, h) => a + h.count, 0);
+    return qld ? [{ id: ALL_QLD, name: hubName(ALL_QLD), count: qld, all: true }, ...out] : out;
+  }
+  function inHub(st, hub) { const h = st.hub_id || ''; return hub === ALL_QLD ? QLD_HUBS.includes(h) : h === hub; }
+
+  // A station's river catchment: the first basin the register gives it, named
+  // from the catchment list. → { id, name, rec } or null
+  function catchmentOf(st) {
+    const id = (st.catchment_ids || [])[0];
+    if (!id) return null;
+    const rec = ((state.data && state.data.catchments) || []).find(c => c.id === id) || null;
+    return { id, name: (rec && rec.name) || String(id).charAt(0).toUpperCase() + String(id).slice(1), rec };
+  }
+  function catchmentMeaning(g) {
+    if (!g.key) return WORDS.nocat;
+    const rec = g.rec || {};
+    const bits = [rec.basin_no ? `basin ${rec.basin_no}` : '', rec.division ? `${rec.division} division` : '',
+      isFinite(rec.area_sqkm) && rec.area_sqkm ? `${fmtN(Math.round(rec.area_sqkm))} km²` : ''].filter(Boolean);
+    return `The ${g.name} catchment${bits.length ? ` (${bits.join(', ')})` : ''}: the land whose rain drains to the same river system. `
+      + 'Flood-Net puts each station in the Bureau drainage basin it stands in.';
   }
 
   function windowDays(A) { return Math.max(1, Math.round((A.t1 - A.t0) / DAY)); }
@@ -281,17 +413,18 @@ const HealthCards = (() => {
       if (sig.med != null) bits.push(`signal ${fmtNeg(Math.round(sig.med))} ${sig.unit || 'dBm'}`);
       J.reasons.push({ b: 'ok', k: 'Nominal', t: bits.length ? bits.join(', ') : 'nothing past a watch line' });
     }
-    return { id: st.id, st, S, a, b, slots, batt, sig, snr, lows, P, counts, others: (findings || []).filter(f => f.severity !== 'info' && f.category !== 'power' && f.category !== 'comms'), ...J };
+    const cat = catchmentOf(st);
+    return { id: st.id, st, S, a, b, cat, slots, batt, sig, snr, lows, P, counts, others: (findings || []).filter(f => f.severity !== 'info' && f.category !== 'power' && f.category !== 'comms'), ...J };
   }
 
   function build() {
     const A = C.A;
     if (!A) { C.cards = []; return; }
     const hubs = hubsOf(A);
-    if (!C.hub || !hubs.some(h => h.id === C.hub)) C.hub = hubs.length ? hubs[0].id : '';
+    if (!C.hub || !hubs.some(h => h.id === C.hub)) { const h = hubs.find(x => !x.all) || hubs[0]; C.hub = h ? h.id : ''; }
     const days = windowDays(A);
     if (C.span > days) C.span = SPANS.filter(s => s <= days).pop() || days;
-    C.cards = everyStation(A).filter(x => (x.st.hub_id || '') === C.hub).map(x => cardOf(x, A));
+    C.cards = everyStation(A).filter(x => inHub(x.st, C.hub)).map(x => cardOf(x, A));
   }
 
   // ── 3. drawing a card ──────────────────────────────────────────────────────
@@ -351,11 +484,13 @@ const HealthCards = (() => {
       if (s.hub) C.hub = s.hub;
       if (SPANS.includes(s.span)) C.span = s.span;
       if (s.mag === false) C.mag = false;
+      if (s.group === false) C.group = false;
+      if (s.layout === 'map') C.layout = 'map';
     } catch { /* storage refused: defaults */ }
     C.loaded = true;
   }
   function save() {
-    try { localStorage.setItem(STORE, JSON.stringify({ hub: C.hub, span: C.span, mag: C.mag })); } catch { /* fine */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ hub: C.hub, span: C.span, mag: C.mag, group: C.group, layout: C.layout })); } catch { /* fine */ }
   }
 
   function countsText() {
@@ -375,14 +510,23 @@ const HealthCards = (() => {
     return `
       <div class="panel-header"><h3 id="hc-h">Station cards</h3>
         <span class="small" id="hc-count">${esc(countsText())}</span></div>
-      <p class="sub hc-sub">Every station in a ${t('hub', 'maintenance hub')} as a card, north to south and west to east, over the last
+      <p class="sub hc-sub">Every station in a ${t('hub', 'maintenance hub')} as a card, ${C.layout === 'map'
+        ? `${t('mapshape', 'placed roughly where it is')}`
+        : `north to south and west to east${C.group ? `, in ${t('catchment', 'river catchment')} groups` : ''}`}, over the last
         ${C.span} days: battery voltage on top, ${t('rssi', 'signal strength')} underneath, and a bar for every ${t('check', 'check signal')} that went missing.
         Point at a card to magnify it and see why it is marked; click it for its chart.${C.demo ? ' These are the demo week\'s made-up readings.' : ''}</p>
       <div class="hc-tools" role="toolbar" aria-label="Station cards">
         <label class="hc-hub">${t('hub', 'Maintenance hub')}
           <select id="hc-hub" onchange="HealthCards.setHub(this.value)">
-            ${hubs.map(h => `<option value="${escAttr(h.id)}"${h.id === C.hub ? ' selected' : ''}>${esc(h.name)} (${h.count.toLocaleString()})</option>`).join('')}
+            ${hubs.map(h => `<option value="${escAttr(h.id)}"${h.id === C.hub ? ' selected' : ''}${h.all ? ` title="${escAttr(WORDS.qld)}"` : ''}>${esc(h.name)} (${h.count.toLocaleString()})</option>`).join('')}
           </select></label>
+        <span class="hl-seg" role="group" aria-label="Layout of the cards" data-tour="hc-layout">
+          <button class="hl-chip${C.layout === 'list' ? ' hl-chip--on' : ''}" aria-pressed="${C.layout === 'list'}" title="${escAttr('List: ' + WORDS.list)}" onclick="HealthCards.setLayout('list')">List</button>
+          <button class="hl-chip${C.layout === 'map' ? ' hl-chip--on' : ''}" aria-pressed="${C.layout === 'map'}" title="${escAttr('Map-shaped: ' + WORDS.mapshape)}" onclick="HealthCards.setLayout('map')">Map-shaped</button>
+        </span>
+        <button class="hl-chip${C.group && C.layout !== 'map' ? ' hl-chip--on' : ''}" id="hc-group" aria-pressed="${C.group && C.layout !== 'map'}"
+          ${C.layout === 'map' ? `disabled title="${escAttr('Map-shaped places each card by where its station is, so it has no catchment groups. Pick List to group them.')}"` : `title="${escAttr(WORDS.group)}"`}
+          onclick="HealthCards.toggleGroup()">Catchment groups ${C.group && C.layout !== 'map' ? 'on' : 'off'}</button>
         <span class="hl-seg" role="group" aria-label="Days on each card">
           ${SPANS.map(s => `<button class="hl-chip${C.span === s ? ' hl-chip--on' : ''}" aria-pressed="${C.span === s}"${s > days ? ` disabled title="Load ${s} days or more above first"` : ''}
             onclick="HealthCards.setSpan(${s})">${s} days</button>`).join('')}
@@ -402,7 +546,9 @@ const HealthCards = (() => {
         ${sw('hc-sw--miss', 'miss', 'missed check')}${sw('hc-sw--partial', 'partial', 'frames lost')}${sw('hc-sw--night', 'night', 'night')}
         ${sw('hc-sw--ok', 'ok', 'nominal')}${sw('hc-sw--watch', 'watch', 'watch')}${sw('hc-sw--act', 'act', 'act on')}${sw('hc-sw--silent', 'silent', 'silent')}
       </div>
-      <div id="hc-grid" class="hc-grid" role="region" aria-label="Station cards, north to south and west to east" tabindex="0">
+      <div id="hc-grid" class="hc-grid${C.layout === 'map' ? ' hc-grid--map' : ''}" role="region" aria-label="${escAttr(C.layout === 'map'
+        ? 'Station cards, placed roughly where each station is, north at the top'
+        : `Station cards, north to south and west to east${C.group ? ', in river catchment groups' : ''}`)}" tabindex="0">
         <div id="hc-inner" class="hc-inner"></div>
         ${C.cards.length ? '' : '<p class="small hc-empty">No stations in this hub were heard or expected in the window.</p>'}
       </div>
@@ -442,25 +588,78 @@ const HealthCards = (() => {
     return C.cards.map((c, i) => cardHtml(c, i)).join('');
   }
 
+  // The rows to place, as [{ i, col }] each, and the catchment headings, as
+  // { r, g } (the heading above row r): the List's rows north to south, in
+  // catchment groups when those are on, or the Map-shaped grid.
+  function layoutOf(W, H) {
+    const n = C.cards.length;
+    const items = C.cards.map(c => ({ lat: c.st.lat, lon: c.st.lon, cat: c.cat ? c.cat.id : '', catName: c.cat ? c.cat.name : '' }));
+    if (C.layout === 'map') {
+      const k = Math.ceil(n * MAP_SLACK);
+      const g = fitGrid(k, W, H, C.zoom);
+      const m = mapCells(items, g.cols, Math.ceil(k / g.cols), g.rh / g.cw);
+      const rows = Array.from({ length: m.rows }, () => []);
+      m.cell.forEach((p, i) => rows[p.r].push({ i, col: p.c }));
+      rows.forEach(r => r.sort((x, y) => x.col - y.col));
+      return { g, rows, heads: [], map: true };
+    }
+    if (C.group) {
+      const groups = catchmentGroups(items);
+      const g = fitGrid(n, W, H, C.zoom, groups.map(x => x.idx.length), HEAD);
+      const rows = [], heads = [];
+      groups.forEach(gr => {
+        const first = C.cards[gr.idx[0]];
+        heads.push({ r: rows.length, g: { ...gr, rec: first && first.cat ? first.cat.rec : null, cards: gr.idx.map(i => C.cards[i]) } });
+        geoRows(gr.idx.map(i => items[i]), g.cols).forEach(row => rows.push(row.map((k, col) => ({ i: gr.idx[k], col }))));
+      });
+      return { g, rows, heads, map: false };
+    }
+    const g = fitGrid(n, W, H, C.zoom);
+    return { g, rows: geoRows(items, g.cols).map(row => row.map((i, col) => ({ i, col }))), heads: [], map: false };
+  }
+
+  function headHtml(g) {
+    const n = b => g.cards.filter(c => c.band === b).length;
+    const bits = [`${g.cards.length.toLocaleString()} station${g.cards.length === 1 ? '' : 's'}`];
+    if (n('act')) bits.push(`${n('act')} act on`);
+    if (n('watch')) bits.push(`${n('watch')} watch`);
+    if (n('silent')) bits.push(`${n('silent')} silent`);
+    return `<span class="hc-group-name">${termHtml(g.name, catchmentMeaning(g))}</span><span class="small hc-group-n">${esc(bits.join(' · '))}</span>`;
+  }
+
   function relayout() {
     const grid = document.getElementById('hc-grid'), inner = document.getElementById('hc-inner');
     if (!grid || !inner || !C.cards.length) return;
     const W = Math.max(120, grid.clientWidth - 2), H = Math.max(160, grid.clientHeight - 2);
-    const g = fitGrid(C.cards.length, W, H, C.zoom);
-    const rows = geoRows(C.cards.map(c => ({ lat: c.st.lat, lon: c.st.lon })), g.cols);
-    const cell = new Array(C.cards.length);
-    rows.forEach((row, r) => row.forEach((i, col) => { cell[i] = { r, c: col }; }));
-    C.G = { ...g, W, rows, cell };
+    const L = layoutOf(W, H), g = L.g, rows = L.rows;
+    const headAt = new Map(L.heads.map(h => [h.r, h]));
+    // Where each row starts with nothing magnified: the pointer is read
+    // against this, so the grid does not chase it about.
+    const base = [];
+    let y = 0;
+    rows.forEach((_, r) => { if (headAt.has(r)) y += HEAD; base.push(y); y += g.rh; });
+    C.G = { ...g, W, rows, headAt, base, map: L.map };
     if (C.focus && (C.focus.r >= rows.length)) C.focus = null;
     // One wrapper a row, so that a row far from the pointer is one write (its
     // top and height) and not one per card. Moving cards into new wrappers
     // drops the focus a keyboard user had on one: put it back.
     const had = document.activeElement && C.els.includes(document.activeElement) ? document.activeElement : null;
     inner.textContent = '';
-    C.rowEls = rows.map(row => {
+    C.headEls = new Map();
+    C.rowEls = rows.map((row, r) => {
+      const h = headAt.get(r);
+      if (h) {
+        const hd = document.createElement('div');
+        hd.className = 'hc-group';
+        hd.setAttribute('role', 'heading');
+        hd.setAttribute('aria-level', '4');
+        hd.innerHTML = headHtml(h.g);
+        inner.appendChild(hd);
+        C.headEls.set(r, hd);
+      }
       const el = document.createElement('div');
       el.className = 'hc-row';
-      row.forEach(i => { if (C.els[i]) el.appendChild(C.els[i]); });
+      row.forEach(p => { if (C.els[p.i]) el.appendChild(C.els[p.i]); });
       inner.appendChild(el);
       return el;
     });
@@ -480,14 +679,25 @@ const HealthCards = (() => {
     el.style.setProperty(k, v);
   }
 
+  // How many columns a row's magnifier shares out: a List row its own cards,
+  // edge to edge; a Map-shaped row every column, gaps and all, so a card stays
+  // in its column.
+  function spanOfRow(row) { return C.G.map ? C.G.cols : row.length; }
+
   function place() {
     const G = C.G, inner = document.getElementById('hc-inner');
     if (!G || !inner || !C.rowEls) return;
     const f = C.mag ? C.focus : null;
     const wr = weights(G.rows.length, f ? f.r : null, NEAR);
-    const tops = [0];
-    for (let r = 0; r < G.rows.length; r++) tops.push(tops[r] + wr[r] * G.rh);
-    setVar(inner, '--hc-h', tops[G.rows.length].toFixed(0) + 'px');
+    const tops = [];
+    let y = 0;
+    for (let r = 0; r < G.rows.length; r++) {
+      const hd = C.headEls && C.headEls.get(r);
+      if (hd) { setVar(hd, '--hc-ry', y.toFixed(1) + 'px'); y += HEAD; }
+      tops.push(y);
+      y += wr[r] * G.rh;
+    }
+    setVar(inner, '--hc-h', y.toFixed(0) + 'px');
     G.rows.forEach((row, r) => {
       const dr = f ? Math.abs(r - f.r) : 99;
       const rowEl = C.rowEls[r];
@@ -499,15 +709,18 @@ const HealthCards = (() => {
       rowEl.classList.toggle('hc-row--anim', dr <= 3);
       if (dr > 2 && C.rowSet[r] === key) return;
       C.rowSet[r] = key;
-      const ws = dr <= 2 ? weights(row.length, f.c, [NEAR[dr], NEAR[Math.max(dr, 1)], NEAR[Math.max(dr, 2)]]) : weights(row.length, null, NEAR);
+      const span = spanOfRow(row);
+      const ws = dr <= 2 ? weights(span, f.c, [NEAR[dr], NEAR[Math.max(dr, 1)], NEAR[Math.max(dr, 2)]]) : weights(span, null, NEAR);
+      const xs = [0];
+      for (let k = 0; k < span; k++) xs.push(xs[k] + ws[k] * G.cw);
       const h = wr[r] * G.rh - 3;
-      let x = 0;
-      row.forEach((i, col) => {
-        const el = C.els[i];
+      row.forEach(p => {
+        const el = C.els[p.i];
         if (!el) return;
+        const col = p.col;
         const w = ws[col] * G.cw - 3;
         const d = f ? Math.max(dr, Math.abs(col - f.c)) : 99;
-        setVar(el, '--x', x.toFixed(1) + 'px');
+        setVar(el, '--x', xs[col].toFixed(1) + 'px');
         setVar(el, '--w', w.toFixed(1) + 'px');
         const size = d === 0 && h >= 54 && w >= 90 ? 'big' : d === 1 && h >= 44 && w >= 80 ? 'mid' : h < 22 || w < 34 ? 'tiny' : '';
         const cls = size + (d === 0 ? ' focus' : '');
@@ -518,7 +731,6 @@ const HealthCards = (() => {
           el.classList.toggle('hc-card--tiny', size === 'tiny');
           el.classList.toggle('hc-card--focus', d === 0);
         }
-        x += ws[col] * G.cw;
       });
     });
   }
@@ -530,8 +742,11 @@ const HealthCards = (() => {
     const b = inner.getBoundingClientRect();
     const x = e.clientX - b.left, y = e.clientY - b.top;
     const G = C.G;
-    const r = clamp(Math.floor(y / G.rh), 0, G.rows.length - 1);
-    const c = clamp(Math.floor(x / G.cw), 0, G.rows[r].length - 1);
+    let r = 0;
+    while (r + 1 < G.base.length && G.base[r + 1] - (G.headAt.has(r + 1) ? HEAD : 0) <= y) r++;
+    const span = spanOfRow(G.rows[r]);
+    if (!span) { setFocus(null); return; }
+    const c = clamp(Math.floor(x / G.cw), 0, span - 1);
     if (!C.focus || C.focus.r !== r || C.focus.c !== c) setFocus({ r, c });
   }
   function setFocus(f) {
@@ -556,6 +771,15 @@ const HealthCards = (() => {
   }
   function setHub(id) { C.hub = id; C.focus = null; C.zoom = 1; save(); repaint(); announce(`${hubName(id)}: ${countsText()}.`); }
   function setSpan(d) { C.span = d; save(); repaint(); }
+  function setLayout(k) {
+    C.layout = k === 'map' ? 'map' : 'list'; C.focus = null; save(); repaint();
+    announce(C.layout === 'map' ? 'Map-shaped: each card roughly where its station is.' : 'List: north to south and west to east.');
+  }
+  function toggleGroup() {
+    if (C.layout === 'map') return;
+    C.group = !C.group; C.focus = null; save(); repaint();
+    announce(C.group ? 'Cards grouped by river catchment.' : 'Catchment groups off.');
+  }
   function setZoom(z) {
     C.zoom = clamp(z, 1, ZOOM_MAX);
     C.focus = null;
@@ -774,7 +998,7 @@ const HealthCards = (() => {
     dlg.innerHTML = `
       <div class="hc-d-head">
         <h3 id="hc-d-h">${esc(c.st.name)}</h3><span class="hc-chip hc-chip--${c.band}">${esc(word)}</span>
-        <span class="small hc-d-sub">${esc(hubName(c.st.hub_id))}${c.st.station_number ? ' · station ' + esc(c.st.station_number) : ''}${c.P ? ' · checks every ' + esc(fmtEvery(c.P)) : ''} · ${esc(fmtTime(c.a))} to ${esc(fmtTime(c.b))}</span>
+        <span class="small hc-d-sub">${esc(hubName(c.st.hub_id))}${c.cat ? ' · ' + esc(c.cat.name) + ' catchment' : ''}${c.st.station_number ? ' · station ' + esc(c.st.station_number) : ''}${c.P ? ' · checks every ' + esc(fmtEvery(c.P)) : ''} · ${esc(fmtTime(c.a))} to ${esc(fmtTime(c.b))}</span>
         <button onclick="HealthCards.closeChart()">Close</button>
       </div>
       ${c.P && c.slots.length ? `<div class="hc-d-tog small" role="group" aria-label="Which battery readings the line joins">
@@ -945,8 +1169,8 @@ const HealthCards = (() => {
   }
 
   return {
-    render, mount, stop, setCheckOnly, setHub, setSpan, zoomBy, toggleMag, fullscreen, closeChart, openStation,
+    render, mount, stop, setCheckOnly, setHub, setSpan, setLayout, toggleGroup, zoomBy, toggleMag, fullscreen, closeChart, openStation,
     // the pure parts, for test/health-cards.mjs
-    weights, geoRows, fitGrid, signalOf, snrOf, bandsOf, nightsOf, trafficBins, WORDS, GLOSSARY,
+    weights, geoRows, fitGrid, catchmentGroups, mapCells, signalOf, snrOf, bandsOf, nightsOf, trafficBins, WORDS, GLOSSARY,
   };
 })();
