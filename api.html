@@ -646,13 +646,45 @@ curl -sS -X PUT 'https://floodwarning.net/api/upload/v1/photos?caption=Gauge%20b
     <a href="https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#sending-field-photos">full reference</a>.
   </p>
 
+  <h2 id="maint">For station maintainers</h2>
+  <p>
+    If your organisation maintains some of the network's stations, a Flood-Net
+    administrator can make you a <strong>maintainer key</strong> for those
+    stations. With it, your own scripts or AI agent can read their
+    <strong>inspection history</strong> (including visits from the historical
+    inspection archive), their <strong>maintenance records</strong> and their
+    <strong>field photos</strong>. If the administrator allows it, they can also
+    <strong>send in</strong> new inspections and maintenance records. A
+    separate door from the read-only API, with a key of its own.
+  </p>
+  <div class="scroll">
+    <table class="glance">
+      <tr><th>REST</th><td><code>https://floodwarning.net/api/maint/v1/…</code></td></tr>
+      <tr><th>MCP</th><td><code>https://floodwarning.net/api/maint/mcp</code></td></tr>
+      <tr><th>Key</th><td><code>Authorization: Bearer fnm_…</code> — one per contractor, for the stations it maintains</td></tr>
+      <tr><th>Sees</th><td>Only the key's stations. Any other station answers as if it did not exist</td></tr>
+      <tr><th>Writes</th><td>Only if allowed, only for the key's stations, and a change only to what the key itself sent in</td></tr>
+      <tr><th>Limits</th><td>60 requests a minute per key · 50 records written a day unless set otherwise</td></tr>
+    </table>
+  </div>
+  <pre><code>claude mcp add --transport http floodnet-maint https://floodwarning.net/api/maint/mcp \
+  --header "Authorization: Bearer $FLOODNET_MAINT_KEY"</code></pre>
+  <p>
+    The records hold site access and safety notes, and sometimes access codes.
+    Keep what you read for maintaining those sites. Every call is logged, and
+    the council's contact details are never given out. Every route, tool and
+    answer is in the
+    <a href="https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#the-maintainer-api">full reference</a>.
+  </p>
+
   <h2 id="not">What it does not do</h2>
   <ul>
     <li>
       <strong>It is read-only.</strong> There is no way to change anything
       through it — every request upstream is a read with the public key, the
       same as a visitor to the app who has not signed in. Sending field
-      photos in is <a href="#upload">a separate route</a>, with a key.
+      photos in is <a href="#upload">a separate route</a>, with a key; so is
+      <a href="#maint">the maintainer API</a>, for contractors' own stations.
     </li>
     <li>
       <strong>It serves public data only.</strong> Not inspection remarks or who

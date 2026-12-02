@@ -291,6 +291,16 @@ async function remove(request, env, t) {
   return json({ ok: true }, 200);
 }
 
+// A signed link to one photo, for another route that has already decided the
+// caller may see it (worker/maint.js: a maintainer key, for its own
+// stations). No head: a photo not yet in R2 gets a link that answers 404.
+export async function signedPhotoUrl(env, origin, bucket, path, expiresIn = 3600) {
+  if (!env || !env.PHOTOS || !PHOTO_BUCKETS.includes(bucket) || typeof path !== 'string' || !PATH_RE.test(path)) return null;
+  const exp = Math.floor(Date.now() / 1000) + Math.min(MAX_EXPIRY_S, Math.max(60, expiresIn));
+  const s = await signPath(await urlKey(env.PHOTOS), bucket, path, exp);
+  return `${origin}${PREFIX}${bucket}/${path}?e=${exp}&s=${s}`;
+}
+
 export async function handlePhotos(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (!env || !env.PHOTOS) {

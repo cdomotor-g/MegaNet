@@ -2204,6 +2204,18 @@ jobs:
         working-directory: test
         run: npm run photoupload
 
+      # /api/maint/* (worker/maint.js, 0129): the maintainer API, a key per
+      # contractor for the stations it maintains. The database decides scope
+      # (check_maint_api.sql); this holds the Worker to the rest — a key not
+      # live let in nowhere, wrong keys counted per address, a key's rate, a
+      # read-only key's write refused before the database is asked, refusals
+      # as the right status, photo links signed and paths dropped, the MCP door
+      # listing and calling the same questions, and apart from worker/api.js.
+      - name: The maintainer API lets a key see and write only its own stations
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run maintapi
+
       # And /api/archive/* (worker/archive.js) with the archiver and the restore
       # tool (tools/archive/, #243): only the secret key writes, nothing is
       # overwritten, and a day is recorded only once it reads back the same —
@@ -2711,6 +2723,15 @@ jobs:
       - name: check_photo_upload.sql
         if: ${{ !cancelled() && steps.load.outcome == 'success' }}
         run: psql -v ON_ERROR_STOP=1 -f tools/check_photo_upload.sql
+      # The maintainer API's keys (0129): minted for named stations and kept
+      # as a hash; a key sees only its stations, writes only when it may, for
+      # its stations, within its day, and changes only what it sent in itself;
+      # writes attributed maint:<label>; council contacts neither read nor
+      # changed; every call logged, refusals included; none of it open to a
+      # browser.
+      - name: check_maint_api.sql
+        if: ${{ !cancelled() && steps.load.outcome == 'success' }}
+        run: psql -v ON_ERROR_STOP=1 -f tools/check_maint_api.sql
       # Level surveys and two-peg tests (0060): editors file them, the database
       # works out a test's error and a survey's misclose for itself, pictures
       # are filed where they belong, and only an administrator applies a survey

@@ -2,6 +2,23 @@
   "about": "Every change to Flood-Net's agent API (https://floodwarning.net/api/v1 and https://floodwarning.net/api/mcp) that someone using it would notice — a route, a field, a limit, a tool — newest first. Each entry is emailed once to everyone on the API notify list (sign up at https://floodwarning.net/api#notify). Served as JSON at https://floodwarning.net/api/v1/changelog and written up in docs/agent-api.md, under Changes. Add an entry in the same push as the change: it is what tells people.",
   "entries": [
     {
+      "id": "2026-12-02-maintainer-api",
+      "date": "2026-12-02",
+      "title": "The maintainer API: your own stations' records, with a key",
+      "summary": "A new door, separate from the read-only API, for contractors who maintain some of the network's stations: /api/maint/v1 (REST) and /api/maint/mcp (MCP tools for an AI agent), with a maintainer key a Flood-Net administrator makes for the stations you maintain (Authorization: Bearer fnm_…). It reads those stations' inspection history — visits typed into Flood-Net and those imported from the historical inspection archive — their maintenance records, and their field photos with links that work for an hour. A key the administrator allows to write can also send in inspections and maintenance records for its stations (POST /api/maint/v1/inspections, /api/maint/v1/maintenance) and change the ones it sent (PUT, with the updated_at it read). A key sees nothing of any other station, never the council's contact details, and every call is logged. Limits: 60 requests a minute per key, and 50 records written in any 24 hours unless set otherwise. The read-only API at /api/v1 and /api/mcp is unchanged and still needs no key.",
+      "breaking": false,
+      "links": [
+        {
+          "text": "The maintainer API",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#the-maintainer-api"
+        },
+        {
+          "text": "The maintainer API on the API page",
+          "url": "https://floodwarning.net/api#maint"
+        }
+      ]
+    },
+    {
       "id": "2026-11-27-photo-upload",
       "date": "2026-11-27",
       "title": "Send field photos in, with a key of your own",

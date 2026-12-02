@@ -222,6 +222,17 @@ Full documentation: [`docs/agent-api.md`](docs/agent-api.md).
   (`UPLOAD_RATE`, `UPLOAD_AUTH_FAIL`) match `wrangler.toml`
   (`npm run agentdocs`); its checks are `npm run photoupload` and
   `tools/check_photo_upload.sql`.
+- **Maintainer API:** `/api/maint/v1/*` and `/api/maint/mcp`
+  (`worker/maint.js`, `0129`) let a contractor's key read — and, if allowed,
+  write — the inspection and maintenance records and photos of the stations it
+  was made for. Outside the read-only API like the upload route; never move it
+  into `worker/api.js` or add its tables to `READABLE_RELATIONS`. The database
+  decides every key's scope (`maint_*` functions, service_role only); the
+  Worker only picks which to ask. `fnm_…` keys are made on the Admin tab and
+  only their SHA-256 is stored or sent; never log, commit or quote one. Its
+  limits (`MAINT_RATE`, `MAINT_AUTH_FAIL`) match `wrangler.toml`
+  (`npm run agentdocs`); its checks are `npm run maintapi` and
+  `tools/check_maint_api.sql`.
 - **Migrations to the live database:** run `gh workflow run db-migrate.yml
   --ref main` (`-f dry_run=true` to list first; without `--ref` gh asks
   GraphQL for the default branch, which cloud sessions refuse); it applies

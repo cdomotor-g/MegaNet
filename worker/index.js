@@ -114,6 +114,14 @@
 // files them (PHOTO_SOURCE=api). worker/upload.js, db/migrations/0127,
 // docs/agent-api.md ("Sending field photos").
 //
+// A seventeenth: /api/maint/v1/* and /api/maint/mcp, the maintainer API — a
+// key per contractor, minted on the Admin tab for the stations it maintains:
+// their inspection history, maintenance records and field photos to read, and
+// (when the key may write) inspections and maintenance records to send in.
+// Outside the read-only agent API and sharing nothing with it; the database
+// decides what each key may see and change. worker/maint.js,
+// db/migrations/0129, docs/agent-api.md ("The maintainer API").
+//
 // And one that is not a door at all: scheduled() below, every minute
 // (wrangler.toml's [triggers]), sends the administrators' notifications —
 // worker/push.js, db/migrations/0066_push_notifications.sql — and every
@@ -135,6 +143,7 @@ import { isCanopyPath, handleCanopy } from './canopy.js';
 import { isGroundPath, handleGround } from './ground.js';
 import { isQldGaugesPath, handleQldGauges } from './qld-gauges.js';
 import { isUploadPath, handleUpload } from './upload.js';
+import { isMaintPath, handleMaint } from './maint.js';
 import { runPush } from './push.js';
 
 export { BriefingLedger } from './briefing.js';
@@ -654,6 +663,10 @@ export default {
     // Field photos from other apps and contractors (worker/upload.js): a
     // photo upload key each, a write route of its own — never worker/api.js.
     if (isUploadPath(url.pathname)) return handleUpload(request, env, ctx);
+
+    // The maintainer API (worker/maint.js): a maintainer key each, scoped to
+    // its stations by the database — never worker/api.js.
+    if (isMaintPath(url.pathname)) return handleMaint(request, env, ctx);
 
     // Everything else is a static asset, and assets are served before this runs.
     // A request that gets here for any other path is a path that does not exist.

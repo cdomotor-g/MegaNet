@@ -1961,6 +1961,148 @@ FLOODNET_UPLOAD_KEY=fnp_… python3 tools/photo-upload/send.py ./photos --captio
 - If it may have been seen where it should not, ask for it to be revoked. A
   revoked key is refused within a minute; photos it already sent stay.
 
+## The maintainer API
+
+**A separate door, with a key, for the people who maintain the stations.**
+Everything above is public and read-only. The maintainer API,
+`https://floodwarning.net/api/maint/v1` (REST) and
+`https://floodwarning.net/api/maint/mcp` (MCP), is for a contractor who
+maintains some of the network's stations and wants their own scripts or AI
+agent to work with those stations' records: the **inspection history** (visits
+typed into Flood-Net and those imported from the historical inspection
+archive), the **maintenance records**, and the **field photos** — and, when the
+key allows it, to **send in** new inspections and maintenance records, such as
+the work just done at a site.
+
+It lives in `worker/maint.js`, not `worker/api.js`, and shares nothing with the
+public API. Each contractor has a **maintainer key** of its own, which a
+Flood-Net administrator makes on the Admin tab (Ingest tokens → **Maintainer
+keys**) for the stations that contractor maintains, and gives them.
+
+| | |
+|---|---|
+| REST | `https://floodwarning.net/api/maint/v1/…` |
+| MCP | `https://floodwarning.net/api/maint/mcp` (Streamable HTTP, JSON answers) |
+| Key | `Authorization: Bearer fnm_…` — 68 characters, from a Flood-Net administrator |
+| Sees | only the stations the key was made for; any other station or record answers as if it did not exist (`404`) |
+| Writes | only if the administrator allowed it; only for the key's stations; a change only to a record **this key** sent in |
+| Left out | the council's contact name, email and phone on maintenance records |
+| Limits | 60 requests a minute per key · each key's daily allowance of records written (50 in any 24 hours unless the administrator set another) · 10 wrong keys a minute from one address |
+| Logged | every call, allowed or refused; the administrator can read a key's log |
+| Source | `worker/maint.js` and `db/migrations/0129_maintainer_api.sql`, checked by `test/maint-api.mjs` and `tools/check_maint_api.sql` |
+
+**What the records hold.** Inspection remarks and maintenance records hold
+site access and safety notes, and can hold gate combinations or padlock codes
+written into the notes. A key sees them for its own stations because the
+people who go to those sites need them. Keep what you read for maintaining
+those sites: don't publish it, and don't keep it anywhere more people can read
+it than need to.
+
+### Connecting an agent
+
+```bash
+claude mcp add --transport http floodnet-maint https://floodwarning.net/api/maint/mcp \
+  --header "Authorization: Bearer $FLOODNET_MAINT_KEY"
+```
+
+Any MCP client that can send a header works the same way. The tools:
+
+| Tool | What it does |
+|---|---|
+| `list_my_stations` | the key's stations, with counts of inspections, maintenance records and photos, and the last inspection date |
+| `get_inspection_history` | a station's visits, newest first (`station_id`, optional `since`, `limit`) |
+| `get_inspection` | one visit, whole — and, for an archived visit, the workbook cells it was read from |
+| `get_maintenance_records` | a station's maintenance records, newest first |
+| `get_maintenance_record` | one maintenance record, whole |
+| `get_station_photos` | a station's field photos, with links that work for an hour |
+| `save_inspection` | send in a visit, or change one this key sent (only offered to a key that may write) |
+| `save_maintenance_record` | send in a maintenance record, or change one this key sent (likewise) |
+
+### The REST routes
+
+| | |
+|---|---|
+| `GET /api/maint/v1/whoami` | the key: its label, stations, whether it may write, what is left of today's allowance |
+| `GET /api/maint/v1/stations` | its stations, with counts |
+| `GET /api/maint/v1/stations/{id}/inspections` | a station's visits, newest first. `since=YYYY-MM-DD`, `limit` (default 100, max 500) |
+| `GET /api/maint/v1/stations/{id}/maintenance` | a station's maintenance records, newest first. `since`, `limit` |
+| `GET /api/maint/v1/stations/{id}/photos` | a station's field photos, newest first, each with `url` and `thumb_url` signed for an hour. `limit` (default 50, max 200) |
+| `GET /api/maint/v1/inspections/{id}` | one visit, everything recorded on it |
+| `GET /api/maint/v1/maintenance/{id}` | one maintenance record |
+| `POST /api/maint/v1/inspections` | a new visit → `201` with the saved record and its `Location` |
+| `PUT /api/maint/v1/inspections/{id}` | a change to a visit this key sent in → `200` |
+| `POST /api/maint/v1/maintenance` | a new maintenance record → `201` |
+| `PUT /api/maint/v1/maintenance/{id}` | a change to a record this key sent in → `200` |
+
+```bash
+curl -sS https://floodwarning.net/api/maint/v1/stations \
+  -H "Authorization: Bearer $FLOODNET_MAINT_KEY"
+```
+
+**Archived visits.** A visit with `origin: "import"` came from the historical
+inspection workbook. `date_precision` says whether its date is a day, a month
+or only a year (`date_raw` is what the sheet said), and `get_inspection` gives
+its `measurements`: each cell as it was written (`raw`) beside the number read
+from it (`value`, null where none could honestly be read).
+
+### Sending a record in
+
+A **new visit** is a JSON object in the shape `get_inspection` returns. It
+needs `station_id` (one of the key's) and `inspected_on` (`YYYY-MM-DD`).
+`config_key`, the kind of inspection form, defaults to the station's own. The
+rest is what the form records: `inspector`, `remarks`, `next_visit_comments`,
+`serials`, `power`, `rain_gauge`, `water_level`, `radio`, `fade_margin`,
+`calibrations`, `data_quality`… The form's own checks apply: a section the
+station's form does not have is refused, with the reason.
+
+```bash
+curl -sS -X POST https://floodwarning.net/api/maint/v1/inspections \
+  -H "Authorization: Bearer $FLOODNET_MAINT_KEY" -H 'Content-Type: application/json' \
+  -d '{"station_id":"abergowrie_br_al","inspected_on":"2026-12-01","inspector":"RM","remarks":"Battery replaced."}'
+```
+
+A **new maintenance record** needs `station_id` and `visited_on`. It can also
+carry `recorded_by`, `remarks`, `trigger_reason`, `gauge_boards_present`,
+`gauge_boards_comments`, `benchmark_present`, `benchmark_surveyed`,
+`access_whs_comments`, its `assets` and `data_quality`, and the `inspection_id`
+of a visit to the same station.
+
+To **change** a record, `GET` it, edit it, and `PUT` it back to its id with
+the `updated_at` it came with. If somebody else changed it in between, the
+answer is `409`: read it again. A key can change only records it sent in
+itself, never a visit typed into Flood-Net, one imported from the archive, or
+one another key sent. Nothing can be deleted through this API; ask the
+administrator.
+
+What a sent record becomes: `origin` `form`, exactly as if typed into
+Flood-Net, with `updated_by` `maint:<the key's label>`, so everybody can see
+where it came from. A sender can't set `origin`, the archive's source fields
+or the council's contacts.
+
+| Answer | Means |
+|---|---|
+| `400` | the record or a parameter isn't right; the message says what |
+| `401` | no key, not a maintainer key, or a key that is revoked or ended |
+| `403` | the key reads only; the station isn't one of the key's; or the record wasn't sent in by this key |
+| `404` | no such station or record for this key |
+| `409` | the record changed after you read it |
+| `413` | a body over 256 KB |
+| `429` | over 60 requests a minute, or the day's allowance of records is spent |
+
+Photos aren't sent through this API. Use [Sending field photos](#sending-field-photos)
+with a photo upload key.
+
+### Your maintainer key
+
+- Ask a Flood-Net administrator for one, saying which organisation it's for and
+  which stations it maintains, and whether it should be able to send records in.
+  It is shown to them once; Flood-Net keeps only a fingerprint of it.
+- Keep it secret: anyone holding it can read those stations' records and, if it
+  may write, send records in as you. Never put it in a repository, a URL, a log
+  or a shared document.
+- If it may have been seen where it shouldn't, ask for it to be revoked. A
+  revoked key is refused within a minute; records it already sent stay.
+
 ---
 
 ## Changes
@@ -1971,6 +2113,16 @@ at [`GET /api/v1/changelog`](#get-apiv1changelog), newest first — both from
 in the same push. A change with nothing to notice (a fix inside, a faster
 answer) is not listed.
 
+- **2 December 2026 — The maintainer API: your own stations' records, with a
+  key.** A new door outside the read-only API, `/api/maint/v1` (REST) and
+  `/api/maint/mcp` (MCP), lets a contractor's scripts or AI agent read the
+  inspection history, maintenance records and field photos of the stations the
+  contractor maintains, with a maintainer key (`fnm_…`) a Flood-Net
+  administrator makes for those stations. A key the administrator allows to
+  write can also send in inspections and maintenance records for its stations,
+  and change the ones it sent. 60 requests a minute per key; 50 records written
+  a day unless set otherwise. See [The maintainer API](#the-maintainer-api).
+  The read-only API is unchanged and still needs no key.
 - **27 November 2026 — Send field photos in, with a key of your own.** A new
   route outside the read-only API, `PUT /api/upload/v1/photos`, takes field
   photos from other apps and contractors, each with a photo upload key a

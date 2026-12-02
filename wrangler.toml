@@ -196,6 +196,28 @@ namespace_id = "1110"
   limit = 10
   period = 60
 
+# The maintainer API (/api/maint/*, worker/maint.js, 0129): every request per
+# maintainer key, and requests carrying a key that is not live, per address.
+# MAINT_RATE and MAINT_AUTH_FAIL in worker/maint.js hold the same numbers, and
+# test/agent-docs.mjs checks that they agree. Each key's daily allowance of
+# records written is the database's (day_limit).
+
+[[ratelimits]]
+name = "MAINT_RATE_LIMIT"
+namespace_id = "1111"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[ratelimits]]
+name = "MAINT_AUTH_FAIL"
+namespace_id = "1112"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
 # The administrators' notifications (worker/push.js, 0066): every minute the
 # Worker's scheduled() asks the database which devices have something to hear
 # and sends it through Apple's, Google's, Mozilla's or Microsoft's push
