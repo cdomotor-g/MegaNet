@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 313, date: '2026-12-02', items: [
+      '🔁 <strong>Stations at the same level, called out.</strong> The ERT-A2 report has a new table, <em>Stations at the same level \u2014 likely one repeater</em>: stations whose first-heard signal comes in within a decibel or two of each other are grouped, '
+        + 'because two stations in different places almost never arrive at the same level \u2014 the receiver was most likely hearing one repeater passing them all on. Each group says how sure that is, '
+        + 'and Flood-Net guesses the repeater from its own pass ranges: the one carrying most of the group, nearest the receiver first.',
+    ] },
     { n: 312, date: '2026-12-02', items: [
       '📄 <strong>A PDF report of the fade margin test.</strong> On the Serial Monitor\u2019s Quansheng card (and in the Path test planner), <em>\u26a1\ud83d\udcc4 Run the test and save a PDF report</em> steps the radio\u2019s power down as before and, when the last answer is in, saves a PDF to pass on: '
         + 'a Pass, Marginal or Fail result for a 1 W station, what was tested and with which radio, a chart of what got through at each power level, the margin at 1, 5 and 25 W, every send, and what the words mean. '

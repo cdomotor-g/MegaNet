@@ -162,6 +162,15 @@ check('copies at one level, within 2 dB, are one group', lv.length === 2 && lv[0
 check('and a level of its own is another', lv[1].top === -101 && lv[1].n === 1);
 check('the ERT-A2 sensitivity is the datasheet\'s', Alert2.A2_SENS_DBM === -117);
 
+// ── stations at the same level ──────────────────────────────────────────────────
+const lv2 = Alert2.sameLevelGroups([
+  { st: { name: 'A' }, rssiMed: -100, rssi: [-100, -100] }, { st: { name: 'B' }, rssiMed: -100, rssi: [-100, -101] },
+  { st: { name: 'C' }, rssiMed: -101, rssi: [-101] }, { st: { name: 'D' }, rssiMed: -88, rssi: [-88] },
+  { st: { name: 'E' }, rssiMed: -59, rssi: [-59] }, { st: { name: 'F' }, rssiMed: -109, rssi: [-109] }, { st: { name: 'G' }, rssiMed: -110, rssi: [-110] },
+]);
+check('stations within a decibel are one group', lv2.map(g => g.members.map(e => e.st.name).join('')).join(' ') === 'E D ABC FG', lv2.map(g => g.members.map(e => e.st.name).join('')).join(' '));
+check('three stations together are likely, two heard once are only possible', lv2[2].sure === 'likely' && lv2[3].sure === 'possible');
+
 // ── the PDF ────────────────────────────────────────────────────────────────────
 const doc = PdfDoc.create({ landscape: true, title: 'Test (with brackets)' });
 doc.page().text(36, 50, 'Hello (world) \\ — 5 → 6 · 20 °C', { size: 12, bold: true }).circle(100, 100, 5, { fill: '#137a3b' }).rect(30, 30, 100, 20, { stroke: [0, 0, 0] });

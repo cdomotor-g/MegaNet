@@ -2439,6 +2439,45 @@ const Alert2 = (function () {
     return groups.filter(g => g.n).sort((a, b) => b.n - a.n);
   }
 
+  // Stations heard at the same level. Two stations a few kilometres apart in
+  // different valleys do not arrive at the same RSSI to the decibel — but if
+  // both were passed on by one repeater, what the receiver heard was the
+  // repeater, every time, so they do. Stations whose median first-heard RSSI
+  // sits within 1 dB of the next, the group spanning no more than 2 dB, are
+  // put together; a group of one is a station heard on its own (or alone
+  // through its repeater). `sure` weighs how much there is to go on: three or
+  // more stations, or every station heard more than once and steady.
+  function sameLevelGroups(stations) {
+    const rows = stations.filter(e => e.rssiMed != null).sort((a, b) => b.rssiMed - a.rssiMed);
+    const groups = [];
+    rows.forEach(e => {
+      const g = groups[groups.length - 1];
+      if (g && g.top - e.rssiMed <= 2 && g.members[g.members.length - 1].rssiMed - e.rssiMed <= 1) { g.members.push(e); g.low = e.rssiMed; }
+      else groups.push({ top: e.rssiMed, low: e.rssiMed, members: [e] });
+    });
+    groups.forEach(g => {
+      const steady = g.members.every(e => e.rssi.length > 1 && Math.max(...e.rssi) - Math.min(...e.rssi) <= 2);
+      g.sure = g.members.length >= 3 || (g.members.length === 2 && steady) ? 'likely' : 'possible';
+      g.readings = g.members.reduce((a, e) => a + e.rssi.length, 0);
+    });
+    return groups;
+  }
+
+  // Which repeater it might be: Flood-Net's repeaters whose pass ranges carry
+  // the most of the group's stations, nearest the receiver first. A guess from
+  // the network's own records, not from anything in the capture.
+  function guessRepeater(g, ref) {
+    if (typeof passRelationIndex !== 'function' || !state.data) return [];
+    const idx = passRelationIndex(), tally = new Map();
+    g.members.forEach(e => (idx.byStation.get(e.st.id) || []).forEach(r => {
+      const t = tally.get(r.id) || { r, n: 0 };
+      t.n++; tally.set(r.id, t);
+    }));
+    const km = r => ref && r.lat != null ? kmApart(ref.lat, ref.lon, r.lat, r.lon) : Infinity;
+    return [...tally.values()].filter(t => t.n >= 2).sort((a, b) => b.n - a.n || km(a.r) - km(b.r))
+      .slice(0, 2).map(t => ({ name: t.r.name, n: t.n, km: km(t.r) }));
+  }
+
   // ── the testing period ────────────────────────────────────────────────────────
   //
   // When the capture started and stopped: the first and last message, by the
@@ -4645,6 +4684,38 @@ const Alert2 = (function () {
     para('Km is how far the station is from ' + refName(res) + '. Battery is the latest battery reading the station sent. '
        + 'Match says how its addresses were tied to it: unique where only it carries them, otherwise as in the sensors table.');
 
+    // ── stations at the same level: likely one repeater
+    const levels = sameLevelGroups(summary.stations);
+    const shared = levels.filter(g => g.members.length > 1);
+    if (shared.length) {
+      const inShared = shared.reduce((a, g) => a + g.members.length, 0);
+      heading('Stations at the same level — likely one repeater', inShared + ' of ' + summary.stations.filter(e => e.rssiMed != null).length
+        + ' stations in ' + shared.length + ' group' + (shared.length === 1 ? '' : 's'));
+      para('Two stations in different places almost never arrive at the same signal level. When several do, the receiver was most likely hearing one '
+         + 'repeater passing all of them on, and the measured fade margin is that repeater\'s path, not the stations\'. Each row is a set of stations whose '
+         + 'first-heard RSSI sits within 1 dB of the next (2 dB across the set). Likely: three or more stations, or two each heard more than once at a steady level; '
+         + 'possible: too few readings to be sure. Flood-Net\'s guess is the repeater whose pass ranges carry most of them, nearest the receiver first — '
+         + 'from the network\'s records, not from anything in the capture.');
+      y += 2;
+      table([
+        { h: 'Measured FM', w: 8, bold: true, get: g => { const m = g.top - A2_SENS_DBM; return '+' + Math.round(m) + ' dB'; },
+          color: g => { const b = fmBand(g.top - A2_SENS_DBM); return b ? b.color : null; } },
+        { h: 'RSSI', w: 9, get: g => (g.top === g.low ? g.top : g.low + ' to ' + g.top) + ' dBm', color: g => bandCol(g.top), dot: true },
+        { h: 'Stations', w: 5, get: g => g.members.length },
+        { h: 'Readings', w: 6, get: g => g.readings },
+        { h: 'How sure', w: 6, get: g => g.sure },
+        { h: 'Stations (their first-heard readings)', w: 36, get: g => g.members.map(e => e.st.name + ' ×' + e.rssi.length).join(' · ') },
+        { h: 'Flood-Net\'s guess at the repeater', w: 32, get: g => {
+            const gs = guessRepeater(g, res.ref);
+            if (!gs.length) return 'none of its repeaters carries these together';
+            return gs.map(x => x.name + ' (' + x.n + ' of ' + g.members.length + (Number.isFinite(x.km) ? ', ' + Math.round(x.km) + ' km' : '') + ')').join('; ');
+          } },
+      ], shared, { title: 'Stations at the same level' });
+      const alone = levels.filter(g => g.members.length === 1).map(g => g.members[0]);
+      if (alone.length) para('At a level of their own, so most likely heard directly (or alone through a repeater): '
+        + alone.map(e => e.st.name + ' (' + e.rssiMed + ' dBm)').join(' · ') + '.');
+    }
+
     // ── heard again: copies, by the level they arrived at
     const groups = copyLevels(p, res);
     if (groups.length) {
@@ -4795,7 +4866,7 @@ const Alert2 = (function () {
            openFrame, pick, clearPicks, select, trace: traceId, traceSource, openInPackets,
            loadReceptions, setRxWindow, setRxPoint, parseRx, concentrators, twins, traceAddress: trace,
            chooseFile, onFile, watchFile, stopWatch, stopWatching, dragOver, dropFile, exportCsv, exportJson, exportPdf,
-           setColumn, resetColumns, parseTable, exportRows, setReceiver, setReceiverDesc, setReceiverAnt, clearReceiver, copyLevels, A2_SENS_DBM, fillReceiverList, readPlace, testPeriod, durWords,
+           setColumn, resetColumns, parseTable, exportRows, setReceiver, setReceiverDesc, setReceiverAnt, clearReceiver, copyLevels, sameLevelGroups, A2_SENS_DBM, fillReceiverList, readPlace, testPeriod, durWords,
            parse, parseAscii, parseBin, decodeRecord, legacyWord, onesOf, BIT_HEAVY, FAR_KM,
            // for the Serial Monitor's ERT-A2 card (serial-ert.js), which decodes
            // the same two wire formats as they arrive rather than pasted whole
