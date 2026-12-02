@@ -11356,6 +11356,44 @@ body .map-panel.is-driving {
   margin-top: var(--sp-1);
 }
 
+/* A repeater's stations, range by range (repeater-passes.js): each pass range
+   a fold headed with its numbers, and inside it one row an ID — the number in
+   a column of its own, the station's name beside it, what it measures on the
+   right, wrapping under the name on a narrow card. A long list scrolls inside
+   its fold (a named region and a tab stop, as the editor's list is, #136). */
+.rpp-sect { container: rpp / inline-size; }
+.rpp-lead { margin: var(--sp-1) 0 var(--sp-2); }
+.rpp-range { border: 1px solid var(--border); border-radius: var(--r-md); margin-bottom: var(--sp-2); background: var(--surface); }
+.rpp-range > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem var(--sp-2); padding: var(--sp-1) var(--sp-2); }
+.rpp-range[open] > summary { border-bottom: 1px solid var(--border); }
+.rpp-span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rpp-list { list-style: none; margin: 0; padding: 0 var(--sp-2); max-height: 18rem; overflow-y: auto; }
+.rpp-row { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: var(--sp-2); align-items: baseline;
+  padding: .2rem 0; border-top: 1px solid var(--border); }
+.rpp-row:first-child { border-top: 0; }
+.rpp-row--more { border-top: 0; padding-top: 0; }
+.rpp-id { font-variant-numeric: tabular-nums; font-weight: 600; }
+.rpp-who { min-width: 0; overflow-wrap: anywhere; }
+.rpp-name.link-btn { padding: 0; text-align: left; }
+.rpp-what { text-align: right; }
+.rpp-row--excl .rpp-id, .rpp-row--excl .rpp-name { text-decoration: line-through; color: var(--muted); }
+.rpp-marks { white-space: nowrap; }
+.rpp-chip { display: inline-block; font-size: .68rem; line-height: 1.3; padding: 0 .35rem; border-radius: 999px;
+  border: 1px solid var(--border); margin-left: .2rem; vertical-align: .05em; }
+.rpp-chip--excluded, .rpp-chip--retired { opacity: .85; }
+.rpp-chip--shared { border-color: var(--warn); color: var(--warn); }
+.rpp-chip--self { border-color: var(--accent); color: var(--accent); }
+.rpp-skips { margin: 0; padding: var(--sp-1) var(--sp-2); }
+@container rpp (max-width: 22rem) {
+  .rpp-row { grid-template-columns: 3rem minmax(0, 1fr); }
+  .rpp-what { grid-column: 2; text-align: left; }
+}
+@media (max-width: 480px) {
+  .rpp-row { grid-template-columns: 3rem minmax(0, 1fr); }
+  .rpp-what { grid-column: 2; text-align: left; }
+  .rpp-range > summary { min-height: 2.75rem; box-sizing: border-box; }
+}
+
 /* The station card's rows, one line each (card-rows.js): the label in a
    column of its own, the answer beside it from the same edge on every row, a
    line between rows, and a long explanation folded behind a tap on the row

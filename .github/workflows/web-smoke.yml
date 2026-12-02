@@ -2091,6 +2091,14 @@ jobs:
         working-directory: test
         run: npm run tdmaslots
 
+      # Node only. A repeater's station card, under Radio (repeater-passes.js):
+      # each pass range's IDs and the stations that hold them, the marks, the
+      # folds, and agreement with app.js's passRangeCoversId.
+      - name: Repeater passes — the stations a repeater carries, on its card
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run rptpasses
+
       # Node only. The ALERT2 half of the ALERT IDs tab (alert2-ids.js) and
       # 0121's shared addresses: a row an ID from the register, the slot table
       # and what was heard, the checks, the filter, the free-ID finder, and

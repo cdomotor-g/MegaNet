@@ -10589,9 +10589,11 @@ function stnCardHtml(s) {
     // A proposed station says so before anything else on its card (0039):
     // nothing in it is about a station on the ground yet. On every tab.
     proposal: stnCardProposalHtml(s) + stnCardDecommissionedHtml(s),
-    // 📻 Radio ends with the ACMA licences near the station (map-acma.js).
+    // 📻 Radio: a repeater's stations it repeats, range by range
+    // (repeater-passes.js), then ends with the ACMA licences near the
+    // station (map-acma.js).
     groups: { about, health, data: stnCardDataHtml(s), flood,
-      radio: `${radio}${docked ? '<div class="stn-cv-slot" data-slot="carriers"></div>' : ''}${typeof MapAcma !== 'undefined' ? MapAcma.cardHtml(s) : ''}`, site, kit, act },
+      radio: `${radio}${typeof RepeaterPasses !== 'undefined' ? RepeaterPasses.cardHtml(s) : ''}${docked ? '<div class="stn-cv-slot" data-slot="carriers"></div>' : ''}${typeof MapAcma !== 'undefined' ? MapAcma.cardHtml(s) : ''}`, site, kit, act },
     lines, dock, note,
   });
 }
