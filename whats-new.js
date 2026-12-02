@@ -25,6 +25,10 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 314, date: '2026-12-02', items: [
+      '📑 <strong>Nothing cut short in the ERT-A2 report.</strong> A table cell too long for its column now wraps on to more lines instead of ending in \u201c\u2026\u201d, so every station name shows in full. '
+        + '<em>Stations at the same level</em> now opens each group on a shaded row \u2014 its fade margin, signal, how sure, and Flood-Net\u2019s guess at the repeater \u2014 with a row under it for every station in the group, its own signal and its measured and predicted fade margin.',
+    ] },
     { n: 313, date: '2026-12-02', items: [
       '🔁 <strong>Stations at the same level, called out.</strong> The ERT-A2 report has a new table, <em>Stations at the same level \u2014 likely one repeater</em>: stations whose first-heard signal comes in within a decibel or two of each other are grouped, '
         + 'because two stations in different places almost never arrive at the same level \u2014 the receiver was most likely hearing one repeater passing them all on. Each group says how sure that is, '

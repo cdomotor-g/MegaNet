@@ -4382,16 +4382,21 @@ const Alert2 = (function () {
     };
 
     // A table: columns of { h, w (share of the width), get(row) → text, color?(row), dot? }.
-    // On a new page it carries on under a slimmer band saying which table it is.
+    // Nothing is cut short: a cell too long for its column wraps on to more
+    // lines and its row grows to fit, headings too. A row { sub: text } is a
+    // subheading across the whole table, for a group of the rows under it.
+    // On a new page the table carries on under a slimmer band saying which it is.
     function table(cols, rows, o) {
-      const size = (o && o.size) || 7.5, rh = size + 5;
+      const size = (o && o.size) || 7.5, lh = size + 2.5, pad = 2.5;
       const total = cols.reduce((a, c) => a + c.w, 0);
-      const xs = []; let x = M;
-      cols.forEach(c => { xs.push(x); x += IW * c.w / total; });
+      const xs = [], ws = []; let x = M;
+      cols.forEach(c => { xs.push(x); ws.push(IW * c.w / total); x += IW * c.w / total; });
+      const heads = cols.map((c, i) => PdfDoc.wrap(c.h, ws[i] - 6, size, true));
+      const headH = Math.max(...heads.map(l => l.length)) * lh + 2 * pad + 1;
       const head = () => {
-        doc.rect(M, y, IW, rh + 3, { fill: HEAD });
-        cols.forEach((c, i) => doc.text(xs[i] + 3, y + size + 3, PdfDoc.fit(c.h, IW * c.w / total - 6, size, true), { size, bold: true, color: BAND }));
-        y += rh + 3;
+        doc.rect(M, y, IW, headH, { fill: HEAD });
+        heads.forEach((ls, i) => ls.forEach((l, k) => doc.text(xs[i] + 3, y + pad + size + k * lh, l, { size, bold: true, color: BAND })));
+        y += headH;
       };
       const carryOn = () => {
         newPage();
@@ -4402,18 +4407,33 @@ const Alert2 = (function () {
         }
         head();
       };
-      need(rh * 3); head();
-      rows.forEach((r, n) => {
-        if (y + rh > FOOT) carryOn();
-        if (n % 2) doc.rect(M, y, IW, rh, { fill: [247, 249, 251] });
-        cols.forEach((c, i) => {
-          const v = plain(c.get(r));
-          const col = c.color ? c.color(r) : null;
-          if (col && c.dot) doc.circle(xs[i] + 6, y + rh / 2, 2.6, { fill: col });
-          doc.text(xs[i] + 3 + (col && c.dot ? 8 : 0), y + size + 1.5, PdfDoc.fit(v, IW * c.w / total - 6 - (col && c.dot ? 8 : 0), size, c.bold),
-                   { size, bold: c.bold, color: col && !c.dot ? col : INK });
+      need(headH + 3 * (lh + 2 * pad)); head();
+      let n = 0;
+      rows.forEach(r => {
+        if (r && r.sub != null) {
+          const ls = PdfDoc.wrap(plain(r.sub), IW - 14, size + 0.5, true);
+          const h = ls.length * (lh + 0.5) + 2 * pad + 3;
+          if (y + h + lh + 2 * pad > FOOT) carryOn();
+          doc.rect(M, y, IW, h, { fill: [205, 221, 233] });
+          doc.rect(M, y, 3, h, { fill: BAND });
+          ls.forEach((l, k) => doc.text(M + 9, y + pad + 1.5 + size + k * (lh + 0.5), l, { size: size + 0.5, bold: true, color: BAND }));
+          y += h; n = 0;
+          return;
+        }
+        const cells = cols.map((c, i) => {
+          const v = plain(c.get(r)), col = c.color ? c.color(r) : null, dot = !!(col && c.dot);
+          return { col, dot, lines: PdfDoc.wrap(v, ws[i] - 6 - (dot ? 8 : 0), size, c.bold) };
         });
-        y += rh;
+        const h = Math.max(...cells.map(cl => cl.lines.length)) * lh + 2 * pad;
+        if (y + h > FOOT) carryOn();
+        if (n++ % 2) doc.rect(M, y, IW, h, { fill: [247, 249, 251] });
+        cells.forEach((cl, i) => {
+          const c = cols[i];
+          if (cl.dot) doc.circle(xs[i] + 6, y + pad + lh / 2 - 0.3, 2.6, { fill: cl.col });
+          cl.lines.forEach((l, k) => doc.text(xs[i] + 3 + (cl.dot ? 8 : 0), y + pad + size + k * lh, l,
+                                               { size, bold: c.bold, color: cl.col && !cl.dot ? cl.col : INK }));
+        });
+        y += h;
       });
       doc.line(M, y, M + IW, y, { color: RULE });
       y += 6;
@@ -4695,22 +4715,31 @@ const Alert2 = (function () {
          + 'repeater passing all of them on, and the measured fade margin is that repeater\'s path, not the stations\'. Each row is a set of stations whose '
          + 'first-heard RSSI sits within 1 dB of the next (2 dB across the set). Likely: three or more stations, or two each heard more than once at a steady level; '
          + 'possible: too few readings to be sure. Flood-Net\'s guess is the repeater whose pass ranges carry most of them, nearest the receiver first — '
-         + 'from the network\'s records, not from anything in the capture.');
+         + 'from the network\'s records, not from anything in the capture. Each group opens on a shaded row; its stations are listed under it. '
+         + 'A predicted fade margin well below the measured one is another sign the station was heard through a repeater.');
       y += 2;
+      const lvRows = [];
+      shared.forEach(g => {
+        const gs = guessRepeater(g, res.ref);
+        lvRows.push({ sub: '+' + Math.round(g.top - A2_SENS_DBM) + ' dB measured fade margin · RSSI ' + (g.top === g.low ? g.top : g.low + ' to ' + g.top) + ' dBm · '
+          + g.members.length + ' stations · ' + g.readings + ' first-heard readings · ' + g.sure + ' one repeater · Flood-Net\'s guess: '
+          + (gs.length ? gs.map(x => x.name + ' (carries ' + x.n + ' of ' + g.members.length + (Number.isFinite(x.km) ? ', ' + Math.round(x.km) + ' km from the receiver' : '') + ')').join('; ')
+                       : 'none of its repeaters carries these together') });
+        g.members.forEach(e => lvRows.push(e));
+      });
       table([
-        { h: 'Measured FM', w: 8, bold: true, get: g => { const m = g.top - A2_SENS_DBM; return '+' + Math.round(m) + ' dB'; },
-          color: g => { const b = fmBand(g.top - A2_SENS_DBM); return b ? b.color : null; } },
-        { h: 'RSSI', w: 9, get: g => (g.top === g.low ? g.top : g.low + ' to ' + g.top) + ' dBm', color: g => bandCol(g.top), dot: true },
-        { h: 'Stations', w: 5, get: g => g.members.length },
-        { h: 'Readings', w: 6, get: g => g.readings },
-        { h: 'How sure', w: 6, get: g => g.sure },
-        { h: 'Stations (their first-heard readings)', w: 36, get: g => g.members.map(e => e.st.name + ' ×' + e.rssi.length).join(' · ') },
-        { h: 'Flood-Net\'s guess at the repeater', w: 32, get: g => {
-            const gs = guessRepeater(g, res.ref);
-            if (!gs.length) return 'none of its repeaters carries these together';
-            return gs.map(x => x.name + ' (' + x.n + ' of ' + g.members.length + (Number.isFinite(x.km) ? ', ' + Math.round(x.km) + ' km' : '') + ')').join('; ');
-          } },
-      ], shared, { title: 'Stations at the same level' });
+        { h: 'Station', w: 24, bold: true, get: e => e.st.name },
+        { h: 'Number', w: 7, get: e => e.st.station_number || '' },
+        { h: 'Sensors heard', w: 15, get: e => [...e.sensors.keys()].join(', ') },
+        { h: 'First-heard readings', w: 8, get: e => e.rssi.length },
+        { h: 'RSSI median', w: 9, get: e => e.rssiMed + ' dBm', color: e => bandCol(e.rssiMed), dot: true },
+        { h: 'Best / worst', w: 8, get: e => e.rssiBest + ' / ' + e.rssiWorst },
+        { h: 'Measured FM', w: 8, bold: true, get: e => (e.fmMeasured > 0 ? '+' : '') + Math.round(e.fmMeasured) + ' dB',
+          color: e => { const b = fmBand(e.fmMeasured); return b ? b.color : null; } },
+        { h: 'Predicted FM', w: 8, bold: true, get: e => { const f = pred.get(e.st.id); return !f ? '—' : f.err ? '— ' + (PRED_WHY[f.err] || f.err) : (f.m > 0 ? '+' : '') + Math.round(f.m) + ' dB'; },
+          color: e => { const f = pred.get(e.st.id); const b = f && !f.err ? fmBand(f.m) : null; return b ? b.color : null; } },
+        { h: 'Km', w: 5, get: e => e.km == null ? '' : Math.round(e.km) },
+      ], lvRows, { title: 'Stations at the same level' });
       const alone = levels.filter(g => g.members.length === 1).map(g => g.members[0]);
       if (alone.length) para('At a level of their own, so most likely heard directly (or alone through a repeater): '
         + alone.map(e => e.st.name + ' (' + e.rssiMed + ' dBm)').join(' · ') + '.');
