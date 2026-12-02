@@ -4092,18 +4092,18 @@ const Alert2 = (function () {
   // export. Each section opens on a coloured band the width of the page, so
   // scrolling fast through a long report still shows where one table ends.
   //
-  // The map is the Light Gray Canvas the Light base uses (map-controls.js),
-  // with its place names, fetched tile by tile, drawn onto a canvas and put in
+  // The map is the satellite photograph the Satellite base uses
+  // (map-controls.js), with Esri's place names over it, fetched tile by tile, drawn onto a canvas and put in
   // as one picture, the pins drawn over it on the same Web Mercator grid. Esri
   // serves those tiles to any page (access-control-allow-origin: *) and the
   // report credits them as the map does. Where a tile cannot be had — offline,
   // or refused — the pins are drawn on a grid of latitude and longitude instead,
   // and the report says so.
   const PDF_TILES = [
-    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
   ];
-  const PDF_TILE_CREDIT = 'Map tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS User Community';
+  const PDF_TILE_CREDIT = 'Imagery © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community · Labels © Esri, HERE, Garmin, © OpenStreetMap contributors';
   const PDF_PX = 1.6;   // picture pixels per point: sharp enough to print, place names still readable
 
   // Web Mercator, the projection the tiles are drawn in: world pixels at zoom z.
@@ -4154,7 +4154,7 @@ const Alert2 = (function () {
     const cv = document.createElement('canvas');
     cv.width = v.wpx; cv.height = v.hpx;
     const g = cv.getContext('2d');
-    g.fillStyle = '#ecebe8'; g.fillRect(0, 0, v.wpx, v.hpx);
+    g.fillStyle = '#26323a'; g.fillRect(0, 0, v.wpx, v.hpx);
     got.forEach(layer => layer.forEach(t => { if (t) g.drawImage(t.bmp, Math.round(t.tx * 256 - v.x0), Math.round(t.ty * 256 - v.y0)); }));
     const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.86));
     if (!blob) return null;
@@ -4409,28 +4409,49 @@ const Alert2 = (function () {
         doc.rect(xx - tw / 2 - 1.5, ay + ah - 14.5, tw + 3, 8, { fill: [255, 255, 255] });
         doc.text(xx, ay + ah - 8.5, t, { size: 6, color: [70, 76, 84], align: 'center' });
       }
-      // The receiver, where it is known.
-      if (rxRef) {
-        const rx = X(rxRef.lon), ry = Yp(rxRef.lat);
-        doc.circle(rx, ry, 6, { fill: [255, 255, 255], stroke: INK, w: 2 });
-        doc.circle(rx, ry, 1.6, { fill: INK });
-        const t = 'Receiver' + (rxRef.label ? ' — ' + PdfDoc.fit(rxRef.label, 120, 6.5, true) : ''), tw = PdfDoc.width(t, 6.5, true);
-        doc.rect(rx - tw / 2 - 2, ry + 8, tw + 4, 9, { fill: INK });
-        doc.text(rx, ry + 14.5, t, { size: 6.5, bold: true, color: [255, 255, 255], align: 'center' });
-      }
+      // Names first and pins over them, so where names crowd a pin still
+      // shows. Each name goes beside its pin on whichever side (right, left,
+      // above, below) collides with no name already placed and no other pin;
+      // the busiest stations choose first, and a name with no free side takes
+      // the right and lets the pins sit on it. On the photograph, white on a
+      // dark ground; on the plain grid, dark on white.
       const maxN = Math.max(...pts.map(e => e.n));
       const sorted = [...pts].sort((a, b) => b.n - a.n);
+      const pinR = e => 3.5 + 5 * Math.sqrt(e.n / maxN);
+      const pins = sorted.map(e => ({ x: X(e.st.lon), y: Yp(e.st.lat), r: pinR(e) }));
+      const placed = [];
+      const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+      const hitsPin = (bx, self) => pins.some((q, j) => j !== self && q.x + q.r > bx.x && q.x - q.r < bx.x + bx.w && q.y + q.r > bx.y && q.y - q.r < bx.y + bx.h);
+      const LS = 6.5, LH = 9;
+      const labelFill = pic ? [24, 30, 36] : [255, 255, 255], labelInk = pic ? [255, 255, 255] : INK;
+      const labels = sorted.slice(0, 60).map((e, i) => ({ t: PdfDoc.fit(e.st.name, 120, LS, true), i }));
+      if (rxRef) labels.unshift({ t: 'Receiver' + (rxRef.label ? ' — ' + PdfDoc.fit(rxRef.desc || rxRef.label, 140, LS, true) : ''), rx: true });
+      labels.forEach(l => {
+        const pin = l.rx ? { x: X(rxRef.lon), y: Yp(rxRef.lat), r: 9 } : pins[l.i];
+        const w = PdfDoc.width(l.t, LS, true) + 4, g = pin.r + 2;
+        const sides = l.rx
+          ? [{ x: pin.x - w / 2, y: pin.y + g }, { x: pin.x - w / 2, y: pin.y - g - LH }, { x: pin.x + g, y: pin.y - LH / 2 }, { x: pin.x - g - w, y: pin.y - LH / 2 }]
+          : [{ x: pin.x + g, y: pin.y - LH / 2 }, { x: pin.x - g - w, y: pin.y - LH / 2 }, { x: pin.x - w / 2, y: pin.y - g - LH }, { x: pin.x - w / 2, y: pin.y + g }];
+        const inside = bx => bx.x >= ax + 2 && bx.x + bx.w <= ax + aw - 2 && bx.y >= ay + 2 && bx.y + bx.h <= ay + ah - 2;
+        const boxes = sides.map(sd => ({ x: sd.x, y: sd.y, w, h: LH }));
+        const box = boxes.find(bx => inside(bx) && !placed.some(q => hits(q, bx)) && !hitsPin(bx, l.rx ? -1 : l.i))
+                 || boxes.find(bx => inside(bx) && !placed.some(q => hits(q, bx))) || boxes[0];
+        placed.push(box);
+        doc.rect(box.x, box.y, box.w, box.h, { fill: l.rx ? [255, 255, 255] : labelFill });
+        doc.text(box.x + 2, box.y + 6.6, l.t, { size: LS, bold: true, color: l.rx ? INK : labelInk });
+      });
       [...sorted].reverse().forEach(e => {
         const b = rssiBand(e.rssiMed);
-        doc.circle(X(e.st.lon), Yp(e.st.lat), 3.5 + 5 * Math.sqrt(e.n / maxN), { fill: b ? b.color : '#2f6fb8', stroke: [255, 255, 255], w: 1 });
+        doc.circle(X(e.st.lon), Yp(e.st.lat), pinR(e), { fill: b ? b.color : '#2f6fb8', stroke: [255, 255, 255], w: 1.2 });
       });
-      // Names for the busiest forty, on a pale ground so they read over the tiles.
-      sorted.slice(0, 40).forEach(e => {
-        const t = PdfDoc.fit(e.st.name, 120, 6.5, true), tw = PdfDoc.width(t, 6.5, true);
-        const lx = X(e.st.lon) + 8, ly = Yp(e.st.lat);
-        doc.rect(lx - 1.5, ly - 4.5, tw + 3, 8.5, { fill: [255, 255, 255] });
-        doc.text(lx, ly + 2.4, t, { size: 6.5, bold: true, color: INK });
-      });
+      // The receiver, where it is known: a ring over everything, so a station
+      // at the same place still shows through it.
+      if (rxRef) {
+        const rx = X(rxRef.lon), ry = Yp(rxRef.lat);
+        doc.circle(rx, ry, 9, { stroke: [255, 255, 255], w: 3.2 });
+        doc.circle(rx, ry, 9, { stroke: INK, w: 1.4 });
+        [[-13, 0, -9.5, 0], [9.5, 0, 13, 0], [0, -13, 0, -9.5], [0, 9.5, 0, 13]].forEach(([x1, y1, x2, y2]) => doc.line(rx + x1, ry + y1, rx + x2, ry + y2, { color: [255, 255, 255], w: 1.6 }));
+      }
       // A scale bar, true at the middle of the map.
       const midLat = (latT + latB) / 2;
       const kmPerPt = 40075 * Math.cos(midLat * Math.PI / 180) / n * PDF_PX;

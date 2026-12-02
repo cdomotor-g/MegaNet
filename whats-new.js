@@ -25,6 +25,10 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 309, date: '2026-12-02', items: [
+      '🛰 <strong>A satellite map in the ERT-A2 report.</strong> The PDF report\u2019s map is now satellite imagery with place names, like the Satellite map on the tab. '
+        + 'Station names sit on a dark label beside each pin, on whichever side is clear of the other names and pins, and the pins are drawn over the names, so where stations crowd together every pin still shows. The receiver is a ring drawn over everything.',
+    ] },
     { n: 308, date: '2026-12-02', items: [
       '🗺 <strong>All Queensland hubs opens Map-shaped.</strong> In Station Health\u2019s <em>Station cards</em>, picking <em>All Queensland hubs</em> now lays the cards out roughly where the stations are; a single hub still opens as a <em>List</em>. '
         + 'Change either one and it is kept for that view.',
