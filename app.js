@@ -2213,6 +2213,9 @@ function switchTab(id) {
   // The list used to be three stop() calls named here, all three of them by
   // then reaching into a file this one has nothing else to do with. It is a
   // registry now, and each module registers itself — core.js and #142 say why.
+  // 🕘 Recent (recent-tabs.js): the tab being left, as it is now — its
+  // address, how far down it was scrolled — before anything is torn down.
+  if (typeof RecentTabs !== 'undefined' && id !== state.activeTab) RecentTabs.leaving(state.activeTab);
   runTabTeardowns();
   // Leaving the Decoder for another family forgets what its box last said.
   if (typeof DecoderSniff !== 'undefined' && (tabHost(id) || {}).id !== (tabHost(state.activeTab) || {}).id) DecoderSniff.forget();
@@ -2255,6 +2258,9 @@ function switchTab(id) {
   renderHelp({ instant: true, remeasure: false });
   renderMain();
   refocusAfterTabSwitch(cameFromShell);
+  // …and the tab opened, to the top of 🕘 Recent, its scroll put back if it
+  // was opened from there.
+  if (typeof RecentTabs !== 'undefined') RecentTabs.arrived(id);
   // What changed, said once, politely (#109's live-region policy — see
   // announce() in core.js), and *only when focus did not already say it*.
   //

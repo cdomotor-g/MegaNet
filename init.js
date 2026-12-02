@@ -29,6 +29,9 @@
   // The tab the address names, or the last one used on this device, before
   // anything is drawn — and back and forward from here on (route.js, #211).
   Route.start();
+  // 🕘 Recent in the banner: the tab Route opened on is the list's first step
+  // (recent-tabs.js).
+  RecentTabs.start();
   // The look — Calm, or one of the three in pictures (looks.js) — on the page before anything is
   // drawn in it, and an address that names one taken as the choice. After
   // Route, which has to see the address as it arrived and which is the one

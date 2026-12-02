@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 303, date: '2026-12-02', items: [
+      '🕘 <strong>Recent tabs, a press away.</strong> The new <em>Recent</em> button beside Search lists the tabs you have opened in the last week, newest first, up to eight, '
+        + 'each tab once: opening one again moves it to the top. Pick one to go straight back to it as you left it, with the station that was open, where the map was and how far down the page you were. '
+        + 'The list is kept on this browser, one for each person who signs in on it.',
+    ] },
     { n: 302, date: '2026-12-01', items: [
       '📋 <strong>Paste a data logger\u2019s table into the ERT-A2 decoder.</strong> A Campbell logger\u2019s TOA5 file of ERT-A2 output \u2014 or any CSV with a heading row, one row per reading \u2014 now decodes like a PuTTY log: '
         + 'the capture summary, the map of where the packets came from, the readings with station, value and RSSI, and each frame put back together. '

@@ -1073,6 +1073,14 @@ jobs:
         working-directory: test
         run: npm run links
 
+      # 🕘 Recent in the banner (recent-tabs.js): each tab once, newest first,
+      # brought back with its station, map spot and scroll; never the fragment,
+      # never more than eight, nothing older than a week.
+      - name: Recent tabs — each tab once, brought back as it was left
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run recent
+
       # Ctrl/Cmd+K and 🔎 Search (palette.js, #221): a station, a place, a tab
       # or an action from any tab. A station ranked below its namesakes, an
       # arrow key that moves the highlight but not what Enter opens, a pick

@@ -1197,6 +1197,77 @@ header p {
   border-color: rgba(255, 255, 255, .5);
 }
 
+/* ── 🕘 Recent (recent-tabs.js) ───────────────────────────────────────────────
+   The button names the menu's direction with a small caret; the menu is a card
+   under the banner like the busy wheel's, lined up under the button. */
+.hdr-caret { font-size: .7em; opacity: .75; margin-left: -.15rem; }
+.recent-pop {
+  position: fixed;
+  left: .5rem;
+  z-index: 1995;
+  width: min(21rem, calc(100vw - 1rem));
+  max-height: calc(100vh - 6rem);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: .6rem .7rem .7rem;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .22);
+  font-size: .88rem;
+  line-height: 1.35;
+}
+.recent-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.recent-note,
+.recent-empty { margin: .15rem 0 .5rem; color: var(--muted); font-size: .8rem; }
+.recent-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.recent-item {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .4rem .5rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.recent-item:hover:not([disabled]),
+.recent-item:focus-visible { background: var(--subtle); }
+.recent-item.is-here { cursor: default; border-color: var(--border); }
+.recent-ico { flex: none; width: 1.4rem; font-size: 1.1rem; line-height: 1.4rem; text-align: center; }
+.recent-text { display: grid; gap: .05rem; min-width: 0; }
+.recent-text strong { font-weight: 600; }
+.recent-grp,
+.recent-sub { color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+.recent-words { margin-top: .55rem; color: var(--muted); font-size: .78rem; }
+.recent-words summary { cursor: pointer; }
+.recent-words dl { margin: .35rem 0 0; }
+.recent-words dt { font-weight: 600; color: var(--text); }
+.recent-words dd { margin: 0 0 .35rem; }
+.recent-clear {
+  margin-top: .4rem;
+  padding: .3rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.recent-clear:hover { background: var(--subtle); color: var(--text); }
+
 /* ── ⟳ The busy wheel (busy.js) ──────────────────────────────────────────────
    Last in the banner's row, in a slot that is always there and always this
    wide, so nothing moves when the wheel comes and goes. Three parts turn: an
@@ -19755,7 +19826,8 @@ body.has-sort-bridge .signin-nudge { display: none; }
     height: 2.4rem;
   }
 
-  .hdr-label { display: none; }
+  .hdr-label,
+  .hdr-caret { display: none; }
   .hdr-ico   { font-size: 1.15rem; }
 
   /* 1 rem of page padding on every side of every panel, on a screen that is
@@ -29734,7 +29806,7 @@ select.kl-in { width: auto; font-family: inherit; }
    it can usefully be, with what it finds written in it. */
 :root[data-shell="calm"] #btn-palette {
   order: -1;
-  margin-right: auto;
+  margin-right: 0;
   flex: 0 1 30rem;
   width: auto;
   min-width: 0;
@@ -29748,6 +29820,13 @@ select.kl-in { width: auto; font-family: inherit; }
   color: var(--muted);
 }
 :root[data-shell="calm"] #btn-palette:hover { background: var(--panel); }
+/* 🕘 Recent beside it (recent-tabs.js): the two ways of getting somewhere,
+   with the gap after them that the search box used to hold. */
+:root[data-shell="calm"] #btn-recent {
+  order: -1;
+  margin-right: auto;
+  color: var(--muted);
+}
 :root[data-shell="calm"] #btn-palette .hdr-find {
   display: block;
   flex: 1 1 auto;
@@ -29980,6 +30059,8 @@ select.kl-in { width: auto; font-family: inherit; }
      distances keep clear of it. */
   .page.nb-page { padding-right: 2.6rem; }
   :root[data-shell="calm"] #btn-palette { flex-basis: 9rem; height: 2.25rem; }
+  :root[data-shell="calm"] #btn-recent .hdr-label,
+  :root[data-shell="calm"] #btn-recent .hdr-caret { display: none; }
 
   /* The drawer lists every group with its tabs under it. */
   :root[data-shell="calm"] .calm-tabs {

@@ -93,8 +93,14 @@
 // browser that refuses history calls (some file:// contexts, a rate limit)
 // gets an app that works and an address that does not follow it.
 //
+// ── Going to a step you were on ─────────────────────────────────────────────
+// 🕘 Recent in the banner (recent-tabs.js) goes back to a tab by the address
+// it had when you left it: goTo() pushes that address as a new step and
+// applies it the way Back applies one — the tab, its station and the map's
+// centre — so Back from there returns to where you jumped from.
+//
 // Exposes: start, sync, tabChanged, stationShown, attach, afterLoad, read,
-//          href, here, share, copyLink, newDevice, firstVisit.
+//          href, here, share, copyLink, goTo, newDevice, firstVisit.
 // Requires: core.js (state, TAB_LIST, announce, copyToClipboard, pillText), app.js
 //           (switchTab, showStationCard, closeStnCard), map-leader.js,
 //           health.js (Health.picked, Health.wantStation) and toast.js — all
@@ -384,6 +390,18 @@ const Route = (() => {
     sync();
   }
 
+  // A path-and-query of this site's, made a step and applied as Back would.
+  // Anything else — another origin, a path that is not ours — is refused.
+  function goTo(path) {
+    if (!started || typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) return false;
+    let u;
+    try { u = new URL(path, location.href); } catch (_) { return false; }
+    if (u.origin !== location.origin || u.pathname !== location.pathname) return false;
+    try { history.pushState(null, '', u.pathname + u.search); } catch (_) { return false; }
+    onPop();
+    return true;
+  }
+
   // init.js, before the first render: the tab the app opens on, and what is
   // held for when the stations arrive.
   function start() {
@@ -497,6 +515,6 @@ const Route = (() => {
       : flash('✗', 'Copy failed', 'Could not copy the link to the clipboard'));
   }
 
-  return { start, sync, tabChanged, stationShown, attach, afterLoad, read, href, here, share, copyLink,
+  return { start, sync, tabChanged, stationShown, attach, afterLoad, read, href, here, share, copyLink, goTo,
            newDevice: () => newDevice, firstVisit: () => firstVisit };
 })();
