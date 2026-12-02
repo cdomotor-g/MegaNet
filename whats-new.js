@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 310, date: '2026-12-02', items: [
+      '📶 <strong>Fade margin in the ERT-A2 report.</strong> <em>Stations heard</em> now gives each station\u2019s <em>measured</em> fade margin (its RSSI less the ERT-A2\u2019s \u2212117 dBm sensitivity, from ELPRO\u2019s datasheet) '
+        + 'beside the fade margin Flood-Net <em>predicts</em> for the path from the station to your receiver location, against the same \u2212117 dBm, so the two compare like with like. Set the receiver\u2019s antenna (height, gain, cable loss) under its location; a 3 dBd collinear is the starting figure. '
+        + 'The first page explains it, and a new <em>Heard again</em> table gathers the copies that arrived at one level \u2014 several stations at the same RSSI is almost certainly one repeater passing them on.',
+    ] },
     { n: 309, date: '2026-12-02', items: [
       '🛰 <strong>A satellite map in the ERT-A2 report.</strong> The PDF report\u2019s map is now satellite imagery with place names, like the Satellite map on the tab. '
         + 'Station names sit on a dark label beside each pin, on whichever side is clear of the other names and pins, and the pins are drawn over the names, so where stations crowd together every pin still shows. The receiver is a ring drawn over everything.',

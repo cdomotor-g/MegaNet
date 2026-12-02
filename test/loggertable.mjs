@@ -150,6 +150,18 @@ const words = [[42, '42 seconds'], [60, '1 minute'], [125, '2 minutes 5 seconds'
                [3 * 3600 + 5 * 60, '3 hours 5 minutes'], [86400, '1 day'], [per.secs, '1 day 8 hours']];
 words.forEach(([sec, w]) => check(`${sec} s reads "${w}"`, Alert2.durWords(sec) === w, Alert2.durWords(sec)));
 
+// ── heard again ─────────────────────────────────────────────────────────────────
+const copiesTbl = LoggerTable.SAMPLE + '\n' + [
+  '"2026-11-24 16:53:41",19,4042,138,"West Haldon AL","Battery",541106,0,-84,1000,7,"",25174,0,0,1,0,0,-1,0,-1,0,1,1,-1,-1,-1,"CA 0F 8A 00","A2C","BIN",-1,-1,-1,-1',
+  '"2026-11-24 16:53:50",26,4092,9,"Alexander St (Laidley Ck)","Water Level",540856,0,-83,1000,7,"",25182,0,0,1,0,0,-1,0,-1,0,1,1,-1,-1,-1,"FC 0F 09 00","A2C","BIN",-1,-1,-1,-1',
+  '"2026-11-24 17:20:00",40,4072,826,"Townson AL","Rainfall",540716,0,-101,1000,7,"",26800,0,0,1,0,0,-1,0,-1,0,1,1,-1,-1,-1,"E8 6F 3A 00","A2C","BIN",-1,-1,-1,-1',
+].join('\n');
+const pc = Alert2.parse(copiesTbl, 'auto');
+const lv = Alert2.copyLevels(pc, Alert2.resolve(pc));
+check('copies at one level, within 2 dB, are one group', lv.length === 2 && lv[0].n === 3 && lv[0].top === -83 && lv[0].low === -84, JSON.stringify(lv.map(g => [g.top, g.low, g.n])));
+check('and a level of its own is another', lv[1].top === -101 && lv[1].n === 1);
+check('the ERT-A2 sensitivity is the datasheet\'s', Alert2.A2_SENS_DBM === -117);
+
 // ── the PDF ────────────────────────────────────────────────────────────────────
 const doc = PdfDoc.create({ landscape: true, title: 'Test (with brackets)' });
 doc.page().text(36, 50, 'Hello (world) \\ — 5 → 6 · 20 °C', { size: 12, bold: true }).circle(100, 100, 5, { fill: '#137a3b' }).rect(30, 30, 100, 20, { stroke: [0, 0, 0] });

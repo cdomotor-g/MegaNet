@@ -1426,7 +1426,8 @@ const Alert2 = (function () {
     const set = receiverPos();
     const rx = set || (parsed.receiver && parsed.receiver.lat != null && parsed.receiver.lon != null ? parsed.receiver : null);
     const ref = rx ? { lat: rx.lat, lon: rx.lon, kind: 'receiver', how: set ? 'set' : 'log', label: set ? set.label : '',
-                       desc: set ? set.desc || '' : '', stationNumber: set ? set.stationNumber || null : null }
+                       desc: set ? set.desc || '' : '', stationNumber: set ? set.stationNumber || null : null,
+                       stationId: set && set.stationId != null ? set.stationId : null }
               : centre ? { lat: centre.lat, lon: centre.lon, kind: 'capture' } : null;
 
     const out = new Map();
@@ -2356,6 +2357,88 @@ const Alert2 = (function () {
       </div>`;
   }
 
+  // ── fade margin ───────────────────────────────────────────────────────────────
+  //
+  // How far above the level it stops decoding a frame was heard. Measured, it
+  // is the RSSI less the ERT-A2's receive sensitivity: −117 dBm for ALERT2,
+  // 2-FSK, from ELPRO's datasheet (DS_EL-ERT-A2, August 2020), which does not
+  // say at what error rate. Predicted, it is Flood-Net's own path model —
+  // NetworkReview.pathMargin, the Network Review's arithmetic — from the
+  // station's radio to the receiver location, against the same −117 dBm, so
+  // the two columns compare like with like. Flood-Net's planning threshold
+  // elsewhere is −110 dBm (link-budget.js, LB_DEFAULT_RX_DBM): 7 dB more
+  // cautious, so a margin read against it is 7 dB lower.
+  const A2_SENS_DBM = -117;
+  const A2_LOW_RSSI_DBM = -112;   // where the unit's own RX light turns red for ALERT2 (user manual, Sept 2025)
+  const RX_ANT_DEFAULT = { agl: 6, dbd: 3, loss: 0.5 };   // a field station's 3 dBd collinear on a short mast
+  const FM_BANDS = [
+    { min: 10, label: 'good', color: '#137a3b' },
+    { min: 3, label: 'marginal', color: '#b98511' },
+    { min: -Infinity, label: 'poor', color: '#b3261e' },
+  ];
+  const fmBand = db => db == null ? null : FM_BANDS.find(x => db >= x.min);
+  function receiverAnt() {
+    const r = receiverPos();
+    return Object.assign({}, RX_ANT_DEFAULT, r && r.ant ? r.ant : {});
+  }
+
+  // The predicted margin from every station in the summary to the receiver,
+  // a few paths at a time. Each path fetches its own terrain, so it is the
+  // slow part of the PDF; a station whose radio Flood-Net does not hold, or
+  // whose ground cannot be had, says why instead.
+  async function predictMargins(stations, ref) {
+    const out = new Map();
+    if (!ref || ref.kind !== 'receiver' || typeof NetworkReview === 'undefined' || !NetworkReview.pathMargin) return out;
+    const ant = receiverAnt();
+    const rxSt = ref.stationId != null && state.data ? state.data.stations.find(x => x.id === ref.stationId) : null;
+    const RX = { lat: ref.lat, lon: ref.lon, elev: rxSt && rxSt.elevation_ahd != null ? rxSt.elevation_ahd : null,
+                 agl: ant.agl, gain: ant.dbd + 2.15, loss: ant.loss, thr: A2_SENS_DBM };
+    const f = state.radio && state.radio.freqMhz > 0 ? state.radio.freqMhz : (typeof PATH_DEFAULT_MHZ !== 'undefined' ? PATH_DEFAULT_MHZ : 151.5);
+    const jobs = stations.filter(e => e.st.lat != null && e.st.lon != null).slice(0, 80);
+    let next = 0;
+    const worker = async () => {
+      while (next < jobs.length) {
+        const e = jobs[next++];
+        if (Math.abs(e.st.lat - RX.lat) < 1e-5 && Math.abs(e.st.lon - RX.lon) < 1e-5) { out.set(e.st.id, { err: 'here' }); continue; }
+        try { out.set(e.st.id, await NetworkReview.pathMargin(NetworkReview.radioOfStation(e.st), RX, f)); }
+        catch (_) { out.set(e.st.id, { err: 'model' }); }
+      }
+    };
+    await Promise.race([Promise.all([1, 2, 3, 4].map(worker)), new Promise(r => setTimeout(r, 90000))]);
+    return out;
+  }
+  // Short, for a narrow cell; the note under the table spells them out.
+  const PRED_WHY = { radio: 'no radio', terrain: 'no ground', cover: 'no cover', model: 'refused', here: 'at receiver' };
+
+  // Copies heard at one level, together. A repeater re-sending what it heard
+  // is one transmitter, so every station it passes on arrives at nearly the
+  // same RSSI; a level shared by copies of several stations is a repeater.
+  function copyLevels(p, res) {
+    const by = new Map();
+    p.frames.forEach(f => {
+      if (f.error || !f.tbl || !f.tbl.copy || f.hdr.rssi == null) return;
+      const k = f.hdr.rssi;
+      let g = by.get(k);
+      if (!g) by.set(k, g = { rssi: k, n: 0, stations: new Map() });
+      f.records.forEach(r => {
+        if (!r.ok) return;
+        g.n++;
+        const info = res.byAlertId.get(r.alertId);
+        const name = info && info.chosen ? info.chosen.station.name : 'address ' + r.alertId;
+        g.stations.set(name, (g.stations.get(name) || 0) + 1);
+      });
+    });
+    // Levels within 2 dB of each other are one transmitter heard on different moments.
+    const levels = [...by.values()].sort((a, b) => b.rssi - a.rssi);
+    const groups = [];
+    levels.forEach(l => {
+      const g = groups.find(x => Math.abs(x.top - l.rssi) <= 2);
+      if (g) { g.levels.push(l.rssi); g.n += l.n; l.stations.forEach((c, k) => g.stations.set(k, (g.stations.get(k) || 0) + c)); g.low = Math.min(g.low, l.rssi); }
+      else groups.push({ top: l.rssi, low: l.rssi, levels: [l.rssi], n: l.n, stations: new Map(l.stations) });
+    });
+    return groups.filter(g => g.n).sort((a, b) => b.n - a.n);
+  }
+
   // ── the testing period ────────────────────────────────────────────────────────
   //
   // When the capture started and stopped: the first and last message, by the
@@ -2397,6 +2480,7 @@ const Alert2 = (function () {
   // it. Kept on this browser, so the next day's capture from the same rig is
   // measured from the same place; Clear goes back to the middle.
   const RX_POS_KEY = 'mn-a2-receiver';
+  const RX_ANT_MEANING = 'The antenna the receiver listened on, for Flood-Net\'s predicted fade margin from each station. A field station\'s 3 dBd collinear with 0.5 dB of cable is the starting figure; set its real height above the ground.';
   const RX_DESC_MEANING = 'Your own words for where the receiver was — the site, the mast, the vehicle — whether or not it is a station Flood-Net knows. Printed with the location on the PDF report.';
   const RX_POS_MEANING = 'Where the ERT-A2 that heard these frames was. The Km column, the far-away warnings and the choice between stations sharing an address are measured from here. Without it, they are measured from the middle of the stations heard.';
   function receiverPos() {
@@ -2457,6 +2541,14 @@ const Alert2 = (function () {
           + ' placeholder="what the place is — e.g. Toowoomba Radar, test rig on the comms tower" value="' + escAttr(set.desc || '') + '"'
           + ' onchange="Alert2.setReceiverDesc(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}">'
           + ' <span class="spec">printed with the location on the PDF report</span></div>'
+          + '<div class="a2-rxpos pkt-block">'
+          + '<span>' + termHtml('Receiver antenna', RX_ANT_MEANING) + '</span> '
+          + ['agl:height m above ground', 'dbd:gain dBd', 'loss:cable loss dB'].map(x => {
+              const [k, lab] = x.split(':'), v = receiverAnt()[k];
+              return '<label class="a2-num">' + esc(lab) + ' <input type="number" step="0.5" min="0" value="' + escAttr(String(v))
+                + '" onchange="Alert2.setReceiverAnt(\'' + k + '\',this.value)"></label>';
+            }).join(' ')
+          + ' <span class="spec">for the predicted fade margin on the PDF report</span></div>'
         : '');
   }
 
@@ -2475,6 +2567,7 @@ const Alert2 = (function () {
     if (r.error) { a.rxPosNote = r.error; announce(r.error); refresh(); return; }
     const old = receiverPos();
     if (old && old.desc) r.desc = old.desc;
+    if (old && old.ant) r.ant = old.ant;
     a.rxPos = r; a.rxPosNote = '';
     try { localStorage.setItem(RX_POS_KEY, JSON.stringify(r)); } catch (_) { /* kept for this visit only */ }
     a.mapView = null;
@@ -2488,6 +2581,12 @@ const Alert2 = (function () {
     r.desc = String(text || '').trim().slice(0, 160);
     try { localStorage.setItem(RX_POS_KEY, JSON.stringify(r)); } catch (_) { /* kept for this visit only */ }
     announce(r.desc ? 'Receiver described as ' + r.desc : 'Receiver description cleared');
+  }
+  function setReceiverAnt(k, v) {
+    const r = receiverPos(), n = Number(v);
+    if (!r || !(k in RX_ANT_DEFAULT) || !Number.isFinite(n) || n < 0) return;
+    r.ant = Object.assign({}, receiverAnt(), { [k]: n });
+    try { localStorage.setItem(RX_POS_KEY, JSON.stringify(r)); } catch (_) { /* kept for this visit only */ }
   }
   function clearReceiver() {
     const a = state.a2;
@@ -4176,15 +4275,18 @@ const Alert2 = (function () {
       }
       let e = by.get(st.id);
       if (!e) by.set(st.id, e = { st, ids: new Set(), sensors: new Map(), n: 0, copies: 0, heavy: 0, rssi: [],
-                                  first: null, last: null, confs: new Set(), sources: new Set(), km: null, batt: null });
+                                  first: null, last: null, confs: new Set(), sources: new Set(), km: null, batt: null, copyRssi: [] });
       e.ids.add(id);
       const kind = info.kind;
       const label = SHORT[kind] || (info.chosen.types && info.chosen.types[0]) || (r && r.name) || 'Sensor';
       e.sensors.set(label, (e.sensors.get(label) || 0) + 1);
       e.n++;
-      if (r && r.tbl && r.tbl.copy) e.copies++;
+      const copy = (r && r.tbl && r.tbl.copy) || (f.tbl && f.tbl.copy);
+      if (copy) e.copies++;
       if (r && r.ones != null && r.ones >= BIT_HEAVY) e.heavy++;
-      if (f.hdr.rssi != null) e.rssi.push(f.hdr.rssi);
+      // First-heard readings only: a copy came again, usually by a repeater,
+      // so its level is the repeater's and says nothing of this station.
+      if (f.hdr.rssi != null) (copy ? e.copyRssi : e.rssi).push(f.hdr.rssi);
       if (f.hdr.source != null) e.sources.add(f.hdr.source);
       if (info.conf !== 'sole') e.confs.add(info.conf);
       if (info.chosen.distKm != null) e.km = info.chosen.distKm;
@@ -4205,6 +4307,7 @@ const Alert2 = (function () {
     });
     const stations = [...by.values()].map(e => Object.assign(e, {
       rssiMed: median(e.rssi), rssiBest: e.rssi.length ? Math.max(...e.rssi) : null, rssiWorst: e.rssi.length ? Math.min(...e.rssi) : null,
+      fmMeasured: e.rssi.length ? median(e.rssi) - A2_SENS_DBM : null,
     })).sort((a, b) => b.n - a.n || String(a.st.name).localeCompare(String(b.st.name)));
     return { stations, loose: [...loose.values()].sort((a, b) => b.n - a.n) };
   }
@@ -4365,7 +4468,29 @@ const Alert2 = (function () {
     notes.push('Distances (Km) are measured from ' + refName(res)
       + (res.ref ? ' (' + res.ref.lat.toFixed(3) + ', ' + res.ref.lon.toFixed(3) + ')' : '')
       + (res.ref && res.ref.how === 'set' ? ', as set on the tab.' : res.ref && res.ref.kind === 'capture' ? ' — no receiver location was set.' : '.'));
-    notes.forEach(n => para('• ' + n, { w: left }));
+    // The fade-margin note, boxed at the foot of the column; the other notes
+    // above it stop short of it rather than run on to the next page.
+    const ant = receiverAnt(), rxSet = res.ref && res.ref.kind === 'receiver';
+    const fmText = 'Fade margin ≈ RSSI − receive sensitivity: the dB a signal could fade before the ERT-A2 stops decoding it. '
+      + 'ELPRO\'s datasheet gives the ERT-A2 ' + A2_SENS_DBM + ' dBm for ALERT2 (2-FSK); its RX light turns red at ' + A2_LOW_RSSI_DBM + ' dBm. '
+      + 'Stations heard puts the measured margin (median first-heard RSSI less ' + A2_SENS_DBM + ' dBm) beside the margin Flood-Net predicts for each path'
+      + (rxSet ? ' to the receiver (' + ant.dbd + ' dBd antenna, ' + ant.agl + ' m up, ' + ant.loss + ' dB cable)' : ' — set a receiver location on the tab for it')
+      + ', both against ' + A2_SENS_DBM + ' dBm. Flood-Net plans to −110 dBm, so its planning margins read 7 dB lower.';
+    const fmLines = rssis.length ? PdfDoc.wrap(fmText, left - 20, 7.5) : [];
+    const fmH = fmLines.length ? 20 + fmLines.length * 10 : 0;
+    const noteStop = FOOT - (fmH ? fmH + 10 : 0);
+    let cut = false;
+    notes.forEach(n => PdfDoc.wrap(plain('• ' + n), left, 8).forEach(l => {
+      if (cut || y + 11 > noteStop) { cut = true; return; }
+      doc.text(M, y + 8, l, { size: 8, color: MUTED }); y += 11;
+    }));
+    if (fmH) {
+      const by0 = Math.max(y + 6, FOOT - fmH);
+      doc.rect(M, by0, left, fmH, { fill: SHADE });
+      doc.rect(M, by0, 4, fmH, { fill: BAND });
+      doc.text(M + 12, by0 + 12, 'FADE MARGIN', { size: 7.5, bold: true, color: BAND });
+      fmLines.forEach((l, i) => doc.text(M + 12, by0 + 24 + i * 10, l, { size: 7.5, color: INK }));
+    }
 
     // The map, on the right of page 1.
     const pts = mapPoints(p, res);
@@ -4478,6 +4603,8 @@ const Alert2 = (function () {
     if (tilesNote) doc.text(ax + 2, ly + 10, PdfDoc.fit(tilesNote, aw - 4, 6), { size: 6, color: MUTED });
 
     // ── the stations heard: one row a station
+    if (typeof Toast !== 'undefined' && Toast.note && res.ref && res.ref.kind === 'receiver') Toast.note('Working out the predicted fade margin from each station to the receiver…');
+    const pred = await predictMargins(summary.stations, res.ref);
     newPage();
     const ns = summary.stations.length, nl = summary.loose.length;
     heading('Stations heard', ns + ' station' + (ns === 1 ? '' : 's') + ' · ' + roll.length + ' sensor' + (roll.length === 1 ? '' : 's')
@@ -4486,17 +4613,24 @@ const Alert2 = (function () {
     const anySrc = new Set(summary.stations.flatMap(e => [...e.sources])).size > 1;
     const anyCopies = summary.stations.some(e => e.copies);
     table([
-      { h: 'Station', w: 21, get: e => e.st.name, bold: true },
-      { h: 'Number', w: 7, get: e => e.st.station_number || '' },
-      { h: 'Sensors heard', w: 15, get: e => [...e.sensors.keys()].join(', ') },
-      { h: 'IDs', w: 10, get: e => [...e.ids].join(', ') },
+      { h: 'Station', w: 18, get: e => e.st.name, bold: true },
+      { h: 'Number', w: 6, get: e => e.st.station_number || '' },
+      { h: 'Sensors heard', w: 12, get: e => [...e.sensors.keys()].join(', ') },
       { h: 'Readings', w: 6, get: e => e.n + (e.heavy ? ' (' + e.heavy + ' misheard?)' : '') },
     ].concat(anyCopies ? [{ h: 'Copies', w: 5, get: e => e.copies || '' }] : [])
      .concat([
-      { h: 'First – last heard', w: 15, get: e => (e.first ? e.first.text : '—') + ' – ' + (e.last ? e.last.text : '—') },
+      { h: 'First – last heard', w: 14, get: e => (e.first ? e.first.text : '—') + ' – ' + (e.last ? e.last.text : '—') },
     ]).concat(rssis.length ? [
       { h: 'RSSI median', w: 8, get: e => e.rssiMed == null ? '—' : e.rssiMed + ' dBm', color: e => bandCol(e.rssiMed), dot: true },
-      { h: 'Best / worst', w: 7, get: e => e.rssiBest == null ? '—' : e.rssiBest + ' / ' + e.rssiWorst },
+      { h: 'Best/worst', w: 7, get: e => e.rssiBest == null ? '—' : e.rssiBest + ' / ' + e.rssiWorst },
+      { h: 'Measured FM', w: 8, bold: true, get: e => e.fmMeasured == null ? '—' : (e.fmMeasured > 0 ? '+' : '') + Math.round(e.fmMeasured) + ' dB',
+        color: e => { const b = fmBand(e.fmMeasured); return b ? b.color : null; } },
+      { h: 'Predicted FM', w: 8, bold: true, get: e => {
+          const f = pred.get(e.st.id);
+          if (!f) return res.ref && res.ref.kind === 'receiver' ? '—' : 'no receiver';
+          if (f.err) return '— ' + (PRED_WHY[f.err] || f.err);
+          return (f.m > 0 ? '+' : '') + Math.round(f.m) + ' dB';
+        }, color: e => { const f = pred.get(e.st.id); const b = f && !f.err ? fmBand(f.m) : null; return b ? b.color : null; } },
     ] : []).concat(anySrc ? [{ h: 'Sources', w: 7, get: e => [...e.sources].join(', ') }] : [])
      .concat([
       { h: 'Battery', w: 6, get: e => e.batt ? (e.batt.eng ? e.batt.eng.text : e.batt.value) : '' },
@@ -4504,8 +4638,33 @@ const Alert2 = (function () {
       { h: 'Match', w: 7, get: e => e.confs.size ? [...e.confs].map(c => (CONF[c] || {}).text || c).join(', ') : 'unique' },
     ]), summary.stations, { title: 'Stations heard' });
     if (nl) para('Addresses no station claims: ' + summary.loose.map(u => u.id + (u.name ? ' (' + u.name + ')' : '') + ' × ' + u.n).join(' · ') + '.');
+    para('FM is fade margin. Predicted FM is Flood-Net\'s path model from the station to the receiver; where it has none, the cell says why: no radio (Flood-Net holds no radio figures for the station), no ground or no cover (the terrain or land cover could not be fetched), refused (the model would not run the path), at receiver (the station is the receiver). ');
+    para('RSSI and the measured fade margin are from first-heard readings only: a copy heard again came by a repeater, so its level is the repeater\'s (see Heard again, below). '
+       + 'Fade margins are against the ERT-A2\'s ' + A2_SENS_DBM + ' dBm sensitivity, both columns alike; take 7 dB off either to read it against Flood-Net\'s planning threshold of −110 dBm. '
+       + 'Green 10 dB and over, amber 3 to 10, red under 3.');
     para('Km is how far the station is from ' + refName(res) + '. Battery is the latest battery reading the station sent. '
        + 'Match says how its addresses were tied to it: unique where only it carries them, otherwise as in the sensors table.');
+
+    // ── heard again: copies, by the level they arrived at
+    const groups = copyLevels(p, res);
+    if (groups.length) {
+      const firstMed = name => { const e = summary.stations.find(x => x.st.name === name); return e && e.rssiMed != null ? e.rssiMed : null; };
+      heading('Heard again — likely through a repeater', groups.reduce((a, g) => a + g.n, 0) + ' copies at ' + groups.length + ' signal level' + (groups.length === 1 ? '' : 's'));
+      para('A reading the logger had already heard, arriving a second or so later, came again by another transmitter — a repeater passing it on. '
+         + 'A repeater is one transmitter, so every station it passes on arrives at nearly the same level: one row here is one level (within 2 dB), '
+         + 'and several stations at one level is almost certainly one repeater. Its fade margin is the repeater\'s, not the stations\'.');
+      y += 2;
+      table([
+        { h: 'Copies arrived at', w: 9, bold: true, get: g => (g.top === g.low ? g.top : g.low + ' to ' + g.top) + ' dBm', color: g => bandCol(g.top), dot: true },
+        { h: 'Copies', w: 5, get: g => g.n },
+        { h: 'Stations', w: 5, get: g => g.stations.size },
+        { h: 'Likely', w: 16, get: g => g.stations.size >= 3 ? 'one repeater, passing on ' + g.stations.size + ' stations' : g.stations.size === 2 ? 'probably one repeater' : 'one station heard twice' },
+        { h: 'Path FM', w: 6, get: g => { const m = g.top - A2_SENS_DBM; return '+' + Math.round(m) + ' dB'; },
+          color: g => { const b = fmBand(g.top - A2_SENS_DBM); return b ? b.color : null; } },
+        { h: 'Stations it passed on (copies), with their first-heard RSSI', w: 57, get: g => [...g.stations.entries()].sort((a, b) => b[1] - a[1])
+            .map(([k, c]) => { const m = firstMed(k); return k + ' ×' + c + (m != null ? ' (' + m + ')' : ''); }).join(' · ') },
+      ], groups, { title: 'Heard again' });
+    }
 
     // ── the sensors heard: one row an ALERT address (the tab's By station view)
     const stName = e => e.st ? e.st.name : e.info && e.info.fileName && !e.info.fileName.none ? e.info.fileName.text + (e.info.fileName.logger ? ' (logger\'s name)' : ' (address file)') : 'no match';
@@ -4571,6 +4730,7 @@ const Alert2 = (function () {
       ['Match', 'how an ALERT address was tied to a station: unique (only one carries it), resolved (the others are far away), by logger (the logger named it by station number), likely, ambiguous, pinned (chosen by hand), or no match.'],
       ['Looks misheard', BIT_HEAVY + ' or more of the reading\'s 24 address and value bits set — the mark of a legacy word a repeater misheard.'],
       ['Copy', 'a reading the logger had already heard once, usually again by another repeater.'],
+      ['Fade margin', 'how many dB a signal sits above the level the receiver stops decoding at: measured, the RSSI less the ERT-A2\'s ' + A2_SENS_DBM + ' dBm sensitivity; predicted, Flood-Net\'s path model for the same. Good 10 dB and over, marginal 3 to 10, poor under 3.'],
     ].forEach(([k, v]) => { need(14); doc.text(M, y + 9, k, { size: 8.5, bold: true, color: INK }); para(v, { x: M + 100, w: IW - 100 }); y += 2; });
 
     // Footers, now the page count is known.
@@ -4635,7 +4795,7 @@ const Alert2 = (function () {
            openFrame, pick, clearPicks, select, trace: traceId, traceSource, openInPackets,
            loadReceptions, setRxWindow, setRxPoint, parseRx, concentrators, twins, traceAddress: trace,
            chooseFile, onFile, watchFile, stopWatch, stopWatching, dragOver, dropFile, exportCsv, exportJson, exportPdf,
-           setColumn, resetColumns, parseTable, exportRows, setReceiver, setReceiverDesc, clearReceiver, fillReceiverList, readPlace, testPeriod, durWords,
+           setColumn, resetColumns, parseTable, exportRows, setReceiver, setReceiverDesc, setReceiverAnt, clearReceiver, copyLevels, A2_SENS_DBM, fillReceiverList, readPlace, testPeriod, durWords,
            parse, parseAscii, parseBin, decodeRecord, legacyWord, onesOf, BIT_HEAVY, FAR_KM,
            // for the Serial Monitor's ERT-A2 card (serial-ert.js), which decodes
            // the same two wire formats as they arrive rather than pasted whole
