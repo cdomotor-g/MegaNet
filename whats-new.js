@@ -25,6 +25,10 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 308, date: '2026-12-02', items: [
+      '🗺 <strong>All Queensland hubs opens Map-shaped.</strong> In Station Health\u2019s <em>Station cards</em>, picking <em>All Queensland hubs</em> now lays the cards out roughly where the stations are; a single hub still opens as a <em>List</em>. '
+        + 'Change either one and it is kept for that view.',
+    ] },
     { n: 307, date: '2026-12-02', items: [
       '🗒 <strong>Where and when, on the report\u2019s first page.</strong> With a <em>Receiver location</em> set, the ERT-A2 decoder now offers a <em>Description</em> box for your own words about the place \u2014 a station Flood-Net knows or anywhere else, \u201ctest rig on the comms tower\u201d. '
         + 'The PDF report opens with that location and description, and with the <em>testing period</em>: the first message, the last, and how long between, in plain terms (\u201c42 minutes\u201d, \u201c1 day 8 hours\u201d). The tab\u2019s summary shows the testing period too.',

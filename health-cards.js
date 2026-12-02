@@ -103,7 +103,7 @@ const HealthCards = (() => {
                     ['qld', 'All Queensland hubs'], ['catchment', 'River catchment'], ['group', 'Catchment groups'], ['list', 'List'], ['mapshape', 'Map-shaped'], ['nocat', NO_CAT]];
 
   const C = {
-    A: null, demo: false, hub: null, span: 4, zoom: 1, mag: true, group: true, layout: 'list',
+    A: null, demo: false, hub: null, span: 4, zoom: 1, mag: true, group: true, layout: 'list', layoutQld: 'map',
     cards: [], G: null, focus: null, open: null, hov: null,
     els: [], raf: 0, ro: null, wheel: null, loaded: false,
   };
@@ -352,6 +352,9 @@ const HealthCards = (() => {
     const qld = out.filter(h => QLD_HUBS.includes(h.id)).reduce((a, h) => a + h.count, 0);
     return qld ? [{ id: ALL_QLD, name: hubName(ALL_QLD), count: qld, all: true }, ...out] : out;
   }
+  // The layout in use: All Queensland hubs keeps its own, Map-shaped unless
+  // changed there; a single hub, List unless changed.
+  function lay() { return C.hub === ALL_QLD ? C.layoutQld : C.layout; }
   function inHub(st, hub) { const h = st.hub_id || ''; return hub === ALL_QLD ? QLD_HUBS.includes(h) : h === hub; }
 
   // A station's river catchment: the first basin the register gives it, named
@@ -486,11 +489,12 @@ const HealthCards = (() => {
       if (s.mag === false) C.mag = false;
       if (s.group === false) C.group = false;
       if (s.layout === 'map') C.layout = 'map';
+      if (s.layoutQld === 'list') C.layoutQld = 'list';
     } catch { /* storage refused: defaults */ }
     C.loaded = true;
   }
   function save() {
-    try { localStorage.setItem(STORE, JSON.stringify({ hub: C.hub, span: C.span, mag: C.mag, group: C.group, layout: C.layout })); } catch { /* fine */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ hub: C.hub, span: C.span, mag: C.mag, group: C.group, layout: C.layout, layoutQld: C.layoutQld })); } catch { /* fine */ }
   }
 
   function countsText() {
@@ -510,7 +514,7 @@ const HealthCards = (() => {
     return `
       <div class="panel-header"><h3 id="hc-h">Station cards</h3>
         <span class="small" id="hc-count">${esc(countsText())}</span></div>
-      <p class="sub hc-sub">Every station in a ${t('hub', 'maintenance hub')} as a card, ${C.layout === 'map'
+      <p class="sub hc-sub">Every station in a ${t('hub', 'maintenance hub')} as a card, ${lay() === 'map'
         ? `${t('mapshape', 'placed roughly where it is')}`
         : `north to south and west to east${C.group ? `, in ${t('catchment', 'river catchment')} groups` : ''}`}, over the last
         ${C.span} days: battery voltage on top, ${t('rssi', 'signal strength')} underneath, and a bar for every ${t('check', 'check signal')} that went missing.
@@ -521,12 +525,12 @@ const HealthCards = (() => {
             ${hubs.map(h => `<option value="${escAttr(h.id)}"${h.id === C.hub ? ' selected' : ''}${h.all ? ` title="${escAttr(WORDS.qld)}"` : ''}>${esc(h.name)} (${h.count.toLocaleString()})</option>`).join('')}
           </select></label>
         <span class="hl-seg" role="group" aria-label="Layout of the cards" data-tour="hc-layout">
-          <button class="hl-chip${C.layout === 'list' ? ' hl-chip--on' : ''}" aria-pressed="${C.layout === 'list'}" title="${escAttr('List: ' + WORDS.list)}" onclick="HealthCards.setLayout('list')">List</button>
-          <button class="hl-chip${C.layout === 'map' ? ' hl-chip--on' : ''}" aria-pressed="${C.layout === 'map'}" title="${escAttr('Map-shaped: ' + WORDS.mapshape)}" onclick="HealthCards.setLayout('map')">Map-shaped</button>
+          <button class="hl-chip${lay() === 'list' ? ' hl-chip--on' : ''}" aria-pressed="${lay() === 'list'}" title="${escAttr('List: ' + WORDS.list)}" onclick="HealthCards.setLayout('list')">List</button>
+          <button class="hl-chip${lay() === 'map' ? ' hl-chip--on' : ''}" aria-pressed="${lay() === 'map'}" title="${escAttr('Map-shaped: ' + WORDS.mapshape)}" onclick="HealthCards.setLayout('map')">Map-shaped</button>
         </span>
-        <button class="hl-chip${C.group && C.layout !== 'map' ? ' hl-chip--on' : ''}" id="hc-group" aria-pressed="${C.group && C.layout !== 'map'}"
-          ${C.layout === 'map' ? `disabled title="${escAttr('Map-shaped places each card by where its station is, so it has no catchment groups. Pick List to group them.')}"` : `title="${escAttr(WORDS.group)}"`}
-          onclick="HealthCards.toggleGroup()">Catchment groups ${C.group && C.layout !== 'map' ? 'on' : 'off'}</button>
+        <button class="hl-chip${C.group && lay() !== 'map' ? ' hl-chip--on' : ''}" id="hc-group" aria-pressed="${C.group && lay() !== 'map'}"
+          ${lay() === 'map' ? `disabled title="${escAttr('Map-shaped places each card by where its station is, so it has no catchment groups. Pick List to group them.')}"` : `title="${escAttr(WORDS.group)}"`}
+          onclick="HealthCards.toggleGroup()">Catchment groups ${C.group && lay() !== 'map' ? 'on' : 'off'}</button>
         <span class="hl-seg" role="group" aria-label="Days on each card">
           ${SPANS.map(s => `<button class="hl-chip${C.span === s ? ' hl-chip--on' : ''}" aria-pressed="${C.span === s}"${s > days ? ` disabled title="Load ${s} days or more above first"` : ''}
             onclick="HealthCards.setSpan(${s})">${s} days</button>`).join('')}
@@ -546,7 +550,7 @@ const HealthCards = (() => {
         ${sw('hc-sw--miss', 'miss', 'missed check')}${sw('hc-sw--partial', 'partial', 'frames lost')}${sw('hc-sw--night', 'night', 'night')}
         ${sw('hc-sw--ok', 'ok', 'nominal')}${sw('hc-sw--watch', 'watch', 'watch')}${sw('hc-sw--act', 'act', 'act on')}${sw('hc-sw--silent', 'silent', 'silent')}
       </div>
-      <div id="hc-grid" class="hc-grid${C.layout === 'map' ? ' hc-grid--map' : ''}" role="region" aria-label="${escAttr(C.layout === 'map'
+      <div id="hc-grid" class="hc-grid${lay() === 'map' ? ' hc-grid--map' : ''}" role="region" aria-label="${escAttr(lay() === 'map'
         ? 'Station cards, placed roughly where each station is, north at the top'
         : `Station cards, north to south and west to east${C.group ? ', in river catchment groups' : ''}`)}" tabindex="0">
         <div id="hc-inner" class="hc-inner"></div>
@@ -594,7 +598,7 @@ const HealthCards = (() => {
   function layoutOf(W, H) {
     const n = C.cards.length;
     const items = C.cards.map(c => ({ lat: c.st.lat, lon: c.st.lon, cat: c.cat ? c.cat.id : '', catName: c.cat ? c.cat.name : '' }));
-    if (C.layout === 'map') {
+    if (lay() === 'map') {
       const k = Math.ceil(n * MAP_SLACK);
       const g = fitGrid(k, W, H, C.zoom);
       const m = mapCells(items, g.cols, Math.ceil(k / g.cols), g.rh / g.cw);
@@ -772,11 +776,13 @@ const HealthCards = (() => {
   function setHub(id) { C.hub = id; C.focus = null; C.zoom = 1; save(); repaint(); announce(`${hubName(id)}: ${countsText()}.`); }
   function setSpan(d) { C.span = d; save(); repaint(); }
   function setLayout(k) {
-    C.layout = k === 'map' ? 'map' : 'list'; C.focus = null; save(); repaint();
-    announce(C.layout === 'map' ? 'Map-shaped: each card roughly where its station is.' : 'List: north to south and west to east.');
+    const v = k === 'map' ? 'map' : 'list';
+    if (C.hub === ALL_QLD) C.layoutQld = v; else C.layout = v;
+    C.focus = null; save(); repaint();
+    announce(lay() === 'map' ? 'Map-shaped: each card roughly where its station is.' : 'List: north to south and west to east.');
   }
   function toggleGroup() {
-    if (C.layout === 'map') return;
+    if (lay() === 'map') return;
     C.group = !C.group; C.focus = null; save(); repaint();
     announce(C.group ? 'Cards grouped by river catchment.' : 'Catchment groups off.');
   }

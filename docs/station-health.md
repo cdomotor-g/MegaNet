@@ -1051,6 +1051,8 @@ The card under the pointer is magnified; a click opens its chart.
   crowded corner spreads out. North first, each card takes the free cell nearest
   its place, so no two overlap at any width; a run of empty rows is closed up to
   one. It is a sketch of the map, not to scale, and it has no catchment groups.
+  **All Queensland hubs opens Map-shaped**; a single hub opens as a List. Each
+  keeps its own choice once changed (`layoutQld` and `layout` in the store).
 - The hub, layout, groups, days and magnifier are remembered on the browser
   (`mn-hc`).
 

@@ -317,12 +317,15 @@ try {
   await page.evaluate(() => HealthCards.toggleGroup());
   const opts = await page.evaluate(() => [...document.querySelectorAll('#hc-hub option')].map(o => o.value));
   ok('chromium: All Queensland hubs in the hub list, not picked first', opts[0] === 'qld' && opts.length >= 2 && first.hub !== 'qld', JSON.stringify(opts));
-  await page.evaluate(() => { HealthCards.setHub('qld'); HealthCards.setLayout('map'); });
+  await page.evaluate(() => HealthCards.setHub('qld'));
   await page.waitForTimeout(200);
   const map = await overlaps();
-  ok('chromium: Map-shaped, every station of every Queensland hub, no two cards overlapping, no groups', map.n >= first.n && map.o === 0 && map.heads === 0 && map.groupBtn === true, JSON.stringify(map));
+  ok('chromium: All Queensland hubs opens Map-shaped, every station of every Queensland hub, no two cards overlapping, no groups', map.n >= first.n && map.o === 0 && map.heads === 0 && map.groupBtn === true, JSON.stringify(map));
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('mn-hc') || '{}'));
-  ok('chromium: the layout and the hub remembered', kept.layout === 'map' && kept.hub === 'qld' && kept.group === true, JSON.stringify(kept));
+  ok('chromium: the hub remembered, a single hub still List, All Queensland hubs Map-shaped', kept.layout === 'list' && kept.layoutQld === 'map' && kept.hub === 'qld' && kept.group === true, JSON.stringify(kept));
+  await page.evaluate(() => { HealthCards.setLayout('list'); HealthCards.setHub(document.querySelectorAll('#hc-hub option')[1].value); });
+  const back1 = await page.evaluate(() => ({ grid: document.getElementById('hc-grid').classList.contains('hc-grid--map'), kept: JSON.parse(localStorage.getItem('mn-hc') || '{}') }));
+  ok('chromium: List picked on All Queensland hubs is kept for it alone; a single hub stays List', !back1.grid && back1.kept.layoutQld === 'list' && back1.kept.layout === 'list', JSON.stringify(back1));
 
   const phone = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage();
   await applyNetworkPolicy(phone, server.origin);
