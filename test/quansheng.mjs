@@ -94,6 +94,20 @@ for (const [line, want] of BST) {
   check(`…which is nframes = ${b.nframes}`, found.length === b.nframes);
 }
 
+// Off air, 2026-12-02: a short lead-in, a burst cut short, and a long one.
+{
+  const scan = l => { const b = Q.parseRecord(schema, l).rec; return { b, found: Q.scanBurst(Q.burstBits(b.bits_hex, b.nbits)) }; };
+  const short = scan('BST,162,1796186075,5705500,-71,-99,280,0,85,0022292BA0BE0012144018');
+  const lead = Q.leadIn(short.found, []);
+  check('a short lead-in: 1783 = 58 behind 10 idle bits, 33 ms', lead && lead.bits === 10 && lead.ms === 33 && short.found[0].id === 1783, JSON.stringify(lead));
+  const cut = scan('BST,156,1796185836,5466800,-71,-99,160,0,48,85F019105042');
+  check('a 48-bit burst with no frame is cut short', Q.cutShort(cut.found, cut.b.nbits) && Q.leadIn(cut.found, []) === null);
+  const long = scan('BST,154,1796185779,5410220,-71,-99,380,1,115,0000000000ECA4AFA2F81542810000');
+  check('…a 115-bit burst is not, and its frame waited 133 ms', !Q.cutShort(long.found, long.b.nbits) && Q.leadIn(long.found, [{ id: 1764, value: 40 }]).ms === 133);
+  check('SQ_DELAY is a setting, 0–7, 5 by default', Q.checkSetting('SQ_DELAY', '2') === null && Q.checkSetting('SQ_DELAY', '8') !== null
+    && Q.SETTINGS.find(x => x.name === 'SQ_DELAY').def === '5');
+}
+
 const sta = Q.parseRecord(schema, 'STA,1790843970,270000,-121,-124,0,7890,78,16,18,-104,OK,1045,5969,BUILTIN MegaNet:95f6f8d').rec;
 check('§5.4 STA', sta.nf === -121 && sta.batt_mv === 7890 && sta.batt_pct === 78 && sta.log_cap === 5969 && sta.stn_src === 'BUILTIN MegaNet:95f6f8d');
 const sta2 = Q.parseRecord(schema, 'STA,,31000,-119,-122,0,7650,61,0,0,,FOREIGN,0,0,BUILTIN MegaNet:95f6f8d').rec;

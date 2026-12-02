@@ -8,7 +8,7 @@
 //                 flash log, the station table, the screen, a reboot.
 //
 // After core.js, before init.js — index.html holds the order and the reasons.
-// Reaches back to core.js for esc, announce, dlText and state; across to
+// Reaches back to core.js for esc, termHtml, announce, dlText and state; across to
 // serial.js for the port (Serial.writeText, Serial.toggleDtr, Serial.logLine),
 // to quansheng.js for the protocol, to serial-viz.js for the drawing, to
 // packets.js for MegaNet's station names and the Packets tab, and to
@@ -35,6 +35,11 @@
 
 const SerialRadio = (function () {
   const MAX_DEC = 500, MAX_BST = 48, MAX_STA = 1100, MAX_EVT = 120;
+  // The burst picture's words, shown on hover and written out under it.
+  const BURST_WORDS = {
+    lead: 'How long the steady tone before the first message lasted once the radio began listening. The radio needs at least 33 ms (10 bits) of it, or 13 ms for a station in its table; amber means it had less.',
+    cut: 'The burst ended too soon to hold a whole message: fewer than 50 bits (a 40-bit message plus the 10 the radio needs ahead of it). Usually the squelch opened after the message had begun, because the transmitter\'s lead-in was short.',
+  };
   const SPANS = [[5, '5 min'], [15, '15 min'], [60, '1 h'], [180, '3 h']];
   const QUICK = ['HELP', 'INFO', 'TIME', 'LOG STAT', 'STN INFO', 'CSV HDR', 'GET'];
   const SILENCE_MS = 25000;
@@ -194,10 +199,21 @@ const SerialRadio = (function () {
   // A reply someone typed for in PuTTY, read off the followed log: nothing
   // here asked for it, so nothing is waiting on it, but what it says is still
   // the radio's state and worth showing.
+  // Every change to what the radio says a setting is comes through here, so
+  // a change of receive frequency lands in the saved log as a line of its
+  // own: bursts heard either side of it may be different transmitters.
+  function setSetting(c, name, value) {
+    const r = c.radio, was = r.settings[name];
+    r.settings[name] = value;
+    if (name === 'FREQ_MHZ' && value != null && value !== '' && Number(was) !== Number(value)) {
+      Serial.logLine(c, 'Receive frequency ' + (was != null && was !== '' ? 'changed from ' + was + ' MHz to ' : 'is ') + value + ' MHz', 'sys');
+    }
+  }
+
   function absorb(c, line) {
     const r = c.radio, d = Quansheng.parseData(r.schema, line);
     if (d.type === 'INFO') { r.info[d.key] = d.values; mark(c, 'status'); }
-    else if (d.type === 'GET') { r.settings[d.name] = d.value; mark(c, 'settings'); }
+    else if (d.type === 'GET') { setSetting(c, d.name, d.value); mark(c, 'settings'); }
     else if (d.type === 'LOG' && d.stat) { r.logStat = d; mark(c, 'log', 'status'); }
     else if (d.type === 'STN' && d.info) { r.stnInfo = d; mark(c, 'stations-table', 'status'); }
   }
@@ -298,6 +314,7 @@ const SerialRadio = (function () {
     rec.t = t;
     rec.key = rec.seq + ':' + rec.uptime_ms + ':' + rec.frame;
     rec.mn = meganetName(rec.id);
+    rec.freq_mhz = (r.settings && r.settings.FREQ_MHZ) || '';   // what the radio was on when it arrived
     r.decs.push(rec);
     if (r.decs.length > MAX_DEC) r.decs.splice(0, r.decs.length - MAX_DEC);
     let s = r.stations.get(rec.id);
@@ -337,7 +354,7 @@ const SerialRadio = (function () {
     if (r.events.length > MAX_EVT) r.events.splice(0, r.events.length - MAX_EVT);
     if (rec.code === 'SET') {
       const m = /^([A-Z_]+)=(.*)$/.exec(rec.detail || '');
-      if (m) { r.settings[m[1]] = m[2]; mark(c, 'settings'); }
+      if (m) { setSetting(c, m[1], m[2]); mark(c, 'settings'); }
     }
     if (rec.code === 'BOOT') note(c, 'The radio\'s ALERT app restarted (' + (rec.detail || 'reset') + '). Its clock is lost on every reboot — press Sync clock.', 'warn');
     mark(c, 'events', 'status');
@@ -423,7 +440,7 @@ const SerialRadio = (function () {
     info.lines.forEach(l => {
       const d = Quansheng.parseData(r.schema, l);
       if (d.type === 'INFO') r.info[d.key] = d.values;
-      if (d.type === 'GET') r.settings[d.name] = d.value;
+      if (d.type === 'GET') setSetting(c, d.name, d.value);
     });
     mark(c, 'settings', 'status');
     await logStatFor(c);
@@ -439,7 +456,7 @@ const SerialRadio = (function () {
     if (why) throw new Error(name + ': ' + why);
     await cmd(c, Quansheng.setCommand(name, value));
     const back = await cmd(c, 'GET ' + name);
-    back.lines.forEach(l => { const d = Quansheng.parseData(r.schema, l); if (d.type === 'GET') r.settings[d.name] = d.value; });
+    back.lines.forEach(l => { const d = Quansheng.parseData(r.schema, l); if (d.type === 'GET') setSetting(c, d.name, d.value); });
     mark(c, 'settings');
     announce(name.replace(/_/g, ' ') + ' is now ' + (r.settings[name] || value));
   }
@@ -702,7 +719,7 @@ const SerialRadio = (function () {
   function exportReadings(id) {
     const r = R(id);
     if (!r) return;
-    const fields = r.schema.fields.DEC.concat(['received', 'floodnet_name']);
+    const fields = r.schema.fields.DEC.concat(['received', 'freq_mhz', 'floodnet_name']);
     const rows = r.decs.map(d => Object.assign({}, d, { received: new Date(d.t).toISOString(), floodnet_name: d.mn || '' }));
     dlText('radio-readings-' + new Date().toISOString().slice(0, 10) + '.csv', Quansheng.toCsv(fields, rows));
   }
@@ -924,10 +941,16 @@ const SerialRadio = (function () {
         ctx.fillStyle = mine ? col.ok : col.warn;
         if (lx < w - 20 * dpr) { ctx.fillText(key, lx, y + rh / 2); lx += ctx.measureText(key + '  ').width; }
       });
-      if (!b.found.length) { ctx.fillStyle = col.muted; ctx.fillText((b.nframes || 0) > 0 ? '(frames not in these bits)' : 'no frame', lx, y + rh / 2); }
+      const lead = Quansheng.leadIn(b.found, b.decs);
+      if (lead && lx < w - 20 * dpr) { ctx.fillStyle = lead.bits < 10 ? col.warn : col.muted; ctx.fillText('lead ' + lead.ms + ' ms', lx, y + rh / 2); }
+      if (!b.found.length) {
+        const cut = Quansheng.cutShort(b.found, b.nbits);
+        ctx.fillStyle = cut ? col.warn : col.muted;
+        ctx.fillText((b.nframes || 0) > 0 ? '(frames not in these bits)' : cut ? 'cut short' : 'no frame', lx, y + rh / 2);
+      }
     });
-    const und = rows.filter(b => !(b.nframes > 0)).length;
-    cv.setAttribute('aria-label', 'Burst bits: the last ' + rows.length + ' bursts as demodulated, ' + und + ' not decoded by the radio. '
+    const und = rows.filter(b => !(b.nframes > 0)).length, cuts = rows.filter(b => !(b.nframes > 0) && Quansheng.cutShort(b.found, b.nbits)).length;
+    cv.setAttribute('aria-label', 'Burst bits: the last ' + rows.length + ' bursts as demodulated, ' + und + ' not decoded by the radio' + (cuts ? ', ' + cuts + ' of them cut short' : '') + '. '
       + 'The Readings table lists every frame that was.');
   }
 
@@ -1142,7 +1165,8 @@ const SerialRadio = (function () {
       + '<section class="qs-panel" aria-labelledby="qs-h-bst-' + id + '"><div class="qs-panel-head"><h3 id="qs-h-bst-' + id + '">Burst bits</h3></div>'
       + '<canvas class="qs-canvas" id="qs-bursts-' + id + '" role="img" aria-label="Burst bits"></canvas>'
       + '<p class="qs-hint">Each row is one burst as the radio demodulated it, one column per 300-baud bit, newest on top. '
-      + '<span class="txt-ok">Green</span> boxes are frames the radio reported; <span class="txt-warn">amber</span> ones are frames a re-decode finds in the bits that it did not.</p></section>'
+      + '<span class="txt-ok">Green</span> boxes are frames the radio reported; <span class="txt-warn">amber</span> ones are frames a re-decode finds in the bits that it did not. '
+      + termHtml('Lead', BURST_WORDS.lead) + ': ' + BURST_WORDS.lead + ' ' + termHtml('Cut short', BURST_WORDS.cut) + ': ' + BURST_WORDS.cut + '</p></section>'
       + '</div>'
       + '<section class="qs-panel" aria-labelledby="qs-h-dec-' + id + '"><div class="qs-panel-head"><h3 id="qs-h-dec-' + id + '">Readings</h3>'
       + '<span class="qs-small qs-dim" id="qs-dec-count-' + id + '"></span>'
@@ -1255,7 +1279,7 @@ const SerialRadio = (function () {
     r.demo = {
       seq: 1040, uptime: 180000, bursts: 14, decodes: 16, nf: -121, batt: 7890, logCount: 1040,
       settings: { VOICE: 'OFF', SPEAKER: 'SQL', CSV_OUT: 'ON', LOG: 'ON', UNKNOWN: 'SHOW', CONFIRM: 'OFF', SQ_GATE: 'ON',
-        SNR_REQ: '12', DEBUG: 'OFF', MDM_MODE: 'ADC', CENSUS: 'PA4B', FREQ_MHZ: '151.500', SQL_LEVEL: '3.0' },
+        SNR_REQ: '12', DEBUG: 'OFF', MDM_MODE: 'ADC', CENSUS: 'PA4B', FREQ_MHZ: '151.500', SQL_LEVEL: '3.0', SQ_DELAY: '5' },
       clock: null, stn: { source: 'BUILTIN MegaNet:95f6f8d', count: 443, crc: '', state: 'BUILTIN' }, log: [],
     };
     return r.demo;

@@ -233,6 +233,21 @@ const Quansheng = (function () {
   // scan_polarity, run in both senses and both framings as that tool runs it.
   // Lets the dashboard mark where in a burst the radio's frames sit, and say
   // when a burst it heard holds a frame it did not report.
+  // How long the burst's first frame waited behind its lead-in, in bits and
+  // ms (300 baud: 10 bits are 33 ms), and whether a burst with no frame was
+  // too short to hold one: 40 bits of frame and the 10 idle bits the radio
+  // needs ahead of it (quansheng_alert_v3 docs/ALERT_SERIAL.md §5.3).
+  const FRAME_BITS = 40, LEAD_NEED_BITS = 10;
+  function leadIn(found, decs) {
+    const fr = found || [];
+    if (!fr.length) return null;
+    const mine = fr.find(f => (decs || []).some(d => d.id === f.id && d.value === f.value)) || fr[0];
+    return { bits: mine.pos, ms: Math.round(mine.pos * 10 / 3) };
+  }
+  function cutShort(found, nbits) {
+    return !(found || []).length && Number(nbits) > 0 && Number(nbits) < FRAME_BITS + LEAD_NEED_BITS;
+  }
+
   function scanBurst(bits) {
     const out = [];
     const n = bits.length;
@@ -380,6 +395,7 @@ const Quansheng = (function () {
     { name: 'DEBUG', values: ['OFF', 'ON'], def: 'OFF', note: 'Adds the D heartbeat and raw A lines' },
     { name: 'FREQ_MHZ', min: 130, max: 174, step: 0.0125, def: '', unit: 'MHz', inApp: true, note: 'Receive frequency, to the nearest 12.5 kHz channel. Only while the ALERT app runs.' },
     { name: 'SQL_LEVEL', min: 0, max: 9, step: 0.5, def: '', inApp: true, note: 'Squelch level. Only while the ALERT app runs.' },
+    { name: 'SQ_DELAY', min: 0, max: 7, step: 1, def: '5', note: 'How long the radio waits, with a signal there, before it opens the squelch (0–7; 5 is what every earlier build used). Lower opens sooner, so less of a burst\'s lead-in is lost before the radio starts listening; it may also let a little more noise in. Firmware from 2 December 2026 on; older radios do not have it.' },
     { name: 'CENSUS', rerun: true, inApp: true, note: 'The audio route the app chose. "+" re-runs the census. Only while the ALERT app runs.' },
     { name: 'MDM_MODE', readOnly: true, note: 'Modem mode — read-only' },
   ];
@@ -815,7 +831,7 @@ const Quansheng = (function () {
     USB_VID, USB_PID, SCHEMA, RECORDS, DEFAULT_FIELDS, SETTINGS, ERRORS, EVENTS, KIND_LABEL, KIND_CODE_LABEL,
     FRAME, BOOTLOADER_IDS,
     createSchema, classify, applyHeader, parseRecord, parseFinal, parseData,
-    decodePayload32, payloadRoles, payloadBits, burstBits, scanBurst, decodeScreen,
+    decodePayload32, payloadRoles, payloadBits, burstBits, scanBurst, leadIn, cutShort, decodeScreen,
     crc16xmodem, makeFrame, readFrame, LineReader,
     setCommand, checkSetting, timeoutFor,
     TX_LIMITS, TX_GAP_MS, TX_POWERS, checkTx, checkTxReply, channelMhz, txCommand, parseTx, txMs,

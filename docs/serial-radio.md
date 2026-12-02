@@ -30,9 +30,16 @@ gets wrong.
 - **Burst bits** — each burst's demodulated 300-baud bits (BST `bits_hex`), newest on
   top. The dashboard re-decodes them (alertmon.py's UART scan, ported) and boxes each
   frame: green for frames the radio reported, amber for frames in the bits it did not.
+  Beside each frame, its **lead**: how long the steady tone before it lasted once the
+  radio began listening (amber under 33 ms, the 10 idle bits the radio needs). A burst
+  with no frame and under 50 bits says **cut short**: it ended before it could hold a
+  whole message, usually because the squelch opened after the message had begun.
 - **Readings** — every DEC: time, address, station (Flood-Net's name, else the radio's),
   value in engineering units, format, RSSI and a fade-margin bar on the RSSI scale.
   Pick a time to see its 32 payload bits coloured by role, and open it in ALERT Packets.
+  Export CSV adds when each arrived and the receive frequency the radio was on then
+  (`freq_mhz`). A change of frequency is also written into the saved serial log as a
+  line of its own.
 - **Stations heard** — per address: last value, how often heard, mean and worst fade
   margin, and an RSSI trend.
 
@@ -45,7 +52,7 @@ All go through the console, one command at a time, each ending on its `OK` or `E
   The clock lives in RAM and is lost on every reboot; the card sets it on connect.
 - **Radio settings** — every `SET`/`GET` setting: voice, speaker, CSV out, logging,
   unknown addresses, confirm, squelch gate, `SNR_REQ`, debug, frequency, squelch level,
-  the audio census. Each change is checked as the firmware checks it, sent, and read
+  squelch delay (`SQ_DELAY`, firmware from 2 December 2026 on), the audio census. Each change is checked as the firmware checks it, sent, and read
   back. Frequency, squelch level and census only answer while the ALERT app runs.
 - **Flash log** — state, download (all or the newest *n*) as CSV with the DEC field
   names as the header, erase, and format (only when the region holds foreign data).
