@@ -3924,49 +3924,190 @@ const Alert2 = (function () {
   // ── PDF ───────────────────────────────────────────────────────────────────────
   //
   // What the tab shows, as one file to send on: the capture summary, the map,
-  // the stations heard, every reading the filters leave (not just the rows
-  // drawn so far) and, for a logger table, how its columns were read. Drawn
+  // then three tables — the stations heard (one row a station, however many
+  // sensors it sent), the sensors heard (one row an ALERT address, the tab's
+  // By station view) and every reading the filters leave, not just the rows
+  // drawn so far — and, for a logger table, how its columns were read. Drawn
   // with PdfDoc (pdf-doc.js), so it is real text and comes down like any other
-  // export. The map is drawn from the stations' positions — the pins, coloured
-  // as on screen, on a grid of latitude and longitude — not a picture of the
-  // map tiles, which belong to their providers and do not travel.
-  function exportPdf() {
+  // export. Each section opens on a coloured band the width of the page, so
+  // scrolling fast through a long report still shows where one table ends.
+  //
+  // The map is the Light Gray Canvas the Light base uses (map-controls.js),
+  // with its place names, fetched tile by tile, drawn onto a canvas and put in
+  // as one picture, the pins drawn over it on the same Web Mercator grid. Esri
+  // serves those tiles to any page (access-control-allow-origin: *) and the
+  // report credits them as the map does. Where a tile cannot be had — offline,
+  // or refused — the pins are drawn on a grid of latitude and longitude instead,
+  // and the report says so.
+  const PDF_TILES = [
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+  ];
+  const PDF_TILE_CREDIT = 'Map tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS User Community';
+  const PDF_PX = 1.6;   // picture pixels per point: sharp enough to print, place names still readable
+
+  // Web Mercator, the projection the tiles are drawn in: world pixels at zoom z.
+  function mercPx(lat, lon, z) {
+    const n = 256 * Math.pow(2, z), s = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180);
+    return { x: (lon + 180) / 360 * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n };
+  }
+  function mercLat(y, z) {
+    const n = 256 * Math.pow(2, z);
+    return Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
+  }
+
+  // The zoom and the window onto the world that fit every pin into a box
+  // w by h points, with a margin.
+  function pdfMapView(pts, w, h) {
+    const lats = pts.map(e => e.st.lat), lons = pts.map(e => e.st.lon);
+    const N = Math.max(...lats), S = Math.min(...lats), W = Math.min(...lons), E = Math.max(...lons);
+    const wpx = w * PDF_PX, hpx = h * PDF_PX;
+    let z = 13, a, b;
+    for (; z > 3; z--) {
+      a = mercPx(N, W, z); b = mercPx(S, E, z);
+      if ((b.x - a.x) * 1.15 + 60 <= wpx && (b.y - a.y) * 1.15 + 60 <= hpx) break;
+    }
+    a = mercPx(N, W, z); b = mercPx(S, E, z);
+    return { z, x0: (a.x + b.x) / 2 - wpx / 2, y0: (a.y + b.y) / 2 - hpx / 2, wpx: Math.round(wpx), hpx: Math.round(hpx) };
+  }
+
+  // The map's picture: the tiles under the view, fetched, drawn onto a canvas
+  // and handed back as JPEG bytes — or null where that cannot be done, and the
+  // report draws its grid instead.
+  async function pdfTiles(v) {
+    if (typeof document === 'undefined' || typeof fetch !== 'function' || typeof createImageBitmap !== 'function') return null;
+    const n = Math.pow(2, v.z);
+    const tx0 = Math.floor(v.x0 / 256), tx1 = Math.floor((v.x0 + v.wpx - 1) / 256);
+    const ty0 = Math.max(0, Math.floor(v.y0 / 256)), ty1 = Math.min(n - 1, Math.floor((v.y0 + v.hpx - 1) / 256));
+    const count = (tx1 - tx0 + 1) * (ty1 - ty0 + 1);
+    if (count > 120) return null;
+    const one = (tpl, tx, ty) => fetch(tpl.replace('{z}', v.z).replace('{y}', ty).replace('{x}', ((tx % n) + n) % n), { mode: 'cors', credentials: 'omit' })
+      .then(r => r.ok ? r.blob() : Promise.reject(new Error(r.status)))
+      .then(bl => createImageBitmap(bl)).then(bmp => ({ tx, ty, bmp })).catch(() => null);
+    const layers = PDF_TILES.map(tpl => {
+      const jobs = [];
+      for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) jobs.push(one(tpl, tx, ty));
+      return Promise.all(jobs);
+    });
+    const got = await Promise.race([Promise.all(layers), new Promise(r => setTimeout(() => r(null), 15000))]);
+    if (!got || !got[0].some(Boolean)) return null;
+    const cv = document.createElement('canvas');
+    cv.width = v.wpx; cv.height = v.hpx;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#ecebe8'; g.fillRect(0, 0, v.wpx, v.hpx);
+    got.forEach(layer => layer.forEach(t => { if (t) g.drawImage(t.bmp, Math.round(t.tx * 256 - v.x0), Math.round(t.ty * 256 - v.y0)); }));
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.86));
+    if (!blob) return null;
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), short: got[0].filter(Boolean).length < count };
+  }
+
+  // One row a station, from every reading it sent: which of its sensors were
+  // heard, how often, how well, and when. Addresses that match no station are
+  // handed back on their own, since they have no station to sit under.
+  function stationSummary(p, res) {
+    const by = new Map(), loose = new Map();
+    const SHORT = { rain: 'Rain', level: 'Level', battery: 'Battery' };
+    const add = (f, r, info, id, offset, value) => {
+      const st = info && info.chosen ? info.chosen.station : null;
+      if (!st) {
+        const u = loose.get(id) || { id, n: 0, name: info && info.fileName && !info.fileName.none ? info.fileName.text : '' };
+        u.n++; loose.set(id, u);
+        return;
+      }
+      let e = by.get(st.id);
+      if (!e) by.set(st.id, e = { st, ids: new Set(), sensors: new Map(), n: 0, copies: 0, heavy: 0, rssi: [],
+                                  first: null, last: null, confs: new Set(), sources: new Set(), km: null, batt: null });
+      e.ids.add(id);
+      const kind = info.kind;
+      const label = SHORT[kind] || (info.chosen.types && info.chosen.types[0]) || (r && r.name) || 'Sensor';
+      e.sensors.set(label, (e.sensors.get(label) || 0) + 1);
+      e.n++;
+      if (r && r.tbl && r.tbl.copy) e.copies++;
+      if (r && r.ones != null && r.ones >= BIT_HEAVY) e.heavy++;
+      if (f.hdr.rssi != null) e.rssi.push(f.hdr.rssi);
+      if (f.hdr.source != null) e.sources.add(f.hdr.source);
+      if (info.conf !== 'sole') e.confs.add(info.conf);
+      if (info.chosen.distKm != null) e.km = info.chosen.distKm;
+      const w = readingWhen(f, offset);
+      if (w.sort != null && (!e.first || w.sort < e.first.sort)) e.first = w;
+      if (w.sort != null && (!e.last || w.sort >= e.last.sort)) e.last = w;
+      if (kind === 'battery' && value != null && (!e.batt || w.sort == null || w.sort >= e.batt.sort))
+        e.batt = { sort: w.sort, value, eng: engValue('battery', value, st) };
+    };
+    p.frames.forEach(f => {
+      if (f.error) return;
+      f.records.forEach(r => { if (r.ok) add(f, r, res.byAlertId.get(r.alertId), r.alertId, r.offset, r.value); });
+      f.sensors.forEach(x => {
+        if (!x.ok) return;
+        const info = res.byA2 ? res.byA2.get(a2Key(x.source, x.sensor)) : null;
+        add(f, x, info, 'a2:' + a2Key(x.source, x.sensor), 0, Number.isFinite(x.value) ? x.value : null);
+      });
+    });
+    const stations = [...by.values()].map(e => Object.assign(e, {
+      rssiMed: median(e.rssi), rssiBest: e.rssi.length ? Math.max(...e.rssi) : null, rssiWorst: e.rssi.length ? Math.min(...e.rssi) : null,
+    })).sort((a, b) => b.n - a.n || String(a.st.name).localeCompare(String(b.st.name)));
+    return { stations, loose: [...loose.values()].sort((a, b) => b.n - a.n) };
+  }
+
+  async function exportPdf() {
     const p = current();
     if (!p || typeof PdfDoc === 'undefined') return;
     const res = resolve(p);
     const s = p.stats;
+    if (typeof Toast !== 'undefined' && Toast.note) Toast.note('Making the PDF — fetching the map…');
     const doc = PdfDoc.create({ landscape: true, title: 'Flood-Net ERT-A2 capture report' });
-    const M = 36, PW = doc.width, PH = doc.height, IW = PW - 2 * M;
-    const INK = [20, 24, 28], MUTED = [92, 102, 112], RULE = [200, 205, 210], SHADE = [240, 243, 246], ACCENT = [14, 124, 124];
+    const M = 36, PW = doc.width, PH = doc.height, IW = PW - 2 * M, FOOT = PH - M - 16;
+    const INK = [20, 24, 28], MUTED = [92, 102, 112], RULE = [200, 205, 210], SHADE = [240, 243, 246];
+    // The section band: strong enough to catch the eye on a fast scroll.
+    const BAND = [16, 62, 92], BAND_SUB = [196, 218, 234], BAND_SOFT = [62, 104, 132], HEAD = [219, 230, 239];
     const plain = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
     let y = 0;
     const newPage = () => { doc.page(); y = M; };
-    const need = h => { if (y + h > PH - M - 16) newPage(); };
+    const need = h => { if (y + h > FOOT) newPage(); };
     const para = (t, o) => {
       const st = Object.assign({ size: 8.5, color: MUTED }, o || {});
       PdfDoc.wrap(plain(t), st.w || IW, st.size, st.bold).forEach(l => { need(st.size + 3); doc.text(st.x || M, y + st.size, l, st); y += st.size + 3; });
     };
-    const heading = t => { need(40); y += 8; doc.text(M, y + 12, t, { size: 12, bold: true, color: INK }); y += 18; doc.line(M, y, M + IW, y, { color: ACCENT, w: 1 }); y += 6; };
+    // A section's heading: a band across the page, its title on the left and
+    // what it holds on the right.
+    const heading = (t, sub) => {
+      need(70);
+      if (y > M) y += 10;
+      doc.rect(M, y, IW, 26, { fill: BAND });
+      doc.text(M + 10, y + 17.5, t, { size: 13.5, bold: true, color: [255, 255, 255] });
+      if (sub) doc.text(M + IW - 10, y + 17, PdfDoc.fit(sub, IW - PdfDoc.width(t, 13.5, true) - 40, 9), { size: 9, color: BAND_SUB, align: 'right' });
+      y += 34;
+    };
 
-    // A table: columns of { h, w (share of the width), get(row) → text, color?(row) }.
+    // A table: columns of { h, w (share of the width), get(row) → text, color?(row), dot? }.
+    // On a new page it carries on under a slimmer band saying which table it is.
     function table(cols, rows, o) {
       const size = (o && o.size) || 7.5, rh = size + 5;
       const total = cols.reduce((a, c) => a + c.w, 0);
       const xs = []; let x = M;
       cols.forEach(c => { xs.push(x); x += IW * c.w / total; });
       const head = () => {
-        doc.rect(M, y, IW, rh + 1, { fill: SHADE });
-        cols.forEach((c, i) => doc.text(xs[i] + 3, y + size + 2, PdfDoc.fit(c.h, IW * c.w / total - 6, size, true), { size, bold: true, color: INK }));
-        y += rh + 1;
+        doc.rect(M, y, IW, rh + 3, { fill: HEAD });
+        cols.forEach((c, i) => doc.text(xs[i] + 3, y + size + 3, PdfDoc.fit(c.h, IW * c.w / total - 6, size, true), { size, bold: true, color: BAND }));
+        y += rh + 3;
+      };
+      const carryOn = () => {
+        newPage();
+        if (o && o.title) {
+          doc.rect(M, y, IW, 17, { fill: BAND_SOFT });
+          doc.text(M + 10, y + 12, o.title + ' — continued', { size: 9.5, bold: true, color: [255, 255, 255] });
+          y += 21;
+        }
+        head();
       };
       need(rh * 3); head();
       rows.forEach((r, n) => {
-        if (y + rh > PH - M - 16) { newPage(); head(); }
-        if (n % 2) doc.rect(M, y, IW, rh, { fill: [249, 250, 251] });
+        if (y + rh > FOOT) carryOn();
+        if (n % 2) doc.rect(M, y, IW, rh, { fill: [247, 249, 251] });
         cols.forEach((c, i) => {
           const v = plain(c.get(r));
           const col = c.color ? c.color(r) : null;
-          if (col && c.dot) { doc.circle(xs[i] + 6, y + rh / 2, 2.6, { fill: col }); }
+          if (col && c.dot) doc.circle(xs[i] + 6, y + rh / 2, 2.6, { fill: col });
           doc.text(xs[i] + 3 + (col && c.dot ? 8 : 0), y + size + 1.5, PdfDoc.fit(v, IW * c.w / total - 6 - (col && c.dot ? 8 : 0), size, c.bold),
                    { size, bold: c.bold, color: col && !c.dot ? col : INK });
         });
@@ -3976,38 +4117,44 @@ const Alert2 = (function () {
       y += 6;
     }
 
-    // ── page 1: the summary and the map
-    newPage();
-    doc.text(M, y + 18, 'Flood-Net — ERT-A2 capture report', { size: 18, bold: true, color: INK });
-    y += 26;
-    const fmtName = { ascii: 'ALERT2 ASCII lines from the ERT-A2\'s RS232 port', bin: 'binary frames from the ERT-A2\'s USB port',
-                      rx: 'Flood-Net\'s reception log', table: 'a data logger\'s table of ERT-A2 output' }[s.mode] || s.mode;
-    doc.text(M, y + 9, 'Made ' + clockText(Date.now()) + ' · read as ' + fmtName
-      + (state.a2.source ? ' · ' + PdfDoc.fit(state.a2.source, 380, 9) : ''), { size: 9, color: MUTED });
-    y += 18;
-
     const rssis = p.frames.filter(f => !f.error && f.hdr.rssi != null).map(f => f.hdr.rssi);
     const heavy = p.records.filter(r => r.ok && r.ones >= BIT_HEAVY).length;
+    const summary = stationSummary(p, res);
+    const roll = stationRollup(p, res);
+    const filt = [state.a2.onlyErrors && 'only problems', state.a2.hideUnknown && 'unmatched addresses hidden', state.a2.hideHeavy && 'readings that look misheard hidden'].filter(Boolean);
+
+    // ── page 1: the summary and the map
+    newPage();
+    doc.rect(M, y, IW, 32, { fill: BAND });
+    doc.text(M + 12, y + 21.5, 'Flood-Net — ERT-A2 capture report', { size: 17, bold: true, color: [255, 255, 255] });
+    doc.text(M + IW - 12, y + 20.5, 'Made ' + clockText(Date.now()), { size: 9, color: BAND_SUB, align: 'right' });
+    y += 40;
+    const fmtName = { ascii: 'ALERT2 ASCII lines from the ERT-A2\'s RS232 port', bin: 'binary frames from the ERT-A2\'s USB port',
+                      rx: 'Flood-Net\'s reception log', table: 'a data logger\'s table of ERT-A2 output' }[s.mode] || s.mode;
+    doc.text(M, y + 9, PdfDoc.fit('Read as ' + fmtName + (state.a2.source ? ' · ' + state.a2.source : ''), IW, 9), { size: 9, color: MUTED });
+    y += 18;
+
     const stats = [
-      [s.frames - s.errors, 'frames decoded'], [s.records + (s.sensors || 0), 'readings'], [res.byAlertId.size, 'ALERT addresses'],
+      [summary.stations.length, 'stations heard'], [roll.length, 'sensors heard'],
+      [s.records + (s.sensors || 0), 'readings'], [s.frames - s.errors, 'frames decoded'],
       rssis.length ? [median(rssis) + ' dBm', 'median RSSI'] : null,
       rssis.length ? [Math.max(...rssis) + ' / ' + Math.min(...rssis), 'best / worst dBm'] : null,
       [res.unknown, 'unmatched addresses'], [res.ambiguous, 'need a choice'],
       heavy ? [heavy, 'look misheard'] : null, s.copies ? [s.copies, 'repeat copies'] : null,
       [s.errors + s.badRecords, 'errors'],
     ].filter(Boolean);
+    const left = IW * 0.42;
     const sw = 84, sh = 34;
-    const perRow = Math.floor((IW * 0.42 + 6) / (sw + 6));
+    const perRow = Math.max(1, Math.floor((left + 6) / (sw + 6)));
     const statTop = y;
     stats.forEach((st, i) => {
       const cx = M + (i % perRow) * (sw + 6), cy = statTop + Math.floor(i / perRow) * (sh + 6);
-      doc.rect(cx, cy, sw, sh, { fill: SHADE });
-      doc.text(cx + 6, cy + 15, PdfDoc.fit(String(st[0]), sw - 12, 12, true), { size: 12, bold: true, color: INK });
+      doc.rect(cx, cy, sw, sh, { fill: i < 2 ? HEAD : SHADE });
+      doc.text(cx + 6, cy + 15, PdfDoc.fit(String(st[0]), sw - 12, 12, true), { size: 12, bold: true, color: i < 2 ? BAND : INK });
       doc.text(cx + 6, cy + 27, PdfDoc.fit(st[1], sw - 12, 7), { size: 7, color: MUTED });
     });
     y = statTop + Math.ceil(stats.length / perRow) * (sh + 6) + 4;
 
-    const left = IW * 0.42;
     const notes = [];
     if (s.ingest) s.ingest.forEach(x => notes.push(x));
     if (s.firstMs && s.lastMs) notes.push('Clock spans ' + clockText(s.firstMs) + ' → ' + clockText(s.lastMs) + '.');
@@ -4018,96 +4165,146 @@ const Alert2 = (function () {
       const m = p.table.meta;
       notes.push('Logger: Campbell ' + m.model + ', serial ' + m.serial + ', OS ' + m.os + ', program ' + m.program + ', table ' + m.table + '.');
     }
-    const filt = [state.a2.onlyErrors && 'only problems', state.a2.hideUnknown && 'unmatched addresses hidden', state.a2.hideHeavy && 'readings that look misheard hidden'].filter(Boolean);
     if (filt.length) notes.push('Filters on: ' + filt.join(', ') + '.');
     notes.forEach(n => para('• ' + n, { w: left }));
 
     // The map, on the right of page 1.
     const pts = mapPoints(p, res);
-    const mx = M + left + 18, my = statTop, mw = IW - left - 18, mh = PH - M - 24 - statTop;
-    doc.rect(mx, my, mw, mh, { stroke: RULE });
-    doc.text(mx + 6, my + 13, 'Where these packets came from — ' + pts.length + ' station' + (pts.length === 1 ? '' : 's'), { size: 9, bold: true, color: INK });
+    const mx = M + left + 18, my = statTop, mw = IW - left - 18, mh = FOOT - 6 - statTop;
+    doc.rect(mx, my, mw, 18, { fill: BAND });
+    doc.text(mx + 8, my + 12.5, 'Where these packets came from — ' + pts.length + ' station' + (pts.length === 1 ? '' : 's'), { size: 9.5, bold: true, color: [255, 255, 255] });
+    const ax = mx, ay = my + 18, aw = mw, ah = mh - 18 - 26;
+    let tilesNote = '';
     if (pts.length) {
-      const lats = pts.map(e => e.st.lat), lons = pts.map(e => e.st.lon);
-      let la0 = Math.min(...lats), la1 = Math.max(...lats), lo0 = Math.min(...lons), lo1 = Math.max(...lons);
-      const midLat = (la0 + la1) / 2, kx = Math.cos(midLat * Math.PI / 180);
-      const padLa = Math.max(0.02, (la1 - la0) * 0.08), padLo = Math.max(0.02, (lo1 - lo0) * 0.08);
-      la0 -= padLa; la1 += padLa; lo0 -= padLo; lo1 += padLo;
-      const ax = mx + 34, ay = my + 22, aw = mw - 44, ah = mh - 56;
-      const sc = Math.min(aw / ((lo1 - lo0) * kx), ah / (la1 - la0));
-      const ox = ax + (aw - (lo1 - lo0) * kx * sc) / 2, oy = ay + (ah - (la1 - la0) * sc) / 2;
-      const X = lon => ox + (lon - lo0) * kx * sc, Yp = lat => oy + (la1 - lat) * sc;
-      // A graticule at a round step.
-      const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5].find(v => (la1 - la0) / v <= 6) || 5;
-      for (let v = Math.ceil(la0 / step) * step; v <= la1; v += step) {
-        doc.line(X(lo0), Yp(v), X(lo1), Yp(v), { color: [225, 228, 232], w: 0.4 });
-        doc.text(X(lo0) - 3, Yp(v) + 2.5, Math.abs(v).toFixed(step < 0.1 ? 2 : 1) + '°' + (v < 0 ? 'S' : 'N'), { size: 6, color: MUTED, align: 'right' });
+      const v = pdfMapView(pts, aw, ah);
+      const pic = await pdfTiles(v).catch(() => null);
+      const X = lon => ax + (mercPx(0, lon, v.z).x - v.x0) / PDF_PX;
+      const Yp = lat => ay + (mercPx(lat, 0, v.z).y - v.y0) / PDF_PX;
+      if (pic) doc.image(ax, ay, aw, ah, pic.bytes, v.wpx, v.hpx);
+      else doc.rect(ax, ay, aw, ah, { fill: [250, 250, 248] });
+      tilesNote = pic ? (pic.short ? 'Some map tiles could not be fetched and are left blank. ' : '') + PDF_TILE_CREDIT
+                      : 'The map tiles could not be fetched (offline, or refused), so the stations are drawn on a grid of latitude and longitude.';
+      doc.clip(ax, ay, aw, ah);
+      // Latitude and longitude at a round step: lines without tiles, ticks with.
+      const n = 256 * Math.pow(2, v.z);
+      const latT = mercLat(v.y0, v.z), latB = mercLat(v.y0 + v.hpx, v.z);
+      const lonL = v.x0 / n * 360 - 180, lonR = (v.x0 + v.wpx) / n * 360 - 180;
+      const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10].find(st => (latT - latB) / st <= 6) || 10;
+      const dp = step < 0.1 ? 2 : 1;
+      for (let lat = Math.ceil(latB / step) * step; lat <= latT; lat += step) {
+        const yy = Yp(lat);
+        if (pic) doc.line(ax, yy, ax + 6, yy, { color: [90, 90, 90], w: 0.6 });
+        else doc.line(ax, yy, ax + aw, yy, { color: [222, 225, 229], w: 0.4 });
+        if (yy < ay + 24 || yy > ay + ah - 24) continue;
+        const t = Math.abs(lat).toFixed(dp) + '°' + (lat < 0 ? 'S' : 'N');
+        doc.rect(ax + 7, yy - 3.5, PdfDoc.width(t, 6) + 3, 8, { fill: [255, 255, 255] });
+        doc.text(ax + 8.5, yy + 2.5, t, { size: 6, color: [70, 76, 84] });
       }
-      for (let v = Math.ceil(lo0 / step) * step; v <= lo1; v += step) {
-        doc.line(X(v), Yp(la1), X(v), Yp(la0), { color: [225, 228, 232], w: 0.4 });
-        doc.text(X(v), Yp(la0) + 9, v.toFixed(step < 0.1 ? 2 : 1) + '°E', { size: 6, color: MUTED, align: 'center' });
+      for (let lon = Math.ceil(lonL / step) * step; lon <= lonR; lon += step) {
+        const xx = X(lon);
+        if (pic) doc.line(xx, ay + ah - 6, xx, ay + ah, { color: [90, 90, 90], w: 0.6 });
+        else doc.line(xx, ay, xx, ay + ah, { color: [222, 225, 229], w: 0.4 });
+        if (xx < ax + 24 || xx > ax + aw - 110) continue;
+        const t = lon.toFixed(dp) + '°E', tw = PdfDoc.width(t, 6);
+        doc.rect(xx - tw / 2 - 1.5, ay + ah - 14.5, tw + 3, 8, { fill: [255, 255, 255] });
+        doc.text(xx, ay + ah - 8.5, t, { size: 6, color: [70, 76, 84], align: 'center' });
       }
-      // A scale bar.
-      const kmPerPt = 111.32 / sc;
-      const bar = [1, 2, 5, 10, 20, 50, 100, 200, 500].find(v => v / kmPerPt >= 40) || 500;
-      const bx = mx + mw - 12 - bar / kmPerPt, by = my + mh - 12;
-      doc.line(bx, by, bx + bar / kmPerPt, by, { color: INK, w: 1.2 });
-      doc.text(bx + bar / kmPerPt / 2, by - 3, bar + ' km', { size: 6.5, color: INK, align: 'center' });
-      // The receiver, where it is known, and the pins.
-      if (res.ref) {
+      // The receiver, where it is known.
+      if (res.ref && res.ref.kind === 'receiver') {
         const rx = X(res.ref.lon), ry = Yp(res.ref.lat);
-        if (rx >= ax && rx <= ax + aw && ry >= ay && ry <= ay + ah) {
-          doc.line(rx - 5, ry, rx + 5, ry, { color: INK, w: 1 }); doc.line(rx, ry - 5, rx, ry + 5, { color: INK, w: 1 });
-        }
+        doc.line(rx - 6, ry, rx + 6, ry, { color: INK, w: 1.2 }); doc.line(rx, ry - 6, rx, ry + 6, { color: INK, w: 1.2 });
       }
       const maxN = Math.max(...pts.map(e => e.n));
       const sorted = [...pts].sort((a, b) => b.n - a.n);
-      sorted.forEach(e => {
+      [...sorted].reverse().forEach(e => {
         const b = rssiBand(e.rssiMed);
-        const r = 3 + 5 * Math.sqrt(e.n / maxN);
-        doc.circle(X(e.st.lon), Yp(e.st.lat), r, { fill: b ? b.color : '#2f6fb8', stroke: [255, 255, 255], w: 0.8 });
+        doc.circle(X(e.st.lon), Yp(e.st.lat), 3.5 + 5 * Math.sqrt(e.n / maxN), { fill: b ? b.color : '#2f6fb8', stroke: [255, 255, 255], w: 1 });
       });
-      // Labels for the busiest, so a crowded valley stays readable.
+      // Names for the busiest forty, on a pale ground so they read over the tiles.
       sorted.slice(0, 40).forEach(e => {
-        doc.text(X(e.st.lon) + 7, Yp(e.st.lat) + 2.5, PdfDoc.fit(e.st.name, 110, 6), { size: 6, color: INK });
+        const t = PdfDoc.fit(e.st.name, 120, 6.5, true), tw = PdfDoc.width(t, 6.5, true);
+        const lx = X(e.st.lon) + 8, ly = Yp(e.st.lat);
+        doc.rect(lx - 1.5, ly - 4.5, tw + 3, 8.5, { fill: [255, 255, 255] });
+        doc.text(lx, ly + 2.4, t, { size: 6.5, bold: true, color: INK });
       });
-      // The legend.
-      let lx = mx + 8;
-      const ly = my + mh - 12;
-      if (rssis.length) RSSI_BANDS.forEach(b => {
-        doc.circle(lx + 3, ly - 2, 3, { fill: b.color });
-        doc.text(lx + 9, ly, b.label, { size: 6.5, color: MUTED });
-        lx += 14 + PdfDoc.width(b.label, 6.5);
-      });
-      doc.text(lx + 4, ly, rssis.length ? 'pin colour is RSSI; size is readings sent' : 'pin size is readings sent', { size: 6.5, color: MUTED });
+      // A scale bar, true at the middle of the map.
+      const midLat = (latT + latB) / 2;
+      const kmPerPt = 40075 * Math.cos(midLat * Math.PI / 180) / n * PDF_PX;
+      const bar = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(km => km / kmPerPt >= 45) || 1000;
+      const bw = bar / kmPerPt, bx = ax + aw - 14 - bw, by = ay + ah - 14;
+      doc.rect(bx - 5, by - 11, bw + 10, 16, { fill: [255, 255, 255] });
+      doc.line(bx, by, bx + bw, by, { color: INK, w: 1.4 });
+      doc.text(bx + bw / 2, by - 3, bar + ' km', { size: 6.5, bold: true, color: INK, align: 'center' });
+      doc.unclip();
+      doc.rect(ax, ay, aw, ah, { stroke: RULE });
     } else {
-      doc.text(mx + 6, my + 30, state.data ? 'No address in this capture resolved to a station with a position.' : 'No station file was loaded, so nothing could be placed.', { size: 8, color: MUTED });
+      doc.rect(ax, ay, aw, ah, { stroke: RULE });
+      doc.text(ax + 8, ay + 18, state.data ? 'No address in this capture resolved to a station with a position.' : 'No station file was loaded, so nothing could be placed.', { size: 8, color: MUTED });
     }
+    // The legend and the credit, under the map.
+    let lx = ax + 2;
+    const ly = ay + ah + 10;
+    if (rssis.length) RSSI_BANDS.forEach(b => {
+      doc.circle(lx + 3, ly - 2.5, 3, { fill: b.color });
+      doc.text(lx + 9, ly, b.label, { size: 6.5, color: MUTED });
+      lx += 14 + PdfDoc.width(b.label, 6.5);
+    });
+    doc.text(lx + 4, ly, rssis.length ? 'pin colour is RSSI (median); size is readings sent' : 'pin size is readings sent', { size: 6.5, color: MUTED });
+    if (tilesNote) doc.text(ax + 2, ly + 10, PdfDoc.fit(tilesNote, aw - 4, 6), { size: 6, color: MUTED });
 
-    // ── the stations heard
+    // ── the stations heard: one row a station
     newPage();
-    heading('Stations heard');
-    const roll = stationRollup(p, res);
+    const ns = summary.stations.length, nl = summary.loose.length;
+    heading('Stations heard', ns + ' station' + (ns === 1 ? '' : 's') + ' · ' + roll.length + ' sensor' + (roll.length === 1 ? '' : 's')
+      + (nl ? ' · ' + nl + ' address' + (nl === 1 ? '' : 'es') + ' no station claims' : '') + ' · busiest first');
+    const bandCol = v => { const b = rssiBand(v); return b ? b.color : null; };
+    const anySrc = new Set(summary.stations.flatMap(e => [...e.sources])).size > 1;
+    const anyCopies = summary.stations.some(e => e.copies);
+    table([
+      { h: 'Station', w: 21, get: e => e.st.name, bold: true },
+      { h: 'Number', w: 7, get: e => e.st.station_number || '' },
+      { h: 'Sensors heard', w: 15, get: e => [...e.sensors.keys()].join(', ') },
+      { h: 'IDs', w: 10, get: e => [...e.ids].join(', ') },
+      { h: 'Readings', w: 6, get: e => e.n + (e.heavy ? ' (' + e.heavy + ' misheard?)' : '') },
+    ].concat(anyCopies ? [{ h: 'Copies', w: 5, get: e => e.copies || '' }] : [])
+     .concat([
+      { h: 'First – last heard', w: 15, get: e => (e.first ? e.first.text : '—') + ' – ' + (e.last ? e.last.text : '—') },
+    ]).concat(rssis.length ? [
+      { h: 'RSSI median', w: 8, get: e => e.rssiMed == null ? '—' : e.rssiMed + ' dBm', color: e => bandCol(e.rssiMed), dot: true },
+      { h: 'Best / worst', w: 7, get: e => e.rssiBest == null ? '—' : e.rssiBest + ' / ' + e.rssiWorst },
+    ] : []).concat(anySrc ? [{ h: 'Sources', w: 7, get: e => [...e.sources].join(', ') }] : [])
+     .concat([
+      { h: 'Battery', w: 6, get: e => e.batt ? (e.batt.eng ? e.batt.eng.text : e.batt.value) : '' },
+      { h: 'Km', w: 4, get: e => e.km == null ? '' : Math.round(e.km) },
+      { h: 'Match', w: 7, get: e => e.confs.size ? [...e.confs].map(c => (CONF[c] || {}).text || c).join(', ') : 'unique' },
+    ]), summary.stations, { title: 'Stations heard' });
+    if (nl) para('Addresses no station claims: ' + summary.loose.map(u => u.id + (u.name ? ' (' + u.name + ')' : '') + ' × ' + u.n).join(' · ') + '.');
+    para('Km is how far the station is from ' + refName(res) + '. Battery is the latest battery reading the station sent. '
+       + 'Match says how its addresses were tied to it: unique where only it carries them, otherwise as in the sensors table.');
+
+    // ── the sensors heard: one row an ALERT address (the tab's By station view)
     const stName = e => e.st ? e.st.name : e.info && e.info.fileName && !e.info.fileName.none ? e.info.fileName.text + (e.info.fileName.logger ? ' (logger\'s name)' : ' (address file)') : 'no match';
     const sensorOf = info => info && info.chosen && info.chosen.types && info.chosen.types.length ? info.chosen.types.join(' / ') : '';
     const confText = info => info ? (info.conf === 'unknown' ? 'no match' : (CONF[info.conf] || {}).text || info.conf) : '';
-    const bandCol = v => { const b = rssiBand(v); return b ? b.color : null; };
+    heading('Sensors heard', roll.length + ' sensor' + (roll.length === 1 ? '' : 's') + ' — one row an ALERT address, by ID');
     table([
       { h: 'ID', w: 5, get: e => e.aid, bold: true },
       { h: 'Station', w: 22, get: stName },
       { h: 'Sensor', w: 11, get: e => sensorOf(e.info) },
       { h: 'Match', w: 7, get: e => confText(e.info) + (e.info && e.info.far ? ', ' + Math.round(e.info.chosen.distKm) + ' km' : '') },
       { h: 'Heard', w: 5, get: e => e.n + (e.heavy ? ' (' + e.heavy + ' misheard?)' : '') },
-      { h: 'First → last', w: 16, get: e => (e.first ? e.first.text : '—') + ' → ' + (e.last ? e.last.text : '—') },
+      { h: 'First – last', w: 16, get: e => (e.first ? e.first.text : '—') + ' – ' + (e.last ? e.last.text : '—') },
       { h: 'Range', w: 8, get: e => e.min + ' – ' + e.max },
       { h: 'Latest', w: 10, get: e => e.lastVal + (e.eng ? ' (' + e.eng.text + ')' : '') },
     ].concat(rssis.length ? [
       { h: 'RSSI median', w: 8, get: e => e.rssiMed == null ? '—' : e.rssiMed + ' dBm', color: e => bandCol(e.rssiMed), dot: true },
       { h: 'Best / worst', w: 8, get: e => e.rssiBest == null ? '—' : e.rssiBest + ' / ' + e.rssiWorst },
-    ] : []), roll);
+    ] : []), roll, { title: 'Sensors heard' });
 
     // ── every reading
-    heading('Readings — ' + rowsFor(p, res).length.toLocaleString() + (filt.length ? ' (filters on: ' + filt.join(', ') + ')' : ''));
+    const readRows = rowsFor(p, res);
+    heading('Readings', readRows.length.toLocaleString() + ' reading' + (readRows.length === 1 ? '' : 's') + ', in the order heard'
+      + (filt.length ? ' · filters on: ' + filt.join(', ') : ''));
     const c = cols(p);
     table([
       { h: 'Frame time', w: 9, get: row => readingWhen(row.f, row.x ? 0 : row.r.offset).text },
@@ -4123,11 +4320,11 @@ const Alert2 = (function () {
       { h: s.mode === 'ascii' || s.mode === 'table' ? 'Line' : 'Frame', w: 5, get: row => s.mode === 'table' ? row.r.lineNo : s.mode === 'ascii' ? row.f.lineNo : row.f.seq + 1 },
       { h: 'Notes', w: 10, get: row => [row.f.payload && row.f.payload.ctl.test ? 'test' : '', row.r.tbl && row.r.tbl.copy ? 'copy ' + row.r.tbl.copy : '',
                                         row.r.ones >= BIT_HEAVY ? 'looks misheard' : '', row.f.warn.length ? row.f.warn.length + ' warning' + (row.f.warn.length === 1 ? '' : 's') : ''].filter(Boolean).join(', ') },
-    ]), rowsFor(p, res));
+    ]), readRows, { title: 'Readings' });
 
     // ── how a logger table's columns were read
     if (p.table) {
-      heading('Columns read');
+      heading('Columns read', p.table.columns.filter(x => x.field).length + ' of ' + p.table.columns.length + ' understood');
       para('What Flood-Net took each heading of the logger table to be: by its heading, by the values in it, or by the choice of the person reading.');
       y += 4;
       table([
@@ -4136,19 +4333,20 @@ const Alert2 = (function () {
         { h: 'Read as', w: 14, get: col => col.field ? LoggerTable.field(col.field).label : 'kept as it is' },
         { h: 'How', w: 8, get: col => col.how ? HOW[col.how].text : '' },
         { h: 'What it is', w: 46, get: col => col.field ? LoggerTable.field(col.field).meaning : (col.extra || 'not one Flood-Net reads') },
-      ], p.table.columns);
+      ], p.table.columns, { title: 'Columns read' });
     }
 
     // ── what the words mean
     heading('What the words in this report mean');
     [
+      ['Station / sensor', 'a station is one site; a sensor is one of its ALERT addresses — its rain gauge, its water level, its battery — each of which sends readings of its own.'],
       ['Frame time', 'when the reading was taken, from the frame\'s own stamp (seconds since 00:00 or 12:00) less the seconds a repeater held it.'],
       ['RSSI', 'how strongly the frame was heard, in dBm. Bands: strong above −90, good −90 to −100, fair −100 to −107, marginal −107 to −112, weak below −112.'],
       ['Source', 'the ALERT2 station that sent the frame — for legacy readings, the repeater that heard them and wrapped them up.'],
-      ['Match', 'how the ALERT address was tied to a station: unique (only one carries it), resolved (the others are far away), by logger (the logger named it by station number), likely, ambiguous, pinned (chosen by hand), or no match.'],
+      ['Match', 'how an ALERT address was tied to a station: unique (only one carries it), resolved (the others are far away), by logger (the logger named it by station number), likely, ambiguous, pinned (chosen by hand), or no match.'],
       ['Looks misheard', BIT_HEAVY + ' or more of the reading\'s 24 address and value bits set — the mark of a legacy word a repeater misheard.'],
       ['Copy', 'a reading the logger had already heard once, usually again by another repeater.'],
-    ].forEach(([k, v]) => { need(14); doc.text(M, y + 9, k, { size: 8.5, bold: true, color: INK }); para(v, { x: M + 90, w: IW - 90 }); y += 2; });
+    ].forEach(([k, v]) => { need(14); doc.text(M, y + 9, k, { size: 8.5, bold: true, color: INK }); para(v, { x: M + 100, w: IW - 100 }); y += 2; });
 
     // Footers, now the page count is known.
     const N = doc.pageCount;

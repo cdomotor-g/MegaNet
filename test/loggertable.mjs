@@ -128,6 +128,14 @@ const offs = [...txt.slice(xref).matchAll(/^(\d{10}) 00000 n $/gm)].map(m => Num
 check('every xref entry points at its object', offs.length > 0 && offs.every((x, i) => txt.slice(x).startsWith((i + 1) + ' 0 obj')), offs.join());
 check('two pages', /\/Count 2 /.test(txt));
 check('brackets and backslashes are escaped, and → spelt out', txt.includes('Hello \\(world\\) \\\\ \\227 5 -> 6 \\267 20 \\260C'));
+const idoc = PdfDoc.create({});
+idoc.page().image(10, 10, 100, 50, new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9]), 200, 100).clip(0, 0, 50, 50).unclip();
+const itxt = Buffer.from(idoc.bytes()).toString('latin1');
+check('a picture goes in as a JPEG the page can draw', /\/Subtype \/Image \/Width 200 \/Height 100 .*\/Filter \/DCTDecode \/Length 8 /.test(itxt)
+      && /\/XObject << \/Im1 \d+ 0 R >>/.test(itxt) && itxt.includes('/Im1 Do') && itxt.includes('\xff\xd8\xff\xe0'));
+const ixref = Number(/startxref\n(\d+)/.exec(itxt)[1]);
+const ioffs = [...itxt.slice(ixref).matchAll(/^(\d{10}) 00000 n $/gm)].map(m => Number(m[1]));
+check('and the xref still points at every object', ioffs.every((x, i) => itxt.slice(x).startsWith((i + 1) + ' 0 obj')));
 check('text width follows the font', Math.abs(PdfDoc.width('Hello', 10) - 22.78) < 0.01, String(PdfDoc.width('Hello', 10)));
 check('fit cuts with an ellipsis', PdfDoc.fit('A long station name here', 40, 8).endsWith('…'));
 

@@ -23,7 +23,10 @@
 // Coordinates are points (1/72 inch) from the top-left corner of the page, the
 // way a screen counts them; the writer turns them round for the PDF.
 //
-// Exposes: create, width, wrap, fit.
+// Pictures go in as JPEG bytes (image()), which a PDF carries as they are —
+// a canvas's toBlob('image/jpeg') is all it takes to make one.
+//
+// Exposes: create, width, wrap, fit, encode.
 // Requires: nothing.
 
 const PdfDoc = (function () {
@@ -121,7 +124,7 @@ const PdfDoc = (function () {
   function create(opts) {
     const o = opts || {};
     const PW = o.landscape ? 842 : 595, PH = o.landscape ? 595 : 842;
-    const pages = [];
+    const pages = [], images = [];
     let cur = null;
     const Y = y => PH - y;
 
@@ -166,6 +169,18 @@ const PdfDoc = (function () {
         else cur.ops.push(rgb(t.stroke || [0, 0, 0]) + ' RG ' + n2(t.w || 0.5) + ' w [] 0 d ' + p + 'S');
         return doc;
       },
+      // A JPEG, drawn into the box x, y, w, h (points). px and py are its size
+      // in pixels, which the PDF needs to read it.
+      image(x, y, w, h, jpeg, px, py) {
+        let bin = '';
+        for (let i = 0; i < jpeg.length; i += 8192) bin += String.fromCharCode.apply(null, jpeg.subarray(i, i + 8192));
+        images.push({ bin, px, py });
+        cur.ops.push('q ' + n2(w) + ' 0 0 ' + n2(h) + ' ' + n2(x) + ' ' + n2(Y(y + h)) + ' cm /Im' + images.length + ' Do Q');
+        return doc;
+      },
+      // Everything drawn after this is cut to the box — a map's pins at its edge.
+      clip(x, y, w, h) { cur.ops.push('q ' + n2(x) + ' ' + n2(Y(y + h)) + ' ' + n2(w) + ' ' + n2(h) + ' re W n'); return doc; },
+      unclip() { cur.ops.push('Q'); return doc; },
       // The finished file, as bytes.
       bytes() {
         const objs = [];
@@ -175,12 +190,15 @@ const PdfDoc = (function () {
         const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
         const info = add('<< /Producer (Flood-Net) /Title ' + pdfString(o.title || 'Flood-Net report') + ' /CreationDate (D:'
           + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + 'Z) >>');
+        const ims = images.map(im => add('<< /Type /XObject /Subtype /Image /Width ' + im.px + ' /Height ' + im.py
+          + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bin.length + ' >>\nstream\n' + im.bin + '\nendstream'));
+        const xobj = ims.length ? ' /XObject << ' + ims.map((o, i) => '/Im' + (i + 1) + ' ' + o + ' 0 R').join(' ') + ' >>' : '';
         const kids = [];
         pages.forEach(pg => {
           const body = pg.ops.join('\n');
           const content = add('<< /Length ' + body.length + ' >>\nstream\n' + body + '\nendstream');
           kids.push(add('<< /Type /Page /Parent ' + pagesObj + ' 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] '
-            + '/Resources << /Font << /F1 ' + f1 + ' 0 R /F2 ' + f2 + ' 0 R >> >> /Contents ' + content + ' 0 R >>'));
+            + '/Resources << /Font << /F1 ' + f1 + ' 0 R /F2 ' + f2 + ' 0 R >>' + xobj + ' >> /Contents ' + content + ' 0 R >>'));
         });
         objs[catalog - 1] = '<< /Type /Catalog /Pages ' + pagesObj + ' 0 R >>';
         objs[pagesObj - 1] = '<< /Type /Pages /Kids [' + kids.map(k => k + ' 0 R').join(' ') + '] /Count ' + kids.length + ' >>';

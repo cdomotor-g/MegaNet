@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 305, date: '2026-12-02', items: [
+      '📄 <strong>The ERT-A2 PDF report, filled out.</strong> Its map now has the real map under the pins \u2014 the same light grey map with place names as the tab\u2019s Light map \u2014 and a new <em>Stations heard</em> table comes first: one row a station, '
+        + 'with the sensors it sent, its readings, when it was first and last heard, its signal, its latest battery and how far away it is, busiest first, and a count of stations at the top. '
+        + 'The table of one row an ALERT address is now called <em>Sensors heard</em>, and each table opens on a dark band across the page \u2014 and again, marked \u201ccontinued\u201d, on every page it runs on to \u2014 so a fast scroll does not miss where one ends.',
+    ] },
     { n: 304, date: '2026-12-02', items: [
       '📇 <strong>Station cards, by river catchment.</strong> In Station Health\u2019s <em>Station cards</em>, the cards now come in one group for each river catchment, '
         + 'the groups north to south, each with a heading that says how many of its stations need a look. <em>Catchment groups off</em> puts them back in one run.',
