@@ -905,7 +905,7 @@
         "tools/alert/gen_stations.py"
       ],
       "since": {
-        "date": "2026-11-29"
+        "date": "2026-12-02"
       },
       "on_change": "Bring quansheng.js (and serial-radio.js / sdr-pi.js where a rule is shared) into line with the changed sections; run cd test && npm run quansheng && npm run sdrpi; bump the version stamp."
     },
