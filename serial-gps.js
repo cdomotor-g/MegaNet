@@ -156,7 +156,8 @@ const SerialGps = (function () {
     if (typeof Serial === 'undefined') return null;
     let best = null;
     Serial.list().forEach(c => {
-      if (c.kind !== 'gps' || !c.gps || !c.gps.fix || (c.phase === 'demo' && !allowDemo)) return;
+      // A replayed drive is somewhere the vehicle was, not where it is.
+      if (c.kind !== 'gps' || !c.gps || !c.gps.fix || c.replay || (c.phase === 'demo' && !allowDemo)) return;
       if (Date.now() - c.gps.fix.t > STALE_MS) return;
       if (!best || c.gps.fix.t > best.t) {
         const g = c.gps;
@@ -177,7 +178,9 @@ const SerialGps = (function () {
   function chip(label, value, cls) {
     return '<div class="qs-chip' + (cls ? ' ' + cls : '') + '"><span class="qs-chip-k">' + esc(label) + '</span><span class="qs-chip-v">' + value + '</span></div>';
   }
-  function paint(c) {
+  // A replay card paints on its recording's clock (serial-replay.js).
+  function paint(c) { return typeof Serial !== 'undefined' && Serial.atClock ? Serial.atClock(c, () => paintNow(c)) : paintNow(c); }
+  function paintNow(c) {
     const el = document.getElementById('gps-status-' + c.id);
     if (!el) return;
     const g = c.gps, f = g.fix, stale = !f || Date.now() - f.t > STALE_MS;

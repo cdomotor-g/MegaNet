@@ -69,7 +69,7 @@ const RxLog = (function () {
     }, 3000);
   }
 
-  function isDemo(c) { return c.phase === 'demo' || !!c.demo; }
+  function isDemo(c) { return c.phase === 'demo' || !!c.demo || !!c.replay; }
   const RECEIVER = { quansheng: 'quansheng', ert: 'ert-a2', sdr: 'rtl-sdr', serial: 'serial' };
 
   // ── where the receiver is ─────────────────────────────────────────────────

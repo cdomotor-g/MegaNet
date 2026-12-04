@@ -17,7 +17,7 @@ const CANDIDATE_ROOTS = [
   '/opt/pw-browsers',
 ].filter(Boolean);
 
-function findChromium() {
+export function findChromium() {
   if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
   for (const root of CANDIDATE_ROOTS) {
     let entries;

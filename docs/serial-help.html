@@ -115,6 +115,39 @@ attempts at following a log fail. A file <em>dragged</em> in is different — th
 can ask for a fresh copy of it every second — and that is how the Serial Monitor and
 the ALERT2 tab follow a log.</p>
 
+<h2 id="saved">Saved sessions — every session kept, and replayed</h2>
+<p>Whenever a card opens a COM port, the whole session is saved on this computer as it
+happens: what the device sent, what was sent to it, and the time of each. Nothing has
+to be pressed and nothing has to be remembered. It is written about once a second, so
+if the laptop loses power or the browser crashes, only the last second or so is lost.
+The next time the Serial Monitor is opened it says so, and the session is listed as
+<em>Cut short</em> with everything up to that point.</p>
+<ul>
+  <li><strong>Where it is kept.</strong> In the browser's own storage for this site, on
+      this computer's disk. It stays until you delete it and is not sent anywhere. Clearing
+      the browser's site data for Flood-Net deletes it.</li>
+  <li><strong>As ordinary files too.</strong> Under <em>Saved sessions</em>, <em>Choose a
+      folder…</em> once (Chrome and Edge). Each session is then also written there as two
+      files, <code>floodnet-serial-radio-&lt;date&gt;-&lt;time&gt;.jsonl</code> (to replay)
+      and <code>.txt</code> (to read in Notepad). The browser asks once each visit before
+      Flood-Net writes there again: press <em>Allow</em>, or just open a port, which asks
+      too. The folder copy is up to 30 seconds behind. Anything it missed is filled in the
+      next time it is allowed.</li>
+  <li><strong>Reading one.</strong> <em>View</em> shows it as text, with a box to show only
+      the lines containing a word or number. <em>.txt</em> and <em>.jsonl</em> download it.</li>
+  <li><strong>Replaying one.</strong> <em>Replay</em> plays it back into a card of its own:
+      a radio's dashboard fills up as it did in the field. You can play at 1× to 600×, skip
+      quiet stretches, drag to any point, or jump to the end. The times on that card are
+      the times things arrived in the recording. A replay sends nothing to a device or to
+      Flood-Net.</li>
+  <li><strong>From another computer.</strong> <em>Open a log file…</em> replays a
+      <code>.jsonl</code> saved anywhere. It also reads a PuTTY log, shown all at once
+      because a PuTTY log holds no times.</li>
+</ul>
+<p class="note">Not saved: a card following a PuTTY log (PuTTY is already writing that
+file), a demo, a replay, and an RTL-SDR stick. The stick's raw samples run to megabytes
+a second, and what it decodes is kept in the reception log.</p>
+
 <h2>What to ask IT for</h2>
 <p>Web Serial permission in Chrome and Edge is controlled by group policy. Either of
 the two options below works; option B never shows a picker at all, which some

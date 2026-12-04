@@ -16692,6 +16692,40 @@ code {
 .ser-follow-how { margin: 0; font-size: var(--fs-xs); color: var(--muted); }
 .ser-follow-line { margin: .5rem 0 0; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
 .ser-conn.ser-follow { border-color: var(--ok); }
+
+/* A saved session played back (serial-replay.js): its controls where a
+   followed log's line would be, and a card edged in the accent colour. */
+.ser-conn.ser-replay { border-color: var(--accent); }
+.srp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .5rem 0 0; }
+.srp-bar .ser-check { display: inline-flex; align-items: center; gap: .3rem; color: var(--muted); }
+.srp-scrub { flex: 1 1 14rem; min-width: 0; accent-color: var(--accent); }
+.srp-time { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--muted); }
+.srp-note { margin: .35rem 0 0; color: var(--muted); }
+
+/* The Saved sessions panel (serial-log.js): every COM-port session kept on
+   this computer, read as text in place. */
+/* A grid item grows to its widest content unless told not to: without this the
+   table's own scroller would stretch the tab sideways on a phone. */
+.slog-host { min-width: 0; }
+.slog .sub { margin-bottom: .6rem; }
+.slog-folder, .slog-msg, .slog-recovered { margin: .4rem 0; font-size: .9rem; overflow-wrap: anywhere; }
+.slog-folder button, .slog-recovered button { margin-left: .3rem; }
+.slog-acts { display: flex; flex-wrap: wrap; gap: .25rem; }
+.slog-acts button { padding: .15rem .5rem; font-size: .8rem; }
+.slog-view { margin-top: .8rem; border-top: 1px solid var(--border); padding-top: .6rem; }
+.slog-view h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.slog-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .5rem 0; font-size: .9rem; }
+.slog-filter input { flex: 1 1 12rem; min-width: 0; }
+.slog-text {
+  font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--subtle); border: 1px solid var(--border); border-radius: 8px;
+  padding: .5rem .6rem; max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0;
+}
+.slog-words { margin-top: .8rem; font-size: .9rem; }
+.slog-words dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .8rem; margin: .5rem 0 0; }
+.slog-words dt { font-weight: 600; }
+.slog-words dd { margin: 0; color: var(--muted); }
+@media (max-width: 560px) { .slog-words dl { grid-template-columns: 1fr; } .slog-words dd { margin-bottom: .4rem; } }
 .ser-empty .ser-empty-follow { margin-top: .9rem; }
 
 /* The ERT-A2 card (serial-ert.js) — the Quansheng dashboard's panels and

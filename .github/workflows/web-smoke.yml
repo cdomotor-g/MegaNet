@@ -497,6 +497,15 @@ jobs:
         working-directory: test
         run: npm run serialingest
 
+      # Chromium, a pretend radio on a pretend COM port. Every session saved as
+      # it runs with nothing pressed; a crash with the port open recovered and
+      # marked Cut short; read as text, downloaded, written to a folder; and
+      # replayed into a card of its own — timed when heard, never posted.
+      - name: Serial Monitor saved sessions — recorded, recovered, replayed
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run seriallog
+
       # Chromium, the database stood in for by routes. The Base Stations tab
       # (0049): the list on the database's clock, a station's panel drawn from
       # what it sent, every button sending exactly its request (quotes in a

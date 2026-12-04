@@ -185,7 +185,7 @@ const SerialRadio = (function () {
     Serial.logLine(c, line, cls === 'record' ? 'qs-rec' : cls === 'debug' ? 'qs-dbg' : cls === 'final' ? 'qs-fin' : 'qs-dat', t);
     if (cls === 'record') { onRecord(c, line, t); return; }
     if (cls === 'debug') return;
-    if (c.follow && !r.busy) { absorb(c, line); return; }
+    if ((c.follow || c.replay) && !r.busy) { absorb(c, line); return; }
     if (r.busy) {
       if (cls === 'final') finish(c, Quansheng.parseFinal(line));
       else {
@@ -744,7 +744,10 @@ const SerialRadio = (function () {
     r.paintRaf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(run) : setTimeout(run, 16);
   }
 
-  function paint(c) {
+  // A replay card paints on its recording's clock (serial-replay.js): "2 min
+  // ago" and the signal chart's window are counted back from its playhead.
+  function paint(c) { return Serial.atClock(c, () => paintNow(c)); }
+  function paintNow(c) {
     const r = c.radio, p = r.paintPending;
     r.paintPending = {};
     if (!document.getElementById('qs-dash-' + c.id)) return;
@@ -811,7 +814,7 @@ const SerialRadio = (function () {
       + (s && s.min_ok != null ? ' · weakest ' + s.min_ok + ' dBm' : '')));
     const quiet = Date.now() - r.lastByte;
     const live = c.phase === 'open' || c.phase === 'follow';
-    chips.push(chip('Link', c.demo ? 'demo' : !live ? 'closed' : r.busy ? 'busy: ' + esc(r.busy.text.split(' ').slice(0, 2).join(' '))
+    chips.push(chip('Link', c.demo ? 'demo' : c.replay ? 'replay of a saved session' : !live ? 'closed' : r.busy ? 'busy: ' + esc(r.busy.text.split(' ').slice(0, 2).join(' '))
       : (c.phase === 'follow' ? 'log file · ' : '') + (quiet > 15000 ? 'quiet ' + Math.round(quiet / 1000) + ' s' : 'live'),
       live && quiet > 15000 ? 'warn' : ''));
     el.innerHTML = chips.join('');

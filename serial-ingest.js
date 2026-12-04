@@ -120,7 +120,8 @@ const SerialIngest = (function () {
     return c.ingest;
   }
 
-  function isDemo(c) { return c.phase === 'demo' || !!c.demo; }
+  // A replay (serial-replay.js) is history already heard, like a demo: never sent.
+  function isDemo(c) { return c.phase === 'demo' || !!c.demo || !!c.replay; }
 
   // ── readings in ───────────────────────────────────────────────────────────
 

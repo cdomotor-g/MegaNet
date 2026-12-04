@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 315, date: '2026-12-04', items: [
+      '📼 <strong>Every serial session is now saved by itself.</strong> On the Serial Monitor, whenever a card opens a COM port, everything the radio or device sends, and everything sent to it, is saved on this computer as it happens, about once a second. If the laptop loses power or the browser crashes, the session is still there next time, marked <em>Cut short</em>. '
+        + 'The new <em>Saved sessions</em> panel under the cards lists them. <em>View</em> reads one as text, <em>.txt</em> and <em>.jsonl</em> download it, and <em>Choose a folder\u2026</em> also writes every session there as ordinary files. '
+        + '<em>Replay</em> plays a session back into a card of its own, so a radio\u2019s dashboard fills up just as it did in the field. You can play it at up to 600\u00d7 or drag to any moment. A replay sends nothing to the radio or to Flood-Net.',
+    ] },
     { n: 314, date: '2026-12-02', items: [
       '📑 <strong>Nothing cut short in the ERT-A2 report.</strong> A table cell too long for its column now wraps on to more lines instead of ending in \u201c\u2026\u201d, so every station name shows in full. '
         + '<em>Stations at the same level</em> now opens each group on a shaded row \u2014 its fade margin, signal, how sure, and Flood-Net\u2019s guess at the repeater \u2014 with a row under it for every station in the group, its own signal and its measured and predicted fade margin.',

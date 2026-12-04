@@ -38,6 +38,11 @@
 // it is not what makes the inline handlers work, and why the earlier fix that
 // blamed the built-in Web Serial global was wrong.
 //
+// Every session a card opens a COM port for is saved on this computer as it
+// runs (serial-log.js — start, rx, tx, note and end are called from the port's
+// life below), and a saved session can be played back into a card of its own
+// (serial-replay.js — phase 'replay', addReplay, withClock).
+//
 // Moved out of app.js byte-for-byte by M2 (#133) of #129.
 
 // ── SERIAL MONITOR tab ──────────────────────────────────────────────────────────
@@ -72,7 +77,7 @@ const Serial = (function () {
   // Bumped whenever the Serial Monitor changes. Shown in the tab header so it is
   // possible to confirm at a glance which build of app.js the browser actually
   // loaded — a stale, cached app.js is the usual reason a "fixed" bug persists.
-  const SERIAL_BUILD = '2026-10-02a';
+  const SERIAL_BUILD = '2026-12-04a';
 
   function loadDefaults() {
     let d = {};
@@ -367,6 +372,9 @@ const Serial = (function () {
     const conn = byId(id);
     if (!conn) return;
     if (!conn.port) { setPortStatus(conn, 'Choose a COM port first.', 'warn'); announce('Choose a COM port first.'); return; }
+    // The saved-sessions folder needs the browser's OK once a visit, and only
+    // a click can ask for it: this one, before anything is awaited.
+    SerialLog.askFolder();
     const s = conn.settings;
     const baudRate = +s.baudRate || 0;
     if (baudRate < 1) {
@@ -416,6 +424,8 @@ const Serial = (function () {
     conn.openedAt  = Date.now();
     conn.keepReading = true;
     saveDefaults(conn);
+    // From here the session is saved on this computer as it runs (serial-log.js).
+    SerialLog.start(conn);
     emitSys(conn, 'Opened ' + conn.portLabel + ' @ ' + conn.settings.baudRate + ' baud, '
       + conn.settings.dataBits + fmtParity(conn.settings.parity) + conn.settings.stopBits
       + ', flow ' + conn.settings.flowControl + ' — mode: ' + MODE_LABEL[conn.mode], 'sys');
@@ -450,7 +460,7 @@ const Serial = (function () {
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
-          if (value && value.length) handleChunk(conn, value);
+          if (value && value.length) { SerialLog.rx(conn, value); handleChunk(conn, value); }
         }
       } catch (e) {
         emitSys(conn, 'Read error: ' + e.message, 'err');
@@ -465,6 +475,7 @@ const Serial = (function () {
       conn.phase = 'error';
       conn.err = 'Device disconnected';
       emitSys(conn, 'Device disconnected', 'err');
+      SerialLog.end(conn, 'the device went away');
       // The stop half of the start/stop policy. Not user-initiated, but it is
       // the end of a stream the user started, and the alternative is a reader
       // listening to silence with no idea the port died.
@@ -477,7 +488,8 @@ const Serial = (function () {
   // Stop reading and release the OS port handle. Best-effort: every step is
   // guarded so it is safe to call in any state (never opened, open, or already
   // dropped). Used both by Close and as the clean-slate step before (re)opening.
-  async function teardown(conn) {
+  async function teardown(conn, why) {
+    if (conn.rec) SerialLog.end(conn, why || 'closed');
     if (conn.kind === 'quansheng' && conn.radio) SerialRadio.detach(conn);
     conn.keepReading = false;
     try { if (conn.reader) await conn.reader.cancel(); } catch (_) {}
@@ -496,10 +508,10 @@ const Serial = (function () {
   async function closeConn(id, opts) {
     const conn = byId(id);
     if (!conn) return;
-    await teardown(conn);
     flushPartials(conn);
-    conn.phase = 'closed';
     emitSys(conn, 'Port closed', 'sys');
+    await teardown(conn, 'closed');
+    conn.phase = 'closed';
     if (!(opts && opts.silent)) {
       announce(conn.name + ' — serial port closed');
       renderList();
@@ -511,6 +523,7 @@ const Serial = (function () {
     if (!conn) return;
     if (conn.kind === 'sdr') await SerialSdr.remove(conn);          // a USB card: none of the serial teardown applies
     else {
+      if (conn.replay) SerialReplay.stop(conn);
       if (conn.kind === 'quansheng' && conn.radio) SerialRadio.detach(conn);
       if (conn.kind === 'gps') SerialGps.detach(conn);
       if (conn.phase === 'open') await closeConn(id, { silent: true });
@@ -702,7 +715,7 @@ const Serial = (function () {
       if (!rs.error) sdrDrop(conn, rs.src, rs.more);
       return;
     }
-    if (!conn || conn.phase === 'open') return;
+    if (!conn || conn.phase === 'open' || conn.replay) return;
     e.preventDefault();
     const r = LogFollow.fromDrop(e.dataTransfer);       // synchronously: the items die with the event
     if (r.error) { setFollowStatus(conn, r.error.message, 'err'); return; }
@@ -924,6 +937,7 @@ const Serial = (function () {
     return { text, kind };
   }
   function followHtml(conn) {
+    if (conn.replay) return SerialReplay.barHtml(conn);
     if (!conn.follow) return '';
     const t = followText(conn);
     return '<p class="ser-follow-line' + (t.kind === 'warn' ? ' txt-warn' : '') + '" id="ser-follow-' + conn.id + '">' + esc(t.text) + '</p>';
@@ -1050,6 +1064,7 @@ const Serial = (function () {
   }
 
   function emitSys(conn, text, cls) {
+    if (conn.rec) SerialLog.note(conn, text);
     emit(conn, { ts: Date.now(), cls: cls || 'sys', body: esc(text), raw: text, sys: true });
   }
 
@@ -1164,7 +1179,7 @@ const Serial = (function () {
   function startTicker() {
     if (ticker) return;
     ticker = setInterval(() => {
-      const live = conns.filter(c => c.kind !== 'sdr' && (c.phase === 'open' || c.phase === 'demo' || c.phase === 'follow'));
+      const live = conns.filter(c => c.kind !== 'sdr' && (c.phase === 'open' || c.phase === 'demo' || c.phase === 'follow' || c.phase === 'replay'));
       if (!live.length) { clearInterval(ticker); ticker = null; return; }
       live.forEach(c => { tally(c, 0); paintSpark(c); if (c.follow) paintFollow(c); });
     }, 1000);
@@ -1221,7 +1236,7 @@ const Serial = (function () {
     const unit = conn.mode === 'alert' ? 'frames' : conn.mode === 'hex' ? 'rows' : 'lines';
     const secs = conn.openedAt ? Math.max(1, (Date.now() - conn.openedAt) / 1000) : 1;
     // A followed log's history arrives in one read, so a rate would mean nothing.
-    const rate = conn.bytes && !conn.follow ? ' · ' + Math.round(conn.bytes / secs) + ' B/s' : '';
+    const rate = conn.bytes && !conn.follow && !conn.replay ? ' · ' + Math.round(conn.bytes / secs) + ' B/s' : '';
     return conn.bytes.toLocaleString() + ' bytes · ' + conn.count.toLocaleString() + ' ' + unit + rate;
   }
 
@@ -1279,6 +1294,7 @@ const Serial = (function () {
     if (!conn.port || !conn.port.writable) throw new Error('port is not writable');
     if (!conn.writer) conn.writer = conn.port.writable.getWriter();
     await conn.writer.write(new TextEncoder().encode(text));
+    SerialLog.tx(conn, text);
     if (echo != null) emit(conn, { ts: Date.now(), cls: 'tx', body: '<span class="ser-tx-arrow">»</span> ' + esc(echo), raw: '» ' + echo });
   }
 
@@ -1324,6 +1340,46 @@ const Serial = (function () {
     if (!quiet) renderList();
   }
 
+  // ── a saved session played back (serial-replay.js) ─────────────────────────────
+  //
+  // A replay card is a card like any other, with no port: phase 'replay', its
+  // bytes fed by SerialReplay through handleChunk. `rxlogOff` keeps what it
+  // decodes out of the reception log; serial-ingest.js keeps it from the
+  // database, serial-gps.js keeps its position from every other card.
+  function addReplay(kind, mode, extra) {
+    const k = kind === 'quansheng' || kind === 'ert' || kind === 'gps' ? kind : 'serial';
+    const conn = makeConn(k, Object.assign({ phase: 'replay', rxlogOff: true, openedAt: Date.now() }, extra));
+    if (k === 'serial' && MODE_HINT[mode] && mode !== 'radio' && mode !== 'ert' && mode !== 'gps') conn.mode = mode;
+    conns.push(conn);
+    startTicker();
+    renderList();
+    const el = document.getElementById('ser-card-' + conn.id);
+    if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return conn;
+  }
+
+  // Everything a card has drawn from what it was fed, forgotten — for a replay
+  // going back. Each device's state is made again the first time it is fed.
+  function resetCard(c) {
+    if (c.kind === 'quansheng' && c.radio) SerialRadio.detach(c);
+    c.radio = null; c.ert = null; c.gps = null;
+    c.entries = []; c.bytes = 0; c.count = 0;
+    c.decoder = new TextDecoder(); c.textBuf = ''; c.hexBuf = []; c.hexOffset = 0; c.alertBuf = [];
+    c.act = new Array(120).fill(0);
+    if (c.plot) c.plot = { on: c.plot.on, n: 0, series: new Map(), raf: 0 };
+    renderList();
+  }
+
+  // The clock a replay runs on: while `fn` runs, Date.now() answers `t`. Only
+  // ever around synchronous work — a chunk fed, a card painted — so nothing
+  // else can see it. atClock: a replay card's playhead, any other card's now.
+  function withClock(t, fn) {
+    const real = Date.now;
+    Date.now = () => t;
+    try { return fn(); } finally { Date.now = real; }
+  }
+  function atClock(c, fn) { return c && c.replay ? withClock(c.replay.at, fn) : fn(); }
+
   // ── disconnect handling ───────────────────────────────────────────────────────
   function hookDisconnect() {
     if (disconnectHooked || !supported) return;
@@ -1342,7 +1398,7 @@ const Serial = (function () {
         if (conn.kind === 'quansheng' && conn.radio) SerialRadio.detach(conn);
         // Release our handle so a later reopen (after re-plugging) succeeds
         // instead of failing with "The port is already open".
-        teardown(conn).then(() => renderList());
+        teardown(conn, 'the device was unplugged').then(() => renderList());
       }
       refreshKnownPorts().then(renderList);
     });
@@ -1361,6 +1417,7 @@ const Serial = (function () {
 
   function statusBadge(conn) {
     if (conn.phase === 'demo')   return '<span class="ser-badge ok">● demo</span>';
+    if (conn.phase === 'replay') return '<span class="ser-badge term-chip" title="' + esc(SerialLog.WORDS.replay) + '">▶ replay</span>';
     if (conn.phase === 'open')   return '<span class="ser-badge ok">● live</span>';
     if (conn.phase === 'follow') return '<span class="ser-badge ok">● ' + (conn.follow && conn.follow.src.via === 'manual' ? 'read on request' : 'following') + '</span>';
     if (conn.phase === 'closed') return '<span class="ser-badge">closed</span>';
@@ -1508,7 +1565,9 @@ const Serial = (function () {
 
   // The settings line, the byte counter and the activity sparkline.
   function statsHtml(conn) {
-    const cfg = conn.follow && conn.source === 'file'
+    const cfg = conn.replay
+      ? 'Saved session · ' + MODE_LABEL[conn.mode]
+      : conn.follow && conn.source === 'file'
       ? 'Log file · ' + MODE_LABEL[conn.mode]
       : conn.kind === 'quansheng'
       ? 'USB CDC · ' + MODE_LABEL.radio
@@ -1647,6 +1706,7 @@ const Serial = (function () {
       + '</div>'
       + banner
       + '<div id="serial-conns"></div>'
+      + '<div id="slog-panel" class="slog-host"></div>'
       + '</div>';
   }
 
@@ -1666,6 +1726,7 @@ const Serial = (function () {
     document.addEventListener('drop', dropAnywhere);
     registerTabTeardown('Serial', stopDocDrops);
     renderList();
+    SerialLog.init();
     // Fill in the "Previously allowed" ports once the browser answers; keeps the
     // first paint instant and non-blocking.
     refreshKnownPorts().then(renderList);
@@ -1679,7 +1740,9 @@ const Serial = (function () {
     setSource, setFromStart, chooseLog, readOnce, onFile, dragOver, dragLeave, drop, dropAnywhere, guardDragOver,
     stopFollow, followAgain, readNow, sniffKind,
     // for serial-radio.js, serial-ert.js and serial-sdr.js
-    findConn: byId, list: () => conns.slice(), feed: handleChunk, writeText, toggleDtr, logLine, toolbarButtons, statsHtml, logHtml, followHtml,
+    findConn: byId, list: () => conns.slice(), feed: handleChunk, writeText,
+    // for serial-replay.js and the cards it feeds
+    addReplay, resetCard, withClock, atClock, repaint: repaintLog, toggleDtr, logLine, toolbarButtons, statsHtml, logHtml, followHtml,
   };
 })();
 

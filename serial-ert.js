@@ -331,7 +331,9 @@ const SerialErt = (function () {
     e.raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(run) : setTimeout(run, 16);
   }
 
-  function paint(c) {
+  // A replay card paints on its recording's clock (serial-replay.js).
+  function paint(c) { return typeof Serial !== 'undefined' && Serial.atClock ? Serial.atClock(c, () => paintNow(c)) : paintNow(c); }
+  function paintNow(c) {
     const e = c.ert, p = e.pending;
     e.pending = {};
     if (!document.getElementById('ert-dash-' + c.id)) return;
