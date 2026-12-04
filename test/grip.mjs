@@ -70,7 +70,14 @@ const inView = async page => {
   for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(50);
     const now = await readTable(page);
-    if (last && now && last.grip && now.grip && last.grip.top === now.grip.top && last.left === now.left && last.h === now.h) return now;
+    // Settled, and on screen: a reading taken before the scroll landed (a slow
+    // runner, a page still growing) can agree with itself far below the window.
+    const onScreen = now && now.grip && now.grip.top >= 0 && now.grip.bottom <= 900;
+    if (last && now && last.grip && now.grip && last.grip.top === now.grip.top && last.left === now.left && last.h === now.h && onScreen) return now;
+    if (now && now.grip && !onScreen) await page.evaluate(() => {
+      const g = [...document.querySelectorAll('#main-content .mn-grip')].find(e => !e.hidden && e.getClientRects().length);
+      if (g) g.scrollIntoView({ block: 'center' });
+    });
     last = now;
   }
   return last;
