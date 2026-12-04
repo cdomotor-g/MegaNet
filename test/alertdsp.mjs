@@ -150,6 +150,28 @@ for (const c of [
   if (c.pol) check('…and reports the polarity it decoded under', r.readings.every(x => x.polarity === c.pol));
 }
 
+// ── Any format: Binary and Enhanced iFLOWS in one burst, each as it came ─────
+
+{
+  const frames = [D.encodeFrame(D.BINARY, 2088, 143), D.encodeFrame(D.ENHANCED_IFLOWS, 4079, 420)];
+  const iq = D.synthIq({ frames, seconds: 1.5, startSec: 0.4, cfoHz: 1500, snrDb: 22, seed: 5 });
+  const r = D.decodeU8(iq, { format: D.ANY });
+  const got = r.readings.map(x => `${x.sensorId}=${x.value} ${x.format}`).sort().join(', ');
+  check('ANY decodes a Binary and an Enhanced iFLOWS frame from one burst, each labelled with its own format',
+    got === '2088=143 BINARY, 4079=420 ENHANCED_IFLOWS', show(r.readings));
+  check('…and only the iFLOWS one carries a checksum result',
+    r.readings.every(x => (x.format === D.ENHANCED_IFLOWS) === (x.crcOk === true)));
+  const one = D.decodeU8(iq, { format: D.BINARY });
+  check('…where Binary alone hears only the Binary one', one.readings.map(x => `${x.sensorId}=${x.value}`).join(' ') === '2088=143', show(one.readings));
+}
+{
+  const rnd = (s => () => (s = (s * 1103515245 + 12345) >>> 0) >>> 24)(77);
+  const noise = new Uint8Array(240000 * 2 * 3);
+  for (let i = 0; i < noise.length; i++) noise[i] = rnd();
+  const forced = D.decodeU8(noise, { format: D.ANY, candidates: [0, 2500, -4000] });
+  check('noise, carriers forced, clears no ANY vote bar', forced.readings.length === 0, show(forced.readings));
+}
+
 // ── The demo band, and bit-flip shadows ──────────────────────────────────────
 
 {

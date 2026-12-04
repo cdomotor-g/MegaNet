@@ -191,7 +191,8 @@ const Quansheng = (function () {
     if (k1 === 3) {
       const a = lsb(0, 6) | (lsb(8, 7) << 6);
       const d = lsb(15, 1) | (lsb(16, 8) << 1) | (lsb(24, 2) << 9);
-      if (crc6Msb(a * 2048 + d, 24) === msb(26, 6)) return { fmt: 'EIF', id: a, value: d };
+      // the FCS covers the first 26 bits as sent, marker bits included (v3 ALERT_EifFcs)
+      if (crc6Msb(Math.floor(v / 64), 26) === (v & 63)) return { fmt: 'EIF', id: a, value: d };
     }
     return null;
   }
@@ -397,6 +398,15 @@ const Quansheng = (function () {
     { name: 'SQL_LEVEL', min: 0, max: 9, step: 0.5, def: '', inApp: true, note: 'Squelch level. Only while the ALERT app runs.' },
     { name: 'SQ_DELAY', min: 0, max: 7, step: 1, def: '5', note: 'How long the radio waits, with a signal there, before it opens the squelch (0–7; 5 is what every earlier build used). Lower opens sooner, so less of a burst\'s lead-in is lost before the radio starts listening; it may also let a little more noise in. Firmware from 2 December 2026 on; older radios do not have it.' },
     { name: 'CENSUS', rerun: true, inApp: true, note: 'The audio route the app chose. "+" re-runs the census. Only while the ALERT app runs.' },
+    // The test burst the radio's own SEND row puts on air, and TX_FORMAT also
+    // the format of every test burst Flood-Net sends. Firmware from 4 December
+    // 2026 on; kept until the radio is switched off.
+    { name: 'TX_ID', min: 0, max: 8191, step: 1, def: '4321', note: 'The station number the radio\'s own SEND row puts on air (0–8191). Forgotten when the radio is switched off.' },
+    { name: 'TX_VALUE', min: 0, max: 2047, step: 1, def: '1234', note: 'The reading the radio\'s own SEND row puts on air (0–2047). Forgotten when the radio is switched off.' },
+    { name: 'TX_FORMAT', values: ['ABF', 'EIF'], def: 'ABF', labels: { ABF: 'ABF — ALERT Binary', EIF: 'EIF — Enhanced IFLOWS' },
+      unavailable: [['ALERT2', 'ALERT2 — not possible on this radio']],
+      note: 'How every test burst is sent, from Flood-Net or from the radio\'s own SEND row. ALERT Binary is what the 151.5 MHz network sends; Enhanced IFLOWS adds a 6-bit check and is what an ERT-A2 set to it sends. ALERT2 cannot be offered: it is a fast data signal (4800 bits a second), and this radio can only send the two slow ALERT tones.' },
+    { name: 'SEND', readOnly: true, note: 'What the radio\'s own SEND row last did: READY, SENT, or why not (BUSY, WAIT, LOCKED, BATT). Flood-Net sends with the Path test planner and Automatic test sends instead.' },
     { name: 'MDM_MODE', readOnly: true, note: 'Modem mode — read-only' },
   ];
 
@@ -492,7 +502,9 @@ const Quansheng = (function () {
   function txCommand(id, value, opts) {
     const o = opts || {};
     const parts = ['TX', String(Number(id)), String(Number(value))];
-    if (o.format === 'EIF') parts.push('EIF');
+    // The radio sends its TX_FORMAT when the command names none: name it
+    // whenever it differs (an older radio has no TX_FORMAT and means ABF).
+    if (o.format && o.format !== (o.radioFormat || 'ABF')) parts.push(o.format);
     if (o.copies != null && Number(o.copies) !== 1) parts.push('N=' + Number(o.copies));
     if (o.leadMs != null && Number(o.leadMs) !== 300) parts.push('LEAD=' + Number(o.leadMs));
     if (o.power != null) parts.push('PWR=' + o.power);
@@ -633,7 +645,8 @@ const Quansheng = (function () {
       const name = cleanName(raw);
       if (!name) return;
       [...kinds.keys()].sort((a, b) => a - b).forEach(aid => {
-        if (aid > 0 && aid <= 8191) out.push({ aid, kind: kinds.get(aid) || KIND.OTHER, name, group: 'S:' + (st.id || raw) + ':' + order, pri: 0, order });
+        if (aid > 0 && aid <= 8191) out.push({ aid, kind: kinds.get(aid) || KIND.OTHER, name, group: 'S:' + (st.id || raw) + ':' + order, pri: 0, order,
+          lat: Number.isFinite(st.lat) ? st.lat : null, lon: Number.isFinite(st.lon) ? st.lon : null });
       });
     });
     return out;
@@ -653,10 +666,31 @@ const Quansheng = (function () {
     return out;
   }
 
-  // ALERT addresses are unique only per region: the first claimant wins, by
-  // (source priority, source order, address).
-  function dedupe(records) {
-    const ordered = records.slice().sort((a, b) => a.pri - b.pri || a.order - b.order || a.aid - b.aid);
+  // The middle of some records: the median latitude and longitude of those
+  // with coordinates, or null. A median, so a few far-off stations cannot drag it.
+  function centreOf(records) {
+    const pts = records.filter(r => r.lat != null && r.lon != null);
+    if (!pts.length) return null;
+    const mid = a => a.sort((x, y) => x - y)[a.length >> 1];
+    return { lat: mid(pts.map(r => r.lat)), lon: mid(pts.map(r => r.lon)) };
+  }
+
+  // Squared distance in degrees, longitude scaled by latitude: only compared.
+  function dist2(r, c) {
+    if (!c || r.lat == null || r.lon == null) return Infinity;
+    const k = Math.cos(c.lat * Math.PI / 180);
+    return (r.lat - c.lat) ** 2 + ((r.lon - c.lon) * k) ** 2;
+  }
+
+  // ALERT addresses are unique only per region: of the stations sharing one,
+  // the nearest `centre` wins, by (source priority, distance, source order,
+  // address) — gen_stations.py's rule. It used to be the first in the list,
+  // which gave a Brisbane radio NT's Alice Gap repeater for Karalee's 4801.
+  function dedupe(records, centre) {
+    const d = records.map(r => dist2(r, centre));
+    const idx = records.map((_, i) => i).sort((i, j) => records[i].pri - records[j].pri || (d[i] === d[j] ? 0 : d[i] < d[j] ? -1 : 1)
+      || records[i].order - records[j].order || records[i].aid - records[j].aid);
+    const ordered = idx.map(i => records[i]);
     const winner = new Map();
     let collisions = 0;
     ordered.forEach(r => {
@@ -791,16 +825,40 @@ const Quansheng = (function () {
     return problems;
   }
 
-  // The whole build, from what the app has loaded. `addressFile` is optional.
-  function buildStationTable(stations, addressFile) {
+  // Where the radio is, for settling shared addresses, from the addresses it
+  // has decoded (`heard`): of the places the stations behind those addresses
+  // stand, the one that best explains all of them - each address counted at
+  // its claimant nearest that place - and then the middle of those nearest
+  // claimants. A whole region's numbers can all be shared with another
+  // region's (Alice Springs and the Brisbane valleys both use the 4800s), so
+  // unshared addresses alone are not enough. With nothing heard, the middle of
+  // every station.
+  function nearFor(records, heard) {
+    const by = new Map();
+    records.forEach(r => { if (r.pri === 0 && r.lat != null && r.lon != null) by.set(r.aid, (by.get(r.aid) || []).concat([r])); });
+    const groups = [...new Set((heard || []).map(Number))].map(a => by.get(a)).filter(Boolean);
+    if (!groups.length) return Object.assign(centreOf(records) || {}, { from: 'all', n: 0 });
+    const closest = (g, c) => g.reduce((b, r) => (dist2(r, c) < dist2(b, c) ? r : b));
+    let best = null, bestScore = Infinity;
+    groups.flat().forEach(c => {
+      const score = groups.reduce((t, g) => t + Math.min(dist2(closest(g, c), c), 400), 0);   // 20 degrees at most each
+      if (score < bestScore) { bestScore = score; best = c; }
+    });
+    return Object.assign(centreOf(groups.map(g => closest(g, best))), { from: 'heard', n: groups.length });
+  }
+
+  // The whole build, from what the app has loaded. `addressFile` is optional;
+  // `opts.heard`, the addresses this radio has decoded, says where it is.
+  function buildStationTable(stations, addressFile, opts) {
     const all = recordsFromStations(stations).concat(recordsFromAddressFile(addressFile));
-    const d = dedupe(all);
+    const near = nearFor(all, (opts || {}).heard);
+    const d = dedupe(all, near.lat == null ? null : near);
     const sites = buildSites(d.records);
     const source = 'MegaNet:' + fingerprint(sites);
     const blob = buildBlob(sites, source);
     return {
       blob, sites, source, crc: crc32(blob), addresses: d.records.length, collisions: d.collisions,
-      problems: checkBlob(blob), fromStations: all.filter(r => r.pri === 0).length,
+      problems: checkBlob(blob), fromStations: all.filter(r => r.pri === 0).length, near,
     };
   }
 
@@ -835,7 +893,7 @@ const Quansheng = (function () {
     crc16xmodem, makeFrame, readFrame, LineReader,
     setCommand, checkSetting, timeoutFor,
     TX_LIMITS, TX_GAP_MS, TX_POWERS, checkTx, checkTxReply, channelMhz, txCommand, parseTx, txMs,
-    cleanName, kindOf, recordsFromStations, recordsFromAddressFile, dedupe, buildSites, buildBlob,
+    cleanName, kindOf, recordsFromStations, recordsFromAddressFile, dedupe, centreOf, nearFor, buildSites, buildBlob,
     blobLookup, checkBlob, crc32, buildStationTable, uploadCommands, toCsv, hex8,
   };
 })();

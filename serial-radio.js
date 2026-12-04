@@ -388,6 +388,10 @@ const SerialRadio = (function () {
   async function transmit(id, alertId, value, opts) {
     const c = conn(id);
     if (!c || !c.radio) throw new Error('That radio is no longer connected');
+    // The format is the card's TX FORMAT unless the caller named one: the
+    // radio's own setting, read off it (an older radio has none: ABF).
+    const radioFormat = c.radio.settings.TX_FORMAT || '';
+    opts = Object.assign({}, opts, { format: (opts && opts.format) || radioFormat || 'ABF', radioFormat });
     const why = Quansheng.checkTx(alertId, value, opts);
     if (why) throw Object.assign(new Error(why), { reason: 'RANGE' });
     const res = await cmd(c, Quansheng.txCommand(alertId, value, opts));
@@ -566,7 +570,7 @@ const SerialRadio = (function () {
       }
       const useFile = (document.getElementById('qs-stn-file-' + id) || {}).checked !== false;
       const file = useFile ? await addressFile() : null;
-      r.table = Quansheng.buildStationTable(state.data.stations, file);
+      r.table = Quansheng.buildStationTable(state.data.stations, file, { heard: r.decs.map(d => d.id) });
       r.table.withFile = !!file;
       mark(c, 'stations-table');
     });
@@ -1073,7 +1077,8 @@ const SerialRadio = (function () {
       h += '<p>Built from Flood-Net: <strong>' + t.sites.length + ' sites</strong>, ' + t.addresses + ' addresses, ' + t.blob.length + ' of 65,504 bytes, '
         + 'source ' + esc(t.source) + ', CRC-32 ' + Quansheng.hex8(t.crc) + (t.withFile ? ' (address file as fallback)' : ' (stations only)') + '. '
         + (t.problems.length ? '<span class="txt-bad">' + esc(t.problems.join('; ')) + '</span>' : 'Every structural check passes.')
-        + (t.collisions ? ' ' + t.collisions + ' addresses are claimed by more than one name; the first claimant wins, as in the firmware build.' : '') + '</p>';
+        + (t.collisions ? ' ' + t.collisions + ' addresses are claimed by more than one station (numbers repeat from one region to the next); each goes to the one nearest '
+          + (t.near && t.near.from === 'heard' ? 'the ' + t.near.n + ' station' + (t.near.n === 1 ? '' : 's') + ' this radio has heard' : 'the middle of all stations — connect and let the radio hear a few, then build again, to settle them for where it is') + '.' : '') + '</p>';
     }
     if (u) {
       const pct = Math.round(100 * u.i / Math.max(1, u.n - 1));
@@ -1129,7 +1134,8 @@ const SerialRadio = (function () {
     } else if (s.values) {
       ctl = '<select id="' + key + '" aria-label="' + esc(label) + '" onchange="SerialRadio.applySetting(\'' + id + '\',\'' + s.name + '\',this.value)">'
         + '<option value="" disabled selected>—</option>'
-        + s.values.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('') + '</select>';
+        + s.values.map(v => '<option value="' + esc(v) + '">' + esc((s.labels && s.labels[v]) || v) + '</option>').join('')
+        + (s.unavailable || []).map(([v, t]) => '<option value="' + esc(v) + '" disabled>' + esc(t) + '</option>').join('') + '</select>';
     } else {
       ctl = '<span class="qs-num-ctl">'
         + '<button type="button" class="ghost qs-step" aria-label="' + esc(label) + ' down one step" onclick="SerialRadio.step(\'' + id + '\',\'' + s.name + '\',\'-\')">−</button>'
@@ -1283,7 +1289,8 @@ const SerialRadio = (function () {
     r.demo = {
       seq: 1040, uptime: 180000, bursts: 14, decodes: 16, nf: -121, batt: 7890, logCount: 1040,
       settings: { VOICE: 'OFF', SPEAKER: 'SQL', CSV_OUT: 'ON', LOG: 'ON', UNKNOWN: 'SHOW', CONFIRM: 'OFF', SQ_GATE: 'ON',
-        SNR_REQ: '12', DEBUG: 'OFF', MDM_MODE: 'ADC', CENSUS: 'PA4B', FREQ_MHZ: '151.500', SQL_LEVEL: '3.0', SQ_DELAY: '5' },
+        SNR_REQ: '12', DEBUG: 'OFF', MDM_MODE: 'ADC', CENSUS: 'PA4B', FREQ_MHZ: '151.500', SQL_LEVEL: '3.0', SQ_DELAY: '5',
+        TX_ID: '4321', TX_VALUE: '1234', TX_FORMAT: 'ABF', SEND: 'READY' },
       clock: null, stn: { source: 'BUILTIN MegaNet:95f6f8d', count: 443, crc: '', state: 'BUILTIN' }, log: [],
     };
     return r.demo;
@@ -1403,7 +1410,7 @@ const SerialRadio = (function () {
     if (op === 'SET') {
       const name = arg, val = (parts[2] || '').replace(/_/g, ' ');
       if (d.settings[name] == null) return send([], 'ERR,NAME');
-      if (name === 'MDM_MODE') return send([], 'ERR,READONLY');
+      if (name === 'MDM_MODE' || name === 'SEND') return send([], 'ERR,READONLY');
       const s = Quansheng.SETTINGS.find(x => x.name === name);
       let nv = val;
       if (val === '+' || val === '-') {
@@ -1476,7 +1483,7 @@ const SerialRadio = (function () {
     if (Quansheng.checkTx(id, value, opts)) return send([], 'ERR,RANGE');
     const now = Date.now();
     if (d.txEnd && now - d.txEnd < Quansheng.TX_GAP_MS) return send([], 'ERR,WAIT');
-    const fmt = opts.format || 'ABF', copies = opts.copies || 1, lead = opts.leadMs || 300;
+    const fmt = opts.format || d.settings.TX_FORMAT || 'ABF', copies = opts.copies || 1, lead = opts.leadMs || 300;
     const rx = Number(d.settings.FREQ_MHZ || 151.5).toFixed(4);
     const ms = Quansheng.txMs(copies, lead), f = opts.txMhz != null ? Quansheng.channelMhz(opts.txMhz).toFixed(4) : rx;
     const pwr = opts.power || 'HIGH';

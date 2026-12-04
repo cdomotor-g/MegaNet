@@ -36,7 +36,7 @@ const hex = u8 => Array.from(u8, b => b.toString(16).padStart(2, '0').toUpperCas
 
 for (const [line, want] of [
   ['OK', 'final'], ['OK,detail', 'final'], ['ERR,RANGE', 'final'],
-  ['DEC,7,,95230,,3001,,,57,57,,EIF,NEG,0,0,-61,-119,-107,46,380,9F753812,10011111011101010011100000010010', 'record'],
+  ['DEC,7,,95230,,3001,,,57,57,,EIF,NEG,0,0,-61,-119,-107,46,380,9F753814,10011111011101010011100000010100', 'record'],
   ['HDR,fw,4d06107f,schema,2', 'record'], ['EVT,,5230,BOOT,POR 12', 'record'],
   ['ALERT,2088,143,ABF,-20,MARBURG', 'record'],
   ['B ver=4d06107f rst=sw n=0 bl=12345678', 'debug'], ['K dfu ok=1', 'debug'],
@@ -62,7 +62,7 @@ const DEC = [
   'DEC,1043,1790843919,220510,12,2442,KINGSHOLME MO,RAIN,23,23,tips,ABF,STD,1,1,-47,-121,-109,62,530,52667703,01010010011001100111011100000011',
   'DEC,1044,1790843962,263880,12,4109,ROTHWELL,RAIN,1290,1290,tips,ABF,STD,1,0,-88,-121,-109,21,455,B202AB17,10110010000000101010101100010111',
   'DEC,1045,1790843967,268870,12,4110,ROTHWELL,LVL,12,12,,ABF,STD,1,0,-104,-121,-109,5,390,72029B03,01110010000000101001101100000011',
-  'DEC,7,,95230,,3001,,,57,57,,EIF,NEG,0,0,-61,-119,-107,46,380,9F753812,10011111011101010011100000010010',
+  'DEC,7,,95230,,3001,,,57,57,,EIF,NEG,0,0,-61,-119,-107,46,380,9F753814,10011111011101010011100000010100',
 ];
 const decs = DEC.map(l => Q.parseRecord(schema, l).rec);
 check('§5.2 DEC fields by name', decs[0].id === 2088 && decs[0].name === 'MARBURG' && decs[0].kind === 'BATT'
@@ -78,6 +78,16 @@ for (const d of decs) {
 check('payload roles: 13 address bits and 11 data bits in an ABF frame',
   Q.payloadRoles('ABF').filter(r => r === 'A').length === 13 && Q.payloadRoles('ABF').filter(r => r === 'D').length === 11);
 check('…and 6 CRC bits in an EIF frame', Q.payloadRoles('EIF').filter(r => r === 'R').length === 6);
+
+// Enhanced IFLOWS against real frames: the 4078 ERT-A2 test rig, off air
+// (test/alertdsp.mjs). The FCS covers the first 26 bits as sent; a radio on a
+// build that took it over address-then-data decoded none of these.
+for (const [hexp, id, value] of [['77FC1080', 4078, 528], ['F7FC4B10', 4079, 420], ['F7FDE1CA', 4079, 1807], ['0FFD3C32', 4080, 121]]) {
+  const p = Q.decodePayload32(hexp);
+  check(`real EIF ${hexp} → ${id} = ${value}`, p && p.fmt === 'EIF' && p.id === id && p.value === value, JSON.stringify(p));
+  const flipped = ((parseInt(hexp, 16) ^ (1 << 12)) >>> 0).toString(16);
+  check('…and one flipped data bit fails the FCS', Q.decodePayload32(flipped) === null);
+}
 
 // §5.3: "These are real bursts, and each decodes (complemented, polarity STD)
 // to the DEC lines above with the same uptime_ms."
@@ -252,6 +262,21 @@ check('§10 0x0514 hello frame', hex(Q.makeFrame(0x0514, [0x2D, 0x1C, 0x0B, 0x6A
   check('the radio\'s own examples look up the same: 2088 MARBURG BATT, 4110 ROTHWELL LVL',
     (x => x && x.name === 'MARBURG' && x.kind === 3)(Q.blobLookup(t.blob, 2088))
     && (x => x && x.name === 'ROTHWELL' && x.kind === 2)(Q.blobLookup(t.blob, 4110)));
+  // Addresses repeat from one region to the next: Karalee (Bremer River, Qld)
+  // and the Alice Gap repeater (NT) both use 4801. The radio's own decodes say
+  // where it is, and the nearer station wins.
+  const lvl = (tb, a) => Q.blobLookup(tb.blob, a);
+  check('a shared address goes to the nearer station: 4801 is KARALEE LEVEL for a Queensland radio',
+    (x => x && x.name === 'KARALEE' && x.kind === 2)(lvl(t, 4801)), JSON.stringify(lvl(t, 4801)));
+  {
+    // every one of their numbers is also used in south-east Queensland
+    const nt = doc.stations.filter(st => Math.abs(st.lat + 23.7) < 1 && Math.abs(st.lon - 133.9) < 1)
+      .flatMap(st => Object.values(st.alert_ids || {})).filter(a => a !== 4801);
+    const tNt = Q.buildStationTable(doc.stations, null, { heard: nt });
+    check('…and ALICE GAP for a radio that has heard stations round Alice Springs',
+      nt.length > 0 && tNt.near.from === 'heard' && (x => x && x.name.startsWith('ALICE GAP'))(lvl(tNt, 4801)),
+      `${nt.length} heard; ${JSON.stringify(lvl(tNt, 4801))}`);
+  }
   check('names are the firmware\'s charset, ≤ 40 characters', t.sites.every(s => /^[A-Z0-9 /.\-&']{1,40}$/.test(s.name)));
   const cmds = Q.uploadCommands(t.blob, 64);
   check('the upload is BEGIN, one W per 64 bytes, END',

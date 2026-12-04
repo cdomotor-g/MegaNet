@@ -54,7 +54,10 @@ const AlertDsp = (function alertDspModule() {
   const DC_NOTCH_HZ = 200;         // the dongle's DC spike is never a carrier
   const SEG = 8192;                // carrier-search FFT length
 
-  const BINARY = 'BINARY', ASCII = 'ASCII', ENHANCED_IFLOWS = 'ENHANCED_IFLOWS';
+  const BINARY = 'BINARY', ASCII = 'ASCII', ENHANCED_IFLOWS = 'ENHANCED_IFLOWS', ANY = 'ANY';
+  // What ANY tries at every bit position. Not ASCII: it has no check and no
+  // marker bits, so on noise it would find "stations" everywhere.
+  const ANY_OF = [BINARY, ENHANCED_IFLOWS];
 
   // Named for the frame format, never the network: NSW operators call their
   // network "iFLOWS", and its frames are ALERT Binary. HANDOVER §5's trap.
@@ -65,6 +68,8 @@ const AlertDsp = (function alertDspModule() {
       hint: 'Only byte 0 marked, plus a 6-bit CRC. What an ERT-A2 set to it sends (the 4078 test rig).' },
     { key: ASCII, label: 'ALERT ASCII',
       hint: 'Four ASCII digits: address and value 0–99. Rare.' },
+    { key: ANY, label: 'Any (Binary or Enhanced iFLOWS)',
+      hint: 'Tries both at every bit and reports each reading in the format it came in. The two cannot be mistaken for each other: their marker bits differ in the first byte. ASCII is left out: it has no check bits, so noise would decode as ASCII all the time.' },
   ];
 
   // ── filters ─────────────────────────────────────────────────────────────────
@@ -499,15 +504,18 @@ const AlertDsp = (function alertDspModule() {
     return Float32Array.from(out);
   }
 
-  // Slice a symbol stream, both polarities, into frames of the chosen format.
+  // Slice a symbol stream, both polarities, into frames of the chosen format
+  // (ANY: each of ANY_OF in turn, the first that parses).
   function framesFrom(soft, format, out) {
     const n = soft.length;
     if (n < 40) return;
     const bits = new Uint8Array(n);
+    const fmts = format === ANY ? ANY_OF : [format];
     for (let inv = 0; inv < 2; inv++) {
       for (let i = 0; i < n; i++) bits[i] = (inv ? -soft[i] : soft[i]) > 0 ? 1 : 0;
       for (let p = 0; p <= n - 40; p++) {
-        const r = parseFrame(bits, p, format);
+        let r = null;
+        for (let k = 0; k < fmts.length && !(r && r.crcOk !== false); k++) r = parseFrame(bits, p, fmts[k]);
         if (!r) continue;
         if (r.sensorId === 5461 && r.format === BINARY) continue;   // the 0x55 preamble, never a station
         if (r.crcOk === false) continue;
@@ -617,7 +625,7 @@ const AlertDsp = (function alertDspModule() {
             const key = f.sensorId * 4096 + f.value;
             if (!seen.has(key)) { seen.add(key); votes.set(key, (votes.get(key) || 0) + 1); }
             const prev = best.get(key);
-            if (!prev || f.fixed > prev.fixed) best.set(key, { fixed: f.fixed, crc: f.crcOk === true, bytes: f.bytes, inv: f.inv, carrier: hyp + dc });
+            if (!prev || f.fixed > prev.fixed) best.set(key, { fixed: f.fixed, crc: f.crcOk === true, bytes: f.bytes, inv: f.inv, carrier: hyp + dc, format: f.format });
             if (!at.has(key)) at.set(key, new Set());
             at.get(key).add(secOf(f.pos));
           }
@@ -633,7 +641,7 @@ const AlertDsp = (function alertDspModule() {
       accepted.add(key);
       result.readings.push({
         sensorId: Math.floor(key / 4096), value: key % 4096, votes: v,
-        fixed: meta.fixed, crcOk: format === ENHANCED_IFLOWS ? meta.crc : null, format,
+        fixed: meta.fixed, crcOk: meta.format === ENHANCED_IFLOWS ? meta.crc : null, format: meta.format,
         bytes: meta.bytes.slice(), hex: meta.bytes.map(hex2).join(' '),
         polarity: meta.inv ? 'NEG' : 'STD', carrierHz: Math.round(meta.carrier),
         at: [...(at.get(key) || [])].sort((x, y) => x - y),
@@ -1603,7 +1611,7 @@ const AlertDsp = (function alertDspModule() {
 
   return {
     FS_IN, FS_BB, DECIM, BAUD, SPB, AFSK_F1, AFSK_F2, FORMATS, DEVICE_RATES, Resampler,
-    BINARY, ASCII, ENHANCED_IFLOWS,
+    BINARY, ASCII, ENHANCED_IFLOWS, ANY, ANY_OF,
     firwin, fft, crc6Enhanced, parseBytes, parseFrame, encodeFrame, frameBytes,
     carrierSearch, mixDecimate, nudge, afskSoft, gardner, decodeWindow, decodeU8, u8ToFloat,
     synthIq, demoBand, Decimator, Pipeline, BurstWatch, workerSource,

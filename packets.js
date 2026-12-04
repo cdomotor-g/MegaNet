@@ -31,7 +31,11 @@ const Packets = (function () {
     for (const b of bits) { const fb = ((reg >> 5) & 1) ^ b; reg = (reg << 1) & 0x3f; if (fb) reg ^= CRC_POLY; }
     return reg;
   }
-  function eifCrc(a, d)    { return crc6(bitsMsb(a, 13).concat(bitsMsb(d, 11))); }
+  // EIF: the first 26 bits in the order they are sent — A0–A5, the marker bits
+  // 1 1, A6–A12, D0–D10 — as an ERT-A2 computes it (settled against four real
+  // frames; alert-dsp.js crc6Enhanced is the same CRC byte-wise).
+  function bitsLsb(v, from, n) { const r = []; for (let i = from; i < from + n; i++) r.push((v >> i) & 1); return r; }
+  function eifCrc(a, d)    { return crc6(bitsLsb(a, 0, 6).concat([1, 1], bitsLsb(a, 6, 7), bitsLsb(d, 0, 11))); }
   function eafCrc(a, d, b) { return crc6(bitsMsb(a, 12).concat(bitsMsb(d, 11), [b & 1])); }
 
   function A(i)  { return { f: 'A', i }; }  function D(i) { return { f: 'D', i }; }
@@ -80,7 +84,7 @@ const Packets = (function () {
             A(6), A(7), A(8), A(9), A(10), A(11), A(12), D(0),
             D(1), D(2), D(3), D(4), D(5), D(6), D(7), D(8),
             D(9), D(10), R(5), R(4), R(3), R(2), R(1), R(0)],
-      abits: 13, note: '13-bit address, 11-bit data, 6-bit FCS (CRC, generator polynomial x⁶+x⁴+x³+1 over address then data, MSB first).' },
+      abits: 13, note: '13-bit address, 11-bit data, 6-bit FCS (CRC, generator polynomial x⁶+x⁴+x³+1 over the first 26 bits in the order they are sent: address and data least-significant bit first, the two marker bits included).' },
     // The one modern format here, and the odd one out. ABF/BCC/EAF/EIF are what a
     // legacy ALERT sensor puts on the air as four 10-bit async words; A2C is how
     // that same 13-bit address and 11-bit value are re-packed as four plain bytes
@@ -621,7 +625,7 @@ const Packets = (function () {
             <li><b>ABF</b> — 13-bit address, 11-bit data. Words 1–2 carry check bits <code>10</code>, words 3–4 carry <code>11</code>.</li>
             <li><b>BCC Extended Check</b> — follow-up health message: 13-bit address, 5 high data bits (HD), 4 battery status bits (BS), VCO and DE error flags. Words 3–4 carry check bits <code>01</code>.</li>
             <li><b>EAF</b> — 12-bit address, 11-bit data, battery bit B, 6 CRC bits (wind sensors substitute gust data for the CRC). Abandoned in practice.</li>
-            <li><b>EIF</b> — 13-bit address, 11-bit data, 6-bit FCS. FCS is a CRC with generator polynomial x⁶+x⁴+x³+1 over the 24 address+data bits (address then data, MSB first).</li>
+            <li><b>EIF</b> — 13-bit address, 11-bit data, 6-bit FCS. FCS is a CRC with generator polynomial x⁶+x⁴+x³+1 over the first 26 bits in the order they are sent (A0–A5, the marker bits 1 1, A6–A12, D0–D10), as a real ERT-A2 sends it.</li>
             <li>All fields are transmitted least-significant bit first; each 10-bit word is start bit + 8 payload bits + stop bit.</li>
             <li><b>A2C</b> — ALERT2 concentration record, the modern carrier for the same reading. Four bytes,
               no framing and no CRC: address low byte, a packed byte of <code>DDD AAAAA</code> (data bits 10–8,
