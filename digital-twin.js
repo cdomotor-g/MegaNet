@@ -3360,8 +3360,12 @@ void main() {
     // The tiles for the far ends nobody surveyed, then the rays again with
     // the ground they stand on — once, all together.
     if (missing.length && typeof Terrain !== 'undefined') {
-      Promise.all(missing.map(f => Terrain.sample(f.lat, f.lon).then(h => { if (isFinite(h)) farHeightCache.set(f.id, h); }, () => {})))
-        .then(() => { if (seq === tw.seq && sc.scene && tw.ground) buildPaths(station); });
+      // Drawn again only when a tile answered with a height: a tile that failed
+      // answers null at once from Terrain's memory of it, and drawing again on
+      // that would ask again, round and round without the page ever painting.
+      let found = 0;
+      Promise.all(missing.map(f => Terrain.sample(f.lat, f.lon).then(h => { if (h != null && Number.isFinite(h)) { farHeightCache.set(f.id, h); found++; } }, () => {})))
+        .then(() => { if (found && seq === tw.seq && sc.scene && tw.ground) buildPaths(station); });
     }
   }
 
