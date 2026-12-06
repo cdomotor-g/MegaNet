@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T20:21:03.557345+00:00",
+  "generated": "2026-12-06T20:20:49.489086+00:00",
   "generator": "acma_prefilter.py",
   "source": "spectra_rrl.zip",
   "attribution": "Contains ACMA Register of Radiocommunications Licences data, CC BY 4.0",
@@ -28,26 +28,26 @@
   },
   "counts": {
     "sites": 2127,
-    "devices": 9010,
-    "licences": 6038,
-    "clients": 578,
+    "devices": 9009,
+    "licences": 6037,
+    "clients": 577,
     "antennas": 720,
-    "text_blocks": 14125
+    "text_blocks": 14121
   },
   "file_bytes": {
     "access_area.csv": 838,
     "antenna.csv": 51678,
     "antenna_pattern.csv": 214429,
     "antenna_polarity.csv": 295,
-    "applic_text_block.csv": 5466097,
+    "applic_text_block.csv": 5464395,
     "bsl_area.csv": 11058,
     "class_of_station.csv": 449,
-    "client.csv": 74169,
+    "client.csv": 74030,
     "client_type.csv": 163,
-    "device_details.csv": 2110834,
+    "device_details.csv": 2110614,
     "fee_status.csv": 65,
     "industry_cat.csv": 652,
-    "licence.csv": 747862,
+    "licence.csv": 747822,
     "licence_service.csv": 494,
     "licence_status.csv": 332,
     "licence_subservice.csv": 3853,
@@ -55,5 +55,5 @@
     "nature_of_service.csv": 903,
     "site.csv": 304314
   },
-  "total_bytes": 8988616
+  "total_bytes": 8986515
 }
