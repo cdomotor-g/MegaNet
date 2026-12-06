@@ -522,7 +522,7 @@ const HealthCards = (() => {
       <div class="hc-tools" role="toolbar" aria-label="Station cards">
         <label class="hc-hub">${t('hub', 'Maintenance hub')}
           <select id="hc-hub" onchange="HealthCards.setHub(this.value)">
-            ${hubs.map(h => `<option value="${escAttr(h.id)}"${h.id === C.hub ? ' selected' : ''}${h.all ? ` title="${escAttr(WORDS.qld)}"` : ''}>${esc(h.name)} (${h.count.toLocaleString()})</option>`).join('')}
+            ${hubs.map(h => `<option value="${esc(h.id)}"${h.id === C.hub ? ' selected' : ''}${h.all ? ` title="${escAttr(WORDS.qld)}"` : ''}>${esc(h.name)} (${h.count.toLocaleString()})</option>`).join('')}
           </select></label>
         <span class="hl-seg" role="group" aria-label="Layout of the cards" data-tour="hc-layout">
           <button class="hl-chip${lay() === 'list' ? ' hl-chip--on' : ''}" aria-pressed="${lay() === 'list'}" title="${escAttr('List: ' + WORDS.list)}" onclick="HealthCards.setLayout('list')">List</button>

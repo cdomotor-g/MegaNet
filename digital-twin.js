@@ -9278,9 +9278,9 @@ void main() {
     return `
         <label class="check-label"><input type="checkbox" ${TwinPresence.enabled() ? 'checked' : ''} onchange="TwinPresence.setEnabled(this.checked)"><span>Explore together: see who else is at this station, and be seen by them</span></label>
         <div class="twin-avatar-fields">
-          <label class="twin-field twin-colour">Hat <input type="color" value="${escAttr(a.hat)}" onchange="TwinPresence.setAvatar({ hat: this.value })"></label>
-          <label class="twin-field twin-colour">Shirt <input type="color" value="${escAttr(a.shirt)}" onchange="TwinPresence.setAvatar({ shirt: this.value })"></label>
-          <label class="twin-field twin-colour">Pants <input type="color" value="${escAttr(a.pants)}" onchange="TwinPresence.setAvatar({ pants: this.value })"></label>
+          <label class="twin-field twin-colour">Hat <input type="color" value="${esc(a.hat)}" onchange="TwinPresence.setAvatar({ hat: this.value })"></label>
+          <label class="twin-field twin-colour">Shirt <input type="color" value="${esc(a.shirt)}" onchange="TwinPresence.setAvatar({ shirt: this.value })"></label>
+          <label class="twin-field twin-colour">Pants <input type="color" value="${esc(a.pants)}" onchange="TwinPresence.setAvatar({ pants: this.value })"></label>
         </div>
         <p class="small">You appear to the others as <strong>${esc(a.name)}</strong>${a.signedIn ? '' : ' — sign in to appear by name'}. Hold Space in the POV, or press Point, to point where you are looking.</p>`;
   }

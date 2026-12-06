@@ -1295,7 +1295,7 @@ const MapAcma = (() => {
           <label>Band <select id="acmalic-band" onchange="MapAcma.set('band', this.value)">
             ${[['all', 'Any'], ['vhf', '148–174 MHz'], ['uhf', '400–520 MHz']]
               .map(([v, t]) => `<option value="${v}" ${F.band === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-          <label title="${escAttr(meaning('area'))}">Service area <input type="number" id="acmalic-radius" min="1" max="150" step="1" value="${escAttr(String(F.radius))}"
+          <label title="${escAttr(meaning('area'))}">Service area <input type="number" id="acmalic-radius" min="1" max="150" step="1" value="${esc(String(F.radius))}"
             onchange="MapAcma.set('radius', this.value)"> km</label>
         </div>
         <p class="small txt-muted" id="acmalic-shown">${D ? `${nShown} of ${D.lics.length} licences match${F.show ? ' and are drawn' : ''}. A circle is a point-to-multipoint
@@ -1438,7 +1438,7 @@ const MapAcma = (() => {
         <p class="filter-note" id="acmalic-status">${status}</p>
         <fieldset class="sites-fs" data-tour="acma-search">
           <legend>Find a station or a licence</legend>
-          <input type="search" id="acmalic-find" class="polar-find" autocomplete="off" spellcheck="false" value="${escAttr(hitQ)}"
+          <input type="search" id="acmalic-find" class="polar-find" autocomplete="off" spellcheck="false" value="${esc(hitQ)}"
                  placeholder="Station, number, ALERT address, licence, holder, site or MHz"
                  aria-label="Find a station or a licence" oninput="MapAcma.setSearch(this.value)">
           <div class="polar-hits" id="acmalic-hits">${hitsHtml()}</div>

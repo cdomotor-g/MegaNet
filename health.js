@@ -820,7 +820,7 @@ const Health = (() => {
       <label class="hl-check"><input type="checkbox" ${H.showInfo ? 'checked' : ''} onchange="Health.setInfo(this.checked)">
         include notes</label>
       <input type="search" class="hl-find" placeholder="Find — a station, receiver, repeater or word" aria-label="Find findings by station, receiver, repeater or word"
-             value="${escAttr(H.find.attn)}" oninput="Health.attnFind(this.value)">
+             value="${esc(H.find.attn)}" oninput="Health.attnFind(this.value)">
     </div>`;
   }
 
@@ -1061,7 +1061,7 @@ const Health = (() => {
   function stnFindHtml() {
     return `<div class="hl-filters hl-stn-find">
       <input type="search" class="hl-find" placeholder="Find a station — name, number or owner" aria-label="Find a station to open here, by name, number or owner"
-             value="${escAttr(H.find.stn)}" oninput="Health.stnFind(this.value)" onkeydown="if (event.key === 'Enter') Health.stnFindGo()">
+             value="${esc(H.find.stn)}" oninput="Health.stnFind(this.value)" onkeydown="if (event.key === 'Enter') Health.stnFindGo()">
       <span class="hl-stn-hits" id="hl-stn-hits">${stnHitsHtml()}</span>
     </div>`;
   }
@@ -1394,7 +1394,7 @@ const Health = (() => {
       <div class="qs-legend">${['hit', 'partial', 'miss', 'net', 'unknown'].map(k => `<span><i class="hl-key ${OUTCOME[k].cls}" aria-hidden="true"></i>${esc(OUTCOME[k].label)}</span>`).join('')}</div>
       <div class="hl-filters">
         <input type="search" class="hl-find" placeholder="Find a station — name, number or owner" aria-label="Find a station in Check signals by name, number or owner"
-               value="${escAttr(H.find.checks)}" oninput="Health.checksFind(this.value)">
+               value="${esc(H.find.checks)}" oninput="Health.checksFind(this.value)">
       </div>
       <div id="hl-checks-body">${matrixBodyHtml(list)}</div>`;
   }
@@ -1588,7 +1588,7 @@ const Health = (() => {
         <label class="hl-check"><input type="checkbox" ${H.ss.attn ? 'checked' : ''} onchange="Health.ssAttn(this.checked)">
           only those needing attention</label>
         <input type="search" class="hl-ss-find" placeholder="Find a station — name or number" aria-label="Find a station by name or number"
-               value="${escAttr(H.ss.find)}" oninput="Health.ssFind(this.value)">
+               value="${esc(H.ss.find)}" oninput="Health.ssFind(this.value)">
       </div>
       <div id="hl-ss-list">${sparkListHtml(rows)}</div>
       <div class="hl-tip hl-ss-tip" id="hl-ss-tip" hidden></div>`;
@@ -1882,7 +1882,7 @@ const Health = (() => {
         <span class="small">each base station or gateway that delivered readings in the window</span></div>
       <div class="hl-filters">
         <input type="search" class="hl-find" placeholder="Find a receiver — name, channel or frequency" aria-label="Find a receiver by name, channel or frequency"
-               value="${escAttr(H.find.rx)}" oninput="Health.rxFind(this.value)">
+               value="${esc(H.find.rx)}" oninput="Health.rxFind(this.value)">
       </div>
       <div id="hl-rx-list">${rxTableHtml(rxList())}</div>`;
   }

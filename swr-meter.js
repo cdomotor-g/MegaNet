@@ -217,7 +217,7 @@ const SwrMeter = (function () {
     const cableOpts = `<option value=""${y.cable ? '' : ' selected'}>Not known</option>` + Object.entries(m.CABLES).map(([k, c]) =>
       `<option value="${k}"${y.cable === k ? ' selected' : ''}>${esc(c.label)} — ${num(c.db100, 1)} dB/100 m</option>`).join('');
     const field = (k, lab, unit, hint) => `<label class="swm-in"><span>${lab}</span>
-      <span class="swm-in-row"><input id="swm-y-${k}" inputmode="decimal" autocomplete="off" value="${escAttr(y[k])}" oninput="SwrMeter.type('${k}', this.value)"
+      <span class="swm-in-row"><input id="swm-y-${k}" inputmode="decimal" autocomplete="off" value="${esc(y[k])}" oninput="SwrMeter.type('${k}', this.value)"
         aria-describedby="swm-y-${k}-u"><span class="swm-unit" id="swm-y-${k}-u">${unit}</span></span>${hint ? `<span class="swm-hint">${hint}</span>` : ''}</label>`;
     return `
       ${radios('swm-src', 'What is on the line', [['scenario', 'A made-up station, with one fault'], ['yours', 'Your own readings']], S.source, 'SwrMeter.source')}
@@ -1194,8 +1194,8 @@ const SwrMeter = (function () {
         start to go; at the edge, half do. So the same decibel costs nothing to a station with 10 dB in hand and a lot to one with 2. Type a
         station's fade margin — from its last fade-margin test, or the Network Review — and the loss.</p>
       <div class="swm-mc">
-        <label class="swm-in"><span>Fade margin</span><span class="swm-in-row"><input id="swm-mc-m" inputmode="decimal" value="${escAttr(String(S.margin))}" oninput="SwrMeter.set('margin', this.value)" aria-describedby="swm-mc-mu"><span class="swm-unit" id="swm-mc-mu">dB</span></span></label>
-        <label class="swm-in"><span>Loss</span><span class="swm-in-row"><input id="swm-mc-l" inputmode="decimal" value="${escAttr(String(S.lossDb))}" oninput="SwrMeter.set('lossDb', this.value)" aria-describedby="swm-mc-lu"><span class="swm-unit" id="swm-mc-lu">dB</span></span>
+        <label class="swm-in"><span>Fade margin</span><span class="swm-in-row"><input id="swm-mc-m" inputmode="decimal" value="${esc(String(S.margin))}" oninput="SwrMeter.set('margin', this.value)" aria-describedby="swm-mc-mu"><span class="swm-unit" id="swm-mc-mu">dB</span></span></label>
+        <label class="swm-in"><span>Loss</span><span class="swm-in-row"><input id="swm-mc-l" inputmode="decimal" value="${esc(String(S.lossDb))}" oninput="SwrMeter.set('lossDb', this.value)" aria-describedby="swm-mc-lu"><span class="swm-unit" id="swm-mc-lu">dB</span></span>
           <span class="swm-hint">1.19 dB is 3.8 W of 5</span></label>
         <p class="swm-mc-out" id="swm-mc-out">${esc(mcText())}</p>
       </div>

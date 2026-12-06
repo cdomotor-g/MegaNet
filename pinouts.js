@@ -205,7 +205,7 @@ const Pinouts = (function () {
         <div class="po-find">
           <label for="po-q">Find a connector, a unit or a signal</label>
           <input id="po-q" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. DB9, HS40, PTT, SDI-12"
-            value="${escAttr(S.q)}" oninput="Pinouts.find(this.value)">
+            value="${esc(S.q)}" oninput="Pinouts.find(this.value)">
         </div>
         <div class="po-cats" role="group" aria-label="Show which connectors">${catsHtml()}</div>
         <div id="po-list">${listHtml()}</div>
@@ -441,7 +441,7 @@ const Pinouts = (function () {
   function loopHtml() {
     const L = S.loop;
     const f = (k, label, unit, attrs = '') => `<label class="po-field"><span>${esc(label)}</span>
-      <span class="po-field-in"><input id="po-l-${k}" inputmode="decimal" value="${escAttr(L[k])}" oninput="Pinouts.loopSet('${k}', this.value)" ${attrs}>${unit ? `<span class="po-unit-tag">${esc(unit)}</span>` : ''}</span></label>`;
+      <span class="po-field-in"><input id="po-l-${k}" inputmode="decimal" value="${esc(L[k])}" oninput="Pinouts.loopSet('${k}', this.value)" ${attrs}>${unit ? `<span class="po-unit-tag">${esc(unit)}</span>` : ''}</span></label>`;
     return `<h3 id="po-loop-h">4–20 mA loops</h3>
       <p>A current loop carries a reading as a current: 4 mA at the bottom of the scale, 20 mA at the top. The logger reads it as the
         voltage across a measuring resistor. Set the scale, then type any one of the current, the reading or the volts and the other two follow.</p>
@@ -451,7 +451,7 @@ const Pinouts = (function () {
       <div class="po-loop-grid">
         <fieldset class="po-box"><legend>The scale</legend>
           ${f('lo', 'Reading at 4 mA', '')}${f('hi', 'Reading at 20 mA', '')}
-          <label class="po-field"><span>Units</span><span class="po-field-in"><input id="po-l-unit" value="${escAttr(L.unit)}" oninput="Pinouts.loopSet('unit', this.value)" maxlength="8"></span></label>
+          <label class="po-field"><span>Units</span><span class="po-field-in"><input id="po-l-unit" value="${esc(L.unit)}" oninput="Pinouts.loopSet('unit', this.value)" maxlength="8"></span></label>
         </fieldset>
         <fieldset class="po-box"><legend>Convert</legend>
           ${f('ma', 'Current', 'mA')}${f('val', 'Reading', L.unit)}${f('v', 'Volts across the resistor', 'V')}

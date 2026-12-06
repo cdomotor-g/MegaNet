@@ -563,7 +563,7 @@ const AddressSpace = (() => {
   // The wheel's and the grid's Show: every hub together, a hub, a network.
   // Either sets both.
   function scopeSelectHtml(I, sc) {
-    const opt = s => `<option value="${escAttr(s.id)}"${s.id === sc.id ? ' selected' : ''}>${esc(s.name)}</option>`;
+    const opt = s => `<option value="${esc(s.id)}"${s.id === sc.id ? ' selected' : ''}>${esc(s.name)}</option>`;
     return `<label>Show <select onchange="AddressSpace.setScope(this.value)">
           <optgroup label="All hubs — an address in use in any of them">${opt(I.scopes.get('all'))}</optgroup>
           <optgroup label="Hubs — every address">${I.hubList.map(h => opt(I.scopes.get('hub:' + h))).join('')}</optgroup>
@@ -1525,10 +1525,10 @@ const AddressSpace = (() => {
           <label class="as-where">Reports through <select id="as-where" onchange="AddressSpace.formChanged()">${whereOptions()}</select></label>
           <label>How many <input type="number" id="as-count" class="field-num" min="1" max="${MAX_ALLOC}" value="${S.form.count}" oninput="AddressSpace.formChanged()"></label>
           <label>First address <input type="number" id="as-first" class="field-num" min="1" max="${MAX}" value="${esc(S.form.first)}" placeholder="suggested" oninput="AddressSpace.formChanged()"></label>
-          <label class="as-purpose">What for <input type="text" id="as-purpose" maxlength="200" value="${escAttr(S.form.purpose)}"
+          <label class="as-purpose">What for <input type="text" id="as-purpose" maxlength="200" value="${esc(S.form.purpose)}"
             placeholder="e.g. New rain gauge at Back Creek" oninput="AddressSpace.formChanged()"></label>
           <label class="as-station">For station <span class="small">(optional: its name or number)</span>
-            <input type="text" id="as-station" value="${escAttr(S.form.station)}" placeholder="a station already in the register" oninput="AddressSpace.formChanged()"></label>
+            <input type="text" id="as-station" value="${esc(S.form.station)}" placeholder="a station already in the register" oninput="AddressSpace.formChanged()"></label>
         </div>
         <div id="as-suggest">${suggestHtml()}</div>
         <p id="as-msg" class="small" role="status">${S.msg ? `<span class="${S.msg.ok ? 'txt-ok' : 'txt-bad'}">${esc(S.msg.text)}</span>` : ''}</p>
@@ -1548,12 +1548,12 @@ const AddressSpace = (() => {
       const reps = g.reps.filter(r => !placed.has(r.id)).sort((a, b) => a.name.localeCompare(b.name));
       reps.forEach(r => placed.add(r.id));
       return `<optgroup label="${escAttr(g.loose ? g.name : `${g.name} network`)}">
-        ${g.loose ? '' : `<option value="${escAttr(g.id)}"${sel(g.id)}>Anywhere in ${esc(g.name)}'s network — ${num(free(g.id))} free</option>`}
-        ${reps.map(r => `<option value="${escAttr('rep:' + r.id)}"${sel('rep:' + r.id)}>${esc(r.name)} — ${num(free('rep:' + r.id))} free</option>`).join('')}</optgroup>`;
+        ${g.loose ? '' : `<option value="${esc(g.id)}"${sel(g.id)}>Anywhere in ${esc(g.name)}'s network — ${num(free(g.id))} free</option>`}
+        ${reps.map(r => `<option value="${esc('rep:' + r.id)}"${sel('rep:' + r.id)}>${esc(r.name)} — ${num(free('rep:' + r.id))} free</option>`).join('')}</optgroup>`;
     }).join('');
     const hubs = `<optgroup label="Straight to a base, anywhere in a hub">${I.hubList.map(h => {
       const id = 'hub:' + h;
-      return `<option value="${escAttr(id)}"${sel(id)}>${esc(hubName(I, h))} — ${num(free(id))} free</option>`;
+      return `<option value="${esc(id)}"${sel(id)}>${esc(hubName(I, h))} — ${num(free(id))} free</option>`;
     }).join('')}</optgroup>`;
     return `<option value=""${sel('')}>Pick a repeater, a network or a hub…</option>${groups}${hubs}`;
   }

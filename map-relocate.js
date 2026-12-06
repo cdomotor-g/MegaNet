@@ -1659,7 +1659,7 @@ const MapRelocate = (function () {
                     title="Use the station whose card is open on the map, or the one selected in the list or picked on the map — a repeater brings its pass ranges and the stations they carry">Use the selected station</button>
           </div>
           <input type="search" id="reloc-find" class="polar-find" autocomplete="off" spellcheck="false"
-                 value="${escAttr(hitQ)}" placeholder="Or find it — name or station #"
+                 value="${esc(hitQ)}" placeholder="Or find it — name or station #"
                  aria-label="Find the station to move" oninput="MapRelocate.setSearch(this.value)">
           <div class="polar-hits" id="reloc-hits">${hitsHtml()}</div>
           <p class="small polar-picked" id="reloc-picked">${st

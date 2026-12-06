@@ -539,7 +539,7 @@ const PhotoReview = (function () {
         <label class="small">Station
           <select id="pr-bulk-station" onchange="PhotoReview.bulkSet('station', this.value)" ${b.busy ? 'disabled' : ''}>
             <option value="">Every station — ${all.length}</option>
-            ${stations.map(id => `<option value="${escAttr(id)}" ${id === b.station ? 'selected' : ''}>${esc(stationName(id))} — ${per[id]}</option>`).join('')}
+            ${stations.map(id => `<option value="${esc(id)}" ${id === b.station ? 'selected' : ''}>${esc(stationName(id))} — ${per[id]}</option>`).join('')}
           </select></label>
         <label class="small">The reader
           <select id="pr-bulk-conf" onchange="PhotoReview.bulkSet('conf', this.value)" ${b.busy ? 'disabled' : ''}>

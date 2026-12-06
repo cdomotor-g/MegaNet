@@ -308,7 +308,7 @@ const TdmaSlots = (function () {
 
   // ── 4. editing ─────────────────────────────────────────────────────────────
   function stationOptions() {
-    return stations().filter(s => s && s.id && s.name).map(s => `<option value="${escAttr(s.id)}">${esc(s.name)}</option>`).join('');
+    return stations().filter(s => s && s.id && s.name).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
   }
   function formHtml(C) {
     if (!form || form.freq !== fkey(C.freq_mhz)) return '';
@@ -316,7 +316,7 @@ const TdmaSlots = (function () {
     const busy = form.busy ? ' disabled' : '';
     const err = form.error ? `<p class="txt-bad small" role="alert">${esc(form.error)}</p>` : '';
     const stationField = (val) => `<label class="tdp-ctl">Register station (its id; type to search)
-        <input id="tds-f-st" list="tds-st-list" value="${escAttr(val || '')}" placeholder="none"><datalist id="tds-st-list">${stationOptions()}</datalist></label>`;
+        <input id="tds-f-st" list="tds-st-list" value="${esc(val || '')}" placeholder="none"><datalist id="tds-st-list">${stationOptions()}</datalist></label>`;
     if (form.kind === 'remove') {
       return `<div class="panel tds-form" role="group" aria-label="Make slots spare">
         <p>Make ${esc(runText({ start: form.start, n: form.n }, slotS))} on ${esc(fmtMhz(C.freq_mhz))} MHz spare? The site keeps its other slots.</p>${err}
@@ -327,7 +327,7 @@ const TdmaSlots = (function () {
       return `<div class="panel tds-form" role="group" aria-label="Change a site">
         <h3 class="tds-form-h">Change ${esc(form.match_site)}${form.match_id != null ? ` (${form.match_id})` : ''}, on every channel</h3>
         <div class="tds-form-grid">
-          <label class="tdp-ctl">Site name<input id="tds-f-site" value="${escAttr(form.match_site)}"></label>
+          <label class="tdp-ctl">Site name<input id="tds-f-site" value="${esc(form.match_site)}"></label>
           <label class="tdp-ctl">ALERT2 ID<input id="tds-f-id" type="number" min="1" max="65534" value="${form.match_id ?? ''}" placeholder="none"></label>
           ${stationField(form.station_id)}
         </div>
@@ -342,7 +342,7 @@ const TdmaSlots = (function () {
       <div class="tds-form-grid" oninput="TdmaSlots.formInput()">
         <label class="tdp-ctl">First slot (s)<input id="tds-f-start" type="number" min="0" max="${Number(C.frame_s) - slotS}" step="${slotS}" value="${form.start}"></label>
         <label class="tdp-ctl">How many in a row<input id="tds-f-n" type="number" min="1" max="40" step="1" value="${form.n}"></label>
-        <label class="tdp-ctl">Site name<input id="tds-f-site" value="${escAttr(form.site)}"></label>
+        <label class="tdp-ctl">Site name<input id="tds-f-site" value="${esc(form.site)}"></label>
         <label class="tdp-ctl">ALERT2 ID<input id="tds-f-id" type="number" min="1" max="65534" value="${form.alert2_id ?? ''}" placeholder="none"></label>
         ${stationField(form.station_id)}
       </div>

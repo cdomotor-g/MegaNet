@@ -166,7 +166,7 @@ const StnCardView = (() => {
       <div class="stn-cv-tools">
         <div class="stn-cv-search" role="search">
           ${icon('search', 14)}
-          <input type="search" class="stn-cv-q" id="stn-cv-q" value="${escAttr(S.q)}"
+          <input type="search" class="stn-cv-q" id="stn-cv-q" value="${esc(S.q)}"
                  placeholder="Search this card" aria-label="Search this station’s card"
                  aria-describedby="stn-cv-hits" autocomplete="off" spellcheck="false"
                  oninput="StnCardView.search(this.value)" onkeydown="StnCardView.qKey(event)">

@@ -412,7 +412,7 @@ const KbLevel = (function () {
   }
   function field(id, label, value = '', unit = '') {
     return `<div class="kv-field"><label for="${id}">${label}</label>
-      <span class="kv-in"><input id="${id}" inputmode="decimal" autocomplete="off" value="${escAttr(value)}">${unit ? `<span class="small">${unit}</span>` : ''}</span></div>`;
+      <span class="kv-in"><input id="${id}" inputmode="decimal" autocomplete="off" value="${esc(value)}">${unit ? `<span class="small">${unit}</span>` : ''}</span></div>`;
   }
   function verdictSelect(id, options) {
     return `<div class="kv-field"><label for="${id}">Verdict</label><select id="${id}">

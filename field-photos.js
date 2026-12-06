@@ -1238,7 +1238,7 @@ const FieldPhotos = (function () {
           once. Those with no position of their own are put at the station; the rest are filed under it, kept
           where they were taken.</p>
         <label class="fp-place-field">Put the selected photos at a station
-          <input type="search" id="fp-bulk-find" value="${escAttr(S().bulkFind || '')}" placeholder="name or station number"
+          <input type="search" id="fp-bulk-find" value="${esc(S().bulkFind || '')}" placeholder="name or station number"
                  autocomplete="off" oninput="FieldPhotos.bulkFind(this.value)" ${list.length ? '' : 'disabled'}>
         </label>
         <div id="fp-bulk-hits">${list.length ? stationHitsHtml(S().bulkFind || '', id => `FieldPhotos.bulkAtStation('${escAttr(id)}')`) : ''}</div>
@@ -1492,7 +1492,7 @@ const FieldPhotos = (function () {
         ${around.length ? `<p class="small">The stations around it:</p>
           <div class="fp-hits">${around.map(({ s, m }) => `<button type="button" class="fp-hit" onclick="FieldPhotos.queueAtStation('${escAttr(item.key)}','${escAttr(s.id)}')">${esc(s.name)} <span class="small">${esc(fmtM(m))}</span></button>`).join('')}</div>` : ''}
         <label class="fp-place-field">${pos ? 'Or file it under another station' : 'Or put it at a station'}
-          <input type="search" value="${escAttr(item.find || '')}" placeholder="name or station number" autocomplete="off"
+          <input type="search" value="${esc(item.find || '')}" placeholder="name or station number" autocomplete="off"
                  oninput="FieldPhotos.queueFind('${escAttr(item.key)}',this.value)">
         </label>
         <div id="fp-hits-${escAttr(item.key)}">${stationHitsHtml(item.find || '', id => `FieldPhotos.queueAtStation('${escAttr(item.key)}','${escAttr(id)}')`)}</div>
@@ -1683,7 +1683,7 @@ const FieldPhotos = (function () {
             create an app with <em>Scoped access</em> and <em>App folder</em> access, tick
             <code>files.metadata.read</code> and <code>files.content.read</code> on its Permissions tab, and copy its
             <strong>App key</strong> here:
-            <span class="fp-place-row"><input type="text" id="fp-dbx-key" value="${escAttr(link.key)}" autocomplete="off" spellcheck="false"
+            <span class="fp-place-row"><input type="text" id="fp-dbx-key" value="${esc(link.key)}" autocomplete="off" spellcheck="false"
                    aria-label="Dropbox app key" placeholder="App key" onchange="FieldPhotos.dbxKey(this.value)"></span></li>
           <li><button type="button" onclick="FieldPhotos.dbxOpen()">Open Dropbox to allow access ↗</button>
             — sign in as the account whose folder holds the photos, press <em>Allow</em>, and copy the code it shows.</li>
@@ -1696,7 +1696,7 @@ const FieldPhotos = (function () {
         ${link.token ? `
         <p class="small txt-ok"><strong>Linked.</strong> Paste this into GitHub as the secret <code>DROPBOX_REFRESH_TOKEN</code> —
           it is shown once and kept nowhere here:</p>
-        <span class="fp-place-row"><input type="text" id="fp-dbx-token" readonly value="${escAttr(link.token)}" aria-label="Dropbox refresh token">
+        <span class="fp-place-row"><input type="text" id="fp-dbx-token" readonly value="${esc(link.token)}" aria-label="Dropbox refresh token">
           <button type="button" onclick="FieldPhotos.dbxCopy()">Copy</button></span>
         <p class="small">Then, in <a href="${esc(secrets)}" target="_blank" rel="noopener">the repository's Actions secrets ↗</a>,
           add <code>DROPBOX_APP_KEY</code> (<code>${esc(link.key)}</code>) and <code>SUPABASE_SECRET_KEY</code> (Supabase → Project

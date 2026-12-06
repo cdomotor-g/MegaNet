@@ -1120,7 +1120,7 @@ const Inspections = (function () {
         <div class="panel">
           <div class="panel-header"><h3>Start an inspection</h3></div>
           <label class="insp-search">Station
-            <input type="search" id="insp-q" value="${escAttr(s.query)}"
+            <input type="search" id="insp-q" value="${esc(s.query)}"
                    placeholder="name, station number or ALERT address"
                    oninput="Inspections.search(this.value)">
           </label>
@@ -1397,7 +1397,7 @@ const Inspections = (function () {
         </div>
         <label class="insp-cfg">Station configuration — which form this is
           <select onchange="Inspections.setConfig(this.value)">
-            ${cfgs.map(c => `<option value="${escAttr(c.key)}"
+            ${cfgs.map(c => `<option value="${esc(c.key)}"
               ${c.key === doc.config_key ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
           </select>
         </label>
@@ -1514,16 +1514,16 @@ const Inspections = (function () {
     } else if (f.t === 'select') {
       input = selectHtml(path, v, f.opts);
     } else if (f.t === 'num') {
-      input = `<input type="number" step="any" value="${escAttr(v == null ? '' : v)}"
+      input = `<input type="number" step="any" value="${esc(v == null ? '' : v)}"
                       oninput="Inspections.set('${escAttr(path)}',this.value,'num')">`;
     } else if (f.t === 'time') {
-      input = `<input type="time" value="${escAttr(hhmm(v))}"
+      input = `<input type="time" value="${esc(hhmm(v))}"
                       oninput="Inspections.set('${escAttr(path)}',this.value,'time')">`;
     } else if (f.t === 'date') {
-      input = `<input type="date" value="${escAttr(v || '')}"
+      input = `<input type="date" value="${esc(v || '')}"
                       oninput="Inspections.set('${escAttr(path)}',this.value,'text')">`;
     } else {
-      input = `<input type="text" value="${escAttr(v == null ? '' : v)}"
+      input = `<input type="text" value="${esc(v == null ? '' : v)}"
                       oninput="Inspections.set('${escAttr(path)}',this.value,'text')">`;
     }
     return `<label class="${cls}"><span class="insp-label">${esc(label)}${note}</span>${input}</label>`;
@@ -1555,7 +1555,7 @@ const Inspections = (function () {
     return `
       <select onchange="Inspections.set('${escAttr(path)}',this.value,'sel')">
         <option value="">—</option>
-        ${opts.map(o => `<option value="${escAttr(o.key)}"${
+        ${opts.map(o => `<option value="${esc(o.key)}"${
           o.key === v ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}
       </select>`;
   }
@@ -1577,19 +1577,19 @@ const Inspections = (function () {
               <tr>
                 <td>
                   <select onchange="Inspections.set('serials.${i}.equipment_key',this.value,'sel')">
-                    ${kinds.map(k => `<option value="${escAttr(k.key)}"${
+                    ${kinds.map(k => `<option value="${esc(k.key)}"${
                       k.key === r.equipment_key ? ' selected' : ''}>${esc(k.label)}</option>`).join('')}
                   </select>
                 </td>
-                <td><input type="text" value="${escAttr(r.label || '')}"
+                <td><input type="text" value="${esc(r.label || '')}"
                            oninput="Inspections.set('serials.${i}.label',this.value,'text')"></td>
-                <td><input type="text" value="${escAttr(r.model || '')}"
+                <td><input type="text" value="${esc(r.model || '')}"
                            oninput="Inspections.set('serials.${i}.model',this.value,'text')"></td>
-                <td><input type="text" value="${escAttr(r.serial_no || '')}"
+                <td><input type="text" value="${esc(r.serial_no || '')}"
                            oninput="Inspections.set('serials.${i}.serial_no',this.value,'text')"></td>
-                <td><input type="text" value="${escAttr(r.version || '')}"
+                <td><input type="text" value="${esc(r.version || '')}"
                            oninput="Inspections.set('serials.${i}.version',this.value,'text')"></td>
-                <td><input type="text" value="${escAttr(r.comments || '')}"
+                <td><input type="text" value="${esc(r.comments || '')}"
                            oninput="Inspections.set('serials.${i}.comments',this.value,'text')"></td>
                 <td><button class="insp-drop" title="Remove this row"
                             onclick="Inspections.removeSerial(${i})">×</button></td>
@@ -1618,13 +1618,13 @@ const Inspections = (function () {
           <tbody>
             ${(block.values || []).map((v, i) => `
               <tr>
-                <td><input type="number" value="${escAttr(v.alert_id == null ? '' : v.alert_id)}"
+                <td><input type="number" value="${esc(v.alert_id == null ? '' : v.alert_id)}"
                      oninput="Inspections.set('data.${phase}.values.${i}.alert_id',this.value,'num')"></td>
-                <td><input type="text" value="${escAttr(v.label || '')}"
+                <td><input type="text" value="${esc(v.label || '')}"
                      oninput="Inspections.set('data.${phase}.values.${i}.label',this.value,'text')"></td>
-                <td><input type="number" step="any" value="${escAttr(v.accumulator == null ? '' : v.accumulator)}"
+                <td><input type="number" step="any" value="${esc(v.accumulator == null ? '' : v.accumulator)}"
                      oninput="Inspections.set('data.${phase}.values.${i}.accumulator',this.value,'num')"></td>
-                <td><input type="number" step="any" value="${escAttr(v.value == null ? '' : v.value)}"
+                <td><input type="number" step="any" value="${esc(v.value == null ? '' : v.value)}"
                      oninput="Inspections.set('data.${phase}.values.${i}.value',this.value,'num')"></td>
                 <td><button class="insp-drop" onclick="Inspections.removeValue('${phase}',${i})">×</button></td>
               </tr>`).join('')}
@@ -1666,9 +1666,9 @@ const Inspections = (function () {
                   ${block.rows > 1 ? `<td class="insp-ord">${r.ord}</td>` : ''}
                   ${cols.map(c => `<td>${calCellHtml(i, c, r)}</td>`).join('')}
                   ${(block.extra || []).map(([k]) => `
-                    <td><input type="number" step="any" value="${escAttr(r.extra && r.extra[k] != null ? r.extra[k] : '')}"
+                    <td><input type="number" step="any" value="${esc(r.extra && r.extra[k] != null ? r.extra[k] : '')}"
                          oninput="Inspections.setExtra(${i},'${escAttr(k)}',this.value)"></td>`).join('')}
-                  <td><input type="text" value="${escAttr(r.notes || '')}"
+                  <td><input type="text" value="${esc(r.notes || '')}"
                        oninput="Inspections.set('calibrations.${i}.notes',this.value,'text')"></td>
                 </tr>`).join('')}
             </tbody>
@@ -1681,7 +1681,7 @@ const Inspections = (function () {
     if (col === 'passed') {
       return boolHtml(`calibrations.${i}.passed`, row.passed);
     }
-    return `<input type="number" step="any" value="${escAttr(row[col] == null ? '' : row[col])}"
+    return `<input type="number" step="any" value="${esc(row[col] == null ? '' : row[col])}"
                    oninput="Inspections.set('calibrations.${i}.${escAttr(col)}',this.value,'num')">`;
   }
 
@@ -1694,13 +1694,13 @@ const Inspections = (function () {
       <div class="insp-grid">
         <label class="insp-field"><span class="insp-label">Mean % error</span>
           <input type="number" step="any" id="insp-mean"
-                 value="${escAttr(doc.rain_gauge.mean_pct_error == null ? '' : doc.rain_gauge.mean_pct_error)}"
+                 value="${esc(doc.rain_gauge.mean_pct_error == null ? '' : doc.rain_gauge.mean_pct_error)}"
                  oninput="Inspections.set('rain_gauge.mean_pct_error',this.value,'num')">
         </label>
         <label class="insp-field"><span class="insp-label">Threshold (%)
           <span class="insp-hint">recorded per visit, so changing it never rewrites what a past visit was judged against</span></span>
           <input type="number" step="any"
-                 value="${escAttr(doc.rain_gauge.adjustment_threshold_pct == null ? 6 : doc.rain_gauge.adjustment_threshold_pct)}"
+                 value="${esc(doc.rain_gauge.adjustment_threshold_pct == null ? 6 : doc.rain_gauge.adjustment_threshold_pct)}"
                  oninput="Inspections.set('rain_gauge.adjustment_threshold_pct',this.value,'num')">
         </label>
         <label class="insp-field"><span class="insp-label">Adjustment made?</span>
@@ -1763,14 +1763,14 @@ const Inspections = (function () {
               <tbody>
                 ${rows.length ? rows.map(([r, i]) => `
                   <tr>
-                    <td><input type="time" value="${escAttr(hhmm(r.at_time))}"
+                    <td><input type="time" value="${esc(hhmm(r.at_time))}"
                          oninput="Inspections.set('fade_margin.${i}.at_time',this.value,'time')"></td>
-                    <td><input type="number" step="any" value="${escAttr(r.load_db == null ? '' : r.load_db)}"
+                    <td><input type="number" step="any" value="${esc(r.load_db == null ? '' : r.load_db)}"
                          oninput="Inspections.set('fade_margin.${i}.load_db',this.value,'num')"></td>
-                    <td><input type="number" step="any" value="${escAttr(r.tips == null ? '' : r.tips)}"
+                    <td><input type="number" step="any" value="${esc(r.tips == null ? '' : r.tips)}"
                          oninput="Inspections.set('fade_margin.${i}.tips',this.value,'num')"></td>
                     <td>${boolHtml(`fade_margin.${i}.received_at_base`, r.received_at_base)}</td>
-                    <td><input type="text" value="${escAttr(r.comments || '')}"
+                    <td><input type="text" value="${esc(r.comments || '')}"
                          oninput="Inspections.set('fade_margin.${i}.comments',this.value,'text')"></td>
                     <td><button class="insp-drop" onclick="Inspections.removeFade(${i})">×</button></td>
                   </tr>`).join('')
@@ -1798,7 +1798,7 @@ const Inspections = (function () {
                 <th class="insp-rowhead">${esc(LABEL[r.parameter] || r.parameter)}</th>
                 <td>${ratingHtml(`data_quality.${i}.on_arrival_key`, r.on_arrival_key, opts)}</td>
                 <td>${ratingHtml(`data_quality.${i}.on_departure_key`, r.on_departure_key, opts)}</td>
-                <td><input type="text" value="${escAttr(r.comments || '')}"
+                <td><input type="text" value="${esc(r.comments || '')}"
                      oninput="Inspections.set('data_quality.${i}.comments',this.value,'text')"></td>
               </tr>`).join('')}
           </tbody>
@@ -1811,7 +1811,7 @@ const Inspections = (function () {
     return `
       <select onchange="Inspections.set('${escAttr(path)}',this.value,'sel')">
         <option value="">—</option>
-        ${opts.map(o => `<option value="${escAttr(o.key)}"${
+        ${opts.map(o => `<option value="${esc(o.key)}"${
           o.key === v ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}
       </select>`;
   }

@@ -689,7 +689,7 @@ const MapPolar = (function () {
           </label>
           ${cfg.centre === 'station' ? `
             <input type="search" id="polar-find" class="polar-find" autocomplete="off" spellcheck="false"
-                   value="${escAttr(hitQ)}" placeholder="Name or station #"
+                   value="${esc(hitQ)}" placeholder="Name or station #"
                    aria-label="Find the centre station"
                    oninput="MapPolar.setSearch(this.value)">
             <p class="small polar-picked">${st

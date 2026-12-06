@@ -1372,7 +1372,7 @@ const Alert2Plan = (function () {
     }
     if (c.kind === 'month') {
       return `<label class="a2p-ctl" for="${id}"><span>${esc(c.label)}</span>
-        <input type="month" id="${id}" data-k="${c.k}" value="${escAttr(v)}" onchange="Alert2Plan.set('${c.k}', this.value)"></label>`;
+        <input type="month" id="${id}" data-k="${c.k}" value="${esc(v)}" onchange="Alert2Plan.set('${c.k}', this.value)"></label>`;
     }
     return `<label class="a2p-ctl" for="${id}"><span>${esc(c.label)} <output id="${id}-o" class="a2p-out-v">${esc(ctlValue(c, v))}</output></span>
       <input type="range" id="${id}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${v}"
@@ -1451,7 +1451,7 @@ const Alert2Plan = (function () {
         </span></td></tr>`;
     const form = scenFormOpen ? `<form class="a2p-scen-form" id="a2p-scen-form" onsubmit="event.preventDefault(); Alert2Plan.scen('save')">
         <label class="a2p-ctl" for="a2p-scen-name"><span>Name</span>
-          <input type="text" id="a2p-scen-name" maxlength="80" autocomplete="off" value="${escAttr(L && !changed ? '' : (L ? `${L.name} (changed)` : ''))}"></label>
+          <input type="text" id="a2p-scen-name" maxlength="80" autocomplete="off" value="${esc(L && !changed ? '' : (L ? `${L.name} (changed)` : ''))}"></label>
         <label class="a2p-ctl" for="a2p-scen-notes"><span>Notes <span class="txt-muted">(optional)</span></span>
           <textarea id="a2p-scen-notes" maxlength="2000" rows="2"></textarea></label>
         <label class="check-label a2p-switch"><input type="checkbox" id="a2p-scen-share"><span>Share it with everybody who sees the plan now — otherwise only you see it until you share it</span></label>

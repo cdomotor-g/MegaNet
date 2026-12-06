@@ -3094,7 +3094,7 @@ const ArroData = (function () {
           <span>Station</span>
           <input type="search" class="ad-field-input" id="ad-field-find" data-keep
                  placeholder="Name, station number or id…"
-                 value="${escAttr(q.find)}"
+                 value="${esc(q.find)}"
                  oninput="ArroData.fieldSetStation('', this.value)">
         </label>
         ${st ? `
@@ -3139,7 +3139,7 @@ const ArroData = (function () {
                    title="An address exactly as meganet.reading stores it — a:6128, or s:541155/rain for a station that reports under its number.">
               <span>Or an address</span>
               <input type="text" class="ad-field-input" placeholder="a:6128 or s:541155/rain"
-                     value="${escAttr(q.extra)}"
+                     value="${esc(q.extra)}"
                      onchange="ArroData.fieldSetDate('extra', this.value)">
             </label>
           </div>` : ''}
@@ -3161,10 +3161,10 @@ const ArroData = (function () {
         </div>
         ${q.win === 'custom' ? `
           <div class="ad-field-dates">
-            <input type="date" value="${escAttr(q.from)}" aria-label="Window starts"
+            <input type="date" value="${esc(q.from)}" aria-label="Window starts"
                    onchange="ArroData.fieldSetDate('from', this.value)">
             <span class="small">to</span>
-            <input type="date" value="${escAttr(q.to)}" aria-label="Window ends"
+            <input type="date" value="${esc(q.to)}" aria-label="Window ends"
                    onchange="ArroData.fieldSetDate('to', this.value)">
           </div>` : ''}
 
@@ -3183,10 +3183,10 @@ const ArroData = (function () {
           <span>${termHtml('Heard by', AD_HEARD_BY_MEANING)}</span>
           <input type="search" class="ad-field-input" id="ad-field-rx" data-keep list="ad-field-rx-list"
                  placeholder="Any base station — or e.g. 18 Bateson"
-                 value="${escAttr(q.rx)}"
+                 value="${esc(q.rx)}"
                  onchange="ArroData.fieldSetRx(this.value)">
           <datalist id="ad-field-rx-list">
-            ${[...new Set([...SensorValues.bases().map(b => b.name), ...q.rxSeen])].map(h => `<option value="${escAttr(h)}"></option>`).join('')}
+            ${[...new Set([...SensorValues.bases().map(b => b.name), ...q.rxSeen])].map(h => `<option value="${esc(h)}"></option>`).join('')}
           </datalist>
         </label>
         <p class="small ad-cfg-note">${q.rx.trim()
@@ -3263,7 +3263,7 @@ const ArroData = (function () {
           <span>Search</span>
           <input type="search" class="ad-field-input" id="ad-probe-term" data-keep
                  placeholder="${escAttr(st ? st.id : 'bateson, rain, 999998, 8101…')}"
-                 value="${escAttr(p.term)}"
+                 value="${esc(p.term)}"
                  oninput="ArroData.fieldSetProbeTerm(this.value)"
                  onchange="ArroData.fieldProbe(this.value)">
         </label>
@@ -3647,7 +3647,7 @@ const ArroData = (function () {
           <select class="ad-demo-pick" aria-label="Demo data set"
                   title="${escAttr(demoSet(ad.demoSet).description)}"
                   onchange="ArroData.setDemo(this.value, this)">
-            ${AD_DEMO_SETS.map(d => `<option value="${escAttr(d.id)}" title="${escAttr(d.description)}"
+            ${AD_DEMO_SETS.map(d => `<option value="${esc(d.id)}" title="${escAttr(d.description)}"
                 ${d.id === demoSet(ad.demoSet).id ? 'selected' : ''}>${esc(d.label)}</option>`).join('')}
           </select>
         </div>
@@ -3694,7 +3694,7 @@ const ArroData = (function () {
                             onclick="ArroData.setColor('${s.key}', '${hex}')"></button>`).join('')}
                 </div>
                 <label class="small ad-colour-any">Any colour
-                  <input type="color" value="${escAttr(s.color)}"
+                  <input type="color" value="${esc(s.color)}"
                          aria-label="Any colour for ${escAttr(s.label)}"
                          onchange="ArroData.setColor('${s.key}', this.value)"></label>
                 ${s.colorSet ? `<button class="btn-link" onclick="ArroData.setColor('${s.key}', '')"
@@ -3807,7 +3807,7 @@ const ArroData = (function () {
     const num = (k, label, tip, min, max, on) => `
       <label class="ad-cfg-row" title="${escAttr(tip)}">
         <span>${label}</span>
-        <input type="number" value="${escAttr(c[k])}" min="${min}" max="${max}" ${on ? '' : 'disabled'}
+        <input type="number" value="${esc(c[k])}" min="${min}" max="${max}" ${on ? '' : 'disabled'}
                onchange="ArroData.setCfg('${k}', this.value)">
       </label>`;
     // Blank means "no limit", so this one must not be a number input with a
@@ -3815,7 +3815,7 @@ const ArroData = (function () {
     const lim = (k, label, tip, on) => `
       <label class="ad-cfg-row" title="${escAttr(tip)}">
         <span>${label}</span>
-        <input type="number" value="${escAttr(c[k])}" placeholder="none" ${on ? '' : 'disabled'}
+        <input type="number" value="${esc(c[k])}" placeholder="none" ${on ? '' : 'disabled'}
                onchange="ArroData.setCfg('${k}', this.value)">
       </label>`;
     // A filter's own switch, and the body it governs. `mark` is the shape this
@@ -3844,7 +3844,7 @@ const ArroData = (function () {
           <label class="ad-cfg-row ad-cfg-row--block"><span>Filters for</span>
             <select aria-label="Which series these filters apply to"
                     onchange="ArroData.setCfgFor(this.value)">
-              ${ad.series.map(x => `<option value="${escAttr(x.key)}" ${x === es ? 'selected' : ''}>${
+              ${ad.series.map(x => `<option value="${esc(x.key)}" ${x === es ? 'selected' : ''}>${
                 esc(x.label)}</option>`).join('')}
             </select></label>
           <p class="small ad-cfg-note">${same
@@ -3868,7 +3868,7 @@ const ArroData = (function () {
         + (r.lo === null ? '' : `, ${fmtVal(r.lo)} to ${fmtVal(r.hi)} ${unit}`)
         + `. Tick to remove them before the 357 test runs.`)}">
         <span class="ad-qual-code">
-          <input type="checkbox" value="${escAttr(r.code)}" ${r.cut ? 'checked' : ''}
+          <input type="checkbox" value="${esc(r.code)}" ${r.cut ? 'checked' : ''}
                  ${c.qualOn ? '' : 'disabled'}
                  aria-label="Exclude readings coded ${escAttr(r.code || 'with no quality code')}"
                  onchange="ArroData.setQual(this.value, this.checked)">
@@ -4574,7 +4574,7 @@ const ArroData = (function () {
                  and rebuilds this table, which is not something to do per
                  keystroke. -->
             <td class="small ad-row-val">
-              <input type="number" step="any" class="ad-cell" value="${escAttr(p.s.v[i])}"
+              <input type="number" step="any" class="ad-cell" value="${esc(p.s.v[i])}"
                      aria-label="Value of the ${escAttr(p.s.label)} reading at ${escAttr(fmtFull(p.s.t[i]))}"
                      onchange="ArroData.editCell('${p.s.key}', ${i}, 'v', this.value)">
               ${edited ? '<span class="ad-edited-dot" title="Changed since it was loaded">•</span>' : ''}
@@ -4582,7 +4582,7 @@ const ArroData = (function () {
             <td class="small col-optional">${esc(p.s.unit || '')}</td>
             <td class="small ad-row-q">
               <input type="text" class="ad-cell ad-cell--q" list="ad-qcodes-tbl"
-                     value="${escAttr(p.s.qcodes[p.s.q[i]] || '')}"
+                     value="${esc(p.s.qcodes[p.s.q[i]] || '')}"
                      aria-label="Quality code of the ${escAttr(p.s.label)} reading at ${escAttr(fmtFull(p.s.t[i]))}"
                      onchange="ArroData.editCell('${p.s.key}', ${i}, 'q', this.value)"></td>
             <!-- The verdict says the word and shows the mark the chart draws
@@ -4610,7 +4610,7 @@ const ArroData = (function () {
           : `<button onclick="ArroData.openTableModal()"
                      title="Open the readings on the whole screen, with more rows">⛶ Full screen</button>`}
       </div>
-      <datalist id="ad-qcodes-tbl">${codes.map(c => `<option value="${escAttr(c)}">`).join('')}</datalist>
+      <datalist id="ad-qcodes-tbl">${codes.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
       <div class="table-wrap ${big ? 'ad-table-full' : 'tall'}" role="region" tabindex="0" aria-labelledby="ad-table-note">
         <table>
           <caption class="sr-only">Every reading the chart draws in this window, with the filter's verdict against it. The value and quality cells can be typed into, and the first column picks a reading for the editor under the chart.</caption>
@@ -4860,9 +4860,9 @@ const ArroData = (function () {
         <div class="ad-line-head">
           <input type="checkbox" ${l.visible ? 'checked' : ''} aria-label="Show ${escAttr(l.label)}"
                  onchange="ArroData.lineToggle(${l.id}, this.checked)">
-          <input type="color" value="${escAttr(l.color)}" aria-label="Colour of ${escAttr(l.label)}"
+          <input type="color" value="${esc(l.color)}" aria-label="Colour of ${escAttr(l.label)}"
                  onchange="ArroData.lineColor(${l.id}, this.value)">
-          <input type="text" class="ad-line-name" value="${escAttr(l.label)}" aria-label="Name of this line"
+          <input type="text" class="ad-line-name" value="${esc(l.label)}" aria-label="Name of this line"
                  onchange="ArroData.lineName(${l.id}, this.value)">
           <span class="ad-line-kind small">${esc(AD_LINE_KIND[l.kind] || l.kind)}</span>
           ${right}
@@ -4883,7 +4883,7 @@ const ArroData = (function () {
           'functions, fitted curves and your own drawing, over the readings'}</span></summary>
         <div class="ad-lines-fn">
           <label class="ad-fn-lab">ƒ(t) =
-            <input type="text" id="ad-fn" class="ad-fn-in" value="${escAttr(ad.fnDraft)}"
+            <input type="text" id="ad-fn" class="ad-fn-in" value="${esc(ad.fnDraft)}"
                    spellcheck="false" autocomplete="off"
                    placeholder="e.g. 2.4 + 0.05t    3·exp(−t/36)    1.8"
                    aria-describedby="ad-fn-help${ad.fnErr ? ' ad-fn-err' : ''}"
@@ -4891,7 +4891,7 @@ const ArroData = (function () {
                    oninput="ArroData.setFnDraft(this.value)"
                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); ArroData.lineAddFn(); }"></label>
           <label class="ad-fn-lab small">Name
-            <input type="text" id="ad-fn-name" class="ad-fn-name" value="${escAttr(ad.fnLabel)}"
+            <input type="text" id="ad-fn-name" class="ad-fn-name" value="${esc(ad.fnLabel)}"
                    placeholder="optional" oninput="ArroData.setFnLabel(this.value)"
                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); ArroData.lineAddFn(); }"></label>
           <button onclick="ArroData.lineAddFn()">Draw it</button>
@@ -5176,11 +5176,11 @@ const ArroData = (function () {
               ['manual', 'Fixed', 'Type your own range'],
             ], 'setY') + (ad.yMode === 'manual' ? `
               <span class="ad-tool-grp ad-yrange">
-                <input type="number" class="ad-num" value="${escAttr(ad.yMin)}" placeholder="min"
+                <input type="number" class="ad-num" value="${esc(ad.yMin)}" placeholder="min"
                        aria-label="Vertical axis minimum"
                        onchange="ArroData.setYRange('min', this.value)">
                 <span class="small" aria-hidden="true">to</span>
-                <input type="number" class="ad-num" value="${escAttr(ad.yMax)}" placeholder="max"
+                <input type="number" class="ad-num" value="${esc(ad.yMax)}" placeholder="max"
                        aria-label="Vertical axis maximum"
                        onchange="ArroData.setYRange('max', this.value)">
               </span>` : ''))}
@@ -5585,7 +5585,7 @@ const ArroData = (function () {
         <div class="ad-edit-row">
           <label class="small">Value
             <input type="number" step="any" class="ad-num" id="ad-edit-val"
-                   value="${escAttr(ad.editVal)}" placeholder="${one ? escAttr(fmtVal(s0.v[rows0[0]])) : 'number'}"
+                   value="${esc(ad.editVal)}" placeholder="${one ? escAttr(fmtVal(s0.v[rows0[0]])) : 'number'}"
                    aria-label="Value to apply to the picked readings"
                    oninput="ArroData.setEditVal(this.value)"></label>
           <button onclick="ArroData.editValue('set', document.getElementById('ad-edit-val').value)"
@@ -5608,10 +5608,10 @@ const ArroData = (function () {
         <div class="ad-edit-row">
           <label class="small">Quality
             <input type="text" class="ad-num ad-qbox" id="ad-edit-q" list="ad-qcodes"
-                   value="${escAttr(ad.editQ)}" placeholder="code"
+                   value="${esc(ad.editQ)}" placeholder="code"
                    aria-label="Quality code to apply to the picked readings"
                    oninput="ArroData.setEditQ(this.value)">
-            <datalist id="ad-qcodes">${codes.map(c => `<option value="${escAttr(c)}">`).join('')}</datalist>
+            <datalist id="ad-qcodes">${codes.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
           </label>
           <button onclick="ArroData.editQuality(document.getElementById('ad-edit-q').value)"
                   title="Code every picked reading with this. Blank clears the code.">code as</button>

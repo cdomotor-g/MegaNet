@@ -307,7 +307,7 @@ const AlertTest = (function () {
     const reps = repeaters();
     if (!reps.length) return '<p class="txt-muted">The station list has no repeaters with pass ranges yet.</p>';
     const P = current();
-    const opts = reps.map(r => `<option value="${escAttr(r.id)}"${r.id === S.x ? ' selected' : ''}>${esc(r.name)}</option>`).join('');
+    const opts = reps.map(r => `<option value="${esc(r.id)}"${r.id === S.x ? ' selected' : ''}>${esc(r.name)}</option>`).join('');
     const stepRow = S.mode === 'steps' ? `
         <label class="tdp-ctl">How many IDs <input type="number" id="atp-count" min="2" max="10" value="${S.count}" onchange="AlertTest.set('count', this.value)"></label>
         <label class="tdp-ctl">${termHtml('Attenuation', WORDS.attn)} a step, dB <input type="number" id="atp-step" min="1" max="20" value="${S.stepDb}" onchange="AlertTest.set('stepDb', this.value)"></label>` : '';

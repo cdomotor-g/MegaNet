@@ -417,7 +417,7 @@ const HfemTab = (function () {
 
         <div class="control-row">
           <label>Site number (I1)
-            <input type="text" inputmode="numeric" maxlength="6" value="${escAttr(b.site)}"
+            <input type="text" inputmode="numeric" maxlength="6" value="${esc(b.site)}"
                    oninput="HfemTab.setBuild('site', this.value)">
           </label>
           <label>Timestamp scheme
@@ -430,12 +430,12 @@ const HfemTab = (function () {
           </label>
           ${b.tscheme ? `
             <label>Stamp <span class="spec">CCYYMMDDHHMISS</span>
-              <input type="text" inputmode="numeric" maxlength="14" value="${escAttr(b.stamp)}"
+              <input type="text" inputmode="numeric" maxlength="14" value="${esc(b.stamp)}"
                      oninput="HfemTab.setBuild('stamp', this.value)">
             </label>` : ''}
           ${b.tscheme === 'T2' || b.tscheme === 'T3' ? `
             <label class="field-num">Offset (hours)
-              <input type="number" min="-14" max="14" step="1" value="${escAttr(b.offset)}"
+              <input type="number" min="-14" max="14" step="1" value="${esc(b.offset)}"
                      oninput="HfemTab.setBuild('offset', this.value)">
             </label>` : ''}
         </div>
@@ -461,7 +461,7 @@ const HfemTab = (function () {
                         onchange="HfemTab.setSensor(${i}, 'cls', this.value)">
                     ${cls.map(([k, v]) => `<option value="${k}" ${s.cls === k ? 'selected' : ''}>${esc(v.name)} (${k})</option>`).join('')}
                   </select></td>
-                  <td class="field-num"><input type="number" min="1" max="99" step="1" value="${escAttr(s.instance)}"
+                  <td class="field-num"><input type="number" min="1" max="99" step="1" value="${esc(s.instance)}"
                         aria-label="Instance for measurement ${i + 1}"
                         oninput="HfemTab.setSensor(${i}, 'instance', this.value)"></td>
                   <td><select aria-label="Measurement scheme for measurement ${i + 1}"
@@ -469,7 +469,7 @@ const HfemTab = (function () {
                     ${schemes.map(([k, v]) => `<option value="${k}" ${String(s.scheme) === k ? 'selected' : ''}
                       >${k} — ${esc(v.sampling)}, ${esc(v.representation)}</option>`).join('')}
                   </select></td>
-                  <td><input type="text" value="${escAttr(s.value)}"
+                  <td><input type="text" value="${esc(s.value)}"
                         aria-label="Value for measurement ${i + 1}"
                         oninput="HfemTab.setSensor(${i}, 'value', this.value)"></td>
                   <td><button type="button" class="btn-danger hf-del" title="Remove this measurement"

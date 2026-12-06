@@ -138,7 +138,7 @@ function stationTypeOptions(cur, proposed) {
   return [
     `<option value="">${proposed ? '— choose one —' : '— not recorded —'}</option>`,
     ...Object.entries(STATION_TYPE_LABEL).map(([k, v]) =>
-      `<option value="${escAttr(k)}"${k === cur ? ' selected' : ''}>${esc(v)}</option>`),
+      `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(v)}</option>`),
   ].join('');
 }
 
@@ -194,7 +194,7 @@ function editorOwnerValueHtml(s, mode) {
   const tip = s.station_number && typeof SLS !== 'undefined' && SLS.loaded()
     ? 'not in the SLS — who owns it?' : 'e.g. Toowoomba Regional Council';
   return `<span class="ef-owner-in"><span class="ef-owner-logos" id="ef-owner-logos">${editorOwnerLogosHtml(s.owner)}</span><input
-        type="text" id="ef-owner" value="${escAttr(s.owner || '')}" placeholder="${escAttr(tip)}"
+        type="text" id="ef-owner" value="${esc(s.owner || '')}" placeholder="${escAttr(tip)}"
         onchange="editorOwnerTyped(this)"></span>`;
 }
 
@@ -262,7 +262,7 @@ function editorProposalHtml(s) {
         station number until it is; an administrator establishes it.</p>
       <label class="ef-proposal-year">Proposed for (year)
         <input type="number" id="ef-pyear" min="1900" max="2200" step="1" inputmode="numeric"
-               value="${escAttr(String(year))}">
+               value="${esc(String(year))}">
       </label>
       <p class="small ef-hint ef-proposal-hint">
         This year unless it was put forward earlier or is planned for later — date it either way.
@@ -714,14 +714,14 @@ function editorForm(s) {
            (design-system.md §3). Filled in behind the fetch when the polygons
            are not on hand yet; see MapWind.askRegion(). -->
       <label>Wind region (AS/NZS 1170.2)
-        <input type="text" id="ef-wind" readonly value="${escAttr(wind.text)}"
+        <input type="text" id="ef-wind" readonly value="${esc(wind.text)}"
                data-mn-wind="${escAttr(`${s.lat},${s.lon}`)}" title="${escAttr(wind.title)}">
       </label>
       <!-- Beside the wind region for the same reason it is read-only: it is not
            typed, it is worked out — from the AEP flood levels below and the
            assumptions on their row (flood-velocity.js). -->
       <label class="full">Flood velocity (indicative)
-        <input type="text" id="ef-flood-vel" readonly value="${escAttr(RiverDetails.velocitySummary(s))}"
+        <input type="text" id="ef-flood-vel" readonly value="${esc(RiverDetails.velocitySummary(s))}"
                title="Estimated peak flood velocity from the AEP flood levels, by Manning’s equation. The workings are on the station card; the setting, slope and Manning n are on the AEP row below.">
       </label>
     </div>
@@ -879,11 +879,11 @@ function editorRmSystemOptions(currentId) {
   const opts = list.map(r => {
     const id   = String(r.id);
     const bare = r.tx_power_w == null || r.antenna_gain_dbi == null || r.line_loss_db == null || r.rx_threshold_dbm == null;
-    return `<option value="${escAttr(id)}"${id === cur ? ' selected' : ''}>${esc(r.name || `System ${id}`)}${
+    return `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(r.name || `System ${id}`)}${
       bare ? ' — no figures on file' : ''}</option>`;
   });
   if (cur && !list.some(r => String(r.id) === cur)) {
-    opts.push(`<option value="${escAttr(cur)}" selected>System ${esc(cur)} — not on file</option>`);
+    opts.push(`<option value="${esc(cur)}" selected>System ${esc(cur)} — not on file</option>`);
   }
   return [`<option value=""${cur ? '' : ' selected'}>— none —</option>`, ...opts].join('');
 }
@@ -897,7 +897,7 @@ function editorInspConfigOptions(currentKey) {
   Inspections.ensureRefs(editorFillInspConfigSelect);
   return [
     '<option value="">— not recorded —</option>',
-    ...opts.map(c => `<option value="${escAttr(c.key)}"${c.key === cur ? ' selected' : ''}>${esc(c.label)}</option>`),
+    ...opts.map(c => `<option value="${esc(c.key)}"${c.key === cur ? ' selected' : ''}>${esc(c.label)}</option>`),
   ].join('');
 }
 

@@ -200,7 +200,7 @@ const HealthFlips = (() => {
         it does not convict.</p>
       ${S.rows.length ? `<div class="hl-filters">
         <input type="search" class="hl-find" placeholder="Find a transmitter, or an address" aria-label="Find a transmitter by name or number, or an address and its station"
-               value="${escAttr(S.q)}" oninput="HealthFlips.find(this.value)"></div>` : ''}
+               value="${esc(S.q)}" oninput="HealthFlips.find(this.value)"></div>` : ''}
       <div id="hl-flips-body">${bodyHtml()}</div>`;
   }
 

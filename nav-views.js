@@ -208,7 +208,7 @@ const NavViews = (function () {
   function navHeadHtml() {
     const cur = current();
     const opts = views().map(v =>
-      `<option value="${escAttr(v.id)}"${v.id === cur.id ? ' selected' : ''}>${esc(v.name)}</option>`).join('');
+      `<option value="${esc(v.id)}"${v.id === cur.id ? ' selected' : ''}>${esc(v.name)}</option>`).join('');
     return `
         <div class="nav-view">
           <label class="nav-view-label" for="nav-view-select" title="What the bar lists — pick a view">
@@ -641,7 +641,7 @@ const NavViews = (function () {
         <legend class="sr-only">Group ${gi + 1} of ${v.groups.length}: ${esc(g.group)}</legend>
         <div class="vw-group-head">
           ${mine
-            ? `<input type="text" class="vw-group-name" data-k="g:${gi}:name" value="${escAttr(g.group)}" maxlength="${NAME_MAX}"
+            ? `<input type="text" class="vw-group-name" data-k="g:${gi}:name" value="${esc(g.group)}" maxlength="${NAME_MAX}"
                       aria-label="Name of group ${gi + 1}" onchange="NavViews.renameGroup('${vid}',${gi},this.value)"
                       onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">
                <span class="vw-group-acts">
@@ -724,7 +724,7 @@ const NavViews = (function () {
       ${v.about ? `<p class="small vw-about">${esc(v.about)}${v.edited ? ' — changed from the built-in.' : ''}</p>` : ''}
       ${mine ? `
       <label class="vw-name">View name
-        <input type="text" class="vw-name-input" data-k="view-name" value="${escAttr(v.name)}" maxlength="${NAME_MAX}"
+        <input type="text" class="vw-name-input" data-k="view-name" value="${esc(v.name)}" maxlength="${NAME_MAX}"
                onchange="NavViews.rename('${vid}',this.value)"
                onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></label>` : ''}
       <div class="vw-groups">${groups || '<p class="small vw-empty">This view has no groups yet.</p>'}</div>

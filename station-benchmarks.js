@@ -291,17 +291,17 @@ const StationBenchmarks = (function () {
     return `<div class="sb-form" id="sb-form" data-ef-ignore role="group" aria-label="${form.entry ? 'Change this benchmark' : 'Add a benchmark'}">
       <strong class="sb-form-h">${form.entry ? 'Change this benchmark' : 'Add a benchmark'}</strong>
       <div class="sb-form-grid">
-        ${f('level', `Level (m)`, `<input type="text" id="sb-level" inputmode="decimal" autocomplete="off" value="${escAttr(v.level_m)}" ${enter}>`,
+        ${f('level', `Level (m)`, `<input type="text" id="sb-level" inputmode="decimal" autocomplete="off" value="${esc(v.level_m)}" ${enter}>`,
             'The mark\'s level in metres, in the datum picked beside it.')}
         ${f('datum', termHtml('Datum', WORDS.datum), `<select id="sb-datum" onchange="StationBenchmarks.datumChanged()">${DATUM_OPTIONS.map(([k, t]) =>
             `<option value="${k}"${v.datum === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`)}
-        <label class="sb-f sb-f-other"${v.datum === 'OTHER' ? '' : ' hidden'}>Which datum<input type="text" id="sb-datum-other" maxlength="40" value="${escAttr(v.datum_other)}" ${enter}></label>
-        ${f('desc', 'Description', `<input type="text" id="sb-desc" maxlength="500" value="${escAttr(v.description)}" ${enter}>`,
+        <label class="sb-f sb-f-other"${v.datum === 'OTHER' ? '' : ' hidden'}>Which datum<input type="text" id="sb-datum-other" maxlength="40" value="${esc(v.datum_other)}" ${enter}></label>
+        ${f('desc', 'Description', `<input type="text" id="sb-desc" maxlength="500" value="${esc(v.description)}" ${enter}>`,
             'What the mark is and where — “PSM 12345, brass plaque in the bridge kerb, 18 m upstream of the gauge”.')}
-        ${f('comment', 'Comments', `<input type="text" id="sb-comment" maxlength="500" value="${escAttr(v.comment)}" ${enter}>`,
+        ${f('comment', 'Comments', `<input type="text" id="sb-comment" maxlength="500" value="${esc(v.comment)}" ${enter}>`,
             'Anything else: who levelled it, how it ties to another datum.')}
-        ${f('date', 'Date surveyed', `<input type="date" id="sb-date" max="${escAttr(today())}" value="${escAttr(v.surveyed_on)}">`)}
-        ${f('source', 'Source', `<input type="text" id="sb-source" maxlength="200" value="${escAttr(v.source)}" ${enter}>`,
+        ${f('date', 'Date surveyed', `<input type="date" id="sb-date" max="${escAttr(today())}" value="${esc(v.surveyed_on)}">`)}
+        ${f('source', 'Source', `<input type="text" id="sb-source" maxlength="200" value="${esc(v.source)}" ${enter}>`,
             'Where the figure came from — a survey report, a council, a level run.')}
       </div>
       <p class="small txt-muted sb-private">No person's name, phone number, or gate or lock code here — only what the mark is and where.</p>

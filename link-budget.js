@@ -301,7 +301,7 @@ const LinkBudget = (function () {
         <label class="sr-only" for="lb-find-${which}">Find the station at end ${tag}</label>
         <div class="lb-find-row">
           <input type="search" id="lb-find-${which}" class="lb-find-input"
-                 value="${escAttr(findQ(which))}" autocomplete="off" spellcheck="false"
+                 value="${esc(findQ(which))}" autocomplete="off" spellcheck="false"
                  placeholder="Name, station # or ALERT address — e.g. Loudoun, 541155, 6128"
                  aria-describedby="lb-find-hint-${which}"
                  onfocus="LinkBudget.arm('${which}')"

@@ -239,7 +239,7 @@ const Alert2Space = (function () {
   const hitKey = '<span class="sr-key"><span class="as-hit-sw" aria-hidden="true"></span>in the filter box</span>';
   function scopeSelectHtml(I) {
     if (!I.hubList.length) return '';
-    const opt = (v, n) => `<option value="${escAttr(v)}"${v === S.scope ? ' selected' : ''}>${esc(n)}</option>`;
+    const opt = (v, n) => `<option value="${esc(v)}"${v === S.scope ? ' selected' : ''}>${esc(n)}</option>`;
     return `<label>Show <select onchange="Alert2Space.setScope(this.value)">${opt('all', 'Every hub together')}
         <optgroup label="One hub — its stations' IDs coloured, the rest faint">${I.hubList.map(h => opt('hub:' + h.id, h.name)).join('')}</optgroup></select></label>`;
   }

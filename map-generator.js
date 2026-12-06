@@ -1420,7 +1420,7 @@ function stationFindHtml() {
       <label class="sr-only" for="mg-stn-find">Find a station to centre the sheet on</label>
       <div class="mg-find-row">
         <input type="search" id="mg-stn-find" class="mg-find-input"
-               value="${escAttr(mg.stnQuery)}" autocomplete="off" spellcheck="false"
+               value="${esc(mg.stnQuery)}" autocomplete="off" spellcheck="false"
                placeholder="Centre on a station — name, station # or ALERT address"
                aria-describedby="mg-find-hint"
                oninput="MapGen.setStationQuery(this.value)">

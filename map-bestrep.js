@@ -1005,7 +1005,7 @@ const MapBestRepeater = (function () {
         <span>Radio at the station</span>
         <select id="bestrep-sys" onchange="MapBestRepeater.set('sys', this.value)">
           <option value="">${esc(s && s.st && complete(own) ? `Its own — ${own.name}` : `The network's commonest${here ? ` — ${here.sysName}` : ''}`)}</option>
-          ${list.map(r => `<option value="${escAttr(String(r.id))}" ${sysId != null && String(sysId) === String(r.id) ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
+          ${list.map(r => `<option value="${esc(String(r.id))}" ${sysId != null && String(sysId) === String(r.id) ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
         </select>
       </label>
       <label class="draw-field">
@@ -1108,7 +1108,7 @@ const MapBestRepeater = (function () {
           </div>
           <div class="sites-row bestrep-point">
             <input type="search" id="bestrep-find" class="polar-find" autocomplete="off" spellcheck="false"
-                   value="${escAttr(hitQ)}" placeholder="Station name, number or ALERT address — or lat, lon"
+                   value="${esc(hitQ)}" placeholder="Station name, number or ALERT address — or lat, lon"
                    aria-label="The station, by name, station number or ALERT address — or a new site as latitude, longitude"
                    aria-describedby="bestrep-find-hint"
                    oninput="MapBestRepeater.setSearch(this.value)"

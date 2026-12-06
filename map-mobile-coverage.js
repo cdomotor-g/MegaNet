@@ -276,7 +276,7 @@ const MapMobileCoverage = (function () {
     <label class="filter-field">
       <span>Carrier</span>
       <select onchange="MapMobileCoverage.setCarrier(this.value)">
-        ${CARRIERS.map(c => `<option value="${escAttr(c.key)}" ${carrier() === c.key ? 'selected' : ''}>${
+        ${CARRIERS.map(c => `<option value="${esc(c.key)}" ${carrier() === c.key ? 'selected' : ''}>${
           esc(c.name)}</option>`).join('')}
       </select>
     </label>

@@ -235,7 +235,7 @@ const MapAcmaCheck = (() => {
                   title="${escAttr(WORDS.spot)}">${arming ? 'Press the map…' : spot ? 'Check another spot' : `Check a spot on the map`}</button>
           <label>Channel <select id="acmachk-chan" onchange="MapAcmaCheck.set('chan', this.value)">
             <option value="any" ${P.chan === 'any' ? 'selected' : ''}>Any</option>
-            ${chans.map(f => `<option value="${escAttr(String(f))}" ${P.chan === String(f) ? 'selected' : ''}>${esc(c.mhz(f))} MHz</option>`).join('')}</select></label>
+            ${chans.map(f => `<option value="${esc(String(f))}" ${P.chan === String(f) ? 'selected' : ''}>${esc(c.mhz(f))} MHz</option>`).join('')}</select></label>
           ${spot ? '<button type="button" onclick="MapAcmaCheck.clearSpot()">Clear the spot</button>' : ''}
         </div>
         ${r ? `<div class="lic-spot lic-spot-${r.band}" id="acmachk-spot" role="status">

@@ -809,8 +809,8 @@ const RiverDetails = (function () {
       `<option value="">${esc(placeholder)}</option>`,
       // A code the pick-list does not know is still this row's value, and a
       // select that dropped it would erase it on the next save.
-      ...(current && !known ? [`<option value="${escAttr(current)}" selected>${esc(current)}</option>`] : []),
-      ...list.map(o => `<option value="${escAttr(o.code)}"${o.code === current ? ' selected' : ''}>${esc(o.code)} — ${esc(o.label)}</option>`),
+      ...(current && !known ? [`<option value="${esc(current)}" selected>${esc(current)}</option>`] : []),
+      ...list.map(o => `<option value="${esc(o.code)}"${o.code === current ? ' selected' : ''}>${esc(o.code)} — ${esc(o.label)}</option>`),
     ].join('');
   }
 
@@ -833,12 +833,12 @@ const RiverDetails = (function () {
       return `<select data-f="${f.key}">${options(scores, val, '— none —')}</select>`;
     }
     if (f.kind === 'date') {
-      return `<input type="date" data-f="${f.key}" value="${escAttr(val)}">`;
+      return `<input type="date" data-f="${f.key}" value="${esc(val)}">`;
     }
     if (f.kind === 'num') {
-      return `<input type="number" step="any" inputmode="decimal" data-f="${f.key}" value="${escAttr(val)}">`;
+      return `<input type="number" step="any" inputmode="decimal" data-f="${f.key}" value="${esc(val)}">`;
     }
-    return `<input type="text" data-f="${f.key}" value="${escAttr(val)}">`;
+    return `<input type="text" data-f="${f.key}" value="${esc(val)}">`;
   }
 
   // The one line a row reads as while it is shut — what the card would say
@@ -927,7 +927,7 @@ const RiverDetails = (function () {
       </p>
       <div class="form-grid ef-grid rhs-station-fields">
         ${[...FIELDS].sort((a, b) => (a.key === 'stream') - (b.key === 'stream')).map(f =>
-          `<label${f.key === 'stream' && !more ? ' class="full"' : ''}${f.hint ? ` title="${escAttr(f.hint)}"` : ''}>${esc(f.label)}<input type="text" id="${f.id}" value="${escAttr((s && s[f.key]) || '')}"></label>`).join('')}
+          `<label${f.key === 'stream' && !more ? ' class="full"' : ''}${f.hint ? ` title="${escAttr(f.hint)}"` : ''}>${esc(f.label)}<input type="text" id="${f.id}" value="${esc((s && s[f.key]) || '')}"></label>`).join('')}
         ${more}
       </div>
       ${LIST_KEYS.map(list => {

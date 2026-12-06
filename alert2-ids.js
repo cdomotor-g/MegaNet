@@ -191,7 +191,7 @@ const Alert2Ids = (function () {
           <div class="${n('stranger') ? 'stat-bad' : ''}">${termHtml('Heard, no station', WORDS.stranger)}: <strong>${n('stranger')}</strong></div>
         </div>
         <label class="pr-filter">Filter by ALERT2 ID, ID range or station or site name
-          <input type="search" id="a2i-filter" value="${escAttr(filter)}" placeholder="e.g. 11047, 10000-10999 or Bromelton…" oninput="Alert2Ids.onFilter(this.value)">
+          <input type="search" id="a2i-filter" value="${esc(filter)}" placeholder="e.g. 11047, 10000-10999 or Bromelton…" oninput="Alert2Ids.onFilter(this.value)">
         </label>
         <p class="small">An ALERT2 ID is set on a station in its editor (<em>ALERT2 station address</em>), and each sensor's number beside it
           (<em>A2 slot</em>). Stations at one site may share an ID when their sensor numbers differ. Slots and sites are on the

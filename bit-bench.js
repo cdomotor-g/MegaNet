@@ -639,7 +639,7 @@ const BitBench = (function () {
         16-bit number of your own; type one in decimal, <code>0b…</code> for binary or <code>0x…</code> for hex.</p>
       <div class="bb-num-top">
         <label class="bb-num-in" for="bb-num-in">Number
-          <input type="text" id="bb-num-in" inputmode="numeric" autocomplete="off" spellcheck="false" value="${escAttr(String(S.num))}"
+          <input type="text" id="bb-num-in" inputmode="numeric" autocomplete="off" spellcheck="false" value="${esc(String(S.num))}"
             aria-describedby="bb-num-note" oninput="BitBench.setNum(this.value)"></label>
         <fieldset class="bb-chips" aria-describedby="bb-num-note"><legend>Which number</legend>
           ${WIDTHS.map(([w, t, b]) => `<label class="bb-chip" for="bb-w-${w}"><input type="radio" name="bb-w" id="bb-w-${w}" value="${w}"
@@ -729,7 +729,7 @@ const BitBench = (function () {
     }
     if (d.pick) {
       return `<label class="bb-pick" for="${cid}"><span>${esc(u.label)}</span>
-        <select id="${cid}" onchange="BitBench.set('${key}', this.value)">${d.pick.map(o => `<option value="${escAttr(String(o))}"
+        <select id="${cid}" onchange="BitBench.set('${key}', this.value)">${d.pick.map(o => `<option value="${esc(String(o))}"
           ${String(p[key]) === String(o) ? 'selected' : ''}>${esc(u.fmt ? u.fmt(o) : String(o))}</option>`).join('')}</select></label>`;
     }
     const max = id === 'stuck' && key === 'bit' ? fieldOf(p).width - 1 : d.max;

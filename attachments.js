@@ -296,7 +296,7 @@ const Attachments = (function () {
           <div class="small att-muted">${esc(r.content_type)} · ${esc(mb(r.byte_size || 0))}${
             r.uploaded_by ? ` · ${esc(r.uploaded_by)}` : ''}</div>
           <input type="text" class="att-caption" placeholder="Caption (optional)"
-                 value="${escAttr(r.caption || '')}"
+                 value="${esc(r.caption || '')}"
                  onchange="Attachments.caption('${escAttr(r.id)}',this.value)">
         </div>
         <div class="att-actions">

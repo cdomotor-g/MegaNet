@@ -1539,7 +1539,7 @@ const MapSites = (function () {
           address — and pick it from the list: the same as selecting it on the map and pressing
           <em>Add what the selected repeater carries</em>.</label>
         <div class="lb-find-row">
-          <input type="search" id="sites-rep-find" class="lb-find-input" value="${escAttr(repQ)}"
+          <input type="search" id="sites-rep-find" class="lb-find-input" value="${esc(repQ)}"
                  autocomplete="off" spellcheck="false" placeholder="Repeater name, station # or ALERT address"
                  oninput="MapSites.setRepFind(this.value)"
                  onkeydown="if (event.key === 'Enter') { event.preventDefault(); MapSites.pickRepeaterTyped(); }">
@@ -1629,7 +1629,7 @@ const MapSites = (function () {
             <span class="small">Add one — a station number, name or ALERT address, or a <code>lat, lon</code>
               for a mast not built yet.</span>
             <input type="text" id="sites-hub-paste" spellcheck="false" autocomplete="off"
-                   value="${escAttr(hubText)}" placeholder="Wilsons Peak"
+                   value="${esc(hubText)}" placeholder="Wilsons Peak"
                    oninput="MapSites.setHubPaste(this.value)"
                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); MapSites.addHubPaste(); }">
           </label>

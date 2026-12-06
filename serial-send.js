@@ -272,7 +272,7 @@ const SerialSend = (function () {
     if (!reps.length) return '<p class="qs-hint txt-muted">The station list has no repeaters with pass ranges yet, so there are no safe test addresses to send. It may still be loading.</p>';
     const pick = `<div class="atp-controls"><label class="tdp-ctl">${termHtml('Repeater to test', WORDS.repeater)}
         <select id="ss-${cid}-x" onchange="SerialSend.setX('${cid}', this.value)"${busy ? ' disabled' : ''}>
-          <option value="">Choose a repeater…</option>${reps.map(r => `<option value="${escAttr(r.id)}"${r.id === S.x ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}
+          <option value="">Choose a repeater…</option>${reps.map(r => `<option value="${esc(r.id)}"${r.id === S.x ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}
         </select></label></div>`;
     if (!S.x) return pick + '<p class="qs-hint">Choose the repeater this radio can reach. Flood-Net then finds addresses only it will answer.</p>';
     const P = planOf(cid);
@@ -290,7 +290,7 @@ const SerialSend = (function () {
     const dis = busy ? ' disabled' : '';
     const out = [];
     out.push(`<div class="atp-controls"><label class="tdp-ctl">Station name, number or ALERT address
-        <input type="search" id="ss-${cid}-q" value="${escAttr(S.q)}" placeholder="e.g. Loudoun, 541155 or 6130" autocomplete="off"
+        <input type="search" id="ss-${cid}-q" value="${esc(S.q)}" placeholder="e.g. Loudoun, 541155 or 6130" autocomplete="off"
           onkeydown="if (event.key === 'Enter') SerialSend.find('${cid}', this.value)"${dis}></label>
         <button type="button" onclick="SerialSend.find('${cid}', document.getElementById('ss-${cid}-q').value)"${dis}>🔎 Find</button></div>`);
     const st = S.stId ? stationById(S.stId) : null;
@@ -389,7 +389,7 @@ const SerialSend = (function () {
     out.push(radio('battery', sp.batt.length
       ? `${termHtml('The station\'s battery', WORDS.battery)}, ${sp.batt[0]} <span class="small txt-muted">— the usual address for a fade-margin test. The test values show in its battery history.</span>`
       : `${termHtml('The station\'s battery', WORDS.battery)} <span class="small txt-muted">— this station has no battery address on record.</span>`, sp.batt.length > 0));
-    out.push(radio('own', `Another address <input type="number" id="ss-${cid}-own" min="1" max="8191" value="${escAttr(S.own)}" aria-label="An ALERT address of your own choosing"
+    out.push(radio('own', `Another address <input type="number" id="ss-${cid}-own" min="1" max="8191" value="${esc(S.own)}" aria-label="An ALERT address of your own choosing"
         onchange="SerialSend.setOwn('${cid}', this.value)"${dis}>`, true));
     if (sp.use === 'own' && sp.own) {
       const o = sp.own;

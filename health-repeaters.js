@@ -446,7 +446,7 @@ const HealthRepeaters = (() => {
         <label class="hl-check"><input type="checkbox" ${S.look ? 'checked' : ''} onchange="HealthRepeaters.setLook(this.checked)">
           only those needing a look</label>
         <input type="search" class="hl-find" placeholder="Find a repeater — name, number or owner" aria-label="Find a repeater by name, number or owner"
-               value="${escAttr(S.q)}" oninput="HealthRepeaters.find(this.value)">
+               value="${esc(S.q)}" oninput="HealthRepeaters.find(this.value)">
         <span class="small" id="hl-reps-count">${esc(countText(rows, R))}</span>
       </div>
       <div id="hl-reps-list">${listHtml(rows, R)}</div>

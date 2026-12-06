@@ -412,7 +412,7 @@ const AlertSend = (function () {
       const freq = R.freqMhz ? `<strong>${esc(R.freqMhz)} MHz</strong>` : 'the frequency it listens on';
       out.push(list.length > 1
         ? `<label class="tdp-ctl">Radio <select id="${IDP}ats-radio" onchange="${NS}.set('radio', this.value)"${dis}>${list.map(r =>
-            `<option value="${escAttr(r.id)}"${r.id === R.id ? ' selected' : ''}>${esc(r.name)}${r.demo ? ' (demo)' : ''}</option>`).join('')}</select></label>`
+            `<option value="${esc(r.id)}"${r.id === R.id ? ' selected' : ''}>${esc(r.name)}${r.demo ? ' (demo)' : ''}</option>`).join('')}</select></label>`
         : '');
       const demo = R.demo ? ' <strong>This is the demo radio:</strong> nothing really goes on air, so nothing reaches Flood-Net.' : '';
       out.push(env.freqHtml ? `<p class="small">${env.freqHtml(R, P)}${demo}</p>` : `<p class="small">${esc(R.name)} sends on ${freq}, the frequency it listens on.

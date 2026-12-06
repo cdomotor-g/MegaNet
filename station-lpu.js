@@ -307,7 +307,7 @@ const StationLpu = (function () {
       const d = diff[f];
       return `<div class="ef-field${f === 'note' ? ' full' : ''}" data-lpu-wrap="${f}"${shown.includes(f) ? '' : ' hidden'}>
           <span class="ef-cap"><label for="${boxId(f)}">${cap(f)}</label></span>
-          <input type="text" id="${boxId(f)}" value="${escAttr(was)}"${now !== was ? ` data-lpu-draft="${escAttr(now)}"` : ''}
+          <input type="text" id="${boxId(f)}" value="${esc(was)}"${now !== was ? ` data-lpu-draft="${escAttr(now)}"` : ''}
                  data-lpu-field="${f}" autocomplete="off" spellcheck="false" placeholder="not recorded"${dis}>
           ${provHtml(f, p, may && now === was, draft)}
           ${d && may ? differsHtml(d, `<button type="button" class="link-btn" onclick="StationLpu.useRead('${escAttr(f)}', this)"
@@ -320,14 +320,14 @@ const StationLpu = (function () {
     return `<div class="form-grid ef-grid ef-lpu-grid">
         <div class="ef-field">
           <span class="ef-cap"><label for="ef-lpu-type">${cap('lpu_type_key')}</label></span>
-          <input type="text" id="ef-lpu-type" list="ef-lpu-types" value="${escAttr(typeDefault)}" autocomplete="off" spellcheck="false"
+          <input type="text" id="ef-lpu-type" list="ef-lpu-types" value="${esc(typeDefault)}" autocomplete="off" spellcheck="false"
                  placeholder="not recorded — e.g. ERT-A2, CR300"${newType ? ` data-new-type="${esc(JSON.stringify(newType))}"` : ''}
                  ${typeText !== typeDefault ? ` data-lpu-draft="${escAttr(typeText)}"` : ''}
                  onchange="StationLpu.typed(this)"${dis}>
           ${provHtml('lpu_type_key', typeProv, may && typeText === typeDefault, draft)}
           ${tdiff && may ? differsHtml(tdiff, `<button type="button" class="link-btn" onclick="StationLpu.pick('${escAttr(tdiff.read)}')">Use it</button>`,
                                        esc(typeLabel(tdiff.read))) : ''}
-          <datalist id="ef-lpu-types">${(types || []).map(t => `<option value="${escAttr(t.label)}">`).join('')}</datalist>
+          <datalist id="ef-lpu-types">${(types || []).map(t => `<option value="${esc(t.label)}">`).join('')}</datalist>
         </div>
         ${FIELDS.map(field).join('')}
         <div class="full ef-lpu-ask" id="ef-lpu-ask" data-ef-ignore role="status" aria-live="polite"></div>
@@ -439,8 +439,8 @@ const StationLpu = (function () {
   function addFormHtml(a) {
     const d = a.draft;
     return `<fieldset class="lpu-add"><legend class="small">A new type, added to the list when you save</legend>
-      <label class="small">Make<input type="text" id="ef-lpu-new-make" value="${escAttr(d.make)}" placeholder="e.g. OTT HydroMet" autocomplete="off"></label>
-      <label class="small">Model<input type="text" id="ef-lpu-new-model" value="${escAttr(d.model)}" autocomplete="off"></label>
+      <label class="small">Make<input type="text" id="ef-lpu-new-make" value="${esc(d.make)}" placeholder="e.g. OTT HydroMet" autocomplete="off"></label>
+      <label class="small">Model<input type="text" id="ef-lpu-new-model" value="${esc(d.model)}" autocomplete="off"></label>
       <label class="small">Its fields<select id="ef-lpu-new-family">
         ${Object.entries(FAMILY).map(([k, v]) => `<option value="${k}"${k === d.family ? ' selected' : ''}>${esc(v[0].toUpperCase() + v.slice(1))}</option>`).join('')}
       </select></label>

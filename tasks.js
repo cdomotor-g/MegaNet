@@ -435,7 +435,7 @@ const Tasks = (function () {
   }
 
   function filtersHtml() {
-    const opt = (v, label, cur) => `<option value="${escAttr(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+    const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
     const teamOpts = (teams && teams.teams || []).map(t => opt(t.id, t.name, filt.team)).join('');
     return `<div class="control-row tk-filters" role="group" aria-label="Which tasks">
         <label>Whose
@@ -455,7 +455,7 @@ const Tasks = (function () {
             ${opt('', 'Any tag', filt.tag)}${opt('-', 'No tag', filt.tag)}${tagFilterOpts().map(g => opt(g.id, g.retired ? `${g.name} (retired)` : g.name, filt.tag)).join('')}
           </select></label>` : ''}
         <label>Station
-          <input type="search" id="tk-f-q" value="${escAttr(filt.q)}" placeholder="name or number" autocomplete="off"
+          <input type="search" id="tk-f-q" value="${esc(filt.q)}" placeholder="name or number" autocomplete="off"
                  oninput="Tasks.filter('q', this.value)"></label>
       </div>`;
   }
@@ -475,7 +475,7 @@ const Tasks = (function () {
     if (!may.some(x => x.id !== cur)) return '';
     const none = handsOut() || !cur
       ? `<option value=""${!cur ? ' selected' : ''}${handsOut() ? '' : ' disabled'}>${cur ? 'No team (unassign)' : 'Unassigned — pick a team'}</option>` : '';
-    return none + may.map(x => `<option value="${escAttr(x.id)}"${x.id === cur ? ' selected' : ''}${!handsOut() && !owns().includes(x.id) ? ' disabled' : ''}>${esc(x.name)}</option>`).join('');
+    return none + may.map(x => `<option value="${esc(x.id)}"${x.id === cur ? ' selected' : ''}${!handsOut() && !owns().includes(x.id) ? ' disabled' : ''}>${esc(x.name)}</option>`).join('');
   }
   function rowStatusHtml(t) {
     const m = rowManage(t);
@@ -507,13 +507,13 @@ const Tasks = (function () {
       : statusChip(t.status);
     const late = isLate(t) ? ' <span class="tk-late"><strong>overdue</strong></span>' : '';
     const due = manage
-      ? `<input type="date" class="tk-cell-date" data-k="due:${id}" value="${escAttr(t.due_on || '')}" aria-label="Due date for ${escAttr(t.title)}"${dis} ${STAY}
+      ? `<input type="date" class="tk-cell-date" data-k="due:${id}" value="${esc(t.due_on || '')}" aria-label="Due date for ${escAttr(t.title)}"${dis} ${STAY}
             onchange="Tasks.rowSet('${id}', 'due_on', this.value)">${late}`
       : dueHtml(t);
     const from = t.source === 'sort'
       ? ` <span class="tk-src term-chip" title="${esc(word('sort'))}">SoRT${t.source_date ? ' ' + esc(dmy(t.source_date)) : ''}</span>` : '';
     const title = rowEdit === t.id
-      ? `<input type="text" class="tk-cell-title" data-k="title:${id}" maxlength="200" value="${escAttr(t.title)}" aria-label="New title"${dis} onclick="event.stopPropagation()"
+      ? `<input type="text" class="tk-cell-title" data-k="title:${id}" maxlength="200" value="${esc(t.title)}" aria-label="New title"${dis} onclick="event.stopPropagation()"
             onkeydown="event.stopPropagation(); Tasks.titleKey(event, '${id}', this)" onblur="Tasks.titleDone('${id}', this.value)">`
       : `<button type="button" class="row-open" data-k="open:${id}" onclick="event.stopPropagation(); Tasks.open('${id}')">${label}</button>${
           manage ? ` <button type="button" class="tk-rename" data-k="rename:${id}" title="Rename it here" aria-label="Rename ${escAttr(t.title)}"${dis}
@@ -853,7 +853,7 @@ const Tasks = (function () {
   function teamOptions(cur, { none = false, only = null } = {}) {
     const all = (teams && teams.teams || []).filter(t => !only || only.includes(t.id) || t.id === cur);
     return (none ? `<option value=""${!cur ? ' selected' : ''}>No team yet</option>` : `<option value=""${!cur ? ' selected' : ''} disabled>— pick a team —</option>`)
-      + all.map(t => `<option value="${escAttr(t.id)}"${t.id === cur ? ' selected' : ''}${only && !only.includes(t.id) ? ' disabled' : ''}>${esc(t.name)}</option>`).join('');
+      + all.map(t => `<option value="${esc(t.id)}"${t.id === cur ? ' selected' : ''}${only && !only.includes(t.id) ? ' disabled' : ''}>${esc(t.name)}</option>`).join('');
   }
 
   function taskHtml() {
@@ -928,7 +928,7 @@ const Tasks = (function () {
     const statusOpts = STATUS.map(s => `<option value="${s.key}"${s.key === e.status ? ' selected' : ''}>${esc(s.label)}</option>`).join('');
     const station = e.picking
       ? `<label class="tk-wide">Station — its name or number
-          <input type="search" id="tk-e-q" value="${escAttr(e.q)}" autocomplete="off" oninput="Tasks.editStationTyped(this.value)"${dis}></label>
+          <input type="search" id="tk-e-q" value="${esc(e.q)}" autocomplete="off" oninput="Tasks.editStationTyped(this.value)"${dis}></label>
         <div id="tk-e-picks">${editPicksHtml(e)}</div>
         <p class="small"><button type="button" class="link-btn" id="tk-e-general" onclick="Tasks.editPick('')">Make it a general task, at no one station</button>
           · <button type="button" class="link-btn" id="tk-e-keep" onclick="Tasks.editPick(null)">Keep ${e.station ? esc(stationLabel(e.station)) : 'it general'}</button></p>`
@@ -945,11 +945,11 @@ const Tasks = (function () {
             <label>${termHtml('Status', word('status'))}
               <select id="tk-e-status" onchange="Tasks.editField('status', this.value)"${dis}>${statusOpts}</select></label>
             <label>${termHtml('Due', word('due'))}
-              <input type="date" id="tk-e-due" value="${escAttr(e.due)}" onchange="Tasks.editField('due', this.value)"${dis}></label>
+              <input type="date" id="tk-e-due" value="${esc(e.due)}" onchange="Tasks.editField('due', this.value)"${dis}></label>
           </div>
           ${only ? '<p class="small txt-muted">You may hand it to your own team; somebody who hands out tasks gives it to any other.</p>' : ''}
           <label class="tk-wide">Title
-            <input type="text" id="tk-e-title" maxlength="200" value="${escAttr(e.title)}" oninput="Tasks.editField('title', this.value)"${dis}></label>
+            <input type="text" id="tk-e-title" maxlength="200" value="${esc(e.title)}" oninput="Tasks.editField('title', this.value)"${dis}></label>
           ${tagPickerWrap('edit')}
           <label class="tk-wide">Details
             <textarea id="tk-e-details" rows="4" maxlength="8000" oninput="Tasks.editField('details', this.value)"${dis}>${esc(e.details)}</textarea></label>
@@ -1120,15 +1120,15 @@ const Tasks = (function () {
         <div class="tk-tag-add">
           <label class="small">Another tag — one in use, or a new one
             <input type="text" id="tk-tag-in-${ctx}" list="tk-tag-names-${ctx}" maxlength="30" autocomplete="off" spellcheck="false"
-                   value="${escAttr(p.typed)}" placeholder="e.g. RTS"${dis}
+                   value="${esc(p.typed)}" placeholder="e.g. RTS"${dis}
                    oninput="Tasks.tagTyped('${ctx}', this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); Tasks.tagAdd('${ctx}'); }"></label>
-          <datalist id="tk-tag-names-${ctx}">${offer.map(g => `<option value="${escAttr(g.name)}"${g.meaning ? ` label="${escAttr(g.meaning)}"` : ''}></option>`).join('')}</datalist>
+          <datalist id="tk-tag-names-${ctx}">${offer.map(g => `<option value="${esc(g.name)}"${g.meaning ? ` label="${escAttr(g.meaning)}"` : ''}></option>`).join('')}</datalist>
           <button type="button" class="exp-btn-sm" id="tk-tag-go-${ctx}"${dis} onclick="Tasks.tagAdd('${ctx}')">Add</button>
         </div>
         <p class="small txt-muted" id="tk-tag-hint-${ctx}" role="status">${typedNew ? `“${esc(typed)}” is a ${termHtml('new tag', word('newtag'))}: Add puts it on, and saving makes it.` : ''}</p>
         ${fresh.map(n => `<label class="tk-wide">What “${esc(n)}” means — say it for everybody (optional)
             <input type="text" data-k="tagmean:${ctx}:${escAttr(n.toLowerCase())}" data-name="${escAttr(n)}" maxlength="300"
-                   value="${escAttr(p.fresh[n.toLowerCase()] || '')}" placeholder="e.g. Return to service: getting a station working again"${dis}
+                   value="${esc(p.fresh[n.toLowerCase()] || '')}" placeholder="e.g. Return to service: getting a station working again"${dis}
                    oninput="Tasks.tagMeaningTyped('${ctx}', this.dataset.name, this.value)"></label>`).join('')}
         ${p.err ? `<p class="small txt-bad" role="alert">${esc(p.err)}</p>` : ''}`;
   }
@@ -1203,7 +1203,7 @@ const Tasks = (function () {
     const st = draft.station
       ? `<p class="tk-picked">${esc(stationLabel(draft.station))} <button type="button" class="link-btn" id="tk-n-unpick" onclick="Tasks.pickStation('')">Change</button></p>`
       : `<label class="tk-wide">Station — its name or number
-          <input type="search" id="tk-n-q" value="${escAttr(draft.q)}" autocomplete="off"${draft.general ? ' disabled' : ''}
+          <input type="search" id="tk-n-q" value="${esc(draft.q)}" autocomplete="off"${draft.general ? ' disabled' : ''}
                  oninput="Tasks.stationTyped(this.value)"></label>
         <div id="tk-picks">${picksHtml()}</div>
         <label class="check-label"><input type="checkbox" id="tk-n-general"${draft.general ? ' checked' : ''}
@@ -1215,14 +1215,14 @@ const Tasks = (function () {
         <form class="tk-form" onsubmit="event.preventDefault(); Tasks.create()">
           ${st}
           <label class="tk-wide">Title — what is to be done, in a line
-            <input type="text" id="tk-n-title" maxlength="200" value="${escAttr(draft.title)}" oninput="Tasks.draftField('title', this.value)"></label>
+            <input type="text" id="tk-n-title" maxlength="200" value="${esc(draft.title)}" oninput="Tasks.draftField('title', this.value)"></label>
           <label class="tk-wide">Details (optional)
             <textarea id="tk-n-details" rows="4" maxlength="8000" oninput="Tasks.draftField('details', this.value)">${esc(draft.details)}</textarea></label>
           <div class="control-row">
             <label>${termHtml('Team', word('team'))}
               <select id="tk-n-team" onchange="Tasks.draftField('team', this.value)">${teamOptions(draft.team, { none: !only, only })}</select></label>
             <label>${termHtml('Due', word('due'))} (optional)
-              <input type="date" id="tk-n-due" value="${escAttr(draft.due)}" onchange="Tasks.draftField('due', this.value)"></label>
+              <input type="date" id="tk-n-due" value="${esc(draft.due)}" onchange="Tasks.draftField('due', this.value)"></label>
           </div>
           ${tagPickerWrap('new')}
           ${only ? '<p class="small txt-muted">As a team\'s owner you hand tasks to your own team. Somebody who hands out tasks — the SoRT Forum, or an administrator — gives them to any.</p>' : ''}
@@ -1303,7 +1303,7 @@ const Tasks = (function () {
     const add = own ? `<form class="tk-add" onsubmit="event.preventDefault(); Tasks.addMember('${escAttr(t.id)}')">
         <label>Add somebody, by the address of their Flood-Net account
           <input type="email" id="tk-add-${escAttr(t.id)}" maxlength="254" autocomplete="off" spellcheck="false"
-                 value="${escAttr(memberAdd[t.id] || '')}" oninput="Tasks.memberTyped('${escAttr(t.id)}', this.value)"></label>
+                 value="${esc(memberAdd[t.id] || '')}" oninput="Tasks.memberTyped('${escAttr(t.id)}', this.value)"></label>
         <button type="submit" class="exp-btn-sm" data-k="add:${escAttr(t.id)}">Add to ${esc(t.name)}</button>
         <p class="small txt-muted">They need an approved account first. Only an administrator makes somebody an owner.</p>
       </form>` : '';
@@ -1553,14 +1553,14 @@ const Tasks = (function () {
         <label class="check-label"><input type="checkbox" data-k="ho-in:${i}"${r.include ? ' checked' : ''}
           onchange="Tasks.hoField(${i}, 'include', this.checked)"><span>Make this one ${ref}</span></label>
         <label class="tk-wide">Title
-          <input type="text" data-k="ho-title:${i}" maxlength="200" value="${escAttr(r.title)}" oninput="Tasks.hoField(${i}, 'title', this.value)"></label>
+          <input type="text" data-k="ho-title:${i}" maxlength="200" value="${esc(r.title)}" oninput="Tasks.hoField(${i}, 'title', this.value)"></label>
         <label class="tk-wide">Details
           <textarea data-k="ho-detail:${i}" rows="3" maxlength="7000" oninput="Tasks.hoField(${i}, 'detail', this.value)">${esc(r.detail)}</textarea></label>
         <div class="control-row">
           <label>${termHtml('Team', word('team'))}
             <select data-k="ho-team:${i}" onchange="Tasks.hoField(${i}, 'team', this.value)">${teamOptions(r.team, { none: !only, only })}</select></label>
           <label>${termHtml('Due', word('due'))}
-            <input type="date" data-k="ho-due:${i}" value="${escAttr(r.due)}" onchange="Tasks.hoField(${i}, 'due', this.value)"></label>
+            <input type="date" data-k="ho-due:${i}" value="${esc(r.due)}" onchange="Tasks.hoField(${i}, 'due', this.value)"></label>
         </div>
         ${r.notYours ? `<p class="small txt-warn">SoRT asked for ${esc(r.matched)} — you may hand tasks only to your own team. Pick it, or ask a SoRT Forum member to make this one.</p>`
           : !r.team && handsOut() ? `<p class="small txt-muted">${want && !r.matched ? `SoRT asked for ${esc(want)}, which is not a team here. ` : ''}No team yet: it waits, ${termHtml('unassigned', word('unassigned'))}, until somebody picks one.</p>`

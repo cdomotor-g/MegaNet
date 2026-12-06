@@ -428,7 +428,7 @@ const History = (function () {
         </div>
         ${state.data
           ? `<label class="hist-search">Scope the history to a station
-               <input type="search" id="hist-q" value="${escAttr(s.query)}"
+               <input type="search" id="hist-q" value="${esc(s.query)}"
                       placeholder="name, station number or ALERT address"
                       oninput="History.search(this.value)">
              </label>

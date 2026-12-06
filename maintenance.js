@@ -570,7 +570,7 @@ const Maintenance = (function () {
           <div class="panel">
             <div class="panel-header"><h3>Start a maintenance form</h3></div>
             <label class="mnt-search">Station
-              <input type="search" id="mnt-q" value="${escAttr(s.query)}"
+              <input type="search" id="mnt-q" value="${esc(s.query)}"
                      placeholder="name, station number or ALERT address"
                      oninput="Maintenance.search(this.value)">
             </label>
@@ -878,13 +878,13 @@ const Maintenance = (function () {
     } else if (f.t === 'select') {
       input = selectHtml(path, v, f.opts);
     } else if (f.t === 'date') {
-      input = `<input type="date" value="${escAttr(v || '')}"
+      input = `<input type="date" value="${esc(v || '')}"
                       oninput="Maintenance.set('${escAttr(path)}',this.value,'text')">`;
     } else {
       // email and tel are text as far as the schema is concerned; the type is
       // for the keyboard a phone puts up, which is the whole point on a tablet.
       const type = f.t === 'email' ? 'email' : f.t === 'tel' ? 'tel' : 'text';
-      input = `<input type="${type}" value="${escAttr(v == null ? '' : v)}"
+      input = `<input type="${type}" value="${esc(v == null ? '' : v)}"
                       oninput="Maintenance.set('${escAttr(path)}',this.value,'text')">`;
     }
     return `<label class="${cls}"><span class="mnt-label">${esc(f.label)}${note}</span>${input}</label>`;
@@ -905,7 +905,7 @@ const Maintenance = (function () {
     return `
       <select onchange="Maintenance.set('${escAttr(path)}',this.value,'sel')">
         <option value="">—</option>
-        ${lookup(table).map(o => `<option value="${escAttr(o.key)}"${
+        ${lookup(table).map(o => `<option value="${esc(o.key)}"${
           o.key === v ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}
       </select>`;
   }
@@ -926,7 +926,7 @@ const Maintenance = (function () {
                 <th class="mnt-rowhead">${esc(LABEL[r.parameter] || r.parameter)}</th>
                 <td>${ratingHtml(`data_quality.${i}.on_arrival_key`, r.on_arrival_key, opts)}</td>
                 <td>${ratingHtml(`data_quality.${i}.on_departure_key`, r.on_departure_key, opts)}</td>
-                <td><input type="text" value="${escAttr(r.comments || '')}"
+                <td><input type="text" value="${esc(r.comments || '')}"
                      oninput="Maintenance.set('data_quality.${i}.comments',this.value,'text')"></td>
               </tr>`).join('')}
           </tbody>
@@ -939,7 +939,7 @@ const Maintenance = (function () {
     return `
       <select onchange="Maintenance.set('${escAttr(path)}',this.value,'sel')">
         <option value="">—</option>
-        ${opts.map(o => `<option value="${escAttr(o.key)}"${
+        ${opts.map(o => `<option value="${esc(o.key)}"${
           o.key === v ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}
       </select>`;
   }

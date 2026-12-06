@@ -632,7 +632,7 @@ const MapMini = (function () {
     const radios = (k, set) => Object.entries(set).map(([v, text]) => `
       <label class="filter-check"><input type="radio" name="mmini-${k}" data-mmini="${k}" value="${v}"${
         cfg[k] === v ? ' checked' : ''}> ${esc(text)}</label>`).join('');
-    const opt = (v, text) => `<option value="${escAttr(v)}"${cfg.base === v ? ' selected' : ''}>${esc(text)}</option>`;
+    const opt = (v, text) => `<option value="${esc(v)}"${cfg.base === v ? ' selected' : ''}>${esc(text)}</option>`;
     return `
       <div class="mmini-form" id="mmini-settings">
         <p class="filter-note mmini-lede">The small map in the bottom-right corner of the Stations map.

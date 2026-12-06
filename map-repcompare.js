@@ -596,7 +596,7 @@ const MapRepCompare = (() => {
                     >Add the map selection (${state.mapSelection ? state.mapSelection.size : 0})</button>
           </div>
           <input type="search" id="repcmp-find" class="polar-find" autocomplete="off" spellcheck="false"
-                 value="${escAttr(hitQ)}" placeholder="Or find one — repeater name or station #" ${full ? 'disabled' : ''}
+                 value="${esc(hitQ)}" placeholder="Or find one — repeater name or station #" ${full ? 'disabled' : ''}
                  aria-label="Find a repeater to add" oninput="MapRepCompare.setSearch(this.value)">
           <div class="polar-hits" id="repcmp-hits">${hitsHtml()}</div>
           ${chosenHtml()}

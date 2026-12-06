@@ -913,7 +913,7 @@ const Reception = (function () {
         </div>
         <div class="rx-filters">
           <label>Time <select onchange="Reception.setWindow(this.value)">${w('all', 'everything')}${w('1h', 'last hour')}${w('24h', 'last 24 h')}${w('7d', 'last 7 days')}</select></label>
-          <label>Station or address <input type="text" value="${escAttr(S.filter)}" placeholder="e.g. 4078, Rothwell" onchange="Reception.setFilter(this.value)"></label>
+          <label>Station or address <input type="text" value="${esc(S.filter)}" placeholder="e.g. 4078, Rothwell" onchange="Reception.setFilter(this.value)"></label>
         </div>
         ${S.note ? '<p class="small" role="status">' + esc(S.note) + '</p>' : ''}
         ${S.dbNote ? '<p class="small" role="status">' + esc(S.dbNote) + '</p>' : ''}

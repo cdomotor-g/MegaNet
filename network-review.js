@@ -529,7 +529,7 @@ const NetworkReview = (function () {
           <span>Repeater or base</span>
           <select id="nr-hub-pick">
             <option value="">Choose one of ${cands.length}…</option>
-            ${cands.map(s => `<option value="${escAttr(s.id)}" ${chosen.has(s.id) ? 'disabled' : ''}>${esc(s.name)}${
+            ${cands.map(s => `<option value="${esc(s.id)}" ${chosen.has(s.id) ? 'disabled' : ''}>${esc(s.name)}${
               s.station_number ? ` · ${esc(s.station_number)}` : ''}${s.roles.includes('base') ? ' · base' : ''}</option>`).join('')}
           </select>
         </label>
@@ -545,16 +545,16 @@ const NetworkReview = (function () {
         <summary class="small">Add a proposed site — a pin with nothing on it yet</summary>
         <div class="nr-controls">
           <label class="draw-field"><span>Name</span>
-            <input type="text" id="nr-site-name" value="${escAttr(site.name)}" placeholder="e.g. the ridge east of town"
+            <input type="text" id="nr-site-name" value="${esc(site.name)}" placeholder="e.g. the ridge east of town"
                    oninput="NetworkReview.siteField('name', this.value)"></label>
           <label class="draw-field"><span>Latitude</span>
-            <input type="number" id="nr-site-lat" step="0.0001" value="${escAttr(site.lat)}" placeholder="-19.2586"
+            <input type="number" id="nr-site-lat" step="0.0001" value="${esc(site.lat)}" placeholder="-19.2586"
                    oninput="NetworkReview.siteField('lat', this.value)"></label>
           <label class="draw-field"><span>Longitude</span>
-            <input type="number" id="nr-site-lon" step="0.0001" value="${escAttr(site.lon)}" placeholder="146.8031"
+            <input type="number" id="nr-site-lon" step="0.0001" value="${esc(site.lon)}" placeholder="146.8031"
                    oninput="NetworkReview.siteField('lon', this.value)"></label>
           <label class="draw-field"><span>Mast <em>m</em></span>
-            <input type="number" id="nr-site-agl" step="0.5" min="1" max="100" value="${escAttr(site.agl)}" placeholder="${pathPropOf().mastAgl}"
+            <input type="number" id="nr-site-agl" step="0.5" min="1" max="100" value="${esc(site.agl)}" placeholder="${pathPropOf().mastAgl}"
                    oninput="NetworkReview.siteField('agl', this.value)"></label>
           <button type="button" onclick="NetworkReview.addSite()">Add the site</button>
         </div>
@@ -783,7 +783,7 @@ const NetworkReview = (function () {
         </ul>
         <div class="nr-controls">
           <label class="draw-field"><span>A Radio Mobile fade margin <em>dB</em></span>
-            <input type="number" id="nr-conv-in" step="0.5" value="${escAttr(rmIn)}" placeholder="e.g. 24"
+            <input type="number" id="nr-conv-in" step="0.5" value="${esc(rmIn)}" placeholder="e.g. 24"
                    oninput="NetworkReview.convert(this.value)"></label>
         </div>
         ${conv}

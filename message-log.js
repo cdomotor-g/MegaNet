@@ -585,7 +585,7 @@ const MessageLog = (() => {
   function hopOptionsHtml() {
     return `<option value="">any</option>
       <option value="direct" ${ml.q.hop === 'direct' ? 'selected' : ''}>direct — the station itself</option>
-      ${hopOptions().map(o => `<option value="${escAttr(o.id)}" ${ml.q.hop === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}`;
+      ${hopOptions().map(o => `<option value="${esc(o.id)}" ${ml.q.hop === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}`;
   }
 
   // Repaint just the choices, once the carriers are known — the page around
@@ -948,10 +948,10 @@ const MessageLog = (() => {
         ${q.win === 'custom' ? `
         <div class="ml-f ml-f--dates">
           <label><span>From</span>
-            <input type="datetime-local" value="${escAttr(q.from)}"
+            <input type="datetime-local" value="${esc(q.from)}"
                    onchange="MessageLog.setDate('from', this.value)"></label>
           <label><span>To</span>
-            <input type="datetime-local" value="${escAttr(q.to)}"
+            <input type="datetime-local" value="${esc(q.to)}"
                    onchange="MessageLog.setDate('to', this.value)"></label>
         </div>` : ''}
         <details class="ml-more">
@@ -965,19 +965,19 @@ const MessageLog = (() => {
               <span>Base station</span>
               <select onchange="MessageLog.setText('base', this.value)">
                 <option value="">any</option>${baseList().map(b =>
-                  `<option value="${escAttr(b.name)}" ${q.base === b.name ? 'selected' : ''}>${esc(b.name)}${b.at ? ` — at ${esc(b.at)}` : ''}</option>`).join('')}
+                  `<option value="${esc(b.name)}" ${q.base === b.name ? 'selected' : ''}>${esc(b.name)}${b.at ? ` — at ${esc(b.at)}` : ''}</option>`).join('')}
               </select></label>` : ''}
             <label class="ml-f" title="The repeater or base that delivered the kept copy — substring match">
               <span>Path</span>
-              <input type="search" value="${escAttr(q.path)}"
+              <input type="search" value="${esc(q.path)}"
                      onchange="MessageLog.setText('path', this.value)"></label>
             <label class="ml-f" title="The channel, for station-number-addressed messages — substring match">
               <span>Channel</span>
-              <input type="search" value="${escAttr(q.channel)}"
+              <input type="search" value="${esc(q.channel)}"
                      onchange="MessageLog.setText('channel', this.value)"></label>
             <label class="ml-f" title="The frequency the kept copy was heard on, in MHz — exact: 152.4 finds 152.400 and not 152.4125. Empty for any.">
               <span>Freq (MHz)</span>
-              <input type="number" inputmode="decimal" step="any" min="0" value="${escAttr(q.freq)}"
+              <input type="number" inputmode="decimal" step="any" min="0" value="${esc(q.freq)}"
                      onchange="MessageLog.setText('freq', this.value)"></label>
             <label class="ml-f" title="Order the log by when we received it, or by when the device says it read">
               <span>Order</span>
@@ -1558,7 +1558,7 @@ const MessageLog = (() => {
     return `
       <div class="ml-claim">
         <label class="small">Which station is ${esc(what.label)}?
-          <input type="text" id="ml-claim-q" value="${escAttr(c.query || '')}"
+          <input type="text" id="ml-claim-q" value="${esc(c.query || '')}"
                  placeholder="name, station number or ALERT address"
                  oninput="MessageLog.claimSearch(this.value)" ${c.busy ? 'disabled' : ''}>
         </label>

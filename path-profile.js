@@ -3191,7 +3191,7 @@ const PathProfile = (function () {
           <span>Start from</span>
           <select id="rl-e-sys">
             <option value="">The figures below</option>
-            ${systems.map(r => `<option value="${escAttr(String(r.id))}">${esc(r.name)}${e.sys && r.id === e.sys.id ? ' — its own' : ''}</option>`).join('')}
+            ${systems.map(r => `<option value="${esc(String(r.id))}">${esc(r.name)}${e.sys && r.id === e.sys.id ? ' — its own' : ''}</option>`).join('')}
           </select>
         </label>` : '';
     Modal.ask({

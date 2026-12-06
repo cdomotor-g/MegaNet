@@ -98,7 +98,7 @@ const HealthAirtime = (() => {
       ${kpisHtml(R)}
       <div class="hl-filters">
         <input type="search" class="hl-find" placeholder="Find a station or repeater" aria-label="Find a station or repeater in what to change, the check times and who lands together"
-               value="${escAttr(S.q)}" oninput="HealthAirtime.find(this.value)">
+               value="${esc(S.q)}" oninput="HealthAirtime.find(this.value)">
       </div>
       <h4 id="hl-h-air-sug">What to change</h4>
       <div id="hl-air-sug-box">${suggestionsHtml(R)}</div>

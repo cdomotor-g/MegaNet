@@ -412,8 +412,8 @@ const Frequencies = (function () {
   function control(f, v) {
     const val = v == null ? '' : String(v);
     const input = f.kind === 'num'
-      ? `<input type="number" step="any" min="0" inputmode="decimal" data-f="${f.key}" value="${escAttr(val)}">`
-      : `<input type="text" data-f="${f.key}" placeholder="${escAttr(f.placeholder || '')}" value="${escAttr(val)}">`;
+      ? `<input type="number" step="any" min="0" inputmode="decimal" data-f="${f.key}" value="${esc(val)}">`
+      : `<input type="text" data-f="${f.key}" placeholder="${escAttr(f.placeholder || '')}" value="${esc(val)}">`;
     return `<label class="freq-f ${f.cls}"><span class="small">${esc(f.label)}</span>${input}</label>`;
   }
 
@@ -436,9 +436,9 @@ const Frequencies = (function () {
     return `
       <div class="freq-row freq-primary">
         <label class="freq-f freq-mhz"><span class="small">RX (MHz)</span>
-          <input type="number" step="any" min="0" inputmode="decimal" id="ef-rx" value="${escAttr(mhz(r.rx_mhz))}"></label>
+          <input type="number" step="any" min="0" inputmode="decimal" id="ef-rx" value="${esc(mhz(r.rx_mhz))}"></label>
         <label class="freq-f freq-mhz"><span class="small">TX (MHz)</span>
-          <input type="number" step="any" min="0" inputmode="decimal" id="ef-tx" value="${escAttr(mhz(r.tx_mhz))}"></label>
+          <input type="number" step="any" min="0" inputmode="decimal" id="ef-tx" value="${esc(mhz(r.tx_mhz))}"></label>
         <span class="freq-tag small">Primary — the repeater’s own pair</span>
       </div>`;
   }

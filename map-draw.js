@@ -1341,7 +1341,7 @@ const MapDraw = (function () {
             <button class="draw-swatch${picked === c ? ' on' : ''}" style="--sw:${c}"
                     title="${esc(name)}" aria-label="${esc(name)}"
                     onclick="MapDraw.setColour('${c}')"></button>`).join('')}
-          <input type="color" class="draw-colour-input" value="${escAttr(cur)}"
+          <input type="color" class="draw-colour-input" value="${esc(cur)}"
                  title="Any other colour" aria-label="Pick any colour"
                  onchange="MapDraw.setColour(this.value)">
         </div>

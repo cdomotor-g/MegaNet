@@ -314,7 +314,7 @@ const HealthDrift = (() => {
       <label>Kind <select onchange="HealthDrift.set('kind', this.value)">
         ${opt('all', `All (${n('all')})`, S.kind)}${opt('alert', `Legacy ALERT stations (${n('alert')})`, S.kind)}
         ${opt('repeater', `Repeaters (${n('repeater')})`, S.kind)}${opt('alert2', `ALERT2 (${n('alert2')})`, S.kind)}</select></label>
-      <label>Find <input type="search" value="${escAttr(S.q)}" placeholder="Name, number or address" aria-label="Find a transmitter"
+      <label>Find <input type="search" value="${esc(S.q)}" placeholder="Name, number or address" aria-label="Find a transmitter"
         oninput="HealthDrift.set('q', this.value)"></label>
     </div>`;
   }

@@ -107,7 +107,7 @@ const AdminTags = (function () {
           <label>${termHtml('Merge it into', word('merge'))}
             <select id="adm-tag-into" onchange="AdminTags.editField('into', this.value)"${dis}>
               <option value=""${e.into ? '' : ' selected'}>— pick the tag to keep —</option>
-              ${others.map(x => `<option value="${escAttr(x.id)}"${x.id === e.into ? ' selected' : ''}>${esc(x.name)}${x.retired ? ' (retired)' : ''}</option>`).join('')}
+              ${others.map(x => `<option value="${esc(x.id)}"${x.id === e.into ? ' selected' : ''}>${esc(x.name)}${x.retired ? ' (retired)' : ''}</option>`).join('')}
             </select></label>
           <button type="submit" class="exp-btn-sm" id="adm-tag-merge"${dis}>Merge…</button>
         </form>` : ''}

@@ -802,7 +802,7 @@ const Repeaters = (() => {
         <div id="rptr-tiles">${tilesHtml(M)}</div>
         <label class="pr-filter">
           Filter by station number, AlertID, AlertID range or station name
-          <input type="search" id="rptr-filter" value="${escAttr(S.q)}" placeholder="e.g. 540123, 6128, 4021-4025 or Amiens…"
+          <input type="search" id="rptr-filter" value="${esc(S.q)}" placeholder="e.g. 540123, 6128, 4021-4025 or Amiens…"
                  oninput="Repeaters.filter(this.value)">
         </label>
         <p id="rptr-found" class="sr-only" role="status" aria-live="polite">${esc(foundText(T))}</p>

@@ -334,7 +334,7 @@ function makeShowPlayer(cfg = {}) {
     }).join('');
     const list = entries(B.kind);
     const picker = list.length > 1 ? `<label class="hb-pick"><span class="sr-only">Earlier bulletins</span>
-      <select onchange="${G}.pick(this.value)">${list.map(e => `<option value="${escAttr(e.file)}"${e.file === currentFile() ? ' selected' : ''}>${esc(fmtIssue(e))}</option>`).join('')}</select></label>` : '';
+      <select onchange="${G}.pick(this.value)">${list.map(e => `<option value="${esc(e.file)}"${e.file === currentFile() ? ' selected' : ''}>${esc(fmtIssue(e))}</option>`).join('')}</select></label>` : '';
     const head = `<div class="panel-header hb-head">
         <h2 id="${ID}-h"><span aria-hidden="true">📺</span> Network Bulletin</h2>
         <div class="button-group hb-tools">

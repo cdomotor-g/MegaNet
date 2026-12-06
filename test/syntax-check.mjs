@@ -44,6 +44,9 @@ const { readFileSync } = await import('node:fs');
 const UNSAFE = [
   [/escAttr\(JSON\.stringify\(/, 'escAttr(JSON.stringify(…)) — use esc(JSON.stringify(…))'],
   [/\.(bindTooltip|bindPopup)\(`[^`]*\$\{[\w.]*\.name\}/, 'a name in a Leaflet tooltip or popup without esc()'],
+  // A form's value is read back as typed: escAttr's backslash before every
+  // apostrophe would show in the box and be saved with the record.
+  [/value="\$\{escAttr\(/, 'escAttr(…) in value="…" — it puts \\ before every apostrophe; use esc(…)'],
 ];
 for (const s of scripts) {
   readFileSync(s.path, 'utf8').split('\n').forEach((line, i) => {

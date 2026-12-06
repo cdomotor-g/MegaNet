@@ -1813,7 +1813,7 @@ const NetworkView = (function () {
             <div class="panel-header"><h3>Find and focus</h3></div>
             <input id="nv-search" type="search" placeholder="Station, number or ALERT address"
                    aria-label="Find a station, site number or ALERT address"
-                   value="${escAttr(nv.search)}" oninput="NetworkView.onSearch(this.value)">
+                   value="${esc(nv.search)}" oninput="NetworkView.onSearch(this.value)">
             <p class="small nv-p-lead">
               Several addresses at once: paste them separated by spaces or commas.
             </p>
@@ -1846,7 +1846,7 @@ const NetworkView = (function () {
             <div class="panel-header"><h3>Layout</h3></div>
             <label class="small">Colour by
               <select id="nv-colour" class="nv-select" onchange="NetworkView.setColourBy(this.value)">
-                ${NV_FACETS.map(f => `<option value="${escAttr(f.key)}" ${nv.colourBy === f.key ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}
+                ${NV_FACETS.map(f => `<option value="${esc(f.key)}" ${nv.colourBy === f.key ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}
               </select>
             </label>
             <div class="nv-legend" id="nv-legend"></div>

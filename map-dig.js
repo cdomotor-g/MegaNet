@@ -596,7 +596,7 @@ const MapDig = (() => {
       ${drawing ? `<p class="small mn-pop-note">Tap from the station to the creek (or wherever the trench runs); ${draft.length} point${draft.length === 1 ? '' : 's'} so far.</p>` : ''}
       <label class="dig-field">At a station
         <select onchange="MapDig._station(this.value)"><option value="">nearest the middle of the map…</option>
-          ${stations.map(s => `<option value="${escAttr(String(s.id))}">${esc(s.name || s.id)}</option>`).join('')}</select></label>
+          ${stations.map(s => `<option value="${esc(String(s.id))}">${esc(s.name || s.id)}</option>`).join('')}</select></label>
       <label class="dig-field">${term('ring', 'Check within')} <input type="range" min="${R_MIN}" max="${R_MAX}" step="${R_STEP}" value="${P.r}"
         oninput="this.nextElementSibling.textContent=this.value+' m'" onchange="MapDig._ring(this.value)"><output>${P.r} m</output></label>
       <div class="mv-seg dig-seg" role="group" aria-label="Which services">

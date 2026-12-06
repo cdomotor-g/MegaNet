@@ -2010,7 +2010,7 @@ function renderTabs() {
         <div class="nav-find">
           <input id="nav-search" class="nav-search" type="search" autocomplete="off"
                  spellcheck="false" aria-label="Find a tab" placeholder="Find a tab…"
-                 value="${escAttr(state.navQuery)}"
+                 value="${esc(state.navQuery)}"
                  oninput="navFind(this.value)" onkeydown="navFindKey(event)">
           <button class="nav-find-btn" onclick="focusNavFind()" title="Find a tab">
             <span class="nav-icon" aria-hidden="true">🔎</span>
@@ -5963,7 +5963,7 @@ function mapDisplayFindHtml() {
              placeholder="Find a view or a control…" spellcheck="false"
              aria-label="Find a view or a control in Layers"
              aria-controls="map-views-block map-display-block"
-             value="${escAttr(mapDisplayFind)}"
+             value="${esc(mapDisplayFind)}"
              oninput="setMapDisplayFind(this.value)">
     </div>
     <p class="filter-note" id="map-display-find-none" hidden></p>`;
@@ -11464,7 +11464,7 @@ function filterSelectHtml(key, label, opts) {
       <select onchange="setValueFilter('${key}',this.value)">
         <option value="">Any</option>
         ${opts.map(o => `
-          <option value="${escAttr(o.value)}" ${cur === o.value ? 'selected' : ''}>
+          <option value="${esc(o.value)}" ${cur === o.value ? 'selected' : ''}>
             ${esc(o.label)} (${o.count})
           </option>`).join('')}
       </select>
@@ -11477,7 +11477,7 @@ function filterChoiceHtml(key, label, choices) {
       <span>${esc(label)}</span>
       <select onchange="setValueFilter('${key}',this.value)">
         ${choices.map(([v, l]) => `
-          <option value="${escAttr(v)}" ${state.filters[key] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}
+          <option value="${esc(v)}" ${state.filters[key] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}
       </select>
     </label>`;
 }
@@ -12474,7 +12474,7 @@ function renderRfHtml() {
             <select onchange="state.rf.anchorId=this.value;renderMain()">
               <option value="">All (${A.flat.length} threat candidates)</option>
               ${anchors.map(a => `
-                <option value="${escAttr(a.station_id)}" ${sel === a.station_id ? 'selected' : ''}>
+                <option value="${esc(a.station_id)}" ${sel === a.station_id ? 'selected' : ''}>
                   ${esc(a.name)} (${a.threats.length})</option>`).join('')}
             </select>
           </label>

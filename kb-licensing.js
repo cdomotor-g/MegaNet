@@ -491,12 +491,12 @@ const KbLicensing = (function () {
           ${PRESETS.map((p, i) => `<button type="button" class="pill" onclick="KbLicensing.check(${i})">${esc(p[0])}</button>`).join('')}
         </div>
         <div class="rlc-inputs">
-          <label>${t('txpower', 'Radio’s power')} <span class="rlc-unit"><input type="number" id="rlc-in-tx" min="0.01" max="100" step="0.1" value="${escAttr(String(S.tx))}" oninput="KbLicensing.set('tx', this.value)"> W</span></label>
-          <label>${t('feeder', 'Cable loss')} <span class="rlc-unit"><input type="number" id="rlc-in-loss" min="0" max="30" step="0.1" value="${escAttr(String(S.loss))}" oninput="KbLicensing.set('loss', this.value)"> dB</span></label>
+          <label>${t('txpower', 'Radio’s power')} <span class="rlc-unit"><input type="number" id="rlc-in-tx" min="0.01" max="100" step="0.1" value="${esc(String(S.tx))}" oninput="KbLicensing.set('tx', this.value)"> W</span></label>
+          <label>${t('feeder', 'Cable loss')} <span class="rlc-unit"><input type="number" id="rlc-in-loss" min="0" max="30" step="0.1" value="${esc(String(S.loss))}" oninput="KbLicensing.set('loss', this.value)"> dB</span></label>
           <label>${t('antenna', 'Antenna')} <select id="rlc-in-ant" onchange="KbLicensing.set('ant', this.value)">
             ${ants.map(([k, a]) => `<option value="${k}" ${S.ant === k ? 'selected' : ''}>${esc(a.name)} — ${num(a.gain, 2)} dBi</option>`).join('')}</select></label>
-          <label>${t('burst', 'Burst length')} <span class="rlc-unit"><input type="number" id="rlc-in-dur" min="0.01" max="30" step="0.05" value="${escAttr(String(S.dur))}" oninput="KbLicensing.set('dur', this.value)"> s</span></label>
-          <label>${t('interval', 'Start to start')} <span class="rlc-unit"><input type="number" id="rlc-in-gap" min="0.5" max="86400" step="1" value="${escAttr(String(S.gap))}" oninput="KbLicensing.set('gap', this.value)"> s</span></label>
+          <label>${t('burst', 'Burst length')} <span class="rlc-unit"><input type="number" id="rlc-in-dur" min="0.01" max="30" step="0.05" value="${esc(String(S.dur))}" oninput="KbLicensing.set('dur', this.value)"> s</span></label>
+          <label>${t('interval', 'Start to start')} <span class="rlc-unit"><input type="number" id="rlc-in-gap" min="0.5" max="86400" step="1" value="${esc(String(S.gap))}" oninput="KbLicensing.set('gap', this.value)"> s</span></label>
           <label>Band <select id="rlc-in-band" onchange="KbLicensing.set('band', this.value)">
             <option value="vhf" ${S.band === 'vhf' ? 'selected' : ''}>148–174 MHz and everywhere else — 1 W</option>
             <option value="u5" ${S.band === 'u5' ? 'selected' : ''}>451.5–452.5 or 805.5–806 MHz — 5 W</option></select></label>
