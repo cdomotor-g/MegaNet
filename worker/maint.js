@@ -421,7 +421,17 @@ async function mcp(request, c) {
   try { body = await readBody(request); } catch (err) { return json(rpcErr(null, -32700, err.message), 400); }
   if (Array.isArray(body)) {
     if (!body.length) return json(rpcErr(null, -32600, 'an empty batch'), 400);
-    const out = (await Promise.all(body.slice(0, 20).map(m => mcpOne(m, c)))).filter(Boolean);
+    // Every tool call in a batch after the first counts against the key's
+    // MAINT_RATE as a request of its own (the first was counted at the door):
+    // a batch is not a way round the per-key rate.
+    const msgs = body.slice(0, 20), over = new Set();
+    for (let i = 1; i < msgs.length; i++) {
+      const m = msgs[i];
+      if (m && typeof m === 'object' && m.method === 'tools/call' && !(await under(MAINT_RATE, `key:${c.tok.id}`, c.env, c.deps))) over.add(i);
+    }
+    const out = (await Promise.all(msgs.map((m, i) => (over.has(i)
+      ? rpcErr(m.id, -32000, `${MAINT_RATE.limit} requests a minute per key at most — each tool call in a batch counts`)
+      : mcpOne(m, c))))).filter(Boolean);
     return out.length ? json(out, 200) : new Response(null, { status: 202, headers: CORS });
   }
   const out = await mcpOne(body, c);

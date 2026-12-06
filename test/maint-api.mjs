@@ -239,6 +239,18 @@ check('the database\'s refusals become HTTP statuses',
   r = await call('POST', '/api/maint/mcp', { body: { jsonrpc: '2.0', id: 1, method: 'tools/list' } });
   check('MCP without a key → 401', r.status === 401);
 }
+{
+  const { call } = fresh();
+  const batch = Array.from({ length: 20 }, (_, i) => ({ jsonrpc: '2.0', id: i + 1, method: 'tools/call',
+    params: { name: 'get_inspection_history', arguments: { station_id: 'stn_a' } } }));
+  let answered = 0, refused = 0;
+  for (let n = 0; n < 4; n++) {
+    const r = await call('POST', '/api/maint/mcp', { key: KEY_RO, body: batch });
+    if (Array.isArray(r.body)) r.body.forEach(m => (m.error && m.error.code === -32000 ? refused++ : answered++));
+  }
+  check('each tool call in a batch counts against the key\'s rate: 80 calls in a minute, no more than 60 answered',
+    answered <= MAINT_RATE.limit, `${answered} answered, ${refused} refused`);
+}
 
 // ── Switched off, routed, preflighted ─────────────────────────────────────────
 {
