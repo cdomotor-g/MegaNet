@@ -243,6 +243,7 @@ const store = storageStore();
 const db = photoProject();
 let refuseNext = null;
 let offline = false;
+let holdProject = null;   // a promise every request to the project waits on, while set
 const nominatim = [];
 
 // Spies on what the tab starts, so its going can be seen to stop it — and a
@@ -321,6 +322,9 @@ try {
   // offline mode still lets a route answer, so the requests are refused here
   // the way a dead connection refuses them — asked before every route above.
   await page.route('**://*.supabase.co/**', route => (offline ? route.abort('internetdisconnected') : route.fallback()));
+  // A slow link, while `holdProject` is set: every request waits on it, so a
+  // photo can be caught on its way.
+  await page.route('**://*.supabase.co/**', async route => { if (holdProject) await holdProject; return route.fallback(); });
   // OpenStreetMap's reverse lookup, answered here and counted.
   await page.route('https://nominatim.openstreetmap.org/reverse**', route => {
     nominatim.push(route.request().url());
@@ -582,6 +586,21 @@ try {
   const backAt = Date.now();
   await page.waitForFunction(id => FieldCamera._debug().shots.find(s => s.id === id).status === 'done', lost.id, { timeout: 20_000 });
   check('the network back: sent at once, without waiting out the back-off', Date.now() - backAt < 10_000);
+
+  // A photo on its way cannot be removed from under its upload: the upload
+  // would file it anyway, and its finish would write it back onto the device.
+  let release;
+  holdProject = new Promise(r => { release = r; });
+  await page.tap('#cam-shutter');
+  await page.waitForFunction(() => FieldCamera._debug().shots.some(s => s.status === 'uploading'), null, { timeout: 20_000 });
+  const going = (await dbg(page)).shots.find(s => s.status === 'uploading');
+  const offered = await page.evaluate(id => !!document.querySelector(`[id="cam-item-${id}"] button[aria-label^="Remove"]`), going.id);
+  await page.evaluate(id => { FieldCamera.removeShot(id); }, going.id);
+  await page.waitForTimeout(300);
+  const kept = (await dbg(page)).shots.some(s => s.id === going.id);
+  holdProject = null; release();
+  await page.waitForFunction(id => FieldCamera._debug().shots.find(s => s.id === id)?.status === 'done', going.id, { timeout: 20_000 });
+  check('a photo on its way offers no Remove, and is not removed from under its upload', !offered && kept, J({ offered, kept }));
 
   await page.evaluate(() => FieldCamera.setPref('auto', false));
   await page.tap('#cam-shutter');

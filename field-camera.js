@@ -1912,6 +1912,9 @@ const FieldCamera = (function () {
   async function removeShot(id) {
     const s = shots.find(x => x.id === id);
     if (!s) return;
+    // Not while it is on its way: the upload would finish and file it anyway,
+    // and finished() would write it back onto this device.
+    if (s.status === 'uploading') { say('That photo is uploading now — wait for it to finish, then remove it.', 'warn'); return; }
     if (s.status !== 'done' && s.status !== 'already') {
       const ok = typeof confirmDialog === 'function'
         ? await confirmDialog({ title: 'Remove this photo?', message: 'It has not been uploaded, and this device holds the only copy.',
@@ -2317,7 +2320,7 @@ const FieldCamera = (function () {
     if (s.status === 'failed' || s.status === 'refused') acts.push(`<button type="button" class="pill" onclick="FieldCamera.retry('${escAttr(s.id)}')">Try again</button>`);
     if (s.status === 'refused' && s.record && s.record.station_id) acts.push(`<button type="button" class="pill" onclick="FieldCamera.sendUnfiled('${escAttr(s.id)}')">Send it filed under no station</button>`);
     if ((s.status !== 'done' && s.status !== 'already') || s.copy === 'wanted') acts.push(`<button type="button" class="pill" onclick="FieldCamera.saveCopy('${escAttr(s.id)}')">Save a copy</button>`);
-    acts.push(`<button type="button" class="pill" onclick="FieldCamera.removeShot('${escAttr(s.id)}')" aria-label="Remove ${esc(s.name)}">Remove</button>`);
+    if (s.status !== 'uploading') acts.push(`<button type="button" class="pill" onclick="FieldCamera.removeShot('${escAttr(s.id)}')" aria-label="Remove ${esc(s.name)}">Remove</button>`);
     return `<li class="cam-item" id="cam-item-${esc(s.id)}">
         ${url ? `<img class="cam-item-img" src="${esc(url)}" alt="" width="80" height="60">` : '<span class="cam-item-img" aria-hidden="true"></span>'}
         <div class="cam-item-body">
