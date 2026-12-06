@@ -1091,7 +1091,10 @@ try {
 
   // (terrain.js remembers a failed tile for a minute; the horizon's sheets
   // would be missing until then, so the memory is cleared with the world.)
+  // The browser keeps an image it has already had, and would hand the app the
+  // earlier sheet without asking the (now blocked) host — so its cache goes too.
   world.dem = 'ok'; world.srtm = 'ok'; world.img = 'abort';
+  await (await page.context().newCDPSession(page)).send('Network.clearBrowserCache');
   await page.evaluate(() => { Terrain.clear(); DigitalTwin.rebuild(); });
   await settled();
   d = await dbg();
@@ -1107,6 +1110,7 @@ try {
     d.imagery === 'esri' && d.notes.some(n => /Esri/.test(n) && /holds nothing/.test(n)), `${d.imagery} ${d.notes.join(' | ')}`);
 
   world.img = 'abort'; world.esri = 'abort';
+  await (await page.context().newCDPSession(page)).send('Network.clearBrowserCache');
   await page.evaluate(() => DigitalTwin.rebuild());
   await settled();
   d = await dbg();

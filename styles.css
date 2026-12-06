@@ -21159,6 +21159,12 @@ body.has-sort-bridge .signin-nudge { display: none; }
   margin: 0;
 }
 
+/* On the map the side panel's control bar (🧭, tilt, …) is laid over the
+   stage's right edge, where the rose and the water's track sit by default.
+   They move in beside it so both can be pressed. */
+#map-twin .twin-compass,
+#map-twin .twin-flood-scale { right: calc(var(--sp-2) + 3.25rem); }
+
 /* The offer (map-twin.js): at close zoom, a card at the top of the map saying
    what imagery covers the station and offering its twin. Under the note line
    (.map-note, top 14px, z 1050) so a passing note never covers the button;

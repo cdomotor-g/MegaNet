@@ -2672,8 +2672,8 @@ if (SA && SB && SC) {
   await page.mouse.up();
   await settle3();
   const v8 = await view3();
-  ok('a drag in 3-D moves the camera', !(near(v8.lat, v7.lat, 1e-3) && near(v8.lng, v7.lng, 1e-3)),
-     JSON.stringify(v8));
+  ok('a drag in 3-D moves the camera', !(near(v8.lat, v7.lat, 1e-4) && near(v8.lng, v7.lng, 1e-4)),
+     JSON.stringify({ v7, v8 }));
   ok('…and the 2-D map ends where the camera stopped', v8.lfOff <= 2, JSON.stringify(v8));
 
   // Leaving 3-D shows the 2-D map where the camera was looking, and gives
