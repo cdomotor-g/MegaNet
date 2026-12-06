@@ -123,6 +123,10 @@ const rows = [
   const no = async () => new Response('{"message":"Bad credentials"}', { status: 401 });
   const r6 = await call(env, '/refresh', { method: 'POST' }, { fetchImpl: no, now: T + 7200000 });
   ok('GitHub refusing is said, not hidden', r6.status === 502);
+  let asks = 0;
+  const no2 = async () => { asks++; return new Response('{"message":"Bad credentials"}', { status: 401 }); };
+  const r7 = await call(env, '/refresh', { method: 'POST' }, { fetchImpl: no2, now: T + 7200000 + 30000 });
+  ok('…and a press after a refusal waits out the gap too: GitHub not asked again', r7.status === 202 && asks === 0, `${r7.status} ${asks}`);
   ok('GET on refresh is refused', (await call(env, '/refresh')).status === 405);
 }
 

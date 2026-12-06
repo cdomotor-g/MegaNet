@@ -137,6 +137,9 @@ async function refresh(env, fetchImpl, now) {
     return json({ asked: new Date(asked).toISOString(), already: true }, 202);
   }
   if (!env.GITHUB_DISPATCH_TOKEN) return json({ error: 'renewing the snapshot is not set up on this server', unconfigured: true }, 503);
+  // Claimed before GitHub is asked, and kept whatever it answers: one ask in
+  // ASK_GAP_MS, not one per press while GitHub is refusing or unreachable.
+  await env.PHOTOS.put(ASKED_KEY, JSON.stringify({ at: new Date(now).toISOString() }), { httpMetadata: { contentType: 'application/json' } });
   let res;
   try {
     res = await fetchImpl(DISPATCH_URL, {
@@ -154,7 +157,6 @@ async function refresh(env, fetchImpl, now) {
     return json({ error: 'GitHub could not be reached to start the renewal' }, 502);
   }
   if (res.status !== 204 && !res.ok) return json({ error: `GitHub refused to start the renewal (HTTP ${res.status})` }, 502);
-  await env.PHOTOS.put(ASKED_KEY, JSON.stringify({ at: new Date(now).toISOString() }), { httpMetadata: { contentType: 'application/json' } });
   return json({ asked: new Date(now).toISOString() }, 202);
 }
 
