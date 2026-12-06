@@ -2794,7 +2794,7 @@ const Alert2 = (function () {
         const num = c.station.station_number;
         html += '<button class="ghost' + (on ? ' on' : '') + '" onclick="Alert2.pick(' + r.aid + ',\'' + escAttr(c.station.id) + '\')">'
           + esc(c.station.name) + (sameName && num ? ' <small>· ' + esc(num) + '</small>' : '') + '</button>'
-          + '<span class="spec"> ' + (c.distKm == null ? 'no coordinates' : Math.round(c.distKm) + ' km from ' + refName(res))
+          + '<span class="spec"> ' + (c.distKm == null ? 'no coordinates' : Math.round(c.distKm) + ' km from ' + esc(refName(res)))
           + (!sameName && num ? ' · ' + esc(num) : '')
           + ' · ' + c.siblings + '/' + c.siblingsTotal + ' of its other addresses heard'
           + (c.types.length ? ' · ' + esc(c.types.join(', ')) : '') + '</span><br>';
@@ -2991,7 +2991,7 @@ const Alert2 = (function () {
     });
     html += '</tbody></table></div>'
       + '<div class="spec">Records count each reading once however many paths brought it here; copies are every reception. '
-      + '“No station” and “over ' + FAR_KM + ' km” are measured from ' + refName(res) + '. Click a concentrator for its addresses.</div>';
+      + '“No station” and “over ' + FAR_KM + ' km” are measured from ' + esc(refName(res)) + '. Click a concentrator for its addresses.</div>';
 
     const sel = a.traceSrc !== undefined && a.traceSrc !== null ? list.find(e => String(e.source) === String(a.traceSrc)) : null;
     if (sel) html += sourcePanel(sel, res);
@@ -3040,7 +3040,7 @@ const Alert2 = (function () {
     html += cands.length
       ? '<ul class="pkt-cheat">' + cands.map(c => '<li>' + stationLink(c.station)
           + ' <span class="spec">' + (c.types.length ? esc(c.types.join(', ')) + ' · ' : '')
-          + (c.distKm == null ? 'no coordinates' : Math.round(c.distKm) + ' km from ' + refName(res))
+          + (c.distKm == null ? 'no coordinates' : Math.round(c.distKm) + ' km from ' + esc(refName(res)))
           + ' · ' + c.siblings + ' of its ' + c.siblingsTotal + ' other address' + (c.siblingsTotal === 1 ? '' : 'es') + ' heard'
           + (info.chosen === c ? ' · <b>the one this tab chose</b> (' + esc(CONF[info.conf].text) + ')' : '') + '</span></li>').join('') + '</ul>'
         + '<p class="spec">A station really being heard usually brings its other addresses with it; a misheard word brings only itself.</p>'
@@ -3234,7 +3234,7 @@ const Alert2 = (function () {
     const rxAt = res.ref && res.ref.kind === 'receiver' ? [res.ref.lat, res.ref.lon] : null;
     if (rxAt) {
       L.circleMarker(rxAt, { radius: 8, color: cssVar('--text', '#14181c'), weight: 3, fillColor: '#fff', fillOpacity: 1 })
-        .bindTooltip('Receiver' + (res.ref.label ? ' — ' + res.ref.label : ''), { direction: 'top' })
+        .bindTooltip(esc('Receiver' + (res.ref.label ? ' — ' + res.ref.label : '')), { direction: 'top' })
         .addTo(a.mapLayer).bringToBack();
     }
     if (pts.length) {
