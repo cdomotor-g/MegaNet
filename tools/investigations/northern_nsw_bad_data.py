@@ -884,17 +884,6 @@ def build(area_rows, bits, hours, tog):
     hi_ty = max(r[4] for r in ty['el_rows'] if isinstance(r[4], float))
     p2 = f'''
 <section class="sheet">
-  <h2>Stations that could come first</h2>
-  <table class="tally att">
-    <thead><tr><th>#</th><th>Station</th><th>Score</th><th>Bad share</th><th>Bad a day</th><th>Repeats</th>
-      <th>What stands out</th></tr></thead>
-    <tbody>
-      {"".join(f'<tr{" class=hl" if k == 0 else ""}><td>{k + 1}</td><td>{esc(r["name"])}</td><td>{p}</td><td>{100 * r["share"]:.1f}%</td><td>{d:.1f}</td><td>{r["long"]}</td><td>{esc(n)}</td></tr>' for k, (p, d, r, n) in enumerate(att))}
-    </tbody>
-    <caption>The ten highest scores within 45 km, 6 Nov – 7 Dec. Score: bad share (20%+ 4 points, 10–20% 3,
-      5–10% 2, 2–5% 1) + bad copies a day (5+ 2, 1.5+ 1) + repeating transmissions (10+ 2, 1+ 1). A guide to
-      where attention could go first, not a measure of cause.</caption>
-  </table>
   <h2>Repeaters that could come first, judged from the radio links</h2>
   <p>The 2019 pass ranges may have changed, so this ranking sets them aside: Flood-Net's best repeater finder
     modelled each station's own hop to every repeater within 60 km and, for those on Tallai's channel, the best
@@ -928,6 +917,17 @@ def build(area_rows, bits, hours, tog):
     model may read low there, or the copies may take another way, such as Hartigans Hill directly.
     {len(lm['deaf'])} stations it says no repeater hears are received, so its figures are a guide.</p>
   <p class="assume"><b>Assumption:</b> the positions, radios and antennas on file are what is at each site.</p>
+  <h2>Stations that could come first</h2>
+  <table class="tally att">
+    <thead><tr><th>#</th><th>Station</th><th>Score</th><th>Bad share</th><th>Bad a day</th><th>Repeats</th>
+      <th>What stands out</th></tr></thead>
+    <tbody>
+      {"".join(f'<tr{" class=hl" if k == 0 else ""}><td>{k + 1}</td><td>{esc(r["name"])}</td><td>{p}</td><td>{100 * r["share"]:.1f}%</td><td>{d:.1f}</td><td>{r["long"]}</td><td>{esc(n)}</td></tr>' for k, (p, d, r, n) in enumerate(att))}
+    </tbody>
+    <caption>The ten highest scores within 45 km, 6 Nov – 7 Dec. Score: bad share (20%+ 4 points, 10–20% 3,
+      5–10% 2, 2–5% 1) + bad copies a day (5+ 2, 1.5+ 1) + repeating transmissions (10+ 2, 1+ 1). A guide to
+      where attention could go first, not a measure of cause.</caption>
+  </table>
   <div class="row wide">
     <div>
       <h2>The same kind of damage everywhere</h2>
