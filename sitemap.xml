@@ -56,6 +56,12 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://floodwarning.net/investigations/2026-12-northern-nsw-rf-changes</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://floodwarning.net/investigations/3d/2026-12-limpinwood-repeater</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>yearly</changefreq>
