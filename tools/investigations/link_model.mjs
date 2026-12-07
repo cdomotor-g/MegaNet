@@ -3,6 +3,7 @@
 //
 //   node tools/investigations/link_model.mjs --ids a,b,c --out data/investigations/<dir>/link_model.json
 //   node tools/investigations/link_model.mjs --csv data/investigations/<dir>/area_summary.csv --out …
+//   … --move limpinwood_bald_mountain=-28.2975,153.2325   (a what-if: one station stood elsewhere)
 //
 // The fade margins Flood-Net saves (meganet.link_fade_margin) cover only the
 // links the pass ranges draw, so they cannot show a range that is out of date.
@@ -17,6 +18,10 @@
 // a few seconds. Writes { _source, fields, stations: { id: [[hub, km, carries,
 // first_db, verdict], …] } }. carries: the hub's recorded pass ranges include
 // the station's addresses. first_db: null where the model refused the path.
+//
+// --move id=lat,lon (repeatable as id=lat,lon;id2=lat,lon) stands a station at another point for this
+// run only, with no elevation of its own, so the terrain gives its ground: a what-if for a register
+// position that may be off. The output's _source says so.
 //
 // Needs Playwright's Chromium, as pdf.mjs does (CHROMIUM_PATH for your own).
 
@@ -44,6 +49,10 @@ function arg(name) {
 const out = arg('--out');
 let ids = (arg('--ids') || '').split(',').filter(Boolean);
 if (arg('--csv')) ids = fs.readFileSync(arg('--csv'), 'utf8').trim().split(/\r?\n/).slice(1).map(l => l.split(',')[0]);
+const moves = (arg('--move') || '').split(';').filter(Boolean).map(m => {
+  const [id, ll] = m.split('='); const [lat, lon] = ll.split(',').map(Number);
+  return { id, lat, lon };
+});
 if (!out || !ids.length) {
   console.error('usage: link_model.mjs (--ids a,b,c | --csv file.csv) --out file.json');
   process.exit(2);
@@ -57,6 +66,15 @@ try {
   await page.goto(server.url('/index.html?tab=map'));
   await page.waitForFunction(() => typeof MapBestRepeater !== 'undefined' && typeof state !== 'undefined' && state.data
     && Array.isArray(state.data.stations) && state.data.stations.length > 0, null, { timeout: 120_000 });
+  for (const m of moves) {
+    const ok = await page.evaluate(m => {
+      const s = state.data.stations.find(x => x.id === m.id);
+      if (!s) return false;
+      s.lat = m.lat; s.lon = m.lon; s.elevation_ahd = null;
+      return true;
+    }, m);
+    console.log(`  moved ${m.id} to ${m.lat}, ${m.lon}: ${ok ? 'done' : 'not in the station list'}`);
+  }
   const stations = {};
   for (const [i, id] of ids.entries()) {
     const res = await page.evaluate(async id => {
@@ -80,7 +98,9 @@ try {
       + 'tools/investigations/link_model.mjs against the live station list: each station\'s own hop to every repeater '
       + 'and base within 60 km (and any whose pass ranges carry it), Longley-Rice over ~30 m terrain, omnidirectional '
       + 'antennas, the station\'s radio on file. first_db: modelled fade margin, station to hub, dB. carries: the hub\'s '
-      + 'recorded pass ranges include the station\'s addresses. Modelled, nothing measured.',
+      + 'recorded pass ranges include the station\'s addresses. Modelled, nothing measured.'
+      + (moves.length ? ` What-if: ${moves.map(m => `${m.id} stood at ${m.lat}, ${m.lon} (ground from the terrain)`).join('; ')}, `
+        + 'not its registered position.' : ''),
     fields: ['hub', 'km', 'carries', 'first_db', 'verdict'],
     stations,
   };

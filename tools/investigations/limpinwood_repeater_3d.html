@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Limpinwood in 3-D — Flood-Net</title>
+  <meta name="description" content="The companion to Flood-Net investigation 05: the country round the Limpinwood repeater and Tyalgum Bridge in 3-D, with the radio paths, the ground in their way, reflections, interference, and how a fade or a repeater fault could damage a legacy ALERT frame. Modelled and illustrated, nothing measured.">
+  <link rel="canonical" href="https://floodwarning.net/investigations/3d/2026-12-limpinwood-repeater">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icon-small.svg">
+  <!-- Template for tools/investigations/limpinwood_repeater.py, which writes the page to
+       investigations/3d/2026-12-limpinwood-repeater.html with its data put in place of
+       the DATA marker below. Edit this file and run the script again. three.js comes from
+       unpkg at the version the app's Digital Twin pins (digital-twin.js). -->
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781; --bg: #ffffff; --panel: #f6f7f8;
+      --line: #e1e0d9; --axis: #c3c2b7; --brand: #0b5cab; --s1: #2a78d6; --s2: #eb6834;
+      --good: #2e7d32; --ok: #e0a100; --bad: #c62828; --sky: #eef3f8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781; --bg: #121212; --panel: #1a1a19;
+        --line: #2c2c2a; --axis: #383835; --brand: #6fb4ff; --s1: #3987e5; --s2: #d95926;
+        --good: #4caf50; --ok: #f2b134; --bad: #ef5350; --sky: #1b2230;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781; --bg: #121212; --panel: #1a1a19;
+      --line: #2c2c2a; --axis: #383835; --brand: #6fb4ff; --s1: #3987e5; --s2: #d95926;
+      --good: #4caf50; --ok: #f2b134; --bad: #ef5350; --sky: #1b2230;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1.2rem 16px 3rem; background: var(--bg); color: var(--ink);
+           font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 1100px; margin: 0 auto; }
+    a { color: var(--brand); }
+    .crumb { font-size: 12.5px; color: var(--ink-2); margin: 0 0 .4rem; }
+    h1 { font-size: 22px; line-height: 1.25; margin: 0 0 .3rem; }
+    h2 { font-size: 16px; margin: 1.6rem 0 .3rem; color: var(--brand); }
+    p { margin: .35rem 0; max-width: 76ch; }
+    .meta { color: var(--ink-2); font-size: 12.5px; }
+    .pill { display: inline-block; padding: 0 .5rem; border-radius: 999px; border: 1px solid var(--axis);
+            font-size: 11.5px; color: var(--ink-2); }
+    .term { text-decoration: underline dotted var(--muted); text-underline-offset: 2px; cursor: help; }
+    .tag { font-size: .82em; color: var(--ink-2); white-space: nowrap; }
+    .assume { border-left: 3px solid var(--axis); padding-left: .5rem; margin: .4rem 0; color: var(--ink-2); }
+    .assume b { color: var(--ink); }
+    .illus { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--s2);
+             border: 1px solid var(--s2); border-radius: 4px; padding: 0 .35rem; margin-right: .3rem; vertical-align: 1px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .7rem .9rem; }
+    .stage { position: relative; height: min(64vh, 560px); min-height: 360px; border-radius: 6px; overflow: hidden;
+             border: 1px solid var(--line); background: var(--sky); touch-action: none; }
+    .stage canvas { display: block; width: 100%; height: 100%; }
+    .labels { position: absolute; inset: 0; pointer-events: none; }
+    .lab { position: absolute; transform: translate(-50%, -130%); white-space: nowrap; font-size: 11.5px; font-weight: 600;
+           color: #111; background: rgba(255,255,255,.82); border-radius: 3px; padding: 0 .3rem; }
+    .lab small { font-weight: 400; color: #444; }
+    .lab.dim { opacity: .55; font-weight: 400; }
+    .msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 1rem;
+           color: var(--ink-2); }
+    .controls { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; margin: .5rem 0; font-size: 13px; }
+    .controls label { display: inline-flex; align-items: center; gap: .3rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0; }
+    button { font: inherit; font-size: 12.5px; min-height: 34px; padding: .2rem .65rem; border-radius: 6px;
+             border: 1px solid var(--axis); background: var(--bg); color: var(--ink); cursor: pointer; }
+    button:hover { border-color: var(--brand); }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    button[aria-pressed="true"] { border-color: var(--brand); background: var(--panel); font-weight: 600; }
+    .chip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+    canvas.plot { width: 100%; height: 190px; display: block; }
+    .readout { font-variant-numeric: tabular-nums; font-size: 13px; }
+    .readout b { font-size: 15px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { text-align: left; padding: .3rem .45rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { color: var(--ink-2); border-bottom: 1px solid var(--axis); }
+    .legend { display: flex; flex-wrap: wrap; gap: .2rem .9rem; font-size: 12px; color: var(--ink-2); }
+    .legend i { display: inline-block; width: 16px; height: 4px; vertical-align: middle; margin-right: .3rem; }
+    .legend b { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; margin-right: .3rem; border: 1px solid #000; }
+    input[type=range] { width: 170px; }
+    svg.flow { width: 100%; height: auto; display: block; font-family: inherit; }
+    .flow text { fill: var(--ink); font-size: 12px; }
+    .flow .sub { fill: var(--ink-2); font-size: 10.5px; }
+    .flow .box { fill: var(--bg); stroke: var(--axis); }
+    .flow .stagebox { fill: var(--panel); stroke: var(--axis); }
+    .flow .stagebox.hit { stroke: var(--bad); stroke-width: 2; }
+    .flow .air { fill: none; stroke: var(--muted); stroke-dasharray: 4 4; }
+    .flow .air.hit { stroke: var(--bad); stroke-dasharray: none; stroke-width: 2; }
+    .bits { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; letter-spacing: .03em; }
+    .bits .x { color: var(--bad); font-weight: 700; }
+    dl.key { display: grid; grid-template-columns: max-content 1fr; gap: .15rem .8rem; font-size: 13px; }
+    dl.key dt { font-weight: 600; } dl.key dd { margin: 0; color: var(--ink-2); }
+    footer { margin-top: 2rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.185.1/build/three.module.min.js",
+                   "three/addons/": "https://unpkg.com/three@0.185.1/examples/jsm/" } }
+  </script>
+</head>
+<body>
+<main>
+  <p class="crumb"><a href="../">Investigations</a> · <a href="../2026-12-limpinwood-repeater.html">Investigation 05, the report</a> · <a href="../../">Flood-Net</a></p>
+  <h1>Limpinwood in 3-D: the bowl, the radio paths, and how a frame could be damaged</h1>
+  <p class="meta">Companion to Flood-Net investigation 05 · 7 December 2026 · <span class="pill">Modelled and illustrated, nothing measured</span></p>
+  <p>The country round Limpinwood <span class="tag">[repeater]</span> and Tyalgum Bridge <span class="tag">[field]</span> is
+    the floor of the Tweed caldera, a ring of ranges round Wollumbin like a music bowl. This page shows it in relief with
+    the radio hops the report looks at, then three ways the hills or the equipment could damage a legacy ALERT frame. The
+    fade margins are the app's own model; the line-of-sight figures are geometry on the same ~30 m terrain; the last three
+    sections are illustrations of physics and of possibilities, not of how this equipment is known to work.</p>
+  <p class="assume"><b>Assumption:</b> each antenna stands at the register's position, 4 m above the ground, as the app
+    models it. For Limpinwood <span class="tag">[repeater]</span> that point is on a valley floor at 101 m; the report shows
+    how much the figures change if it stands on the high ground nearby.</p>
+
+  <h2>1. The bowl and the hops</h2>
+  <div class="stage" id="stage">
+    <div class="labels" id="labels"></div>
+    <div class="msg" id="msg">Loading the 3-D model…</div>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="optFresnel" checked> <span class="term" title="The space round the line between two antennas that a radio wave needs clear. Drawn as a blue tube round the chosen hop; red rings are where the ground cuts into it.">Fresnel zone</span></label>
+    <label><input type="checkbox" id="optRefl" checked> <span class="term" title="Patches of ground (about 250 m across) that both ends of the chosen hop can see, where a reflected or scattered copy could come from. Only worked out for the first two hops.">Ground both ends see</span></label>
+    <label><input type="checkbox" id="optAll" checked> Other stations</label>
+    <label>Height × <input type="range" id="optEx" min="1" max="4" step=".5" value="2"> <span id="exVal">2</span></label>
+    <button type="button" id="btnReset">Reset view</button>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--good)"></i>fade margin 15 dB or more</span>
+    <span><i style="background:var(--ok)"></i>6–15 dB</span>
+    <span><i style="background:var(--bad)"></i>under 6 dB</span>
+    <span><i style="background:#7b1fa2"></i>the line inside the ground</span>
+    <span><b style="background:#b3261e"></b>station 20%+ bad</span><span><b style="background:#2a78d6"></b>under 2% bad</span>
+    <span>Squares: repeaters. Dashed in the list: not on the 2019 record.</span>
+  </div>
+  <p style="font-size:12.5px;color:var(--ink-2)">Drag to turn, scroll or pinch to zoom, right-drag to move. Pick a hop:</p>
+  <div class="chips" id="chips"></div>
+  <div class="grid2">
+    <div class="card"><div id="hopText" class="readout"></div></div>
+    <div class="card"><canvas class="plot" id="profile" aria-label="The ground along the chosen hop"></canvas>
+      <p style="font-size:12px;color:var(--ink-2);margin:.2rem 0 0">Ground (brown, earth curve added), the line between 4 m
+        antennas (blue), the first Fresnel zone (blue band); red under the axis: the ground above the line.</p></div>
+  </div>
+
+  <h2>2. Reflections, and copies adding up or cancelling</h2>
+  <p>On a blocked hop the signal that arrives has bent over a ridge (<span class="term" title="A radio wave bending over a ridge into the shadow behind it, losing strength as it goes.">diffraction</span>),
+    and copies scattered off the slopes the two ends can both see can be about as strong. Two copies of one wave add up when
+    their crests line up and cancel when a crest meets a trough. At 151.5 MHz a wave is 1.98 m long, so a reflected way about
+    1 m longer or shorter turns one into the other. The reflected way here is 1.5–6 km longer, so it arrives a few
+    microseconds late, under 1% of one 3.3 ms bit: it does not smear bits, it changes the strength of the whole signal.</p>
+  <div class="grid2">
+    <div class="card">
+      <span class="illus">ILLUSTRATION</span><b>Two copies at the receiver</b>
+      <canvas class="plot" id="waves" aria-label="A direct wave, a reflected wave and their sum"></canvas>
+      <div class="controls">
+        <label>Reflected way longer by <input type="range" id="wPath" min="0" max="3.96" step=".02" value="0.5"> <span id="wPathV"></span></label>
+        <label>Reflected copy's strength <input type="range" id="wAmp" min="0" max="1" step=".02" value="0.8"> <span id="wAmpV"></span></label>
+      </div>
+      <div class="readout" id="wRead"></div>
+    </div>
+    <div class="card">
+      <span class="illus">ILLUSTRATION</span><b>Strength against the extra path</b>
+      <canvas class="plot" id="fadeCurve" aria-label="Combined strength against the extra path"></canvas>
+      <p style="font-size:12.5px;color:var(--ink-2)">The combined signal in dB against the direct copy alone, as the extra
+        path grows by a few metres. Each dip is a fade; the closer the two copies are in strength, the deeper it goes. A
+        hop modelled at +6 dB has 6 dB to lose before the receiver misses bits.</p>
+      <p class="assume"><b>Assumption:</b> two copies only, steady; real hops have many weak scattered copies and the air
+        between them changes slowly, so dips come and go.</p>
+    </div>
+  </div>
+
+  <h2>3. How a fade could flip bits in a legacy ALERT frame</h2>
+  <p>A legacy ALERT Binary frame is four bytes sent as two tones at 300 bits a second: each byte a start bit, six data bits,
+    two marker bits and a stop bit, 133 ms in all. The repository's decoder notes (<code>alert2.js</code>) say that when the
+    tone a receiver is following drops out, its line falls back to the resting tone, the <span class="term" title="The tone a legacy ALERT line rests on between bytes, read as a 1.">mark</span>,
+    which reads as 1. Below, drag the fade across a frame carrying Tyalgum's <span class="tag">[field]</span> water level.</p>
+  <p class="assume"><b>Assumption:</b> the receivers on the way fall back to the mark as a signal fades, as the repository's
+    notes describe an ordinary receiver of this kind doing. Not confirmed for this equipment.</p>
+  <div class="card">
+    <span class="illus">ILLUSTRATION</span><b>One frame through a fade</b>
+    <canvas class="plot" id="frame" style="height:220px" aria-label="A frame's bits with a fade across them"></canvas>
+    <div class="controls">
+      <label>Fade starts at <input type="range" id="fStart" min="0" max="140" step="1" value="108"> <span id="fStartV"></span></label>
+      <label>lasts <input type="range" id="fLen" min="2" max="140" step="1" value="60"> <span id="fLenV"></span></label>
+      <label><input type="checkbox" id="fStrict" checked> <span class="term" title="Flood-Net's own decoder (alert-dsp.js) throws a frame away when a start bit, stop bit or marker bit is wrong. Whether the field radios check the same is not confirmed.">Receiver checks start, stop and marker bits</span></label>
+    </div>
+    <div class="readout" id="fRead"></div>
+  </div>
+  <div class="grid2" style="margin-top:1rem">
+    <div class="card">
+      <span class="illus">ILLUSTRATION</span><b>Many frames, fades at random</b>
+      <canvas class="plot" id="sim" aria-label="Which value bits random fades set to 1, against Tyalgum's bad copies"></canvas>
+      <div class="controls"><button type="button" id="simRun">Run 20,000 frames</button>
+        <label><input type="checkbox" id="simStrict" checked> checks as above</label></div>
+      <div class="readout" id="simRead"></div>
+    </div>
+    <div class="card">
+      <p>Orange bars: how often each value bit is set to 1 in Tyalgum's <span class="tag">[field]</span> bad copies (where
+        the clean value has it at 0), 15 October – 7 December. Blue bars: the same count for frames put through fades that
+        start at a random moment and last a random time, keeping only frames the receiver would pass and whose value
+        changed. Both scaled to their highest bar.</p>
+      <p>If fades that end in the mark were the main cause, the blue shape would follow the orange one: the later a bit is
+        sent, the more often it is set. A fault that always struck at one moment would put a step at one bit instead.
+        With the checks on, byte 3 (D0–D4) is rarely hit, because a fade there spoils byte 4's start bit; Tyalgum's byte 3 is
+        hit more often, which would fit receivers on the way that check less, or fades short enough to end before byte 4.</p>
+      <p class="assume"><b>Assumption:</b> a fade is as likely to start at any moment, and lasts 5–140 ms.</p>
+    </div>
+  </div>
+
+  <h2>4. On the air, or inside the repeater?</h2>
+  <p>A damaged value could be made on a hop, by the hills (sections 1–3), or inside Limpinwood <span class="tag">[repeater]</span>
+    as it hears, holds and resends a frame. How this repeater works inside is not confirmed: the stages below are a
+    labelled illustration of where a fault could sit, and each is a question for the equipment owner. Play each case and
+    watch what reaches Tallai AL <span class="tag">[repeater]</span>.</p>
+  <div class="card">
+    <span class="illus">ILLUSTRATION</span><b>A frame passing through Limpinwood</b>
+    <div class="chips" id="cases"></div>
+    <svg class="flow" id="flow" viewBox="0 0 1000 330" role="img" aria-label="A frame passing from Tyalgum Bridge through Limpinwood to Tallai AL"></svg>
+    <div class="readout" id="flowRead"></div>
+  </div>
+  <h3 style="font-size:14px;margin:1rem 0 .3rem">What in the data would tell them apart</h3>
+  <table>
+    <thead><tr><th>Sign</th><th>Points to the air (a hop)</th><th>Points inside the repeater</th><th>Where the data stands</th></tr></thead>
+    <tbody>
+      <tr><td>Limpinwood's own sensors (7163, 7175), sent by its transmitter but never received</td><td>Clean: they skip the hop from Tyalgum</td><td>Damaged too, if the fault is in the transmitter</td><td>DATA_OWN bad, against Tyalgum's DATA_TY: counts against a transmitter fault, not against one in receiving and relaying</td></tr>
+      <tr><td>Where in the frame the 1s start</td><td>Anywhere, moving from frame to frame</td><td>Often at one place, if a timing fault (a transmitter dropping early, a PLL slow to settle)</td><td>It moves about, mostly in byte 4 (section 3)</td></tr>
+      <tr><td>The same frame heard by two receivers (say Limpinwood and Hartigans Hill)</td><td>Damaged differently, or one clean</td><td>The input clean; every copy Limpinwood sends damaged alike</td><td>Not measured: needs a recording at or near Limpinwood</td></tr>
+      <tr><td>Signal level of the hop into Limpinwood when bad copies come</td><td>Low or dipping</td><td>Normal</td><td>Not measured: Flood-Net hears these stations only through Tallai AL</td></tr>
+      <tr><td>Time of day and weather</td><td>Often linked to changes in the air (night, morning)</td><td>Linked to heat, battery or load instead</td><td>No clear time-of-day pattern (investigation 04)</td></tr>
+      <tr><td>Repeating transmissions gaining 1s</td><td>A copy re-heard over a weak hop each time</td><td>A repeater resending a copy it holds</td><td>DATA_LONG at Tyalgum; whether a repeater can resend is a question for the owner</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Words used here</h2>
+  <dl class="key">
+    <dt>Fade margin</dt><dd>How far a radio signal is modelled to sit above what the receiver needs, in dB. Flood-Net calls a link ok from 6 dB and good from 15 dB. Modelled, not measured.</dd>
+    <dt>Fresnel zone</dt><dd>The space round the line between two antennas that a radio wave needs clear: about 55 m out at the middle of a 6 km hop, 90 m on a 17 km one.</dd>
+    <dt>Diffraction</dt><dd>A radio wave bending over a ridge into the shadow behind it, losing strength as it goes.</dd>
+    <dt>Multipath</dt><dd>Copies of one signal arriving by different ways, over a ridge and off a slope.</dd>
+    <dt>Interference</dt><dd>Copies adding when in step and cancelling when out of step.</dd>
+    <dt>Fade</dt><dd>A drop in received strength, as when copies cancel.</dd>
+    <dt>Mark</dt><dd>The tone a legacy ALERT line rests on between bytes, read as a 1.</dd>
+    <dt>Legacy ALERT</dt><dd>The older radio format on 151.5 MHz: four bytes of tones at 300 bits a second, with no checksum.</dd>
+    <dt>Repeater</dt><dd>A station that relays the readings it hears for the addresses in its pass range.</dd>
+    <dt>Pass range</dt><dd>The block of station addresses a repeater is set to relay.</dd>
+    <dt>PLL</dt><dd>Phase-locked loop: the part of a radio that holds it on its frequency.</dd>
+    <dt>Repeating transmission</dt><dd>Copies of one reading that keep arriving for more than 20 seconds, often 9 to 14 seconds apart.</dd>
+  </dl>
+  <footer>
+    Terrain: AWS Terrain Tiles (~30 m SRTM, the tiles the app reads), every 0.0025°. Fade margins: the app's best repeater
+    finder, 7 December 2026. Geometry: 151.5 MHz, earth's curve k = 4/3, antennas 4 m up. Frame layout: <code>alert-dsp.js</code>,
+    <code>alert2.js</code>. Bits at Tyalgum: investigation 04's data. Made by <code>tools/investigations/limpinwood_repeater.py</code>
+    from <code>data/investigations/2026-12-limpinwood-repeater/</code>. Everything on this page is a suggestion, not a diagnosis.
+  </footer>
+</main>
+
+<script>window.DATA = /*DATA*/null;</script>
+<script type="module">
+const D = window.DATA;
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const LAMBDA = 299.792458 / 151.5;
+const NAMES = { tyalgum_br_tya: 'Tyalgum Bridge', limpinwood_bald_mountain: 'Limpinwood', murwillumbah_hartigans_hill: 'Hartigans Hill',
+  mullumbimby_chincoga: 'Chincogan', tallai_al: 'Tallai AL', eungella_oxley_rive: 'Eungella', tweed_heads_duranba: 'Duranbah',
+  kunghur_the_junction: 'Kunghur', numinbah: 'Numinbah' };
+const KIND = id => (D.stations[id] && D.stations[id].rep) || id === 'tallai_al' ? 'repeater' : 'field';
+const tagged = id => `${NAMES[id] || D.stations[id].name} <span class="tag">[${KIND(id)}]</span>`;
+const fmtDb = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
+const band = v => v >= 15 ? css('--good') : v >= 6 ? css('--ok') : css('--bad');
+const shareCol = s => s == null ? '#ffffff' : s < .02 ? '#2a78d6' : s < .05 ? '#9cc1ea' : s < .10 ? '#f2b134' : s < .20 ? '#eb6834' : '#b3261e';
+
+// the facts quoted in the table
+document.querySelectorAll('td').forEach(td => {
+  td.innerHTML = td.innerHTML.replace('DATA_OWN', (100 * D.limp_own.share).toFixed(1) + '%')
+    .replace('DATA_TY', (100 * D.tyalgum.share).toFixed(1) + '%').replace('DATA_LONG', D.tyalgum.long.toLocaleString('en-AU'));
+});
+
+// ── geometry helpers ─────────────────────────────────────────────────────────
+const B = D.box, LAT0 = (B.s + B.n) / 2;
+const KX = 111.32 * Math.cos(LAT0 * Math.PI / 180), KY = 110.574;      // km a degree
+const W_KM = (B.e - B.w) * KX, H_KM = (B.n - B.s) * KY;
+const raw = Uint8Array.from(atob(D.h), c => c.charCodeAt(0));
+const H = new Int16Array(raw.buffer);
+const toXZ = (lat, lon) => [(lon - B.w) * KX - W_KM / 2, -((lat - B.s) * KY - H_KM / 2)];
+function ground(lat, lon) {
+  const fi = (lon - B.w) / D.step, fj = (lat - B.s) / D.step;
+  const i = Math.max(0, Math.min(D.nx - 2, Math.floor(fi))), j = Math.max(0, Math.min(D.ny - 2, Math.floor(fj)));
+  const a = fi - i, b = fj - j, g = (x, y) => H[y * D.nx + x];
+  return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b;
+}
+
+// ── section 1: the 3-D view ──────────────────────────────────────────────────
+let sel = 0;
+const links = D.links;
+const chips = $('chips');
+links.forEach((L, k) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip';
+  b.innerHTML = `<i style="background:${band(L.db)}"></i>${NAMES[L.from]} → ${NAMES[L.to]} ${fmtDb(L.db)} dB${L.recorded ? '' : ' (not on record)'}`;
+  if (!L.recorded) b.style.borderStyle = 'dashed';
+  b.setAttribute('aria-pressed', k === 0 ? 'true' : 'false');
+  b.onclick = () => { sel = k; [...chips.children].forEach((c, i) => c.setAttribute('aria-pressed', i === k ? 'true' : 'false')); showHop(); };
+  chips.appendChild(b);
+});
+
+function hopText(L) {
+  const blocked = L.clear4 < 0;
+  return `<p><b>${tagged(L.from)} → ${tagged(L.to)}</b>, ${L.km} km${L.recorded ? ', on the 2019 record' : ', <b>not</b> on the 2019 record'}.</p>
+    <p>Modelled fade margin: <b style="color:${band(L.db)}">${fmtDb(L.db)} dB</b> (ok from 6, good from 15).</p>
+    <p>${blocked ? `The ground stands <b>${L.worst_above_line_m} m above</b> the line between the antennas at ${L.worst_at_km} km, so the line of sight is blocked; the wave has to bend over the ridge.`
+      : `Least clearance ${L.clear4} Fresnel-zone radii at ${L.worst_at_km} km (1 is fully clear, 0.6 the usual rule).`}
+      Clearance ${L.clear4} radii with 4 m masts, ${L.clear15} with 15 m masts.</p>
+    ${L.reflect ? `<p>${L.reflect.cells.length} patches of ground can be seen from both ends (orange in the view); the way off them is
+      ${(Math.min(...L.reflect.cells.map(c => c[2])) / 1000).toFixed(1)}–${(Math.max(...L.reflect.cells.map(c => c[2])) / 1000).toFixed(1)} km longer
+      than straight, ${Math.round(Math.min(...L.reflect.cells.map(c => c[2])) / 299.79)}–${Math.round(Math.max(...L.reflect.cells.map(c => c[2])) / 299.79)} µs late.</p>` : ''}
+    <p style="color:var(--ink-2);font-size:12px">Ground at the ends: ${L.ground_from} m and ${L.ground_to} m.</p>`;
+}
+
+function drawProfile(L) {
+  const c = $('profile'), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const w = r.width, h = r.height, pts = L.profile, Dm = pts[pts.length - 1][0];
+  const za = L.ground_from + 4, zb = L.ground_to + 4;
+  const zs = pts.map(p => p[2]).concat([za, zb]);
+  let lo = Math.min(...zs) - 20, hi = Math.max(...zs) + 30;
+  for (const p of pts) { const los = za + (zb - za) * p[0] / Dm, F = Math.sqrt(LAMBDA * p[0] * (Dm - p[0]) / Dm); hi = Math.max(hi, los + F + 5); lo = Math.min(lo, los - F - 5); }
+  const X = d => 34 + d / Dm * (w - 42), Y = z => 8 + (hi - z) / (hi - lo) * (h - 26);
+  g.font = '10px system-ui'; g.fillStyle = css('--muted'); g.strokeStyle = css('--line');
+  const step = hi - lo > 600 ? 200 : 100;
+  for (let z = Math.ceil(lo / step) * step; z < hi; z += step) { g.beginPath(); g.moveTo(34, Y(z)); g.lineTo(w - 8, Y(z)); g.stroke(); g.fillText(z + ' m', 0, Y(z) + 3); }
+  for (let k = 0; k <= Dm / 1000; k += Dm > 20000 ? 10 : Dm > 8000 ? 4 : 2) g.fillText(k + ' km', X(k * 1000) - 8, h - 4);
+  g.beginPath(); g.moveTo(X(0), Y(lo));
+  pts.forEach(p => g.lineTo(X(p[0]), Y(p[2]))); g.lineTo(X(Dm), Y(lo)); g.closePath();
+  g.fillStyle = '#c9b98a'; g.fill(); g.strokeStyle = '#8a7a4a'; g.stroke();
+  g.beginPath();
+  const up = [], dn = [];
+  for (let i = 0; i <= 80; i++) { const d = Dm * i / 80, los = za + (zb - za) * i / 80, F = Math.sqrt(LAMBDA * d * (Dm - d) / Dm); up.push([X(d), Y(los + F)]); dn.push([X(d), Y(los - F)]); }
+  up.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); dn.reverse().forEach(([x, y]) => g.lineTo(x, y)); g.closePath();
+  g.fillStyle = 'rgba(42,120,214,.18)'; g.fill();
+  g.beginPath(); g.moveTo(X(0), Y(za)); g.lineTo(X(Dm), Y(zb)); g.strokeStyle = '#2a78d6'; g.lineWidth = 1.6; g.stroke(); g.lineWidth = 1;
+  g.strokeStyle = '#c62828'; g.lineWidth = 3;
+  pts.forEach((p, i) => { if (i && p[2] > za + (zb - za) * p[0] / Dm) { g.beginPath(); g.moveTo(X(pts[i - 1][0]), Y(lo) - 1); g.lineTo(X(p[0]), Y(lo) - 1); g.stroke(); } });
+  g.lineWidth = 1;
+}
+
+let three = null;
+function showHop() {
+  const L = links[sel];
+  $('hopText').innerHTML = hopText(L);
+  drawProfile(L);
+  if (three) three.select(L);
+}
+
+async function start3d() {
+  let THREE, OrbitControls;
+  try {
+    THREE = await import('three');
+    ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+  } catch (e) { $('msg').textContent = 'The 3-D library could not be loaded (it comes from unpkg.com). The sections below still work.'; return; }
+  const stage = $('stage');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+  catch (e) { $('msg').textContent = 'This browser cannot show 3-D (WebGL). The sections below still work.'; return; }
+  $('msg').remove();
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  stage.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(css('--sky'));
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
+  const controls = new OrbitControls(cam, renderer.domElement);
+  controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x445533, 1.4));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(-40, 50, -30); scene.add(sun);
+
+  let EX = 2;
+  const sY = z => z / 1000 * EX;                       // km, exaggerated
+  // terrain
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(D.nx * D.ny * 3), col = new Float32Array(D.nx * D.ny * 3);
+  const RAMP = [[-10, [188, 214, 238]], [2, [214, 230, 205]], [150, [178, 205, 160]], [400, [150, 180, 128]], [700, [196, 182, 140]], [1000, [226, 216, 196]], [1250, [245, 242, 236]]];
+  const ramp = z => { for (let k = 1; k < RAMP.length; k++) if (z <= RAMP[k][0]) { const [z0, c0] = RAMP[k - 1], [z1, c1] = RAMP[k], t = Math.max(0, Math.min(1, (z - z0) / (z1 - z0))); return c0.map((v, i) => (v + (c1[i] - v) * t) / 255); } return RAMP[RAMP.length - 1][1].map(v => v / 255); };
+  for (let j = 0; j < D.ny; j++) for (let i = 0; i < D.nx; i++) {
+    const k = j * D.nx + i, [x, z] = toXZ(B.s + j * D.step, B.w + i * D.step);
+    pos[k * 3] = x; pos[k * 3 + 2] = z;
+    const c = ramp(H[k]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
+  }
+  const idx = [];
+  for (let j = 0; j < D.ny - 1; j++) for (let i = 0; i < D.nx - 1; i++) { const a = j * D.nx + i; idx.push(a, a + 1, a + D.nx, a + 1, a + D.nx + 1, a + D.nx); }
+  geo.setIndex(idx); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const land = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  scene.add(land);
+
+  const groupStations = new THREE.Group(), groupLinks = new THREE.Group(), groupSel = new THREE.Group();
+  scene.add(groupStations, groupLinks, groupSel);
+  const labels = $('labels'), labelEls = [];
+  function addLabel(id, lat, lon, dim) {
+    const el = document.createElement('div');
+    el.className = 'lab' + (dim ? ' dim' : '');
+    el.innerHTML = dim ? D.stations[id].name.split(' (')[0] : `${NAMES[id]} <small>[${KIND(id)}]</small>`;
+    labels.appendChild(el);
+    labelEls.push({ el, lat, lon, dim });
+  }
+  const PIN = 0.35;   // km: a pin drawn above each antenna so it can be seen; the antenna itself is 4 m up
+  function build() {
+    for (const g of [groupStations, groupLinks]) while (g.children.length) g.remove(g.children[0]);
+    for (let k = 0; k < D.nx * D.ny; k++) pos[k * 3 + 1] = sY(H[k]);
+    geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+    for (const [id, s] of Object.entries(D.stations)) {
+      const key = !!NAMES[id];
+      if (!key && !$('optAll').checked) continue;
+      const [x, z] = toXZ(s.lat, s.lon), y = sY(ground(s.lat, s.lon) + 4);
+      const m = new THREE.Mesh(s.rep ? new THREE.BoxGeometry(.32, .32, .32) : new THREE.SphereGeometry(key ? .2 : .14, 14, 10),
+        new THREE.MeshLambertMaterial({ color: shareCol(s.share) }));
+      m.position.set(x, y + PIN, z); groupStations.add(m);
+      const stick = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(x, y + PIN, z)]),
+        new THREE.LineBasicMaterial({ color: 0x333333 }));
+      groupStations.add(stick);
+    }
+    for (const L of links) groupLinks.add(linkLine(L, L === links[sel] ? 1 : .55));
+  }
+  function antenna(id) { const s = D.stations[id]; const [x, z] = toXZ(s.lat, s.lon); return { x, z, lat: s.lat, lon: s.lon }; }
+  // A hop as a line between the antennas, coloured by its fade margin, purple where the ground is above it.
+  function linkLine(L, op) {
+    const a = antenna(L.from), b = antenna(L.to), pts = L.profile, Dm = pts[pts.length - 1][0];
+    const za = L.ground_from + 4, zb = L.ground_to + 4;
+    const P = [], C = [], c1 = new THREE.Color(band(L.db)), c2 = new THREE.Color('#7b1fa2');
+    const n = Math.min(pts.length, 240);
+    for (let i = 0; i < n; i++) {
+      const p = pts[Math.round(i * (pts.length - 1) / (n - 1))], t = p[0] / Dm;
+      const los = za + (zb - za) * t;
+      P.push(a.x + (b.x - a.x) * t, sY(los), a.z + (b.z - a.z) * t);
+      const c = p[2] > los ? c2 : c1; C.push(c.r, c.g, c.b);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    const line = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: op, depthTest: false }));
+    line.renderOrder = 5;
+    return line;
+  }
+  // The first Fresnel zone of the chosen hop: rings round the line, red where the ground cuts in.
+  function fresnel(L) {
+    const a = antenna(L.from), b = antenna(L.to), pts = L.profile, Dm = pts[pts.length - 1][0];
+    const za = L.ground_from + 4, zb = L.ground_to + 4;
+    const dir = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize(), side = new THREE.Vector3(-dir.z, 0, dir.x);
+    const NR = 60, NS = 20, P = [], C = [], I = [];
+    const blue = new THREE.Color('#2a78d6'), red = new THREE.Color('#c62828');
+    for (let r = 0; r <= NR; r++) {
+      const t = r / NR, d = t * Dm, F = Math.sqrt(LAMBDA * d * (Dm - d) / Dm) / 1000;
+      const los = za + (zb - za) * t, p = pts[Math.round(t * (pts.length - 1))];
+      const cut = p[2] > los - 0.6 * F * 1000;
+      const cx = a.x + (b.x - a.x) * t, cz = a.z + (b.z - a.z) * t, cy = sY(los);
+      for (let s = 0; s < NS; s++) {
+        const th = s / NS * Math.PI * 2;
+        P.push(cx + side.x * F * Math.cos(th), cy + F * EX * Math.sin(th), cz + side.z * F * Math.cos(th));
+        const c = cut ? red : blue; C.push(c.r, c.g, c.b);
+      }
+    }
+    for (let r = 0; r < NR; r++) for (let s = 0; s < NS; s++) {
+      const i0 = r * NS + s, i1 = r * NS + (s + 1) % NS;
+      I.push(i0, i1, i0 + NS, i1, i1 + NS, i0 + NS);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide }));
+    m.renderOrder = 4;
+    return m;
+  }
+  // Ground both ends see: orange squares, and the bounce paths to a few of them.
+  function reflections(L) {
+    const grp = new THREE.Group();
+    if (!L.reflect) return grp;
+    const a = antenna(L.from), b = antenna(L.to);
+    const ya = sY(L.ground_from + 4), yb = sY(L.ground_to + 4);
+    const cells = L.reflect.cells.slice().sort((p, q) => p[2] - q[2]);
+    cells.forEach((c, k) => {
+      const lat = B.s + c[1] * D.step, lon = B.w + c[0] * D.step, [x, z] = toXZ(lat, lon), y = sY(H[c[1] * D.nx + c[0]]) + .02;
+      const sq = new THREE.Mesh(new THREE.PlaneGeometry(D.step * KX, D.step * KY), new THREE.MeshBasicMaterial({ color: 0xeb6834, transparent: true, opacity: .85, side: THREE.DoubleSide, depthTest: false }));
+      sq.rotation.x = -Math.PI / 2; sq.position.set(x, y, z); sq.renderOrder = 6; grp.add(sq);
+      if (k % Math.max(1, Math.floor(cells.length / 8)) === 0) {
+        const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x, ya, a.z), new THREE.Vector3(x, y, z), new THREE.Vector3(b.x, yb, b.z)]);
+        const ln = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0xeb6834, dashSize: .25, gapSize: .15, depthTest: false, transparent: true, opacity: .8 }));
+        ln.computeLineDistances(); ln.renderOrder = 6; grp.add(ln);
+      }
+    });
+    return grp;
+  }
+  function select(L) {
+    while (groupSel.children.length) groupSel.remove(groupSel.children[0]);
+    build();
+    if ($('optFresnel').checked) groupSel.add(fresnel(L));
+    if ($('optRefl').checked) groupSel.add(reflections(L));
+  }
+  labels.innerHTML = '';
+  for (const [id, s] of Object.entries(D.stations)) if (NAMES[id]) addLabel(id, s.lat, s.lon, false);
+  const v = new THREE.Vector3();
+  function placeLabels() {
+    const r = stage.getBoundingClientRect();
+    for (const L of labelEls) {
+      const [x, z] = toXZ(L.lat, L.lon);
+      v.set(x, sY(ground(L.lat, L.lon) + 4) + PIN + .25, z).project(cam);
+      const vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+      L.el.style.display = vis ? '' : 'none';
+      L.el.style.left = ((v.x + 1) / 2 * r.width) + 'px'; L.el.style.top = ((1 - v.y) / 2 * r.height) + 'px';
+    }
+  }
+  function home() {
+    const t = toXZ(-28.33, 153.27);
+    controls.target.set(t[0], .2, t[1]);
+    cam.position.set(t[0] + 14, 22, t[1] + 30);
+    controls.update();
+  }
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage); resize(); home();
+  $('btnReset').onclick = home;
+  $('optEx').oninput = e => { EX = +e.target.value; $('exVal').textContent = EX; select(links[sel]); };
+  for (const id of ['optFresnel', 'optRefl', 'optAll']) $(id).onchange = () => select(links[sel]);
+  three = { select };
+  select(links[sel]);
+  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, cam); placeLabels(); });
+}
+
+// ── section 2: two copies ────────────────────────────────────────────────────
+function sumDb(extra, amp) { const ph = 2 * Math.PI * extra / LAMBDA; return 20 * Math.log10(Math.max(1e-4, Math.hypot(1 + amp * Math.cos(ph), amp * Math.sin(ph)))); }
+let tw = 0;
+function drawWaves() {
+  const extra = +$('wPath').value, amp = +$('wAmp').value;
+  $('wPathV').textContent = extra.toFixed(2) + ' m'; $('wAmpV').textContent = Math.round(amp * 100) + '%';
+  const c = $('waves'), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (c.width !== Math.round(r.width * dpr)) { c.width = r.width * dpr; c.height = r.height * dpr; }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
+  const w = r.width, h = r.height, rows = [[h * .18, 1, 0, '#2a78d6', 'direct copy'], [h * .45, amp, extra, '#eb6834', 'reflected copy'], [h * .78, null, extra, css('--ink'), 'what the receiver gets']];
+  const ph = 2 * Math.PI * extra / LAMBDA;
+  for (const [y0, a, , colr, lab] of rows) {
+    g.beginPath();
+    for (let x = 0; x <= w; x += 2) {
+      const th = x / w * 4 * Math.PI * 2 - tw;
+      const val = a == null ? Math.sin(th) + amp * Math.sin(th - ph) : a * Math.sin(th - (a === 1 && colr === '#2a78d6' ? 0 : ph));
+      const y = y0 - val * h * .1;
+      x ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.strokeStyle = colr; g.lineWidth = 1.6; g.stroke();
+    g.fillStyle = css('--ink-2'); g.font = '11px system-ui'; g.fillText(lab, 4, y0 - h * .13);
+  }
+  if (!drawWaves.quiet) waveRead(extra, amp);
+}
+function waveRead(extra, amp) {
+  const s = sumDb(extra, amp);
+  $('wRead').innerHTML = `Out of step by ${(extra / LAMBDA % 1 * 360).toFixed(0)}° · together <b style="color:${s < -6 ? css('--bad') : s < 0 ? css('--ok') : css('--good')}">${s >= 0 ? '+' : '−'}${Math.abs(s).toFixed(1)} dB</b> against the direct copy alone: ${s >= 1 ? 'they add up' : s > -3 ? 'little change' : 'they cancel: a fade'}.`;
+  drawFadeCurve(extra, amp);
+}
+function drawFadeCurve(extra, amp) {
+  const c = $('fadeCurve'), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const w = r.width, h = r.height, X = e => 36 + e / 3.96 * (w - 44), Y = d => 10 + (8 - d) / 38 * (h - 30);
+  g.font = '10px system-ui'; g.fillStyle = css('--muted'); g.strokeStyle = css('--line');
+  for (const d of [6, 0, -6, -12, -20, -30]) { g.beginPath(); g.moveTo(36, Y(d)); g.lineTo(w - 8, Y(d)); g.stroke(); g.fillText((d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB', 0, Y(d) + 3); }
+  for (const e of [0, 1, 2, 3]) g.fillText(e + ' m', X(e) - 6, h - 4);
+  g.strokeStyle = css('--bad'); g.setLineDash([4, 3]); g.beginPath(); g.moveTo(36, Y(-6)); g.lineTo(w - 8, Y(-6)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = css('--bad'); g.fillText('a +6 dB hop runs out here', 40, Y(-6) - 3);
+  g.beginPath();
+  for (let i = 0; i <= 400; i++) { const e = 3.96 * i / 400, y = Y(Math.max(-30, sumDb(e, amp))); i ? g.lineTo(X(e), y) : g.moveTo(X(e), y); }
+  g.strokeStyle = '#2a78d6'; g.lineWidth = 1.8; g.stroke(); g.lineWidth = 1;
+  g.beginPath(); g.arc(X(extra), Y(Math.max(-30, sumDb(extra, amp))), 4.5, 0, 7); g.fillStyle = '#eb6834'; g.fill();
+}
+for (const id of ['wPath', 'wAmp']) $(id).oninput = drawWaves;
+
+// ── section 3: a frame through a fade ────────────────────────────────────────
+// Legacy ALERT Binary (alert2.js legacyWord; alert-dsp.js UART and markers): 4 bytes of
+// start bit, 8 data bits LSB first, stop bit. Data: 6 bits + 2 marker bits (01, 01, 11, 11).
+const ADDR = 3468, CLEAN = 412;     // Tyalgum Bridge's level address, and a value of the kind it sends
+function frameBits(addr, v) {
+  const data = [addr & 0x3f, (addr >> 6) & 0x3f, ((v & 0x1f) << 1) | ((addr >> 12) & 1), (v >> 5) & 0x3f];
+  const bytes = data.map((d, i) => (i < 2 ? 0x40 : 0xC0) | d);
+  const out = [], role = [];
+  bytes.forEach((b, k) => {
+    out.push(0); role.push('st');
+    for (let j = 0; j < 8; j++) { out.push((b >> j) & 1); role.push(j >= 6 ? 'm' : k < 2 ? 'A' + (k * 6 + j) : k === 2 ? (j === 0 ? 'A12' : 'D' + (j - 1)) : 'D' + (j + 5)); }
+    out.push(1); role.push('sp');
+  });
+  return { bits: out, role };
+}
+const UART = [0, 9, 10, 19, 20, 29, 30, 39], UART_VAL = [0, 1, 0, 1, 0, 1, 0, 1];
+const MARK = [7, 8, 17, 18, 27, 28, 37, 38], MARK_VAL = [1, 0, 1, 0, 1, 1, 1, 1];
+function decode(bits, strict) {
+  const okU = UART.every((p, i) => bits[p] === UART_VAL[i]), okM = MARK.every((p, i) => bits[p] === MARK_VAL[i]);
+  const byte = k => { let b = 0; for (let j = 0; j < 8; j++) if (bits[k * 10 + 1 + j]) b |= 1 << j; return b & 0x3f; };
+  const d = [0, 1, 2, 3].map(byte);
+  const addr = d[0] | (d[1] << 6) | ((d[2] & 1) << 12), value = (d[2] >> 1) | (d[3] << 5);
+  return { pass: !strict || (okU && okM), okU, okM, addr, value };
+}
+const BIT_MS = 1000 / 300;
+function faded(bits, startMs, lenMs) { return bits.map((b, i) => { const t = (i + .5) * BIT_MS; return t >= startMs && t < startMs + lenMs ? 1 : b; }); }
+function drawFrame() {
+  const s0 = +$('fStart').value, len = +$('fLen').value, strict = $('fStrict').checked;
+  $('fStartV').textContent = s0 + ' ms'; $('fLenV').textContent = len + ' ms';
+  const f = frameBits(ADDR, CLEAN), got = faded(f.bits, s0, len), dec = decode(got, strict);
+  const c = $('frame'), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const w = r.width, h = r.height, x0 = 6, sw = (w - 12) / 40;
+  // the signal's strength over the frame
+  const Ys = v => 12 + (1 - v) * 60;
+  g.fillStyle = css('--ink-2'); g.font = '11px system-ui'; g.fillText('signal at the receiver', x0, 10);
+  g.strokeStyle = css('--bad'); g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x0, Ys(.45)); g.lineTo(w - 6, Ys(.45)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = css('--bad'); g.fillText('what the receiver needs', w - 150, Ys(.45) - 3);
+  g.beginPath();
+  for (let i = 0; i <= 200; i++) {
+    const t = i / 200 * 133.3, inF = t >= s0 && t < s0 + len;
+    const edge = Math.min(Math.abs(t - s0), Math.abs(t - s0 - len));
+    const v = inF ? .25 + .15 * Math.max(0, 1 - edge / 6) : .85 - .3 * Math.max(0, 1 - edge / 6) * (edge < 6 ? 1 : 0);
+    const x = x0 + t / BIT_MS * sw; i ? g.lineTo(x, Ys(v)) : g.moveTo(x, Ys(v));
+  }
+  g.strokeStyle = '#2a78d6'; g.lineWidth = 2; g.stroke(); g.lineWidth = 1;
+  // the bits
+  for (let i = 0; i < 40; i++) {
+    const x = x0 + i * sw, role = f.role[i], changed = got[i] !== f.bits[i];
+    g.fillStyle = changed ? 'rgba(198,40,40,.22)' : role.startsWith('D') ? 'rgba(42,120,214,.16)' : role === 'st' || role === 'sp' ? 'rgba(137,135,129,.22)' : role === 'm' ? 'rgba(137,135,129,.12)' : 'rgba(137,135,129,.08)';
+    g.fillRect(x + .5, 92, sw - 1, 64);
+    g.fillStyle = css('--ink-2'); g.font = '9px system-ui'; g.textAlign = 'center';
+    g.fillText(role, x + sw / 2, 104);
+    g.font = '13px ui-monospace,Consolas,monospace'; g.fillStyle = css('--ink'); g.fillText(f.bits[i], x + sw / 2, 124);
+    g.fillStyle = changed ? css('--bad') : css('--ink'); g.font = (changed ? 'bold ' : '') + '13px ui-monospace,Consolas,monospace'; g.fillText(got[i], x + sw / 2, 146);
+  }
+  g.textAlign = 'left'; g.font = '10px system-ui'; g.fillStyle = css('--ink-2');
+  for (let k = 0; k < 4; k++) g.fillText('byte ' + (k + 1) + (k < 2 ? ' (address)' : k === 2 ? ' (address bit, D0–D4)' : ' (D5–D10)'), x0 + k * 10 * sw + 2, 172);
+  for (let ms = 0; ms <= 120; ms += 20) g.fillText(ms + ' ms', Math.max(0, x0 + ms / BIT_MS * sw - 8), 190);
+  g.textAlign = 'right'; g.fillText('top row: sent · bottom row: received', w - 6, 86); g.textAlign = 'left';
+  const lev = v => (v / 100).toFixed(2) + ' m';
+  let msg;
+  if (!dec.pass) msg = `<b style="color:${css('--ink-2')}">Thrown away:</b> ${!dec.okU ? 'a start or stop bit' : 'a marker bit'} came out wrong, so a receiver that checks would drop this frame. Nothing reaches the database.`;
+  else if (dec.addr !== ADDR) msg = `<b style="color:${css('--bad')}">Passed, wrong address:</b> it reads as address ${dec.addr}, so it would land on another station (or none) and not show as a bad Tyalgum copy.`;
+  else if (dec.value === CLEAN) msg = `<b style="color:${css('--good')}">Passed, unchanged:</b> value ${CLEAN} (${lev(CLEAN)}).`;
+  else msg = `<b style="color:${css('--bad')}">Passed with a wrong value:</b> ${CLEAN} became ${dec.value} (${lev(CLEAN)} read as ${lev(dec.value)}). Legacy ALERT has no checksum to catch it.`;
+  $('fRead').innerHTML = msg + ` <span style="color:var(--ink-2)">Example frame: address ${ADDR}, value ${CLEAN}.</span>`;
+}
+for (const id of ['fStart', 'fLen', 'fStrict']) $(id).oninput = drawFrame;
+
+function simulate() {
+  const strict = $('simStrict').checked, n = 20000, set = new Array(11).fill(0);
+  let rnd = 12345; const rand = () => (rnd = (rnd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  let passedBad = 0, dropped = 0, moved = 0;
+  for (let k = 0; k < n; k++) {
+    const v = Math.floor(rand() * 900) + 30;        // a spread of values, as the stations send
+    const f = frameBits(ADDR, v);
+    const s0 = rand() * 133.3, len = 5 + rand() * 135;
+    const dec = decode(faded(f.bits, s0, len), strict);
+    if (!dec.pass) { dropped++; continue; }
+    if (dec.addr !== ADDR) { moved++; continue; }
+    if (Math.abs(dec.value - v) < 16) continue;
+    passedBad++;
+    for (let i = 0; i < 11; i++) if ((dec.value >> i & 1) && !(v >> i & 1)) set[i]++;
+  }
+  drawSim(set);
+  $('simRead').innerHTML = `Of ${n.toLocaleString('en-AU')} frames with a fade: ${dropped.toLocaleString('en-AU')} thrown away, ${moved.toLocaleString('en-AU')} passed with a wrong address, <b>${passedBad.toLocaleString('en-AU')}</b> passed with a wrong value (16 counts or more), all of them only gaining 1s.`;
+}
+function drawSim(set) {
+  const c = $('sim'), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const w = r.width, h = r.height, obs = D.tyalgum.set1, mo = Math.max(...obs), ms = Math.max(1, ...(set || [0]));
+  const bw = (w - 20) / 11;
+  g.font = '10px system-ui'; g.textAlign = 'center';
+  for (let i = 0; i < 11; i++) {
+    const x = 10 + i * bw, ho = obs[i] / mo * (h - 40), hs = set ? set[i] / ms * (h - 40) : 0;
+    g.fillStyle = '#eb6834'; g.fillRect(x + 2, h - 22 - ho, bw / 2 - 3, ho);
+    g.fillStyle = '#2a78d6'; g.fillRect(x + bw / 2, h - 22 - hs, bw / 2 - 3, hs);
+    g.fillStyle = css('--ink-2'); g.fillText('D' + i, x + bw / 2, h - 8);
+  }
+  g.textAlign = 'left'; g.fillStyle = css('--ink-2');
+  g.fillText('orange: Tyalgum, observed · blue: random fades', 10, 10);
+}
+$('simRun').onclick = simulate; $('simStrict').onchange = simulate;
+
+// ── section 4: through the repeater ──────────────────────────────────────────
+const CASES = [
+  ['air1', 'Fade on the hop from Tyalgum', 'The frame is damaged on the air before Limpinwood hears it. Limpinwood relays what it heard, damage and all; a receiver elsewhere that heard Tyalgum directly could have a clean copy. Limpinwood\'s own sensor frames are not touched.'],
+  ['air2', 'Fade on the hop onward', 'The frame leaves Limpinwood whole and is damaged on the hop to Chincogan or Hartigans Hill. Limpinwood\'s own frames on the same hop would be hit as often.'],
+  ['rx', 'Fault: receiving and decoding', 'A frame that arrives whole is misread inside Limpinwood (say a receiver that loses the tone near the end). Every relayed copy can carry it; its own sensors, never received, stay clean. Looks like case 1 from Tallai: only a recording of Limpinwood\'s input would separate them.'],
+  ['tx', 'Fault: transmitter or its PLL', 'The frame is held whole but sent badly (say a transmitter that drifts off frequency or drops the carrier before the last bits). Every frame Limpinwood sends would suffer, its own sensors\' too, and the cut would tend to sit at the same point each time.'],
+];
+let flowCase = 'air1', flowT = 0, flowAnim = null;
+const casesEl = $('cases');
+CASES.forEach(([k, lab]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = '▶ ' + lab;
+  b.setAttribute('aria-pressed', k === flowCase ? 'true' : 'false');
+  b.onclick = () => { flowCase = k; [...casesEl.children].forEach((c, i) => c.setAttribute('aria-pressed', CASES[i][0] === k ? 'true' : 'false')); playFlow(); };
+  casesEl.appendChild(b);
+});
+function bitsStr(v, hitFrom) {
+  const s = [];
+  for (let i = 10; i >= 0; i--) { const one = (v >> i) & 1; s.push(hitFrom != null && i >= hitFrom && !one ? '<tspan class="x">1</tspan>' : String(one)); }
+  return s.join('');
+}
+function drawFlow() {
+  const t = flowT, c = flowCase;
+  const hitAir1 = c === 'air1', hitAir2 = c === 'air2', hitRx = c === 'rx', hitTx = c === 'tx';
+  const P = [[70, 120], [300, 120], [700, 120], [930, 120]];
+  // where the frame is along the way (0..1 over three legs)
+  const seg = t < .33 ? 0 : t < .66 ? 1 : 2, u = (t - seg * .33) / .33;
+  const xs = [[90, 330], [330, 690], [690, 905]][seg];
+  const fx = xs[0] + (xs[1] - xs[0]) * Math.min(1, u);
+  const damaged = (hitAir1 && t > .2) || (hitRx && t > .42) || (hitTx && t > .6) || (hitAir2 && t > .8);
+  const v = CLEAN;
+  const ownDamaged = (hitTx && t > .6) || (hitAir2 && t > .8);
+  let s = `
+  <rect class="box" x="10" y="80" width="120" height="80" rx="6"/><text x="70" y="112" text-anchor="middle">Tyalgum Bridge</text><text class="sub" x="70" y="130" text-anchor="middle">[field] · sends 3468</text>
+  <path class="air ${hitAir1 ? 'hit' : ''}" d="M130,120 C190,40 250,40 310,120"/><text class="sub" x="220" y="44" text-anchor="middle">on the air, +6.1 dB, over a ridge</text>
+  <rect class="box" x="310" y="58" width="380" height="124" rx="8"/><text x="500" y="76" text-anchor="middle">Limpinwood [repeater]</text>
+  <rect class="stagebox ${hitRx ? 'hit' : ''}" x="322" y="88" width="110" height="80" rx="5"/><text x="377" y="118" text-anchor="middle">Receiver</text><text class="sub" x="377" y="134" text-anchor="middle">tones → bits</text>
+  <rect class="stagebox" x="444" y="88" width="110" height="80" rx="5"/><text x="499" y="118" text-anchor="middle">Relay</text><text class="sub" x="499" y="134" text-anchor="middle">pass range? hold</text>
+  <rect class="stagebox ${hitTx ? 'hit' : ''}" x="566" y="88" width="112" height="80" rx="5"/><text x="622" y="118" text-anchor="middle">Transmitter</text><text class="sub" x="622" y="134" text-anchor="middle">PLL, carrier</text>
+  <path class="air ${hitAir2 ? 'hit' : ''}" d="M690,120 C750,40 810,40 870,120"/><text class="sub" x="780" y="44" text-anchor="middle">on the air, −11.8 / −2.4 dB</text>
+  <rect class="box" x="870" y="80" width="120" height="80" rx="6"/><text x="930" y="106" text-anchor="middle">Chincogan /</text><text x="930" y="122" text-anchor="middle">Hartigans Hill</text><text class="sub" x="930" y="140" text-anchor="middle">[repeater] → Tallai AL</text>
+  <text class="sub" x="500" y="200" text-anchor="middle">Limpinwood's own sensors (7163, 7175) join here, at the relay, and go out through the same transmitter</text>
+  <path d="M499,186 L499,170" stroke="var(--muted)" marker-end="url(#ah)"/>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--muted)"/></marker></defs>
+  <g transform="translate(${fx - 40},${seg === 1 ? 150 : 104})" style="display:${t >= .99 ? 'none' : ''}"><rect width="80" height="22" rx="4" fill="${damaged ? 'var(--bad)' : 'var(--s1)'}" opacity=".9"/><text x="40" y="15" text-anchor="middle" style="fill:#fff;font-size:11px">frame 3468</text></g>
+  <text x="20" y="250">What reaches Tallai AL:</text>
+  <text class="bits" x="20" y="274">Tyalgum 3468, value bits D10…D0: ${t >= .99 ? bitsStr(v, damaged ? 7 : null) : '…'}</text>
+  <text class="bits" x="20" y="298">Limpinwood's own 7163:          ${t >= .99 ? (ownDamaged ? '<tspan class="x">damaged too</tspan>' : 'clean') : '…'}</text>
+  <text class="sub" x="20" y="322">Illustration only. Whether this repeater decodes and resends, checks a frame, or how its receiver and PLL behave, is not confirmed.</text>`;
+  $('flow').innerHTML = s;
+  if (t >= .99) $('flowRead').innerHTML = '<p>' + CASES.find(x => x[0] === c)[2] + '</p>';
+  else $('flowRead').innerHTML = '';
+}
+function playFlow() {
+  cancelAnimationFrame(flowAnim); flowT = 0;
+  const t0 = performance.now();
+  const step = now => { flowT = Math.min(1, (now - t0) / 3200); drawFlow(); if (flowT < 1) flowAnim = requestAnimationFrame(step); };
+  flowAnim = requestAnimationFrame(step);
+}
+
+// ── go ───────────────────────────────────────────────────────────────────────
+showHop(); drawWaves(); drawFrame(); simulate(); flowT = 1; drawFlow();
+addEventListener('resize', () => { showHop(); drawWaves(); drawFrame(); simulate(); });
+(function anim() { tw += .04; drawWaves.quiet = true; drawWaves(); drawWaves.quiet = false; requestAnimationFrame(anim); })();
+start3d();
+</script>
+</body>
+</html>

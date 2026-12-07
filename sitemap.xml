@@ -27,7 +27,7 @@
   </url>
   <url>
     <loc>https://floodwarning.net/investigations/</loc>
-    <lastmod>2026-11-04</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -48,6 +48,18 @@
     <lastmod>2026-12-07</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://floodwarning.net/investigations/2026-12-limpinwood-repeater</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://floodwarning.net/investigations/3d/2026-12-limpinwood-repeater</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://floodwarning.net/investigations/2026-11-hillcrest-wine-glass</loc>
