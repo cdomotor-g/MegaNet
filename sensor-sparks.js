@@ -840,8 +840,131 @@ const SensorSparks = (function () {
     if (typeof announce === 'function') announce(`Field Data: ${addrLabel(addr)}, ${winOf(win).label}`);
   }
 
+  // ── the station card's Data tab ───────────────────────────────────────────
+  //
+  // The same line, a tile to each sensor the station can be asked about: the
+  // card's Data tab (station-card-view.js) draws cardHtml() empty, and
+  // cardFill() paints it — once the tab is on show, so a card nobody opens the
+  // tab of asks the datastore nothing. One load for the whole station (the same
+  // key the editor's rows use, so the two share it), seven days. A sensor with
+  // nothing in those days has no plot to draw: it is named in a line under the
+  // others instead. A tile is a door: it goes straight to Charts › Field Data,
+  // the full plotting tool, with that sensor ticked over a week.
+
+  function cardAddrs(st) {
+    return typeof ArroData !== 'undefined' && ArroData.fieldAddrs ? ArroData.fieldAddrs(st) : [];
+  }
+
+  function cardCtx(st, a) {
+    const type = a.label || '';
+    return { type, kind: kindOfType(type), incr: /increment/i.test(type), st, addr: a.addr };
+  }
+
+  const tileWait = (st, a) => `<span class="sspk-tile sspk-tile--wait" title="Reading the last ${SPARK_DAYS} days of ${escAttr(addrLabel(a.addr))} from the datastore">`
+    + `<span class="sspk-tile-name">${esc(a.label)}</span>${emptySvg()}<span class="sspk-val sspk-wait">…</span></span>`;
+
+  function cardHtml(st) {
+    const list = cardAddrs(st);
+    if (!list.length) return '';
+    return `<div class="stn-card-sparks" id="mn-sparks-card-${escAttr(String(st.id))}" data-st="${escAttr(String(st.id))}">
+      <span class="small txt-muted stn-card-rhs-head"
+        title="The last ${SPARK_DAYS} days of each sensor this station has sent readings for, out of the Flood-Net datastore. Press one for the full chart in Charts › Field Data.">${
+        termHtml(`Last ${SPARK_DAYS} days`, 'The most recent week of readings the Flood-Net datastore holds for each sensor, drawn small. Press a plot to open that sensor in Charts › Field Data, which can go back further, filter and export.')}</span>
+      <div class="sspk-tiles" role="group" aria-label="Sensor plots">${list.map(a => tileWait(st, a)).join('')}</div>
+      <p class="small txt-muted sspk-quiet" hidden></p>
+      <details class="small sspk-key"><summary>What the words on these plots mean</summary>
+        <dl>
+          <dt>Last ${SPARK_DAYS} days</dt><dd>The most recent week of readings in the datastore, drawn small so sensors can be compared at a glance. Each plot has its own scale.</dd>
+          <dt>raw</dt><dd>The number the logger sent, before any conversion. It is shown when Flood-Net holds no conversion to millimetres, volts or metres for that sensor.</dd>
+          <dt>mm</dt><dd>For a rain gauge: the rain that fell over the week, counted from the gauge's tips.</dd>
+          <dt>Not shown</dt><dd>A sensor with no readings in the last ${SPARK_DAYS} days has no plot; it is named under the others.</dd>
+        </dl>
+      </details>
+    </div>`;
+  }
+
+  function tileBtn(st, a, S, data) {
+    const ctx = cardCtx(st, a);
+    const said = summary(S, SPARK_DAYS);
+    return `<button type="button" class="sspk-tile" onclick="SensorSparks.cardOpen('${escAttr(String(st.id))}','${escAttr(a.addr)}')"
+        aria-label="${escAttr(`${ctx.type || 'Sensor'}, ${addrLabel(a.addr)}: ${said}. Open in Field Data`)}"
+        title="${escAttr(`${said}.\n${S.how[0].toUpperCase()}${S.how.slice(1)}.\nPress for the full chart in Charts › Field Data.`)}">
+      <span class="sspk-tile-name">${esc(ctx.type || 'Sensor')}</span>${sparkSvg(S, data.t0, data.t1)}<span class="sspk-val">${shortValue(S)}</span>
+    </button>`;
+  }
+
+  function cardPaint(box, st, data, err) {
+    const grid = box.querySelector('.sspk-tiles'), quiet = box.querySelector('.sspk-quiet');
+    if (!grid) return;
+    const list = cardAddrs(st);
+    if (err) {
+      grid.innerHTML = '';
+      quiet.hidden = false;
+      quiet.innerHTML = `The datastore could not be asked for these readings. <button type="button" class="link-btn" onclick="SensorSparks.cardRetry('${escAttr(String(st.id))}')">Try again</button>`;
+      return;
+    }
+    const shown = [], none = [];
+    list.forEach(a => {
+      const S = seriesOf(cardCtx(st, a), data.pts[a.addr] || [], data.t0, data.t1, true);
+      if (!S.n || !S.pts.length) { none.push(a.label); return; }
+      shown.push(tileBtn(st, a, S, data));
+    });
+    grid.innerHTML = shown.join('');
+    const miss = cardMissing(st);
+    const bits = [];
+    if (none.length) bits.push(`No readings in the last ${SPARK_DAYS} days: ${none.map(esc).join(', ')}.`);
+    if (miss.length) bits.push(`No address on record, so nothing to plot: ${miss.map(esc).join(', ')}.`);
+    if (!shown.length) bits.unshift(`Nothing to plot — this station has sent no readings in the last ${SPARK_DAYS} days.`);
+    quiet.hidden = !bits.length;
+    quiet.innerHTML = bits.join(' ');
+  }
+
+  function cardMissing(st) {
+    return typeof ArroData !== 'undefined' && ArroData.fieldNoAddr ? ArroData.fieldNoAddr(st) : [];
+  }
+
+  // Fills the plots in a Data group that is on show, once. Called by the card
+  // after every paint and every tab (StnCardView.apply), so it must be cheap to
+  // call again: a box already asked is left alone.
+  function cardFill(root) {
+    const box = root && root.querySelector ? root.querySelector('.stn-card-sparks') : null;
+    if (!box || box.dataset.sspk) return;
+    const st = (state.data?.stations || []).find(x => String(x.id) === box.dataset.st);
+    if (!st) return;
+    const addrs = [...new Set(cardAddrs(st).map(a => a.addr))].sort();
+    if (!addrs.length) return;
+    const key = `spark|${addrs.join(',')}`;
+    const have = fresh(key);
+    if (have) { box.dataset.sspk = 'done'; cardPaint(box, st, have); return; }
+    box.dataset.sspk = 'loading';
+    load(addrs, Date.now() - SPARK_DAYS * DAY, 'hourly', key).then(
+      data => { if (box.isConnected) { box.dataset.sspk = 'done'; cardPaint(box, st, data); } },
+      () => { if (box.isConnected) { box.dataset.sspk = 'failed'; cardPaint(box, st, null, true); } });
+  }
+
+  function cardRetry(id) {
+    const box = document.getElementById(`mn-sparks-card-${id}`);
+    if (!box) return;
+    delete box.dataset.sspk;
+    box.querySelector('.sspk-quiet').hidden = true;
+    const st = (state.data?.stations || []).find(x => String(x.id) === id);
+    if (st) box.querySelector('.sspk-tiles').innerHTML = cardAddrs(st).map(a => tileWait(st, a)).join('');
+    cardFill(box.parentElement);
+  }
+
+  // A tile: the full plotting tool, that sensor, a week.
+  function cardOpen(id, addr) {
+    if (typeof ArroData === 'undefined' || !ArroData.fieldOpenAddr) return;
+    if (state.mapFullscreen && typeof toggleMapFullscreen === 'function') toggleMapFullscreen(false);
+    switchTab('field');
+    ArroData.fieldOpenAddr(addr, { stationId: id, win: '7d' });
+    if (typeof announce === 'function') announce(`Field Data: ${addrLabel(addr)}, 7 days`);
+  }
+
   return {
     slotHtml, fill, open, setWin, toField, point, unpoint, key,
+    // the station card's Data tab
+    cardHtml, cardFill, cardRetry, cardOpen,
     // for test/sensorsparks.mjs
     seriesOf, addrLabel, xTicks, yAxis, WINS,
     // for group-plots.js, which reads and draws several addresses the same way

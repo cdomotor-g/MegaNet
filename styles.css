@@ -4048,6 +4048,31 @@ h2.h-bad {
 
 .sensor-row .sensor-flip[disabled]:hover { text-decoration: none; }
 
+/* The station card's Data tab (sensor-sparks.js): a tile a sensor, its name
+   over its last week as a line and the latest beside it. A tile is a button
+   that opens the full chart in Charts › Field Data; one still being read is
+   a span, the same size, so the grid does not jump when the lines arrive. */
+.sspk-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: var(--sp-2); margin: var(--sp-1) 0; }
+.sspk-tile {
+  display: flex; flex-direction: column; align-items: stretch; gap: .15rem;
+  min-height: 4.2rem; padding: .35rem .5rem;
+  border: 1px solid var(--ctl-border); border-radius: var(--r-sm);
+  background: var(--panel); color: var(--text); font-size: var(--fs-xs); text-align: left;
+}
+button.sspk-tile { cursor: pointer; }
+button.sspk-tile:hover { border-color: var(--accent); background: var(--subtle); }
+button.sspk-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sspk-tile--wait { color: var(--muted); }
+.sspk-tile-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sspk-tile .sspk-svg { width: 120px; max-width: 100%; height: 28px; }
+.sspk-tile .sspk-val { align-self: flex-end; min-width: 0; }
+.sspk-quiet { margin: var(--sp-1) 0; }
+.sspk-key { margin: var(--sp-1) 0; }
+.sspk-key summary { cursor: pointer; color: var(--muted); }
+.sspk-key dt { font-weight: 600; margin-top: .3rem; }
+.sspk-key dd { margin: 0; color: var(--muted); }
+@media (max-width: 640px) { button.sspk-tile { min-height: 2.75rem; } }
+
 /* The row's last seven days (sensor-sparks.js): a button that is the line and
    the latest beside it, after the type and before the actions — so on a
    narrow screen it wraps with the actions, never between the address and the

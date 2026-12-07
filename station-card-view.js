@@ -21,9 +21,10 @@
 // …and the card can show them two ways, chosen with Tabs | List beside the
 // search box and remembered on this device (localStorage mn-stn-card-view):
 //
-//   Tabs (the first)   Overview — the owner, Health and Data in full, and a
-//                      line from each of the other groups — then a tab per
-//                      group. Four everyday actions along the foot, the
+//   Tabs (the first)   Overview — the owner and Health in full, and a line
+//                      from each of the other groups — then a tab per group,
+//                      Data first: a small plot of each sensor's last week,
+//                      each a door to Charts › Field Data. Four everyday actions along the foot, the
 //                      fourth of which is All actions.
 //   List               a summary — the owner and Health — and every group as
 //                      one row with its line, each opening as a page of its
@@ -61,8 +62,8 @@
 // Beside the map on a desktop the card is not on the map at all: the side
 // panel's Stations pane becomes the station (app.js, syncStnDock). There it is
 // always Tabs — the panel is the station's page, and the Tabs | List choice
-// is the map card's — and the tabs are Overview · Radio · Flood · Site ·
-// Visits: Kit & records is called Visits there, with the station's inspection
+// is the map card's — and the tabs are Overview · Data · Radio · Flood ·
+// Site · Visits: Kit & records is called Visits there, with the station's inspection
 // history at its head, and Radio holds Repeaters listening. stnCardHtml()
 // says so with `docked`; a header of its own (← All stations, Edit) and a bar
 // of tools come in as `head` and `bar`.
@@ -110,12 +111,12 @@ const StnCardView = (() => {
   const meta = id => (S.docked && DOCKED_AS[id]) || BY[id];
 
   // What each view's first page shows in full; the rest are a tab, or a page.
-  const HOME = { tabs: ['about', 'health', 'data'], list: ['about', 'health'] };
+  const HOME = { tabs: ['about', 'health'], list: ['about', 'health'] };
   // The groups with a tab (Actions is the foot's All actions) and the ones
   // with a row in the list (the owner and Health are on the summary itself).
-  const TABBED = ['flood', 'radio', 'site', 'kit'];
+  const TABBED = ['data', 'flood', 'radio', 'site', 'kit'];
   // …and in the side panel, in the order the station's page reads.
-  const TABBED_DOCKED = ['radio', 'flood', 'site', 'kit'];
+  const TABBED_DOCKED = ['data', 'radio', 'flood', 'site', 'kit'];
   const tabbed = () => (S.docked ? TABBED_DOCKED : TABBED);
   const LISTED = ['data', 'flood', 'radio', 'site', 'kit', 'act'];
 
@@ -207,7 +208,7 @@ const StnCardView = (() => {
   }
 
   function tabsHtml() {
-    const tabs = [{ id: 'overview', short: 'Overview', title: 'Overview', q: 'who owns it, its health and its data, and a line from each of the other tabs' }]
+    const tabs = [{ id: 'overview', short: 'Overview', title: 'Overview', q: 'who owns it and its health, and a line from each of the other tabs' }]
       .concat(tabbed().filter(id => S.present.includes(id)).map(meta));
     return `<div class="stn-cv-tabs" role="tablist" aria-label="Parts of this card" onkeydown="StnCardView.tabKey(event)">
       ${tabs.map(t => `<button type="button" role="tab" class="stn-cv-tab" id="stn-cv-tab-${t.id}" data-grp="${t.id}"
@@ -304,6 +305,10 @@ const StnCardView = (() => {
       }
     }
     runSearch(el, body);
+    // The Data group's plots read the datastore, so they are asked for only
+    // once the group is on show (a hidden group is otherwise filled at paint).
+    const dg = body.querySelector(':scope > .stn-grp[data-grp="data"]');
+    if (dg && !dg.hidden && typeof SensorSparks !== 'undefined' && SensorSparks.cardFill) SensorSparks.cardFill(dg);
     watch(el);
     pads(el);
     if (moved) {

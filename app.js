@@ -8527,11 +8527,15 @@ function arroAdminPillHtml(s) {
 function stnCardDataHtml(s) {
   const pills = fieldDataPillHtml(s) + arroAdminPillHtml(s);
   const rows = typeof GroupPlots !== 'undefined' ? GroupPlots.cardRowsHtml(s) : '';
-  if (!pills && !rows) return '';
+  // The station's own sensors, a small plot each (sensor-sparks.js): drawn
+  // empty here and filled once the Data tab is on show (StnCardView.apply).
+  const sparks = typeof SensorSparks !== 'undefined' && SensorSparks.cardHtml ? SensorSparks.cardHtml(s) : '';
+  if (!pills && !rows && !sparks) return '';
   return `<div class="acma-sect stn-card-data" data-tour="card-data" id="mn-data-card-${escAttr(String(s.id))}">
       <span class="small txt-muted stn-card-rhs-head"
         title="This station's data: its readings in Charts › Field Data, its admin page in ARRO, and its neighbours plotted with it — in ARRO on one graph, or out of the Flood-Net datastore a strip each">Data</span>
       ${pills ? `<div class="pill-row stn-card-data-pills">${pills}</div>` : ''}
+      ${sparks}
       ${rows}
     </div>`;
 }

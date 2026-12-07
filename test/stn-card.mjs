@@ -1282,8 +1282,8 @@ async function main() {
     check('the tool bar: Best repeater, Radio coverage, Before you dig and More',
       ['map-bestrep', 'map-polar', 'map-dig'].every(t => d0.tools.includes(t)) && d0.tools[d0.tools.length - 1] === 'radio',
       d0.tools.join(','));
-    check('tabs Overview · Radio · Flood · Site · Visits, and no Tabs | List switch',
-      d0.tabs.join(',') === 'Overview,Radio,Flood,Site,Visits' && !d0.views, d0.tabs.join(','));
+    check('tabs Overview · Data · Radio · Flood · Site · Visits, and no Tabs | List switch',
+      d0.tabs.join(',') === 'Overview,Data,Radio,Flood,Site,Visits' && !d0.views, d0.tabs.join(','));
     check('Repeaters listening is in its Radio tab', d0.carried === 0 || d0.carriersIn, `${d0.carried} carrier(s)`);
     check('the map shows a small label by the pin — its name — and not the card',
       d0.label.shown && d0.label.text.includes(d0.want) && d0.label.box.width < 260, JSON.stringify(d0.label));
@@ -1427,9 +1427,9 @@ async function main() {
     }));
     const home = await shown();
     check('the card opens as Tabs, on Overview', tabs0.view === 'tabs' && tabs0.chosen === 'stn-cv-tab-overview' && tabs0.tabbable === 1, JSON.stringify(tabs0));
-    check('…with a tab for Flood, Radio and Site', ['overview', 'flood', 'radio', 'site'].every(x => tabs0.tabs.includes(x)), tabs0.tabs.join(','));
-    check('Overview shows the owner and the data, and nothing from another tab',
-      home.includes('about') && home.includes('data') && !home.some(g => ['flood', 'radio', 'site', 'kit', 'act'].includes(g)), home.join(','));
+    check('…with a tab for Data, Flood, Radio and Site', ['overview', 'data', 'flood', 'radio', 'site'].every(x => tabs0.tabs.includes(x)), tabs0.tabs.join(','));
+    check('Overview shows the owner and the health, and nothing from another tab (the data has its own)',
+      home.includes('about') && home.includes('health') && !home.some(g => ['data', 'flood', 'radio', 'site', 'kit', 'act'].includes(g)), home.join(','));
     check('the box, the switch and the tabs stay at the top as it scrolls', tabs0.sticky === 'sticky');
     check('Field data, Zoom, Directions and All actions along the foot',
       tabs0.dock.length === 4 && /All actions/.test(tabs0.dock[3]), tabs0.dock.join(' | '));
