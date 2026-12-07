@@ -83,7 +83,7 @@ try {
   // 560 is the widest a phone is (BREAKPOINTS.xs) and tall enough that the
   // whole corner column stands on the map in one column, as it does on a wide
   // screen's other maps.
-  const context = await browser.newContext({ viewport: { width: 560, height: 1000 } });
+  const context = await browser.newContext({ viewport: { width: 560, height: 1100 } });
   const page = await context.newPage();
   await applyNetworkPolicy(page, server.origin);
   page.on('pageerror', (e) => errors.push(e.message));
@@ -98,7 +98,7 @@ try {
   await page.evaluate(() => switchTab('stations'));
   await page.waitForFunction(() => !!state.map && state.mapMarkers.length > 1000, null, { timeout: 30_000 });
   check('with its side panel declining them, the Stations map\'s controls stand in its corner',
-    await page.evaluate(() => document.querySelectorAll('#leaflet-map .leaflet-top.leaflet-right .mn-mapctl').length === 14
+    await page.evaluate(() => document.querySelectorAll('#leaflet-map .leaflet-top.leaflet-right .mn-mapctl').length === 15
       && !document.querySelector('#help-panel .mn-mapctl')));
 
   // ── Helpers ───────────────────────────────────────────────────────────────
@@ -490,7 +490,7 @@ try {
   // while flat) and ↺ last, at the map's right edge.
   const alone = k => JSON.stringify(k.items) === JSON.stringify(['mn-map-look', 'mn-map-magnify', 'mn-map-3d', 'mn-map-reset'])
     && !!k.at && k.at.dx >= 0 && k.at.dx <= 12 && k.at.dy >= 0
-    && k.panels === 14 && k.panelsInSide && k.buttonsInSide;
+    && k.panels === 15 && k.panelsInSide && k.buttonsInSide;
   const narrow = await cornerNow();
   check('at a phone\'s width the Stations map\'s corner holds Map look, 🔍, ⛰️ and ↺, every panel and the other buttons in the side panel\'s rail',
     alone(narrow), JSON.stringify(narrow));

@@ -332,7 +332,7 @@ async function main() {
           !T.hidden && Math.abs(T.pill.top - (T.twinStage.top + 8)) <= 1.5 && Math.abs(T.pill.left - (T.twinStage.left + 8)) <= 1.5,
           J({ pill: T.pill, stage: T.twinStage }));
         check('…short of the compass', T.pill.right <= T.compass.left - 4, J({ pill: T.pill, compass: T.compass }));
-        check('…the scale on the stage\'s right, under the compass', Math.abs(T.scale.right - (T.twinStage.right - 8)) <= 1.5
+        check('…the scale on the stage\'s right, under the compass', Math.abs(T.scale.right - (T.twinStage.right - 8 - 52)) <= 1.5 // 3.25rem in from the map's control bar (4496151)
           && T.scale.top >= T.twinStage.top + 8 + 38 && T.scaleHead.right <= T.twinStage.right - 7, J({ scale: T.scale, compass: T.compass, stage: T.twinStage }));
         // Beside the side panel the station is in the panel, not over the twin
         // (#299); on the map, the card's top is below the pill.

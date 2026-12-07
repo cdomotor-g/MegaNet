@@ -151,7 +151,7 @@ async function main() {
       const card = document.getElementById('stn-card');
       const title = document.getElementById('stn-card-title');
       return {
-        id: m.mnStationId, name: m.mnStation.name,
+        id: m.mnStationId, name: m.mnStation.name, titleWant: stnCardTitleText(m.mnStation),
         shown:    !!card && !card.hidden,
         title:    title && title.textContent.trim(),
         role:     card && card.getAttribute('role'),
@@ -172,7 +172,7 @@ async function main() {
       };
     })()`);
     check('clicking a pin paints the station card', clicked.shown && clicked.stateId === clicked.id);
-    check('titled with the station', clicked.title === clicked.name, `${clicked.title} vs ${clicked.name}`);
+    check('titled with the station', clicked.title === clicked.titleWant, `${clicked.title} vs ${clicked.titleWant}`);
     check('as a dialog labelled by that title, focusable by script',
       clicked.role === 'dialog' && clicked.labelled === 'stn-card-title' && clicked.tabIndex === -1,
       `role=${clicked.role} labelledby=${clicked.labelled} tabindex=${clicked.tabIndex}`);
@@ -490,7 +490,7 @@ async function main() {
         rebuilt:   !!now && now !== old,
         cardThere: !document.getElementById('stn-card').hidden,
         title:     document.getElementById('stn-card-title').textContent.trim(),
-        name:      s.name,
+        name:      stnCardTitleText(s),
         follows:   !!g && Math.hypot(g.ring.x - q.x, g.ring.y - q.y) < 1.5,
         ring:      g && g.ring, want: { x: q.x, y: q.y },
       };
@@ -744,7 +744,7 @@ async function main() {
       await new Promise(r => setTimeout(r, 300));
       return {
         title: document.getElementById('stn-card-title').textContent.trim(),
-        name:  other.name,
+        name:  stnCardTitleText(other),
         popup: !!document.querySelector('.leaflet-popup'),
       };
     });
@@ -921,7 +921,7 @@ async function main() {
       switchTab('stations');
       const title = document.getElementById('stn-card-title');
       return { idKept, shown: !document.getElementById('stn-card').hidden,
-        title: title && title.textContent.trim(), name: s.name };
+        title: title && title.textContent.trim(), name: stnCardTitleText(s) };
     });
     check('a transmitter card opened on the Workbench leaves the station card\'s memory alone',
       kept.idKept);
@@ -1108,7 +1108,7 @@ async function main() {
       const m = ${lonePin(1)};
       m.fire('click', { originalEvent: new MouseEvent('click'), latlng: m.getLatLng() });
       const t = document.getElementById('stn-card-title');
-      return { title: t && t.textContent.trim(), name: m.mnStation.name,
+      return { title: t && t.textContent.trim(), name: stnCardTitleText(m.mnStation),
         popup: !!(state.map._popup && state.map._popup.isOpen()),
         shown: !document.getElementById('stn-card').hidden,
         focused: document.getElementById('stn-card').contains(document.activeElement) };
@@ -1157,7 +1157,7 @@ async function main() {
         closedByEsc,
         shown: !document.getElementById('stn-card').hidden,
         title: title && title.textContent.trim(),
-        name:  other.name,
+        name:  stnCardTitleText(other),
         popup: !!(state.map._popup && state.map._popup.isOpen()),
       };
     });
@@ -1260,7 +1260,7 @@ async function main() {
         listFolded: !vis(document.getElementById('stations-list-card')),
         formHidden: !vis(document.getElementById('stations-editor-card')),
         back: (card.querySelector('.stn-dock-back') || {}).textContent,
-        name: (document.getElementById('stn-card-title') || {}).textContent, want: s.name,
+        name: (document.getElementById('stn-card-title') || {}).textContent, title: stnCardTitleText(s), want: s.name,
         kind: !!card.querySelector('.stn-dock-kind .mn-pop-pill'),
         heard: !!document.getElementById('stn-dock-heard'),
         edit: (card.querySelector('.stn-dock-edit') || {}).textContent,
@@ -1277,7 +1277,7 @@ async function main() {
       d0.docked && d0.first && d0.inPane && d0.showing === 'stations', JSON.stringify(d0));
     check('…the station list folded away under it, and the form not shown', d0.listFolded && d0.formHidden);
     check('its header: ← All stations, the name, its kind, last heard and Edit',
-      /All stations/.test(d0.back) && d0.name === d0.want && d0.kind && d0.heard && /Edit/.test(d0.edit),
+      /All stations/.test(d0.back) && d0.name === d0.title && d0.kind && d0.heard && /Edit/.test(d0.edit),
       JSON.stringify({ back: d0.back, name: d0.name, edit: d0.edit }));
     check('the tool bar: Best repeater, Radio coverage, Before you dig and More',
       ['map-bestrep', 'map-polar', 'map-dig'].every(t => d0.tools.includes(t)) && d0.tools[d0.tools.length - 1] === 'radio',

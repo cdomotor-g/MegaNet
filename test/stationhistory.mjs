@@ -436,7 +436,7 @@ async function main() {
         sent.doc.name === 'Gatton' && sent.doc.lat === -27.554471 && !('owner' in sent.doc) && sent.doc.notes === ''
           && sent.doc.hub_id === 'brisbane' && db.saves.length === 2, J({ name: sent.doc.name, lat: sent.doc.lat, owner: sent.doc.owner, notes: sent.doc.notes }));
       C = await card(page);
-      check('the card is the station put back: its old name in the title', C && C.title === 'Gatton', J(C));
+      check('the card is the station put back: its old name in the title', C && /^(\d+ - )?Gatton$/.test(C.title), J(C));
       // Before the loader's change: the hub would go back too, and cannot.
       await page.waitForFunction(() => {
         const li = document.querySelector('#mn-hist-card-gatton .stn-hist-entry');
