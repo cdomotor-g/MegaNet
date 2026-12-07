@@ -1,0 +1,19 @@
+{
+  "_source": "meganet.pass_range and meganet.repeater, read 7 Dec 2026 (see northern_nsw_bad_data.sql). NSW ranges come from the North Coast ERTS pass-range diagram of 1 October 2019; the register marks Numinbah's and Burringbar Reservoir's as inferred, not confirmed. Kunghur, Dunoon, Coopers Shoot, Goonellabah and Tuckombil have no frequency recorded.",
+  "repeaters": {
+    "limpinwood_bald_mountain": {"rx_mhz": 151.5, "tx_mhz": 151.5, "pass": [[3467, 3469], [7157, 7159]]},
+    "numinbah": {"rx_mhz": 151.5, "tx_mhz": 151.5, "pass": [[3452, 3459]]},
+    "kunghur_the_junction": {"rx_mhz": null, "tx_mhz": null, "pass": [[7157, 7166], [7169, 7169], [7173, 7173]]},
+    "murwillumbah_hartigans_hill": {"rx_mhz": 151.5, "tx_mhz": 151.5, "pass": [[3450, 3459], [7148, 7183], [7185, 7199]]},
+    "burringbar_reservo": {"rx_mhz": 151.5, "tx_mhz": 151.5, "pass": [[3480, 3490]]},
+    "mullumbimby_chincoga": {"rx_mhz": 151.5, "tx_mhz": 151.5, "pass": [[3450, 3490], [7148, 7200], [7470, 7473], [7531, 7584]]},
+    "tweed_heads_duranba": {"rx_mhz": 151.5, "tx_mhz": 151.5, "pass": [[7148, 7169], [7171, 7175], [7177, 7199], [3450, 3459]]},
+    "dunoon": {"rx_mhz": null, "tx_mhz": null, "pass": [[7091, 7091], [7094, 7097], [7101, 7113], [7126, 7132]]},
+    "coopers_shoot_repeat": {"rx_mhz": null, "tx_mhz": null, "pass": [[7546, 7547], [7550, 7555], [7582, 7582]]},
+    "goonellabah_wyreem": {"rx_mhz": null, "tx_mhz": null, "pass": [[7091, 7200], [7531, 7584], [7470, 7475], [3450, 3490]]},
+    "tuckombil": {"rx_mhz": null, "tx_mhz": null, "pass": [[7091, 7100], [7111, 7122], [7133, 7138], [7470, 7475], [7531, 7552], [7558, 7584]]},
+    "tallai_al": {"rx_mhz": 151.5, "tx_mhz": 151.5, "pass": [[2200, 2500]]},
+    "tallebudgera_ck_rd_al": {"rx_mhz": 151.5, "tx_mhz": 151.5, "pass": [[2200, 2500]]},
+    "molendinar_al": {"rx_mhz": 151.5, "tx_mhz": 151.5, "pass": [[2200, 2500]]}
+  }
+}

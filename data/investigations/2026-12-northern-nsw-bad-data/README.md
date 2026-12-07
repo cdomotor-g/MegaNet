@@ -19,4 +19,7 @@ Fetched with `tools/investigations/northern_nsw_bad_data_fetch.py` from Flood-Ne
 
 Written by `tools/investigations/northern_nsw_bad_data.py --area` from the raw readings of every station in the area (tens of MB, not kept; `area_raw()` in the fetch script makes them again while the API still holds the days):
 
-- `area_summary.csv` (per station), `area_bits.csv` (which bits differ in bad copies), `area_hours.csv` (by hour, Brisbane time), `area_together.json` (do bad copies at different stations come together).
+- `area_summary.csv` (per station), `area_addresses.csv` (per address), `area_bits.csv` (which bits differ in bad copies), `area_hours.csv` (by hour, Brisbane time), `area_together.json` (do bad copies at different stations come together).
+
+
+Read from the register on 7 Dec 2026: `pass_ranges.json` — the pass ranges and frequencies of the repeaters the area's addresses go through (the 2019 North Coast diagram's, as the register holds them).

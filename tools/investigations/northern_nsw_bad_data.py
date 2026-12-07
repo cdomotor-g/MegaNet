@@ -221,6 +221,17 @@ def write_area(raw_paths):
     area = {s['id']: s for s in json.load(open(os.path.join(D, 'area_stations.json')))}
     paths = json.load(open(os.path.join(D, 'radio_paths.json')))
     rows, bits, hours, txs = L.area_tests(raw, area, paths)
+    # per address too: one station's addresses can fare very differently
+    by = collections.defaultdict(set)
+    for r in raw:
+        by[(r['station_id'], r['addr'])].add((L.parse_utc(r['t']), int(r['value_raw'])))
+    with open(os.path.join(D, 'area_addresses.csv'), 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['station_id', 'addr', 'copies', 'bad', 'long'])
+        for (sid, addr), cp in sorted(by.items()):
+            t = L.classify(sorted(cp))
+            w.writerow([sid, addr, sum(len(x['copies']) for x in t), sum(c[2] for x in t for c in x['copies']),
+                        sum(x['long'] for x in t)])
     with open(os.path.join(D, 'area_summary.csv'), 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
@@ -267,6 +278,69 @@ def read_area():
              for r in csv.DictReader(open(os.path.join(D, 'area_hours.csv'), newline=''))]
     tog = json.load(open(os.path.join(D, 'area_together.json')))
     return rows, bits, hours, tog
+
+
+def read_addresses():
+    out = collections.defaultdict(list)
+    for r in csv.DictReader(open(os.path.join(D, 'area_addresses.csv'), newline='')):
+        if int(r['copies']) >= 50:
+            out[r['station_id']].append((int(r['addr'].split(':')[1]), int(r['copies']), int(r['bad']), int(r['long'])))
+    return out
+
+
+def pass_range_tests(addrs):
+    """How open the repeaters are, against each NSW address's bad share."""
+    reps = json.load(open(os.path.join(D, 'pass_ranges.json')))['repeaters']
+    passes = lambda rid, a: any(lo <= a <= hi for lo, hi in reps[rid]['pass'])
+    mutual = {(a, b) for a, b in FEEDS if (b, a) in FEEDS}
+    pts = []
+    for sid, lst in addrs.items():
+        for a, n, b, _ in lst:
+            if not (3440 <= a <= 3499 or 7090 <= a <= 7600):
+                continue
+            who = [r for r in reps if passes(r, a)]
+            links = sum(1 for x, y in FEEDS if x in who and y in who)
+            loop = any(x in who and y in who for x, y in mutual)
+            pts.append((sid, a, b / n, len(who), links, loop, who))
+    med = lambda xs: sorted(xs)[len(xs) // 2]
+    return {
+        'n': len(pts),
+        'rho_reps': L.spearman([p[3] for p in pts], [p[2] for p in pts]),
+        'rho_links': L.spearman([p[4] for p in pts], [p[2] for p in pts]),
+        'med_loop': med([p[2] for p in pts if p[5]]), 'n_loop': sum(p[5] for p in pts),
+        'med_rest': med([p[2] for p in pts if not p[5]]),
+        'tyalgum': sorted({REPEATERS[r][0].split(' (')[0] for p in pts if p[0] == 'tyalgum_br_tya' for r in p[6]}),
+        'tyalgum_loop': any(p[5] for p in pts if p[0] == 'tyalgum_br_tya'),
+    }
+
+
+def attention(rows, addrs, days=31):
+    """A simple score for where attention could go first. Not a measure of cause."""
+    out = []
+    for r in rows:
+        sh, perday = r['share'], r['bad'] / days
+        pts = ((4 if sh >= .20 else 3 if sh >= .10 else 2 if sh >= .05 else 1 if sh >= .02 else 0)
+               + (2 if perday >= 5 else 1 if perday >= 1.5 else 0)
+               + (2 if r['long'] >= 10 else 1 if r['long'] >= 1 else 0))
+        lst = addrs.get(r['station_id'], [])
+        notes = []
+        if r['station_id'] in REPEATERS:
+            notes.append("a repeater's own sensors")
+        if len(lst) > 1:
+            sh_a = sorted(((b / n, a) for a, n, b, _ in lst), reverse=True)
+            if sh_a[0][0] >= max(.10, 2 * sh) or sh_a[-1][0] >= .3:
+                rest = [x for x, _ in sh_a[1:]]
+                notes.append(f'{sh_a[0][1]} at {100 * sh_a[0][0]:.0f}%, its other{"s" if len(rest) > 1 else ""} '
+                             f'{100 * min(rest):.0f}{"–%.0f" % (100 * max(rest)) if len(rest) > 1 else ""}%'
+                             if sh_a[-1][0] < .3 else
+                             (f'all {len(lst)} addresses ' if len(lst) > 2 else 'both addresses ') + f'{100 * sh_a[-1][0]:.0f}–{100 * sh_a[0][0]:.0f}%')
+        if r['long'] >= 10:
+            notes.append(f"{r['long']} repeats")
+        if r['lat'] > -28.17 or (r['station_id'].endswith('_al') and r['station_id'] not in REPEATERS):
+            notes.append('Gold Coast; other repeaters')
+        out.append((pts, perday, r, '; '.join(notes)))
+    out.sort(key=lambda x: (-x[0], -x[1]))
+    return [x for x in out if x[0] >= 3]
 
 
 # ── figures ─────────────────────────────────────────────────────────────────────
@@ -454,9 +528,12 @@ def css():
     s = open(CSS_FROM, encoding='utf-8').read()
     s = s[s.index('<style>') + 7:s.index('</style>')]
     return s + '''
+    table.att td:nth-child(n+3), table.att th:nth-child(n+3) { text-align: right; }
+    table.att td:nth-child(2), table.att th:nth-child(2) { text-align: left; }
+    table.att td:last-child, table.att th:last-child { text-align: left; padding-left: .8rem; }
     table.rank td, table.rank th { text-align: left !important; vertical-align: top; }
     table.rank td:first-child { font-weight: 600; }
-    table.rank col.c1 { width: 17%; } table.rank col.c2, table.rank col.c3 { width: 31%; }
+    table.rank col.c1 { width: 15%; } table.rank col.c2, table.rank col.c3 { width: 33%; }
     .assume { border-left: 3px solid var(--axis); padding-left: .5rem; margin: .25rem 0; }
     .assume b { color: var(--ink-2); }
     @media print { table.rank { font-size: 7.6pt; } }
@@ -482,6 +559,10 @@ def build(area_rows, bits, hours, tog):
     _, ty_late = elements_codes(ty['el_rows'])
 
     rows = [r for r in area_rows if r['copies'] >= 50 and r['lat'] is not None]
+    addrs = read_addresses()
+    prt = pass_range_tests(addrs)
+    att = attention(rows, addrs)[:10]
+    ash = {a: b / n for lst in addrs.values() for a, n, b, _ in lst}
     by = {r['station_id']: r for r in rows}
     nsw = [r for r in rows if r['lat'] < -28.17 and not r['station_id'].endswith('_al')]
     field = [r for r in nsw if r['station_id'] not in REPEATERS]
@@ -559,23 +640,22 @@ def build(area_rows, bits, hours, tog):
         {term("bad", T("Bad copy"))} when it sits 16 counts or more from its transmission's clean value.</p>
       <p class="assume"><b>Assumption:</b> a real change of 16 counts (0.16 m of water level) between copies of
         one reading, seconds apart, is unlikely, so such a copy is taken as damaged.</p>
-      <p>The worst NSW field stations after Tyalgum are
-        {", ".join(f"{esc(r['name'])} ({100 * r['share']:.0f}%)" for r in tier2)}.
-        The {term("repeaters'", T("Repeater"))} own sensors read badly at Numinbah ({sh('numinbah', 0)}) and
-        Hartigans Hill ({sh('murwillumbah_hartigans_hill', 0)}, only {by['murwillumbah_hartigans_hill']['copies']}
-        copies), and cleanly at Limpinwood
-        ({sh('limpinwood_bald_mountain', 0)}) and Kunghur ({sh('kunghur_the_junction', 0)}).</p>
-      <p>Shared repeaters carry good stations too. Hartigans Hill is first for Boat Harbour
-        ({sh('boat_harbour_rous_r')}) and for Murwillumbah Bridge ({sh('murwillumbah_br')}). Kunghur is first
-        for Doon Doon ({sh('doon_doon_mccabes_road')}) and for Uki ({sh('uki_tweed_river')}). Limpinwood is first
-        only for Tyalgum and Eungella ({sh('eungella_oxley_rive')}), and those two are the stations with the most
-        repeating transmissions ({rep_long.get('tyalgum_br_tya', 0)} and
-        {rep_long.get('eungella_oxley_rive', 0)}).</p>
-      <p>The modelled {term("fade margin", T("Fade margin"))} doesn't sort them: that of each
-        station's best first hop doesn't follow its bad share ({term("rank correlation", T("Rank correlation"))} {rho:+.2f}, {len(x)} stations),
-        and neither does distance. The share by hour of day stays between {100 * hr_sorted[0]:.1f}% and
-        {100 * hr_sorted[-2]:.1f}%, apart from 1–2 am ({100 * max(s for _, s in hr):.1f}%), so there is no daily
-        cycle.</p>
+      <p>Most repeaters carry clean stations beside bad ones: Hartigans Hill is first for Boat Harbour
+        ({sh('boat_harbour_rous_r')}) and Murwillumbah Bridge ({sh('murwillumbah_br')}), Kunghur for Doon Doon
+        ({sh('doon_doon_mccabes_road')}) and Uki ({sh('uki_tweed_river')}). Neither the modelled
+        {term("fade margin", T("Fade margin"))} of each station's best first hop
+        ({term("rank correlation", T("Rank correlation"))} {rho:+.2f}, {len(x)} stations), nor distance, nor the
+        hour of day ({100 * hr_sorted[0]:.1f}–{100 * hr_sorted[-2]:.1f}%; 1–2 am {100 * max(s for _, s in hr):.1f}%)
+        sorts them.</p>
+      <p><b>Repeater {term("pass ranges", T("Pass range"))}.</b> How open the repeaters are doesn't sort them
+        either: the number of repeaters passing an address doesn't follow its bad share ({prt['rho_reps']:+.2f},
+        {prt['n']} addresses). Hartigans Hill and Duranbah are recorded as feeding each other and both pass
+        7148–7199, the one place a copy could loop if a repeater relays another's relay (not confirmed). The
+        addresses they pass have the same median share as the rest ({100 * prt['med_loop']:.1f}% and
+        {100 * prt['med_rest']:.1f}%). Only {", ".join(prt['tyalgum'][:-1])} and {prt['tyalgum'][-1]} pass Tyalgum's
+        3467–3469, with {"a" if prt['tyalgum_loop'] else "no"} path back, which counts against a loop there. One
+        station's addresses differ under the same repeaters (Eungella 7157 {100 * ash[7157]:.0f}%, 7158
+        {100 * ash[7158]:.0f}%), so something tied to each reading seems to matter more.</p>
     </div>
     <figure>
       {svg_map(rows)}
@@ -626,61 +706,51 @@ def build(area_rows, bits, hours, tog):
     fnb, elb = ty['fn_bad'], bh['fn_bad']
     p2 = f'''
 <section class="sheet">
-  <div class="row wide">
-    <div>
-      <h2>The same kind of damage everywhere</h2>
-      <p>Across every station in the area, a bad copy mostly has bits set to 1 that the clean value has
-        at 0 ({nf(up)} bits set, {nf(down)} cleared). {pct(top, up)} of the set bits are D8 to D10, the top of the
-        value, which travels in the frame's last byte (at Tyalgum, {pct(ty['fn']['byte4'], ty['fn']['bad'])} of bad
-        copies differ there). With no checksum, a receiver has no built-in way to catch a damaged value.</p>
-    </div>
-    <figure>
-      {svg_bits(bits)}
-      <figcaption>Figure 3. In bad copies across the area, which bits differ from the clean value.</figcaption>
-    </figure>
-  </div>
-
+  <h2>Stations that could come first</h2>
+  <table class="tally att">
+    <thead><tr><th>#</th><th>Station</th><th>Score</th><th>Bad share</th><th>Bad a day</th><th>Repeats</th>
+      <th>What stands out</th></tr></thead>
+    <tbody>
+      {"".join(f'<tr{" class=hl" if k == 0 else ""}><td>{k + 1}</td><td>{esc(r["name"])}</td><td>{p}</td><td>{100 * r["share"]:.1f}%</td><td>{d:.1f}</td><td>{r["long"]}</td><td>{esc(n)}</td></tr>' for k, (p, d, r, n) in enumerate(att))}
+    </tbody>
+    <caption>The ten highest scores within 45 km, 6 Nov – 7 Dec. Score: bad share (20%+ 4 points, 10–20% 3,
+      5–10% 2, 2–5% 1) + bad copies a day (5+ 2, 1.5+ 1) + repeating transmissions (10+ 2, 1+ 1). A guide to
+      where attention could go first, not a measure of cause.</caption>
+  </table>
   <h2>Possible causes, ranked by how well the data supports them</h2>
   <table class="tally rank">
     <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
     <thead><tr><th>Possibility</th><th>For</th><th>Against</th><th>What would tell it apart</th></tr></thead>
     <tbody>
-      <tr><td>1. Weak or fading legacy links, station by station</td>
-        <td>The same 0-to-1, end-of-frame damage at stations all over the area. NSW stations run about twice the
-          Gold Coast's share. Clean and bad stations share repeaters. Not confirmed that fading
-          damages frames this way.</td>
-        <td>Modelled margins don't predict the share (rank correlation {rho:+.2f}). It doesn't explain Tyalgum's
-          repeats.</td>
-        <td>Measured signal levels or {term("attenuator tests", T("Attenuator test"))} at a bad and a clean station on the same repeater.</td></tr>
-      <tr><td>2. Copies relayed again around Limpinwood and Kunghur</td>
+      <tr><td>1. Weak or fading links</td>
+        <td>Same damage area-wide: {pct(up, up + down)} of changed bits go 0 to 1, {pct(top, up)} of those in the
+          last byte. NSW runs twice the Gold Coast's share.</td>
+        <td>Modelled margins don't predict the share ({rho:+.2f}). Doesn't explain the repeats. Not confirmed
+          that fading damages frames so.</td>
+        <td>Measured signal levels or {term("attenuator tests", T("Attenuator test"))} at a bad and a clean
+          station on one repeater.</td></tr>
+      <tr><td>2. Copies relayed again</td>
         <td>Repeats at Tyalgum ({rep_long.get('tyalgum_br_tya', 0)}), Eungella ({rep_long.get('eungella_oxley_rive', 0)}),
-          Brays Creek ({rep_long.get('brays_creek_misty_mountain', 0)}) and Tyalgum Creek
-          ({rep_long.get('tyalgum_creek', 0)}), often 9–14 s apart, gaining 1-bits as they go, as a copy heard again
-          and resent could.</td>
-        <td>Not confirmed that these repeaters can relay a copy twice. Doon Doon, also Kunghur's, is
-          {sh('doon_doon_mccabes_road', 0)} bad with {rep_long.get('doon_doon_mccabes_road', 0)} repeat.</td>
-        <td>The owner's answer on re-relay; a recording of 151.5 MHz near Limpinwood during a repeat.</td></tr>
-      <tr><td>3. Something at Tyalgum itself</td>
-        <td>All three of its addresses are hit; over three times the next field station's share.</td>
-        <td>Eungella, 9 km away on the same repeater, repeats too, though far less.</td>
-        <td>A recording at Tyalgum: are the repeats sent from there or relayed?</td></tr>
-      <tr><td>4. Outside interference on 151.5 MHz</td>
-        <td>Bad copies come together slightly more than chance ({together:.1f}×).</td>
-        <td>No clear time-of-day pattern. Clean stations on the same repeaters at the same hours. Could
-          interference favour 1-bits? A question for a radio specialist.</td>
+          Brays Ck ({rep_long.get('brays_creek_misty_mountain', 0)}), often 9–14 s apart and gaining 1-bits.</td>
+        <td>Re-relay not confirmed. The register gives Tyalgum's addresses no path back. Doon Doon, also
+          Kunghur's, has {rep_long.get('doon_doon_mccabes_road', 0)} repeat.</td>
+        <td>The owner's answer on re-relay; a recording near Limpinwood during a repeat.</td></tr>
+      <tr><td>3. Something at Tyalgum</td>
+        <td>All three addresses hit; over three times the next field station's share; least-open relaying.</td>
+        <td>Eungella, 9 km away on the same repeater, repeats too, though less.</td>
+        <td>A recording at Tyalgum: are the repeats sent from there?</td></tr>
+      <tr><td>4. Outside interference</td>
+        <td>Bad copies coincide slightly more than chance ({together:.1f}×).</td>
+        <td>No time-of-day pattern; clean stations on the same repeaters. Could it favour 1-bits? Unknown.</td>
         <td>A spectrum recording near Limpinwood or Tyalgum.</td></tr>
-      <tr><td>5. A PLL fault in a legacy ("canister") radio</td>
+      <tr><td>5. A PLL fault in a "canister" radio</td>
         <td>A fault in one radio would fit Tyalgum standing alone, or the group around Limpinwood.</td>
-        <td>Flood-Net has no measure of these stations' frequency, so the data can't test it. Most repeaters
-          also carry clean stations.</td>
-        <td>A frequency check of Tyalgum's and Limpinwood's radios; the owner's answer on what a PLL fault does
-          to a frame.</td></tr>
-      <tr><td>6. Made later, in Flood-Net's or the Bureau's chain</td>
-        <td>At Tyalgum {nf(fnb['other'])} of Flood-Net's bad copies met a different value in ARRO. On 4–7
-          December Boat Harbour's bad copies came only via Tallai, none via a second ALERT2 source (33300).</td>
-        <td>{pct(elb['same'], bh['fn']['bad'])} of Flood-Net's bad Boat Harbour copies are in ARRO with the
-          same value.</td>
-        <td>An ARRO export that shows each copy's receive path.</td></tr>
+        <td>Flood-Net can't measure these stations' frequency, so the data can't test it.</td>
+        <td>A frequency check of Tyalgum's and Limpinwood's radios.</td></tr>
+      <tr><td>6. Made later in the chain</td>
+        <td>{nf(fnb['other'])} of Tyalgum's bad copies met a different value in ARRO.</td>
+        <td>{pct(elb['same'], bh['fn']['bad'])} of Boat Harbour's bad copies are in ARRO with the same value.</td>
+        <td>An ARRO export with each copy's receive path.</td></tr>
     </tbody>
   </table>
   <p class="assume"><b>Assumption:</b> the register's pass ranges and feeds (North Coast diagram, 1 October 2019) are still
@@ -690,32 +760,28 @@ def build(area_rows, bits, hours, tog):
     <div>
       <h2>Questions for the equipment owner</h2>
       <ol>
-        <li>What radio boards (the "canisters") are at Tyalgum, Eungella, Limpinwood and Kunghur, and how do
-          they behave as a signal fades or if the PLL drifts?</li>
-        <li>Can a legacy repeater relay a copy it heard from another repeater, or does it ignore repeats?</li>
-        <li>Is Tyalgum set to send a reading more than once? How often?</li>
-        <li>What do the ARRO codes A, DD, MM, MX, PD, AN and ND mean, and what changed with the loads of 27–29
-          November?</li>
-        <li>Which repeaters does Tallai hear, and which route do the Bureau's own copies take?</li>
+        <li>What are the "canister" boards at Tyalgum, Eungella, Limpinwood and Kunghur, and how do they behave
+          as a signal fades or a PLL drifts?</li>
+        <li>Can a legacy repeater relay another repeater's relay? Is Tyalgum set to send a reading more than once?</li>
+        <li>What do the ARRO codes (A, DD, MM, MX, PD, AN, ND) mean; what changed with the loads of 27–29 Nov?</li>
+        <li>Which repeaters does Tallai hear, and which route do the Bureau's copies take?</li>
       </ol>
     </div>
     <div>
       <h2>What could be considered</h2>
       <ul>
         <li>A recording of 151.5 MHz near Limpinwood or Tyalgum could show where the repeats start.</li>
-        <li>An ARRO export with receive paths could show which repeater carries the bad copies.</li>
-        <li>An ARRO export from before 19 October could show whether and when Tyalgum's share changed.</li>
-        <li>A radio check and attenuator test at Tyalgum and Eungella could be considered at the next routine
-          visits.</li>
+        <li>ARRO exports with receive paths, and from before 19 October, could show which repeater carries the
+          bad copies and when Tyalgum's share changed.</li>
+        <li>A radio check and attenuator test at Tyalgum and Eungella could be considered at the next visits.</li>
       </ul>
     </div>
   </div>
 
   <footer class="small">
     <p>Method: Flood-Net's raw readings of every station within 45 km of Boat Harbour, 6 November – 7 December
-      2026, and of the two sites from 15 October (weekly shares from 19 October), from the public agent API;
-      compared with the ARRO exports (UTC+10) over their window, 7 November – 7 December;
-      repeaters, pass ranges and modelled paths from the register. Copies of one reading are grouped when under
+      2026 (the two sites from 15 October), from the public agent API; the ARRO exports (UTC+10), 7 November –
+      7 December; repeaters, pass ranges and modelled paths from the register. Copies of one reading are grouped when under
       15 s apart; a copy is bad 16 counts or more from the transmission's clean value. Stations with fewer than 50
       copies are left out. Data, queries, script: <code>data/investigations/2026-12-northern-nsw-bad-data/</code>,
       <code>tools/investigations/northern_nsw_bad_data.sql</code>,

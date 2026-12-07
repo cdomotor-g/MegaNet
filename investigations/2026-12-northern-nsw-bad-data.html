@@ -130,9 +130,12 @@
       .row.wide { grid-template-columns: 1fr 270px; }
     }
   
+    table.att td:nth-child(n+3), table.att th:nth-child(n+3) { text-align: right; }
+    table.att td:nth-child(2), table.att th:nth-child(2) { text-align: left; }
+    table.att td:last-child, table.att th:last-child { text-align: left; padding-left: .8rem; }
     table.rank td, table.rank th { text-align: left !important; vertical-align: top; }
     table.rank td:first-child { font-weight: 600; }
-    table.rank col.c1 { width: 17%; } table.rank col.c2, table.rank col.c3 { width: 31%; }
+    table.rank col.c1 { width: 15%; } table.rank col.c2, table.rank col.c3 { width: 33%; }
     .assume { border-left: 3px solid var(--axis); padding-left: .5rem; margin: .25rem 0; }
     .assume b { color: var(--ink-2); }
     @media print { table.rank { font-size: 7.6pt; } }
@@ -189,23 +192,22 @@
         <span class="term" title="16 counts or more from its transmission&#x27;s clean value.">bad</span> when it sits 16 counts or more from its transmission's clean value.</p>
       <p class="assume"><b>Assumption:</b> a real change of 16 counts (0.16 m of water level) between copies of
         one reading, seconds apart, is unlikely, so such a copy is taken as damaged.</p>
-      <p>The worst NSW field stations after Tyalgum are
-        Doon Doon (Mccabes Road) (16%), Burringbar North Arm (Harwood Rd) (15%), Eungella (Oxley River) (14%), Tyalgum Creek (13%), Upper Burringbar Rd (12%), Yelgun (Yelgun Creek) (11%).
-        The <span class="term" title="A hilltop relay for the addresses in its pass range.">repeaters&#x27;</span> own sensors read badly at Numinbah (39%) and
-        Hartigans Hill (12%, only 78
-        copies), and cleanly at Limpinwood
-        (4%) and Kunghur (4%).</p>
-      <p>Shared repeaters carry good stations too. Hartigans Hill is first for Boat Harbour
-        (8.4%) and for Murwillumbah Bridge (0.1%). Kunghur is first
-        for Doon Doon (15.8%) and for Uki (2.8%). Limpinwood is first
-        only for Tyalgum and Eungella (14.3%), and those two are the stations with the most
-        repeating transmissions (481 and
-        30).</p>
-      <p>The modelled <span class="term" title="Modelled signal headroom over the receiver&#x27;s need, dB.">fade margin</span> doesn't sort them: that of each
-        station's best first hop doesn't follow its bad share (<span class="term" title="Do two measures order stations alike? 0 no, ±1 fully.">rank correlation</span> -0.02, 49 stations),
-        and neither does distance. The share by hour of day stays between 1.3% and
-        3.5%, apart from 1–2 am (5.7%), so there is no daily
-        cycle.</p>
+      <p>Most repeaters carry clean stations beside bad ones: Hartigans Hill is first for Boat Harbour
+        (8.4%) and Murwillumbah Bridge (0.1%), Kunghur for Doon Doon
+        (15.8%) and Uki (2.8%). Neither the modelled
+        <span class="term" title="Modelled signal headroom over the receiver&#x27;s need, dB.">fade margin</span> of each station's best first hop
+        (<span class="term" title="Do two measures order stations alike? 0 no, ±1 fully.">rank correlation</span> -0.02, 49 stations), nor distance, nor the
+        hour of day (1.3–3.5%; 1–2 am 5.7%)
+        sorts them.</p>
+      <p><b>Repeater <span class="term" title="The block of addresses a repeater is set to relay.">pass ranges</span>.</b> How open the repeaters are doesn't sort them
+        either: the number of repeaters passing an address doesn't follow its bad share (+0.06,
+        122 addresses). Hartigans Hill and Duranbah are recorded as feeding each other and both pass
+        7148–7199, the one place a copy could loop if a repeater relays another's relay (not confirmed). The
+        addresses they pass have the same median share as the rest (3.4% and
+        3.4%). Only Chincogan, Goonellabah and Limpinwood pass Tyalgum's
+        3467–3469, with no path back, which counts against a loop there. One
+        station's addresses differ under the same repeaters (Eungella 7157 35%, 7158
+        4%), so something tied to each reading seems to matter more.</p>
     </div>
     <figure>
       <svg class="fig" viewBox="0 0 380 446" role="img" aria-label="Map of the Tweed area: every station Flood-Net hears, coloured by its share of bad copies, with the repeaters and which feeds which. Tyalgum Bridge is the only one over 20%; stations at 10 to 20% sit around Limpinwood, Kunghur and Burringbar, next to nearly clean ones on the same repeaters.">
@@ -487,79 +489,51 @@
 
 </section>
 <section class="sheet">
-  <div class="row wide">
-    <div>
-      <h2>The same kind of damage everywhere</h2>
-      <p>Across every station in the area, a bad copy mostly has bits set to 1 that the clean value has
-        at 0 (23,644 bits set, 7,036 cleared). 44% of the set bits are D8 to D10, the top of the
-        value, which travels in the frame's last byte (at Tyalgum, 98% of bad
-        copies differ there). With no checksum, a receiver has no built-in way to catch a damaged value.</p>
-    </div>
-    <figure>
-      <svg class="fig" viewBox="0 0 380 150" role="img" aria-label="Which bits differ in bad copies across the area: far more set to 1 than cleared to 0, most of all in the top bits D8 to D10, which travel in the last byte of the frame.">
-<line class="grid" x1="34" x2="372" y1="118.0" y2="118.0"/><text class="tick" x="30" y="121.0" text-anchor="end">0</text>
-<line class="grid" x1="34" x2="372" y1="94.9" y2="94.9"/><text class="tick" x="30" y="97.9" text-anchor="end">1,000</text>
-<line class="grid" x1="34" x2="372" y1="71.9" y2="71.9"/><text class="tick" x="30" y="74.9" text-anchor="end">2,000</text>
-<line class="grid" x1="34" x2="372" y1="48.8" y2="48.8"/><text class="tick" x="30" y="51.8" text-anchor="end">3,000</text>
-<line class="grid" x1="34" x2="372" y1="25.7" y2="25.7"/><text class="tick" x="30" y="28.7" text-anchor="end">4,000</text>
-<g><title>D0: set to 1 in 1,326 bad copies, cleared to 0 in 591</title><rect class="bar tw" x="37.0" y="87.4" width="12.4" height="30.6"/><rect class="bar cmp" x="49.4" y="104.4" width="12.4" height="13.6"/></g><text class="tick" x="49.4" y="129" text-anchor="middle">D0</text>
-<g><title>D1: set to 1 in 1,160 bad copies, cleared to 0 in 717</title><rect class="bar tw" x="67.7" y="91.2" width="12.4" height="26.8"/><rect class="bar cmp" x="80.1" y="101.5" width="12.4" height="16.5"/></g><text class="tick" x="80.1" y="129" text-anchor="middle">D1</text>
-<g><title>D2: set to 1 in 1,250 bad copies, cleared to 0 in 783</title><rect class="bar tw" x="98.5" y="89.2" width="12.4" height="28.8"/><rect class="bar cmp" x="110.8" y="99.9" width="12.4" height="18.1"/></g><text class="tick" x="110.8" y="129" text-anchor="middle">D2</text>
-<g><title>D3: set to 1 in 1,354 bad copies, cleared to 0 in 601</title><rect class="bar tw" x="129.2" y="86.8" width="12.4" height="31.2"/><rect class="bar cmp" x="141.5" y="104.1" width="12.4" height="13.9"/></g><text class="tick" x="141.5" y="129" text-anchor="middle">D3</text>
-<g><title>D4: set to 1 in 1,405 bad copies, cleared to 0 in 675</title><rect class="bar tw" x="159.9" y="85.6" width="12.4" height="32.4"/><rect class="bar cmp" x="172.3" y="102.4" width="12.4" height="15.6"/></g><text class="tick" x="172.3" y="129" text-anchor="middle">D4</text>
-<g><title>D5: set to 1 in 1,976 bad copies, cleared to 0 in 869</title><rect class="bar tw" x="190.6" y="72.4" width="12.4" height="45.6"/><rect class="bar cmp" x="203.0" y="97.9" width="12.4" height="20.1"/></g><text class="tick" x="203.0" y="129" text-anchor="middle">D5</text>
-<g><title>D6: set to 1 in 2,253 bad copies, cleared to 0 in 743</title><rect class="bar tw" x="221.4" y="66.0" width="12.4" height="52.0"/><rect class="bar cmp" x="233.7" y="100.9" width="12.4" height="17.1"/></g><text class="tick" x="233.7" y="129" text-anchor="middle">D6</text>
-<g><title>D7: set to 1 in 2,404 bad copies, cleared to 0 in 981</title><rect class="bar tw" x="252.1" y="62.5" width="12.4" height="55.5"/><rect class="bar cmp" x="264.5" y="95.4" width="12.4" height="22.6"/></g><text class="tick" x="264.5" y="129" text-anchor="middle">D7</text>
-<g><title>D8: set to 1 in 2,601 bad copies, cleared to 0 in 436</title><rect class="bar tw" x="282.8" y="58.0" width="12.4" height="60.0"/><rect class="bar cmp" x="295.2" y="107.9" width="12.4" height="10.1"/></g><text class="tick" x="295.2" y="129" text-anchor="middle">D8</text>
-<g><title>D9: set to 1 in 3,581 bad copies, cleared to 0 in 336</title><rect class="bar tw" x="313.5" y="35.4" width="12.4" height="82.6"/><rect class="bar cmp" x="325.9" y="110.2" width="12.4" height="7.8"/></g><text class="tick" x="325.9" y="129" text-anchor="middle">D9</text>
-<g><title>D10: set to 1 in 4,334 bad copies, cleared to 0 in 304</title><rect class="bar tw" x="344.3" y="18.0" width="12.4" height="100.0"/><rect class="bar cmp" x="356.6" y="111.0" width="12.4" height="7.0"/></g><text class="tick" x="356.6" y="129" text-anchor="middle">D10</text>
-<line class="axis" x1="34" x2="372" y1="118" y2="118"/><line class="mark" x1="187.6" x2="187.6" y1="12" y2="120"/><text class="note" x="110.8" y="142" text-anchor="middle">byte 3</text><text class="note" x="279.8" y="142" text-anchor="middle">byte 4, end of frame</text><rect class="bar tw" x="38" y="4" width="9" height="8"/><text class="key" x="51" y="11">set to 1</text><rect class="bar cmp" x="104" y="4" width="9" height="8"/><text class="key" x="117" y="11">cleared to 0</text>
-</svg>
-      <figcaption>Figure 3. In bad copies across the area, which bits differ from the clean value.</figcaption>
-    </figure>
-  </div>
-
+  <h2>Stations that could come first</h2>
+  <table class="tally att">
+    <thead><tr><th>#</th><th>Station</th><th>Score</th><th>Bad share</th><th>Bad a day</th><th>Repeats</th>
+      <th>What stands out</th></tr></thead>
+    <tbody>
+      <tr class=hl><td>1</td><td>Tyalgum Bridge</td><td>8</td><td>55.8%</td><td>167.2</td><td>481</td><td>all 3 addresses 51–57%; 481 repeats</td></tr><tr><td>2</td><td>Eungella (Oxley River)</td><td>7</td><td>14.3%</td><td>5.3</td><td>30</td><td>7157 at 35%, its others 4–7%; 30 repeats</td></tr><tr><td>3</td><td>Numinbah</td><td>7</td><td>39.2%</td><td>4.6</td><td>10</td><td>a repeater&#x27;s own sensors; both addresses 36–42%; 10 repeats</td></tr><tr><td>4</td><td>Tyalgum Creek</td><td>5</td><td>13.4%</td><td>2.5</td><td>7</td><td></td></tr><tr><td>5</td><td>Doon Doon (Mccabes Road)</td><td>5</td><td>15.8%</td><td>1.6</td><td>1</td><td></td></tr><tr><td>6</td><td>Burleigh Waters AL</td><td>4</td><td>8.9%</td><td>6.9</td><td>0</td><td>Gold Coast; other repeaters</td></tr><tr><td>7</td><td>Boat Harbour (Rous River)</td><td>4</td><td>8.4%</td><td>6.6</td><td>0</td><td>7155 at 18%, its others 7–11%</td></tr><tr><td>8</td><td>Neranwood AL</td><td>4</td><td>5.2%</td><td>5.2</td><td>0</td><td>2397 at 12%, its others 1–2%; Gold Coast; other repeaters</td></tr><tr><td>9</td><td>Brays Creek (Misty mountain)</td><td>4</td><td>5.9%</td><td>1.4</td><td>15</td><td>15 repeats</td></tr><tr><td>10</td><td>Burringbar Rd (Burringbar Creek)</td><td>3</td><td>4.8%</td><td>5.9</td><td>0</td><td></td></tr>
+    </tbody>
+    <caption>The ten highest scores within 45 km, 6 Nov – 7 Dec. Score: bad share (20%+ 4 points, 10–20% 3,
+      5–10% 2, 2–5% 1) + bad copies a day (5+ 2, 1.5+ 1) + repeating transmissions (10+ 2, 1+ 1). A guide to
+      where attention could go first, not a measure of cause.</caption>
+  </table>
   <h2>Possible causes, ranked by how well the data supports them</h2>
   <table class="tally rank">
     <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
     <thead><tr><th>Possibility</th><th>For</th><th>Against</th><th>What would tell it apart</th></tr></thead>
     <tbody>
-      <tr><td>1. Weak or fading legacy links, station by station</td>
-        <td>The same 0-to-1, end-of-frame damage at stations all over the area. NSW stations run about twice the
-          Gold Coast's share. Clean and bad stations share repeaters. Not confirmed that fading
-          damages frames this way.</td>
-        <td>Modelled margins don't predict the share (rank correlation -0.02). It doesn't explain Tyalgum's
-          repeats.</td>
-        <td>Measured signal levels or <span class="term" title="A site check of how far a signal can be weakened.">attenuator tests</span> at a bad and a clean station on the same repeater.</td></tr>
-      <tr><td>2. Copies relayed again around Limpinwood and Kunghur</td>
+      <tr><td>1. Weak or fading links</td>
+        <td>Same damage area-wide: 77% of changed bits go 0 to 1, 44% of those in the
+          last byte. NSW runs twice the Gold Coast's share.</td>
+        <td>Modelled margins don't predict the share (-0.02). Doesn't explain the repeats. Not confirmed
+          that fading damages frames so.</td>
+        <td>Measured signal levels or <span class="term" title="A site check of how far a signal can be weakened.">attenuator tests</span> at a bad and a clean
+          station on one repeater.</td></tr>
+      <tr><td>2. Copies relayed again</td>
         <td>Repeats at Tyalgum (481), Eungella (30),
-          Brays Creek (15) and Tyalgum Creek
-          (7), often 9–14 s apart, gaining 1-bits as they go, as a copy heard again
-          and resent could.</td>
-        <td>Not confirmed that these repeaters can relay a copy twice. Doon Doon, also Kunghur's, is
-          16% bad with 1 repeat.</td>
-        <td>The owner's answer on re-relay; a recording of 151.5 MHz near Limpinwood during a repeat.</td></tr>
-      <tr><td>3. Something at Tyalgum itself</td>
-        <td>All three of its addresses are hit; over three times the next field station's share.</td>
-        <td>Eungella, 9 km away on the same repeater, repeats too, though far less.</td>
-        <td>A recording at Tyalgum: are the repeats sent from there or relayed?</td></tr>
-      <tr><td>4. Outside interference on 151.5 MHz</td>
-        <td>Bad copies come together slightly more than chance (1.3×).</td>
-        <td>No clear time-of-day pattern. Clean stations on the same repeaters at the same hours. Could
-          interference favour 1-bits? A question for a radio specialist.</td>
+          Brays Ck (15), often 9–14 s apart and gaining 1-bits.</td>
+        <td>Re-relay not confirmed. The register gives Tyalgum's addresses no path back. Doon Doon, also
+          Kunghur's, has 1 repeat.</td>
+        <td>The owner's answer on re-relay; a recording near Limpinwood during a repeat.</td></tr>
+      <tr><td>3. Something at Tyalgum</td>
+        <td>All three addresses hit; over three times the next field station's share; least-open relaying.</td>
+        <td>Eungella, 9 km away on the same repeater, repeats too, though less.</td>
+        <td>A recording at Tyalgum: are the repeats sent from there?</td></tr>
+      <tr><td>4. Outside interference</td>
+        <td>Bad copies coincide slightly more than chance (1.3×).</td>
+        <td>No time-of-day pattern; clean stations on the same repeaters. Could it favour 1-bits? Unknown.</td>
         <td>A spectrum recording near Limpinwood or Tyalgum.</td></tr>
-      <tr><td>5. A PLL fault in a legacy ("canister") radio</td>
+      <tr><td>5. A PLL fault in a "canister" radio</td>
         <td>A fault in one radio would fit Tyalgum standing alone, or the group around Limpinwood.</td>
-        <td>Flood-Net has no measure of these stations' frequency, so the data can't test it. Most repeaters
-          also carry clean stations.</td>
-        <td>A frequency check of Tyalgum's and Limpinwood's radios; the owner's answer on what a PLL fault does
-          to a frame.</td></tr>
-      <tr><td>6. Made later, in Flood-Net's or the Bureau's chain</td>
-        <td>At Tyalgum 1,063 of Flood-Net's bad copies met a different value in ARRO. On 4–7
-          December Boat Harbour's bad copies came only via Tallai, none via a second ALERT2 source (33300).</td>
-        <td>89% of Flood-Net's bad Boat Harbour copies are in ARRO with the
-          same value.</td>
-        <td>An ARRO export that shows each copy's receive path.</td></tr>
+        <td>Flood-Net can't measure these stations' frequency, so the data can't test it.</td>
+        <td>A frequency check of Tyalgum's and Limpinwood's radios.</td></tr>
+      <tr><td>6. Made later in the chain</td>
+        <td>1,063 of Tyalgum's bad copies met a different value in ARRO.</td>
+        <td>89% of Boat Harbour's bad copies are in ARRO with the same value.</td>
+        <td>An ARRO export with each copy's receive path.</td></tr>
     </tbody>
   </table>
   <p class="assume"><b>Assumption:</b> the register's pass ranges and feeds (North Coast diagram, 1 October 2019) are still
@@ -569,32 +543,28 @@
     <div>
       <h2>Questions for the equipment owner</h2>
       <ol>
-        <li>What radio boards (the "canisters") are at Tyalgum, Eungella, Limpinwood and Kunghur, and how do
-          they behave as a signal fades or if the PLL drifts?</li>
-        <li>Can a legacy repeater relay a copy it heard from another repeater, or does it ignore repeats?</li>
-        <li>Is Tyalgum set to send a reading more than once? How often?</li>
-        <li>What do the ARRO codes A, DD, MM, MX, PD, AN and ND mean, and what changed with the loads of 27–29
-          November?</li>
-        <li>Which repeaters does Tallai hear, and which route do the Bureau's own copies take?</li>
+        <li>What are the "canister" boards at Tyalgum, Eungella, Limpinwood and Kunghur, and how do they behave
+          as a signal fades or a PLL drifts?</li>
+        <li>Can a legacy repeater relay another repeater's relay? Is Tyalgum set to send a reading more than once?</li>
+        <li>What do the ARRO codes (A, DD, MM, MX, PD, AN, ND) mean; what changed with the loads of 27–29 Nov?</li>
+        <li>Which repeaters does Tallai hear, and which route do the Bureau's copies take?</li>
       </ol>
     </div>
     <div>
       <h2>What could be considered</h2>
       <ul>
         <li>A recording of 151.5 MHz near Limpinwood or Tyalgum could show where the repeats start.</li>
-        <li>An ARRO export with receive paths could show which repeater carries the bad copies.</li>
-        <li>An ARRO export from before 19 October could show whether and when Tyalgum's share changed.</li>
-        <li>A radio check and attenuator test at Tyalgum and Eungella could be considered at the next routine
-          visits.</li>
+        <li>ARRO exports with receive paths, and from before 19 October, could show which repeater carries the
+          bad copies and when Tyalgum's share changed.</li>
+        <li>A radio check and attenuator test at Tyalgum and Eungella could be considered at the next visits.</li>
       </ul>
     </div>
   </div>
 
   <footer class="small">
     <p>Method: Flood-Net's raw readings of every station within 45 km of Boat Harbour, 6 November – 7 December
-      2026, and of the two sites from 15 October (weekly shares from 19 October), from the public agent API;
-      compared with the ARRO exports (UTC+10) over their window, 7 November – 7 December;
-      repeaters, pass ranges and modelled paths from the register. Copies of one reading are grouped when under
+      2026 (the two sites from 15 October), from the public agent API; the ARRO exports (UTC+10), 7 November –
+      7 December; repeaters, pass ranges and modelled paths from the register. Copies of one reading are grouped when under
       15 s apart; a copy is bad 16 counts or more from the transmission's clean value. Stations with fewer than 50
       copies are left out. Data, queries, script: <code>data/investigations/2026-12-northern-nsw-bad-data/</code>,
       <code>tools/investigations/northern_nsw_bad_data.sql</code>,
