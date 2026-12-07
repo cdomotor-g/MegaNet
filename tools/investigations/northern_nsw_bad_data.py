@@ -12,6 +12,8 @@ data/investigations/2026-12-northern-nsw-bad-data/:
   floodnet_receptions.json    every copy of the two sites, 4-7 Dec, with its path
   area_stations.json          every station within 45 km
   radio_paths.json            each one's repeaters and modelled first hops
+  link_model.json             every station's modelled hop to every repeater within
+                              60 km, pass ranges or not (the best repeater finder)
   area_summary.csv, area_bits.csv, area_hours.csv, area_together.json
                               the area-wide tests, written by --area from the raw
                               readings of every station in the area (fetched by
@@ -352,15 +354,112 @@ def attention(rows, addrs, days=31):
     return [x for x in out if x[0] >= 3]
 
 
+# What each repeater listens and sends on (meganet.repeater, 7 Dec 2026). None:
+# not on record; the 2019 diagram puts them on the same 151.5 MHz network, so a
+# hop to or from one is allowed.
+REP_MHZ = {
+    'limpinwood_bald_mountain': (151.5, 151.5), 'numinbah': (151.5, 151.5),
+    'murwillumbah_hartigans_hill': (151.5, 151.5), 'tweed_heads_duranba': (151.5, 151.5),
+    'burringbar_reservo': (151.5, 151.5), 'mullumbimby_chincoga': (151.5, 151.5),
+    'kunghur_the_junction': (None, None), 'dunoon': (None, None),
+    'tallai_al': (151.5, 151.5), 'tallebudgera_ck_rd_al': (151.5, 151.5), 'tomewin_al': (151.5, 151.5),
+    'molendinar_al': (151.5, 151.5), 'lower_springbrook_al': (151.95, 151.95),
+    'mt_tamborine_al': (151.5, 152.4), 'laheys_lookout_al': (151.5, 152.4), 'o_reillys_al': (151.5, 152.4),
+}
+REP_NAME = {k: v[0] for k, v in REPEATERS.items()}
+REP_NAME.update({'tallebudgera_ck_rd_al': 'Tallebudgera Ck Rd', 'tomewin_al': 'Tomewin',
+                 'molendinar_al': 'Molendinar', 'lower_springbrook_al': 'Lower Springbrook',
+                 'mt_tamborine_al': 'Mt Tamborine', 'laheys_lookout_al': 'Laheys Lookout',
+                 'o_reillys_al': "O'Reillys", 'tallai_al': 'Tallai'})
+
+
+def link_model(rows, days=31):
+    """The best repeater finder's modelled first hops (link_model.json), every
+    station to every repeater within 60 km whatever the pass ranges say, set
+    against the bad shares; and each repeater's way on to Tallai."""
+    lm = json.load(open(os.path.join(D, 'link_model.json')))['stations']
+    by = {r['station_id']: r for r in rows}
+    # Only repeaters that send on Tallai's channel (or whose channel is not on
+    # record) can be on a way to it; the rest feed other bases.
+    reps = [k for k in REP_MHZ if k in lm and REP_MHZ[k][1] in (151.5, None)]
+    hop = {(a, h): db for a in reps for h, _, _, db, _ in lm[a] if db is not None}
+
+    def can(a, b):            # b listens on what a sends on
+        tx, rx = REP_MHZ.get(a, (None, None))[1], REP_MHZ.get(b, (None, None))[0]
+        return tx is None or rx is None or tx == rx
+
+    def way(a, target='tallai_al'):
+        """The modelled route on to Tallai whose weakest hop is strongest, at most 3 hops."""
+        best = (None, None)
+        others = [r for r in reps if r not in (a, target)]
+        for n in range(3):
+            for mid in __import__('itertools').permutations(others, n):
+                path = [a, *mid, target]
+                if not all(can(path[i], path[i + 1]) and (path[i], path[i + 1]) in hop for i in range(len(path) - 1)):
+                    continue
+                m = min(hop[(path[i], path[i + 1])] for i in range(len(path) - 1))
+                if best[0] is None or m > best[0]:
+                    best = (m, path)
+        return best
+
+    field, fhop = [], {}
+    heard = collections.defaultdict(list)
+    for sid, lst in lm.items():
+        r = by.get(sid)
+        if not r or sid in REP_MHZ or sid in REPEATERS:
+            continue
+        hubs = [(h, km, car, db) for h, km, car, db, _ in lst if db is not None and h in REP_MHZ]
+        if not hubs:
+            continue
+        b = max(hubs, key=lambda x: x[3])
+        field.append((r, b[3], b[0], sum(1 for x in hubs if x[3] >= 0)))
+        for h, km, car, db in hubs:
+            fhop[(sid, h)] = db
+            if db >= 0:
+                heard[h].append((r, db, car))
+    med = lambda xs: sorted(xs)[len(xs) // 2] if xs else None
+    bands = [(lo, hi, [r['share'] for r, b, _, _ in field if lo <= b < hi]) for lo, hi in
+             ((15, 999), (6, 15), (0, 6), (-999, 0))]
+    out = []
+    for h, lst in heard.items():
+        if h == 'tallai_al' or h not in reps:
+            continue
+        load = sum(r['bad'] for r, _, _ in lst) / days
+        bad = [(r, db, car) for r, db, car in lst if r['share'] >= .10]
+        w, path = way(h)
+        pts = ((3 if load >= 50 else 2 if load >= 10 else 1 if load >= 2 else 0)
+               + (2 if len(bad) / len(lst) >= .25 else 1 if len(bad) / len(lst) >= .10 else 0)
+               + (2 if w is None or w < 0 else 1 if w < 6 else 0))
+        out.append({'id': h, 'pts': pts, 'n': len(lst), 'bad': sorted(bad, key=lambda x: -x[0]['share']),
+                    'load': load, 'med': med([r['share'] for r, _, _ in lst]), 'way': w, 'path': path})
+    out.sort(key=lambda x: (-x['pts'], -x['load']))
+    x = [(b, r['share']) for r, b, _, _ in field]
+    return {
+        'n': len(field), 'rho': L.spearman([a for a, _ in x], [s for _, s in x]),
+        'rho_n': L.spearman([n for _, _, _, n in field], [r['share'] for r, _, _, _ in field]),
+        'bands': [(lo, hi, len(v), med(v)) for lo, hi, v in bands],
+        'deaf': [r for r, b, _, _ in field if b < 0],
+        'best': {r['station_id']: (b, h) for r, b, h, _ in field},
+        'reps': out, 'hop': {**hop, **fhop}, 'way': way,
+        'missing': {h: sum(1 for sid, lst in lm.items() if sid in by and sid not in REP_MHZ
+                           for hh, _, car, db, _ in lst if hh == h and car and db is not None and db < 0)
+                    for h in REP_MHZ},
+        'carried': {h: sum(1 for sid, lst in lm.items() if sid in by and sid not in REP_MHZ
+                           for hh, _, car, db, _ in lst if hh == h and car and db is not None)
+                    for h in REP_MHZ},
+    }
+
+
 # Station names in the text and tables get a [field] or [repeater] tag, on their
 # first mention in each paragraph, cell or list item (not in headings, the meta
 # line or the figures).
 KIND = {
     'field': ['Tyalgum Bridge', 'Tyalgum Creek', 'Tyalgum Ck', 'Tyalgum', 'Boat Harbour', 'Eungella', 'Doon Doon',
               'Brays Creek', 'Brays Ck', 'Uki', 'Murwillumbah Bridge', 'Burringbar Rd', 'Burleigh Waters AL',
-              'Neranwood AL'],
+              'Neranwood AL', 'Burringbar North Arm', 'Upper Burringbar Rd', 'Burringbar Ck', 'Yelgun',
+              'Clothiers Ck Rd'],
     'repeater': ['Numinbah', 'Hartigans Hill', 'Kunghur', 'Limpinwood', 'Duranbah', 'Chincogan', 'Goonellabah',
-                 'Tallai AL', 'Tallai'],
+                 'Tallai AL', 'Tallai', 'Burringbar Res.', 'Tallebudgera Ck Rd'],
 }
 _KIND_OF = {n: k for k, ns in KIND.items() for n in ns}
 _NAME_RE = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(_KIND_OF, key=len, reverse=True))
@@ -371,13 +470,16 @@ _BLOCK = ('<p', '<li', '<td', '<th', '<caption', '<figcaption', '<dd')
 
 
 def tag_kinds(html_text):
-    out, seen = [], set()
+    out, seen, skip = [], set(), False
     for part in _SKIP_RE.split(html_text):
         if not part:
             continue
         if part.startswith('<'):
             if part.startswith(_BLOCK):
-                seen = set()
+                seen, skip = set(), 'class="nt"' in part   # a cell whose heading already names the kind
+            out.append(part)
+            continue
+        if skip:
             out.append(part)
             continue
         def sub(m):
@@ -581,6 +683,10 @@ def css():
     table.att td:nth-child(2), table.att th:nth-child(2) { text-align: left; }
     table.att th, table.att td:nth-child(2) { white-space: nowrap; }
     table.att td:last-child, table.att th:last-child { text-align: left; padding-left: .8rem; }
+    table.reps th { white-space: normal; vertical-align: bottom; }
+    table.reps th:last-child { width: 31%; }
+    table.reps td:nth-child(7), table.reps th:nth-child(7) { text-align: left; padding-left: .8rem; }
+    table.reps td:nth-child(7), table.reps td:last-child { font-size: .95em; }
     table.rank td, table.rank th { text-align: left !important; vertical-align: top; }
     table.rank td:first-child { font-weight: 600; }
     table.rank col.c1 { width: 17%; } table.rank col.c2, table.rank col.c3 { width: 31%; }
@@ -620,7 +726,28 @@ def build(area_rows, bits, hours, tog):
     med = lambda xs: sorted(xs)[len(xs) // 2]
     tier2 = sorted([r for r in field if .10 <= r['share'] < .20], key=lambda r: -r['share'])
     x = [r for r in field if r['best_first_hop_db'] is not None and r['station_id'] != 'tyalgum_br_tya']
-    rho = L.spearman([r['best_first_hop_db'] for r in x], [r['share'] for r in x])
+    lm = link_model(rows)
+    rho, n_rho = lm['rho'], lm['n']
+    bnd = {lo: (n, m) for lo, hi, n, m in lm['bands']}
+    hop = lm['hop']
+    burr = [by[k] for k in ('burringbar_north_arm', 'upper_burringbar_rd', 'burringbar_burringbar_creek') if k in by]
+
+    def short(n):
+        return {'Burringbar (Burringbar Creek)': 'Burringbar Ck', 'Burringbar North Arm (Harwood Rd)': 'Burringbar N. Arm',
+                'Upper Burringbar Rd': 'Upper Burringbar',
+                'Doon Doon (Mccabes Road)': 'Doon Doon'}.get(n, n.split(' (')[0])
+
+    def db(v):
+        return f'{v:+.1f}'.replace('-', '−')
+
+    def rep_row(k, r):
+        name = REP_NAME[r['id']]
+        via = [REP_NAME[p] for p in r['path'][1:-1]] if r['path'] else []
+        way = (f'{db(r["way"])}' + (f' via {", ".join(via)}' if via else ' direct')) if r['way'] is not None else 'none'
+        bad = ', '.join(f'{esc(short(b["name"]))} {db(m)}{"" if car else "*"}' for b, m, car in r['bad']) or 'none'
+        return (f'<tr{" class=hl" if k == 0 else ""}><td>{k + 1}</td><td class="nt">{esc(name)}</td><td>{r["pts"]}</td>'
+                f'<td>{r["n"]} ({len(r["bad"])})</td><td>{r["load"]:.1f}</td><td>{100 * r["med"]:.1f}%</td>'
+                f'<td class="nt">{way}</td><td class="nt">{bad}</td></tr>')
     up = sum(u for _, u, _ in bits)
     down = sum(d for _, _, d in bits)
     top = sum(u for b, u, _ in bits if b in ('D8', 'D9', 'D10'))
@@ -693,8 +820,8 @@ def build(area_rows, bits, hours, tog):
       <p>Most repeaters carry clean stations beside bad ones: Hartigans Hill is first for Boat Harbour
         ({sh('boat_harbour_rous_r')}) and Murwillumbah Bridge ({sh('murwillumbah_br')}), Kunghur for Doon Doon
         ({sh('doon_doon_mccabes_road')}) and Uki ({sh('uki_tweed_river')}). Neither the modelled
-        {term("fade margin", T("Fade margin"))} of the best first hop
-        ({term("rank correlation", T("Rank correlation"))} {rho:+.2f}, {len(x)} stations), nor distance, nor the
+        {term("fade margin", T("Fade margin"))} of a station's best hop to any repeater
+        ({term("rank correlation", T("Rank correlation"))} {rho:+.2f}, {n_rho} stations), nor distance, nor the
         hour of day ({100 * hr_sorted[0]:.1f}–{100 * hr_sorted[-2]:.1f}%; 1–2 am {100 * max(s for _, s in hr):.1f}%)
         sorts them.</p>
       <p><b>Repeater {term("pass ranges", T("Pass range"))}.</b> How open the repeaters are doesn't sort them
@@ -737,6 +864,18 @@ def build(area_rows, bits, hours, tog):
         {nf(weekly(fn, ['a:3468'])[dt.date(2026, 11, 23)]['n'])} the week before.</p>
     </div>
   </div>
+  <h2>The ARRO export and Flood-Net see the same bad values</h2>
+  <table class="tally">
+    <thead><tr><th>Level, 7 Nov – 7 Dec</th><th>ARRO</th><th>bad</th><th>Flood-Net</th>
+      <th>bad</th><th>FN bad, same in ARRO</th><th>different</th><th>none in 5 s</th></tr></thead>
+    <tbody>
+      {trow('Boat Harbour (7153)', bh, ' class="hl"')}
+      {trow('Tyalgum Bridge (3468)', ty)}
+    </tbody>
+    <caption>Same counting rules for both. ARRO holds about 4 times the copies, perhaps as the Bureau hears more.</caption>
+  </table>
+  <p class="assume"><b>Assumption:</b> the ARRO copies reach the Bureau by a route that avoids Tallai AL. If not,
+    the matches show only that the damage is made before Tallai.</p>
 
 </section>'''
 
@@ -756,6 +895,39 @@ def build(area_rows, bits, hours, tog):
       5–10% 2, 2–5% 1) + bad copies a day (5+ 2, 1.5+ 1) + repeating transmissions (10+ 2, 1+ 1). A guide to
       where attention could go first, not a measure of cause.</caption>
   </table>
+  <h2>Repeaters that could come first, judged from the radio links</h2>
+  <p>The 2019 pass ranges may have changed, so this ranking sets them aside: Flood-Net's best repeater finder
+    modelled each station's own hop to every repeater within 60 km and, for those on Tallai's channel, the best
+    way on to Tallai, on ~30 m terrain with omnidirectional antennas. Figures are modelled
+    {term("fade margins", T("Fade margin"))} in dB, nothing measured; Flood-Net's map calls a link ok from 6 dB.</p>
+  <table class="tally att reps">
+    <thead><tr><th>#</th><th>Repeater <span class="tag">[repeater]</span></th><th>Score</th><th>Could hear (10%+ bad)</th>
+      <th>Their bad a day</th><th>Their median</th><th>Way on to Tallai, dB</th>
+      <th>Bad stations it could hear <span class="tag">[field]</span>, dB</th></tr></thead>
+    <tbody>
+      {"".join(rep_row(k, r) for k, r in enumerate(lm['reps'][:6]))}
+    </tbody>
+    <caption>Could hear: a modelled hop of 0 dB or more. Score: their bad copies a day (50+ 3, 10+ 2, 2+ 1) +
+      share of them 10%+ bad (25%+ 2, 10%+ 1) + weakest hop on (under 0 dB 2, under 6 dB 1). * Not in its 2019
+      pass ranges.</caption>
+  </table>
+  <p>The model fits the data only loosely ({term("rank correlation", T("Rank correlation"))} {rho:+.2f},
+    {n_rho} stations): the median bad share is {100 * bnd[15][1]:.1f}% where a station's best hop is 15 dB or more
+    ({bnd[15][0]} stations), {100 * bnd[6][1]:.1f}% at 6–15 dB ({bnd[6][0]}), {100 * bnd[0][1]:.1f}% at 0–6 dB
+    ({bnd[0][0]}) and {100 * bnd[-999][1]:.1f}% under 0 dB ({bnd[-999][0]}). Burringbar North Arm, Upper Burringbar
+    Rd and Burringbar Ck run {min(100 * r['share'] for r in burr):.0f}–{max(100 * r['share'] for r in burr):.0f}% bad
+    on hops of {min(lm['best'][r['station_id']][0] for r in burr):.0f}–{max(lm['best'][r['station_id']][0] for r in burr):.0f} dB,
+    which a weak first hop would not explain; Tyalgum Bridge, at
+    {db(lm['best']['tyalgum_br_tya'][0])} dB (Hartigans Hill) and
+    {db(hop[('tyalgum_br_tya', 'limpinwood_bald_mountain')])} dB (Limpinwood), could fit one.
+    The weakest ways on are Limpinwood's recorded feed to Hartigans Hill
+    ({db(hop[('limpinwood_bald_mountain', 'murwillumbah_hartigans_hill')])} dB) and Kunghur's to Chincogan
+    ({db(hop[('kunghur_the_junction', 'mullumbimby_chincoga')])} dB), where the repeats were seen. Against that,
+    Tallebudgera Ck Rd's is {db(next(r['way'] for r in lm['reps'] if r['id'] == 'tallebudgera_ck_rd_al'))} dB and
+    its stations are clean, and Tyalgum's copies arrive though the model gives Limpinwood no working way on: the
+    model may read low there, or the copies may take another way, such as Hartigans Hill directly.
+    {len(lm['deaf'])} stations it says no repeater hears are received, so its figures are a guide.</p>
+  <p class="assume"><b>Assumption:</b> the positions, radios and antennas on file are what is at each site.</p>
   <div class="row wide">
     <div>
       <h2>The same kind of damage everywhere</h2>
@@ -780,19 +952,6 @@ def build(area_rows, bits, hours, tog):
         (orange) or cleared to 0 (grey). Hover a bar for its counts.</figcaption>
     </figure>
   </div>
-  <h2>The ARRO export and Flood-Net see the same bad values</h2>
-  <table class="tally">
-    <thead><tr><th>Level, 7 Nov – 7 Dec</th><th>ARRO</th><th>bad</th><th>Flood-Net</th>
-      <th>bad</th><th>FN bad, same in ARRO</th><th>different</th><th>none in 5 s</th></tr></thead>
-    <tbody>
-      {trow('Boat Harbour (7153)', bh, ' class="hl"')}
-      {trow('Tyalgum Bridge (3468)', ty)}
-    </tbody>
-    <caption>The ARRO export holds about 4 times as many copies, perhaps because the Bureau's receivers hear more.
-      Same counting rules for both.</caption>
-  </table>
-  <p class="assume"><b>Assumption:</b> the copies in the ARRO export reach the Bureau by a route that
-    does not pass through Tallai AL. If they do, the matches show only that the damage is made before Tallai.</p>
 
 </section>
 
@@ -805,7 +964,7 @@ def build(area_rows, bits, hours, tog):
       <tr><td>1. Weak or fading legacy links, station by station</td>
         <td>The same damage at stations all over the area: {pct(up, up + down)} of changed bits go 0 to 1,
           {pct(top, up)} of those in the last byte (Figure 3). NSW stations run about twice the Gold Coast's
-          share. Clean and bad stations share repeaters.</td>
+          share. Tyalgum's best modelled hop is {db(lm['best']['tyalgum_br_tya'][0])} dB.</td>
         <td>Modelled margins don't predict the share (rank correlation {rho:+.2f}). It doesn't explain the
           repeats. Not confirmed that fading damages frames this way.</td>
         <td>Measured signal levels or {term("attenuator tests", T("Attenuator test"))} at a bad and a clean
@@ -814,7 +973,7 @@ def build(area_rows, bits, hours, tog):
         <td>Repeats at Tyalgum ({rep_long.get('tyalgum_br_tya', 0)}), Eungella ({rep_long.get('eungella_oxley_rive', 0)}),
           Brays Creek ({rep_long.get('brays_creek_misty_mountain', 0)}) and Tyalgum Creek
           ({rep_long.get('tyalgum_creek', 0)}), often 9–14 s apart, gaining 1-bits as they go. That could fit a
-          copy heard again and resent.</td>
+          copy heard again and resent. Limpinwood's and Kunghur's modelled ways on are the area's weakest.</td>
         <td>Not confirmed that these repeaters can relay a copy twice. The register gives Tyalgum's addresses
           no path back. Doon Doon, also Kunghur's, is {sh('doon_doon_mccabes_road', 0)} bad with
           {rep_long.get('doon_doon_mccabes_road', 0)} repeat.</td>
@@ -844,7 +1003,7 @@ def build(area_rows, bits, hours, tog):
     </tbody>
   </table>
   <p class="assume"><b>Assumption:</b> the register's pass ranges and feeds (North Coast diagram, 1 October 2019) are still
-    current.</p>
+    current (the repeater ranking on page 2 does not rely on them).</p>
 
   <div class="two">
     <div>
@@ -875,7 +1034,8 @@ def build(area_rows, bits, hours, tog):
   <footer class="small">
     <p>Method: Flood-Net's raw readings of every station within 45 km of Boat Harbour, 6 November – 7 December
       2026 (the two sites from 15 October), from the public agent API; the ARRO exports (UTC+10), 7 November –
-      7 December; repeaters, pass ranges and modelled paths from the register. Copies of one reading are grouped when under
+      7 December; repeaters, pass ranges and modelled paths from the register; modelled hops from the best repeater finder,
+      run 7 December. Copies of one reading are grouped when under
       15 s apart; a copy is bad 16 counts or more from the transmission's clean value (its lowest copy, unless
       that is a spike). Stations with fewer than 50 copies are left out. Attention scores and pass-range tests
       use the same 31 days. Data, queries, script: <code>data/investigations/2026-12-northern-nsw-bad-data/</code>,

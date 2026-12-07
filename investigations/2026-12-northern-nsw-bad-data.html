@@ -135,6 +135,10 @@
     table.att td:nth-child(2), table.att th:nth-child(2) { text-align: left; }
     table.att th, table.att td:nth-child(2) { white-space: nowrap; }
     table.att td:last-child, table.att th:last-child { text-align: left; padding-left: .8rem; }
+    table.reps th { white-space: normal; vertical-align: bottom; }
+    table.reps th:last-child { width: 31%; }
+    table.reps td:nth-child(7), table.reps th:nth-child(7) { text-align: left; padding-left: .8rem; }
+    table.reps td:nth-child(7), table.reps td:last-child { font-size: .95em; }
     table.rank td, table.rank th { text-align: left !important; vertical-align: top; }
     table.rank td:first-child { font-weight: 600; }
     table.rank col.c1 { width: 17%; } table.rank col.c2, table.rank col.c3 { width: 31%; }
@@ -197,8 +201,8 @@
       <p>Most repeaters carry clean stations beside bad ones: Hartigans Hill <span class="tag">[repeater]</span> is first for Boat Harbour <span class="tag">[field]</span>
         (8.4%) and Murwillumbah Bridge <span class="tag">[field]</span> (0.1%), Kunghur <span class="tag">[repeater]</span> for Doon Doon <span class="tag">[field]</span>
         (15.8%) and Uki <span class="tag">[field]</span> (2.8%). Neither the modelled
-        <span class="term" title="How far a radio signal is modelled to sit above what the receiver needs, in dB. Modelled, not measured.">fade margin</span> of the best first hop
-        (<span class="term" title="How well one measure puts the stations in the same order as another: 0 means no link, +1 or -1 the same or the reverse order.">rank correlation</span> -0.02, 49 stations), nor distance, nor the
+        <span class="term" title="How far a radio signal is modelled to sit above what the receiver needs, in dB. Modelled, not measured.">fade margin</span> of a station's best hop to any repeater
+        (<span class="term" title="How well one measure puts the stations in the same order as another: 0 means no link, +1 or -1 the same or the reverse order.">rank correlation</span> -0.13, 102 stations), nor distance, nor the
         hour of day (1.3–3.5%; 1–2 am 5.7%)
         sorts them.</p>
       <p><b>Repeater <span class="term" title="The block of station addresses a repeater is set to relay.">pass ranges</span>.</b> How open the repeaters are doesn't sort them
@@ -475,6 +479,18 @@
         1,147 the week before.</p>
     </div>
   </div>
+  <h2>The ARRO export and Flood-Net see the same bad values</h2>
+  <table class="tally">
+    <thead><tr><th>Level, 7 Nov – 7 Dec</th><th>ARRO</th><th>bad</th><th>Flood-Net</th>
+      <th>bad</th><th>FN bad, same in ARRO</th><th>different</th><th>none in 5 s</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>Boat Harbour <span class="tag">[field]</span> (7153)</td><td>8,828</td><td>8.7%</td><td>1,997</td><td>7.6%</td><td>134</td><td>11</td><td>6</td></tr>
+      <tr><td>Tyalgum Bridge <span class="tag">[field]</span> (3468)</td><td>18,550</td><td>60.9%</td><td>4,990</td><td>57.7%</td><td>1,638</td><td>1,063</td><td>176</td></tr>
+    </tbody>
+    <caption>Same counting rules for both. ARRO holds about 4 times the copies, perhaps as the Bureau hears more.</caption>
+  </table>
+  <p class="assume"><b>Assumption:</b> the ARRO copies reach the Bureau by a route that avoids Tallai AL <span class="tag">[repeater]</span>. If not,
+    the matches show only that the damage is made before Tallai <span class="tag">[repeater]</span>.</p>
 
 </section>
 <section class="sheet">
@@ -489,6 +505,39 @@
       5–10% 2, 2–5% 1) + bad copies a day (5+ 2, 1.5+ 1) + repeating transmissions (10+ 2, 1+ 1). A guide to
       where attention could go first, not a measure of cause.</caption>
   </table>
+  <h2>Repeaters that could come first, judged from the radio links</h2>
+  <p>The 2019 pass ranges may have changed, so this ranking sets them aside: Flood-Net's best repeater finder
+    modelled each station's own hop to every repeater within 60 km and, for those on Tallai's <span class="tag">[repeater]</span> channel, the best
+    way on to Tallai, on ~30 m terrain with omnidirectional antennas. Figures are modelled
+    <span class="term" title="How far a radio signal is modelled to sit above what the receiver needs, in dB. Modelled, not measured.">fade margins</span> in dB, nothing measured; Flood-Net's map calls a link ok from 6 dB.</p>
+  <table class="tally att reps">
+    <thead><tr><th>#</th><th>Repeater <span class="tag">[repeater]</span></th><th>Score</th><th>Could hear (10%+ bad)</th>
+      <th>Their bad a day</th><th>Their median</th><th>Way on to Tallai <span class="tag">[repeater]</span>, dB</th>
+      <th>Bad stations it could hear <span class="tag">[field]</span>, dB</th></tr></thead>
+    <tbody>
+      <tr class=hl><td>1</td><td class="nt">Limpinwood</td><td>7</td><td>2 (1)</td><td>167.8</td><td>55.8%</td><td class="nt">−2.4 via Hartigans Hill</td><td class="nt">Tyalgum Bridge +6.1</td></tr><tr><td>2</td><td class="nt">Kunghur</td><td>5</td><td>3 (1)</td><td>2.8</td><td>0.7%</td><td class="nt">−5.6 via Chincogan</td><td class="nt">Doon Doon +11.2</td></tr><tr><td>3</td><td class="nt">Hartigans Hill</td><td>4</td><td>25 (4)</td><td>189.7</td><td>3.3%</td><td class="nt">+13.4 via Duranbah</td><td class="nt">Tyalgum Bridge +6.2*, Burringbar N. Arm +3.9*, Eungella +23.6, Upper Burringbar +1.0*</td></tr><tr><td>4</td><td class="nt">Tallebudgera Ck Rd</td><td>4</td><td>13 (0)</td><td>18.3</td><td>1.3%</td><td class="nt">−0.1 via Tomewin</td><td class="nt">none</td></tr><tr><td>5</td><td class="nt">Chincogan</td><td>3</td><td>24 (3)</td><td>21.9</td><td>3.4%</td><td class="nt">+11.3 via Duranbah</td><td class="nt">Burringbar N. Arm +25.4, Upper Burringbar +8.7, Yelgun +4.0</td></tr><tr><td>6</td><td class="nt">Burringbar Res.</td><td>3</td><td>13 (3)</td><td>11.1</td><td>4.8%</td><td class="nt">+12.6 via Hartigans Hill, Duranbah</td><td class="nt">Burringbar N. Arm +43.3, Upper Burringbar +38.2, Yelgun +8.6*</td></tr>
+    </tbody>
+    <caption>Could hear: a modelled hop of 0 dB or more. Score: their bad copies a day (50+ 3, 10+ 2, 2+ 1) +
+      share of them 10%+ bad (25%+ 2, 10%+ 1) + weakest hop on (under 0 dB 2, under 6 dB 1). * Not in its 2019
+      pass ranges.</caption>
+  </table>
+  <p>The model fits the data only loosely (<span class="term" title="How well one measure puts the stations in the same order as another: 0 means no link, +1 or -1 the same or the reverse order.">rank correlation</span> -0.13,
+    102 stations): the median bad share is 1.7% where a station's best hop is 15 dB or more
+    (63 stations), 2.8% at 6–15 dB (25), 2.6% at 0–6 dB
+    (6) and 3.9% under 0 dB (8). Burringbar North Arm <span class="tag">[field]</span>, Upper Burringbar
+    Rd and Burringbar Ck <span class="tag">[field]</span> run 10–15% bad
+    on hops of 38–63 dB,
+    which a weak first hop would not explain; Tyalgum Bridge <span class="tag">[field]</span>, at
+    +6.2 dB (Hartigans Hill <span class="tag">[repeater]</span>) and
+    +6.1 dB (Limpinwood <span class="tag">[repeater]</span>), could fit one.
+    The weakest ways on are Limpinwood's recorded feed to Hartigans Hill
+    (−2.4 dB) and Kunghur's <span class="tag">[repeater]</span> to Chincogan <span class="tag">[repeater]</span>
+    (−5.6 dB), where the repeats were seen. Against that,
+    Tallebudgera Ck Rd's <span class="tag">[repeater]</span> is −0.1 dB and
+    its stations are clean, and Tyalgum's copies arrive though the model gives Limpinwood no working way on: the
+    model may read low there, or the copies may take another way, such as Hartigans Hill directly.
+    8 stations it says no repeater hears are received, so its figures are a guide.</p>
+  <p class="assume"><b>Assumption:</b> the positions, radios and antennas on file are what is at each site.</p>
   <div class="row wide">
     <div>
       <h2>The same kind of damage everywhere</h2>
@@ -531,19 +580,6 @@
         (orange) or cleared to 0 (grey). Hover a bar for its counts.</figcaption>
     </figure>
   </div>
-  <h2>The ARRO export and Flood-Net see the same bad values</h2>
-  <table class="tally">
-    <thead><tr><th>Level, 7 Nov – 7 Dec</th><th>ARRO</th><th>bad</th><th>Flood-Net</th>
-      <th>bad</th><th>FN bad, same in ARRO</th><th>different</th><th>none in 5 s</th></tr></thead>
-    <tbody>
-      <tr class="hl"><td>Boat Harbour <span class="tag">[field]</span> (7153)</td><td>8,828</td><td>8.7%</td><td>1,997</td><td>7.6%</td><td>134</td><td>11</td><td>6</td></tr>
-      <tr><td>Tyalgum Bridge <span class="tag">[field]</span> (3468)</td><td>18,550</td><td>60.9%</td><td>4,990</td><td>57.7%</td><td>1,638</td><td>1,063</td><td>176</td></tr>
-    </tbody>
-    <caption>The ARRO export holds about 4 times as many copies, perhaps because the Bureau's receivers hear more.
-      Same counting rules for both.</caption>
-  </table>
-  <p class="assume"><b>Assumption:</b> the copies in the ARRO export reach the Bureau by a route that
-    does not pass through Tallai AL <span class="tag">[repeater]</span>. If they do, the matches show only that the damage is made before Tallai <span class="tag">[repeater]</span>.</p>
 
 </section>
 
@@ -556,8 +592,8 @@
       <tr><td>1. Weak or fading legacy links, station by station</td>
         <td>The same damage at stations all over the area: 77% of changed bits go 0 to 1,
           44% of those in the last byte (Figure 3). NSW stations run about twice the Gold Coast's
-          share. Clean and bad stations share repeaters.</td>
-        <td>Modelled margins don't predict the share (rank correlation -0.02). It doesn't explain the
+          share. Tyalgum's <span class="tag">[field]</span> best modelled hop is +6.2 dB.</td>
+        <td>Modelled margins don't predict the share (rank correlation -0.13). It doesn't explain the
           repeats. Not confirmed that fading damages frames this way.</td>
         <td>Measured signal levels or <span class="term" title="A site check that weakens a radio signal step by step until it is lost, to measure its margin.">attenuator tests</span> at a bad and a clean
           station on the same repeater.</td></tr>
@@ -565,7 +601,7 @@
         <td>Repeats at Tyalgum <span class="tag">[field]</span> (481), Eungella <span class="tag">[field]</span> (30),
           Brays Creek <span class="tag">[field]</span> (15) and Tyalgum Creek <span class="tag">[field]</span>
           (7), often 9–14 s apart, gaining 1-bits as they go. That could fit a
-          copy heard again and resent.</td>
+          copy heard again and resent. Limpinwood's <span class="tag">[repeater]</span> and Kunghur's <span class="tag">[repeater]</span> modelled ways on are the area's weakest.</td>
         <td>Not confirmed that these repeaters can relay a copy twice. The register gives Tyalgum's <span class="tag">[field]</span> addresses
           no path back. Doon Doon <span class="tag">[field]</span>, also Kunghur's <span class="tag">[repeater]</span>, is 16% bad with
           1 repeat.</td>
@@ -595,7 +631,7 @@
     </tbody>
   </table>
   <p class="assume"><b>Assumption:</b> the register's pass ranges and feeds (North Coast diagram, 1 October 2019) are still
-    current.</p>
+    current (the repeater ranking on page 2 does not rely on them).</p>
 
   <div class="two">
     <div>
@@ -626,7 +662,8 @@
   <footer class="small">
     <p>Method: Flood-Net's raw readings of every station within 45 km of Boat Harbour <span class="tag">[field]</span>, 6 November – 7 December
       2026 (the two sites from 15 October), from the public agent API; the ARRO exports (UTC+10), 7 November –
-      7 December; repeaters, pass ranges and modelled paths from the register. Copies of one reading are grouped when under
+      7 December; repeaters, pass ranges and modelled paths from the register; modelled hops from the best repeater finder,
+      run 7 December. Copies of one reading are grouped when under
       15 s apart; a copy is bad 16 counts or more from the transmission's clean value (its lowest copy, unless
       that is a spike). Stations with fewer than 50 copies are left out. Attention scores and pass-range tests
       use the same 31 days. Data, queries, script: <code>data/investigations/2026-12-northern-nsw-bad-data/</code>,

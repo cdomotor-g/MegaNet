@@ -23,3 +23,5 @@ Written by `tools/investigations/northern_nsw_bad_data.py --area` from the raw r
 
 
 Read from the register on 7 Dec 2026: `pass_ranges.json` — the pass ranges and frequencies of the repeaters the area's addresses go through (the 2019 North Coast diagram's, as the register holds them).
+
+Modelled on 7 Dec 2026: `link_model.json` — every station's own hop to every repeater and base within 60 km, whatever the pass ranges say, from Flood-Net's best repeater finder (`map-bestrep.js`) run on a local copy of the app against the live station list (Longley–Rice over ~30 m terrain, omnidirectional antennas, each station's radio on file). Per station: `[hub, km, carries, first_db, verdict]`; `carries` is whether the hub's recorded pass ranges include the station's addresses. Modelled, nothing measured.
