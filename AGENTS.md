@@ -251,6 +251,12 @@ Full documentation: [`docs/agent-api.md`](docs/agent-api.md).
   table (read `pg_class.reltuples`); `explain` first if unsure — a `Seq Scan` on
   `reception`, `reading` or `reading_raw` means rethink; for weeks of raw rows,
   restore the archived days (`docs/data-archive.md`) and work on the copy.
+- **Investigations of strange data:** follow `docs/investigation-guide.md`:
+  the method, where the page and its PDF go (`investigations/`,
+  `investigations/pdf/`), the wording rules (everything a suggestion, every
+  assumption marked, possibilities ranked), the rule against claims about
+  equipment nobody has confirmed, the standard sections, and the hardware facts
+  confirmed so far.
 - **Leftover human work:** if human tasks remain or fall out of scope at the end,
   ask whether to open a `[Human]` issue with explicit, click-by-click steps.
 - **Closing issues:** when your work closes an issue, close it with a comment

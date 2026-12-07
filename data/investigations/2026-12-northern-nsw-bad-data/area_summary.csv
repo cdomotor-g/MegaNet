@@ -1,0 +1,132 @@
+station_id,name,lat,lon,distance_km,repeater,copies,bad,tx,tx_bad,long,up,only_ones_added,byte3,byte4,repeaters,best_first_hop_db
+tyalgum_br_tya,Tyalgum Bridge,-28.359,153.21,9.38,False,9288,5183,2089,1025,481,5140,3518,2308,5039,limpinwood_bald_mountain|mullumbimby_chincoga|goonellabah_wyreem,6.1
+numinbah,Numinbah,-28.2703,153.2483,8.35,True,367,144,189,48,10,140,86,62,140,,
+doon_doon_mccabes_road,Doon Doon (Mccabes Road),-28.533,153.314,22.61,False,322,51,262,43,1,41,29,20,49,kunghur_the_junction|mullumbimby_chincoga|murwillumbah_hartigans_hill|goonellabah_wyreem|tweed_heads_duranba,11.2
+burringbar_north_arm,Burringbar North Arm (Harwood Rd),-28.405,153.46,17.74,False,172,25,169,24,0,14,7,20,24,burringbar_reservo|mullumbimby_chincoga|goonellabah_wyreem,43.3
+eungella_oxley_rive,Eungella (Oxley River),-28.3538,153.293,2.73,False,1156,165,751,66,30,125,66,103,164,limpinwood_bald_mountain|murwillumbah_hartigans_hill|kunghur_the_junction|tweed_heads_duranba|mullumbimby_chincoga,23.6
+tyalgum_creek,Tyalgum Creek,-28.343012,153.156431,14.13,False,574,77,497,75,7,56,36,73,77,kunghur_the_junction|murwillumbah_hartigans_hill|mullumbimby_chincoga|tweed_heads_duranba|goonellabah_wyreem,-4.6
+the_pocket_marshall,The Pocket (Marshalls Creek),-28.5047,153.4772,26.03,False,8,1,8,1,0,0,0,1,1,mullumbimby_chincoga|tuckombil|goonellabah_wyreem,39.6
+upper_burringbar_rd,Upper Burringbar Rd,-28.4531,153.406,17.17,False,235,29,223,26,0,27,11,22,29,burringbar_reservo|mullumbimby_chincoga|goonellabah_wyreem,38.2
+murwillumbah_hartigans_hill,Murwillumbah (Hartigans Hill),-28.3324,153.3889,8.71,True,78,9,78,9,0,8,4,9,9,,
+yelgun_yelgun_creek,Yelgun (Yelgun Creek),-28.485,153.514,27.11,False,66,7,64,7,0,4,1,6,7,mullumbimby_chincoga|tuckombil|goonellabah_wyreem,4
+clothiers_ck,Clothiers Ck Rd,-28.336,153.476,17.24,False,71,7,70,7,0,6,2,7,7,mullumbimby_chincoga|goonellabah_wyreem,-6.2
+burringbar_burringbar_creek,Burringbar (Burringbar Creek),-28.438,153.477,21.07,False,52,5,52,5,0,5,1,4,5,burringbar_reservo|mullumbimby_chincoga|goonellabah_wyreem,63.2
+stokers_siding,Stokers Siding,-28.399141,153.406156,12.92,False,21,2,18,1,0,2,2,2,2,murwillumbah_hartigans_hill|mullumbimby_chincoga|tweed_heads_duranba|goonellabah_wyreem,19.7
+bilambil_heights_ma,Marana St Reservoir,-28.216,153.478,21.55,False,322,30,299,27,0,26,15,14,30,tweed_heads_duranba|murwillumbah_hartigans_hill|numinbah|mullumbimby_chincoga|goonellabah_wyreem,28.9
+burleigh_waters_al,Burleigh Waters AL,-28.078759,153.43217,30.79,False,2408,215,2347,208,0,196,81,190,213,tallebudgera_ck_rd_al|tallai_al|molendinar_al|mt_tamborine_al|constitution_hill_al,33.4
+boat_harbour_rous_r,Boat Harbour (Rous River),-28.3217,153.3467,4.66,False,2467,206,2272,199,0,191,128,66,198,murwillumbah_hartigans_hill|tweed_heads_duranba|mullumbimby_chincoga|goonellabah_wyreem,22.4
+lower_springbrook_al,Lower Springbrook AL,-28.208,153.27,13.88,True,164,13,155,13,0,10,5,8,13,,
+banora_sewerage_tre,Banora WWTP,-28.204,153.531,26.61,False,298,23,288,20,0,18,8,18,23,mullumbimby_chincoga|goonellabah_wyreem,-3.5
+durrumbul_brunswick,Durrumbul (Brunswick River),-28.5328,153.4567,27.26,False,14,1,14,1,0,0,0,1,1,mullumbimby_chincoga|tuckombil|goonellabah_wyreem,48.7
+terania_ck,Terania Creek,-28.588,153.2989,28.69,False,278,19,278,19,0,16,10,19,18,dunoon|goonellabah_wyreem|tuckombil,19.3
+lake_orr_al,Lake Orr AL,-28.073926,153.419771,30.8,False,1570,105,1502,95,0,97,68,80,94,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,22.7
+cudgera_ck_potts,Pottsville West Reservoir,-28.402,153.533,24.16,False,91,6,91,6,0,4,2,6,6,mullumbimby_chincoga|goonellabah_wyreem,19.8
+brays_creek_misty_mountain,Brays Creek (Misty mountain),-28.394,153.193,12.66,False,729,43,464,34,15,29,12,41,43,kunghur_the_junction|murwillumbah_hartigans_hill|mullumbimby_chincoga|tweed_heads_duranba|goonellabah_wyreem,-12.5
+little_nerang_dam_al,Little Nerang Dam AL,-28.1467,153.285,20.43,False,656,37,644,36,0,15,4,30,37,tallai_al|tallebudgera_ck_rd_al|molendinar_al|mt_tamborine_al|constitution_hill_al,28.6
+cawongla,Cawongla,-28.605,153.091,36.78,False,258,14,258,14,0,9,2,14,14,dunoon|goonellabah_wyreem|tuckombil,9
+neranwood_al,Neranwood AL,-28.1133,153.3178,24.16,False,3058,160,3000,150,0,99,30,134,157,tallai_al|tallebudgera_ck_rd_al|molendinar_al|mt_tamborine_al|constitution_hill_al,10.8
+darlington_school_al,Darlington School AL,-28.2059,153.0408,28.89,False,712,37,690,36,0,23,18,25,37,hillcrest_wine_glass|constitution_hill_al,-9.3
+couchy_ck,Couchy Creek,-28.2662,153.279,7.39,False,290,14,262,13,0,12,8,12,14,numinbah|murwillumbah_hartigans_hill|tweed_heads_duranba|mullumbimby_chincoga|goonellabah_wyreem,4.4
+burringbar_rd_burringbar_creek,Burringbar Rd (Burringbar Creek),-28.444,153.442,18.81,False,3804,183,3804,183,0,90,18,182,133,burringbar_reservo|mullumbimby_chincoga|goonellabah_wyreem,36.5
+double_crossing_rd_a,Double Crossing Rd AL,-28.0369,153.1417,36.1,False,885,41,869,41,0,25,13,34,38,laheys_lookout_al|constitution_hill_al,39.1
+kunghur_the_junction,Kunghur (The Junction),-28.467,153.262,15.68,True,316,14,316,14,0,10,2,12,14,,
+rathdowney_al,Rathdowney AL,-28.2153,152.8681,44.18,False,364,16,348,15,1,9,7,9,16,o_reillys_al|constitution_hill_al,16.1
+dunoon,Dunoon,-28.677,153.322,38.64,True,276,12,275,12,0,12,5,12,12,,
+crabbes_creek_wooyung_rd,Crabbes Creek (Wooyung Rd),-28.467,153.53,27.17,False,581,25,559,24,0,14,9,14,21,mullumbimby_chincoga|tuckombil|goonellabah_wyreem,-3.9
+limpinwood_bald_mountain,Limpinwood (Bald Mountain),-28.306,153.217,8.55,True,389,16,346,15,0,3,0,15,16,,
+the_channon,The Channon,-28.6792,153.2775,38.89,False,575,23,573,23,0,20,5,22,23,dunoon|goonellabah_wyreem|tuckombil,19.9
+corndale_coopers_cr,Ewing Bridge Corndale (Coopers Ck),-28.7231,153.3614,44.12,False,434,17,432,16,0,10,4,17,17,goonellabah_wyreem|tuckombil,33.4
+north_tamborine_aler,North Tamborine AL,-27.94,153.1917,44.65,False,719,28,693,28,0,17,10,15,28,laheys_lookout_al|constitution_hill_al,23.8
+crabbes_creek_crabbes_creek,Crabbes Creek,-28.456,153.489,23.2,False,103,4,103,4,0,4,2,4,4,burringbar_reservo|mullumbimby_chincoga|goonellabah_wyreem,11.1
+foxley_al,Foxley AL,-28.27,153.0264,27.61,False,568,22,546,22,0,15,10,14,20,o_reillys_al|constitution_hill|constitution_hill_al,-0.9
+o_reillys_al,OReillys AL,-28.2314,153.1356,19.48,True,584,22,566,22,0,17,15,11,18,,
+upper_rous_river_ho,Hopkins Creek,-28.2722,153.2134,10.64,False,320,12,284,10,0,11,4,9,12,numinbah|murwillumbah_hartigans_hill|tweed_heads_duranba|mullumbimby_chincoga|goonellabah_wyreem,14.3
+innisplain_al,Innisplain AL,-28.1704,152.9029,42.75,False,1212,44,1177,42,0,23,16,27,43,hillcrest_wine_glass|constitution_hill_al,-20.3
+myocum,Myocum,-28.59,153.52,36.03,False,276,10,275,10,0,6,3,10,10,mullumbimby_chincoga|tuckombil|goonellabah_wyreem,8.2
+bray_park_water_tre,Bray Park WTP,-28.341,153.378,7.73,False,298,10,296,10,0,10,5,10,10,mullumbimby_chincoga|goonellabah_wyreem,2.1
+darlington_al,Darlington AL,-28.2608,153.0917,21.8,False,539,18,524,18,0,16,8,14,18,o_reillys_al|constitution_hill_al|constitution_hill,-1.3
+dunbible_creek_at_dunbible_creek_rail_trail_bridge,Dunbible Creek at Dunbible Creek Rail Trail Bridge,-28.383,153.401,11.51,False,122,4,121,4,0,4,1,4,4,goonellabah_wyreem,-32.8
+rocky_creek_dam,Rocky Creek Dam,-28.632811,153.344161,33.95,False,123,4,122,4,0,4,2,4,4,dunoon|goonellabah_wyreem,14.3
+hinze_dam_hw_al,Hinze Dam HW AL,-28.052222,153.281667,30.94,False,800,26,787,25,0,19,9,22,25,tallai_al|molendinar_al|mt_tamborine_al|tallebudgera_ck_rd_al|constitution_hill_al,44
+upper_tallebudgera_al,Upper Tallebudgera AL,-28.2133,153.3306,13.32,False,763,24,753,22,0,10,6,14,24,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,-9.8
+burringbar_reservo,Burringbar Reservoir,-28.4372,153.4729,20.69,True,289,9,288,9,0,8,2,8,9,,
+tweed_heads_duranba,Tweed Heads (Duranbah),-28.274,153.5267,23.05,True,292,9,292,9,0,7,0,8,9,,
+tyungun_al,Tyungun AL,-28.086667,153.159444,30.36,False,530,16,506,16,3,14,9,10,16,mt_tamborine_al|tallai_al|molendinar_al|tallebudgera_ck_rd_al|constitution_hill_al,-5.8
+deickmans_br_ale,Dieckmans Bridge AL,-28.2453,152.8908,41.16,False,268,8,259,6,0,6,3,5,8,o_reillys_al|constitution_hill_al,-1.2
+mt_tamborine_al,Mt Tamborine AL,-27.96918,153.213575,41.01,True,1269,37,1097,29,15,32,13,26,32,,
+numinbah_valley_al,Numinbah Valley AL,-28.1494,153.2242,21.41,False,670,19,654,18,0,15,4,15,19,tallai_al|tallebudgera_ck_rd_al|mt_tamborine_al|molendinar_al|constitution_hill_al,6.5
+lumeah_al,Lumeah AL,-28.054102,153.045089,39.56,False,888,25,880,25,0,14,4,19,25,laheys_lookout_al|constitution_hill_al,9.8
+uki_tweed_river,Uki (Tweed River),-28.4147,153.3339,9.99,False,1007,28,954,27,1,17,9,24,28,kunghur_the_junction|murwillumbah_hartigans_hill|mullumbimby_chincoga|tweed_heads_duranba|goonellabah_wyreem,-8.8
+kingscliff_sewerage,Kingscliff WWTP,-28.256,153.548,25.64,False,292,8,292,8,0,6,0,8,8,mullumbimby_chincoga|goonellabah_wyreem,-4.4
+nimbin_goolmangar_c,Nimbin (Goolmanger Creek),-28.6069,153.2083,32.07,False,498,13,497,13,0,8,3,11,13,dunoon|goonellabah_wyreem,0.1
+goonengerry,Goonengerry,-28.594,153.417,31.5,False,269,7,269,7,0,7,4,6,7,tuckombil|goonellabah_wyreem,26.1
+canungra_army_al,Canungra Army AL,-28.0256,153.1928,35.44,False,520,13,514,11,0,9,5,13,12,mt_tamborine_al|tallai_al|molendinar_al|tallebudgera_ck_rd_al|constitution_hill_al,-10.1
+tallebudgera_ck_rd_al,Tallebudgera Ck Rd AL,-28.1472,153.4019,22.65,True,801,20,782,19,0,16,4,17,20,,
+benobble_al,Benobble AL,-27.9978,153.1575,39.49,False,887,22,872,21,0,19,14,18,20,laheys_lookout_al|constitution_hill_al,46.9
+lacks_ck_middle,Lacks Creek (Middle Pocket),-28.4944,153.4847,25.7,False,366,9,366,9,0,8,3,9,9,mullumbimby_chincoga|tuckombil|goonellabah_wyreem,24.6
+hastings_sewerage_t,Hastings WWTP,-28.353,153.56,25.57,False,41,1,41,1,0,1,0,1,1,mullumbimby_chincoga|goonellabah_wyreem,18
+palm_beach_sarawak_ave_al,Palm Beach (Sarawak Ave) AL,-28.1338,153.4728,27.61,False,332,8,332,8,0,2,1,8,8,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,22.3
+laheys_lookout_al,Laheys Lookout AL,-27.9972,153.1825,38.76,True,215,5,213,5,0,5,1,4,5,,
+loder_ck_dam_al,Loder Ck Dam AL,-27.9675,153.3867,41.19,False,2249,51,2221,50,0,38,17,42,51,molendinar_al|tallai_al|mt_tamborine_al|tallebudgera_ck_rd_al|constitution_hill_al,32.5
+mullumbimby_brunswi,Mullumbimby -Federation Bridge(Brunswick River),-28.5528,153.4944,31.23,False,47,1,46,1,0,1,1,1,1,mullumbimby_chincoga|coopers_shoot_repeat|tuckombil|goonellabah_wyreem,42.5
+schuster_park_south_al,Schuster Park South AL,-28.1288,153.4451,26.51,False,926,19,925,18,0,5,1,19,19,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,22.7
+tallai_al,Tallai AL,-28.065844,153.313393,29.4,True,1221,25,1199,22,0,11,5,19,25,,
+boobegan_ck_lock_al,Boobegan Ck Lock AL,-28.03556,153.392563,33.97,False,2027,38,1996,38,0,26,8,30,37,molendinar_al|tallai_al|tallebudgera_ck_rd_al|mt_tamborine_al|constitution_hill_al,36.2
+currumbin_ck_al,Currumbin Ck AL,-28.2106,153.3889,15.88,False,1327,23,1322,23,0,16,6,17,23,tomewin_al|tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,18.8
+carool_cougal_road,Carool (Cougal Road),-28.231,153.428,16.68,False,357,6,354,6,0,5,0,6,6,tweed_heads_duranba|murwillumbah_hartigans_hill|mullumbimby_chincoga|goonellabah_wyreem,26.5
+biggera_ck_dam_al,Biggera Ck Dam AL,-27.9486,153.3828,43.18,False,2112,35,2091,30,0,31,13,24,33,molendinar_al|tallai_al|mt_tamborine_al|tallebudgera_ck_rd_al|constitution_hill_al,31.5
+chillingham,Chillingham,-28.3132,153.2759,3.01,False,1165,19,1081,15,3,12,2,17,19,numinbah|murwillumbah_hartigans_hill|tweed_heads_duranba|mullumbimby_chincoga|goonellabah_wyreem,20.4
+mt_nimmel_al,Mt Nimmel AL,-28.153991,153.297358,19.57,False,1321,21,1304,20,0,12,8,13,19,tallai_al|tallebudgera_ck_rd_al|molendinar_al|mt_tamborine_al|constitution_hill_al,34.7
+mullumbimby_ck_m,Mullumbimby Creek (Mullumbimby Ck),-28.5542,153.4367,28.29,False,2094,33,2093,32,0,30,13,32,33,mullumbimby_chincoga|tuckombil|goonellabah_wyreem,40.7
+murwillumbah_sewera,Murwillumbah WWTP,-28.323,153.348,4.76,False,319,5,318,5,0,4,3,5,5,mullumbimby_chincoga|goonellabah_wyreem,0.1
+bonogin_al,Bonogin AL,-28.110762,153.363993,25.17,False,1158,18,1147,18,0,13,7,14,17,tallebudgera_ck_rd_al|tallai_al|molendinar_al|mt_tamborine_al|constitution_hill_al,5.9
+bonogin_parkmeadows_crt_al,Bonogin (Parkmeadows Crt) AL,-28.1364,153.3476,22.03,False,841,13,841,13,0,3,1,13,13,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,3
+repentance_coopers,Repentance (Coopers Creek),-28.6408,153.4131,36.28,False,404,6,403,6,0,5,1,6,6,dunoon|tuckombil|goonellabah_wyreem,3.3
+beechmont_al,Beechmont AL,-28.135,153.189,24.26,False,1213,18,1200,17,0,11,2,14,17,tallai_al|mt_tamborine_al|tallebudgera_ck_rd_al|molendinar_al|constitution_hill_al,31.5
+pacific_pines_al,Pacific Pines AL,-27.9528,153.3069,41.95,False,1621,24,1589,22,0,14,10,10,21,molendinar_al|tallai_al|tallebudgera_ck_rd_al|constitution_hill_al,13.5
+tallebudgera_ck_dam_al,Tallebudgera Ck Dam AL,-28.17749,153.361733,18,False,3053,44,3007,40,0,30,15,30,43,tallebudgera_ck_rd_al|tallai_al|molendinar_al|mt_tamborine_al|constitution_hill_al,0.2
+bray_park_weir,Bray Park Weir,-28.3511,153.3681,7.07,False,371,5,369,4,0,5,0,3,5,murwillumbah_hartigans_hill|tweed_heads_duranba|mullumbimby_chincoga|goonellabah_wyreem,39.5
+worongary_creek_al,Worongary Creek AL,-28.059158,153.354217,30.58,False,2103,28,2073,27,0,17,8,21,27,tallai_al|molendinar_al|tallebudgera_ck_rd_al|mt_tamborine_al|constitution_hill_al,42.5
+mullumbimby_chincoga,Mullumbimby (Chincogan),-28.5212,153.4723,27.13,True,304,4,304,4,0,3,1,4,3,,
+evandale_al,Evandale AL,-28.003455,153.417501,38.09,False,3558,46,3502,43,0,29,16,27,46,molendinar_al|tallai_al|tallebudgera_ck_rd_al|mt_tamborine_al|constitution_hill_al,33
+nicolls_bridge_al,Nicolls Bridge AL,-28.1792,153.4239,20.7,False,1091,14,1076,14,0,14,5,10,14,tallebudgera_ck_rd_al|tallai_al|molendinar_al|mt_tamborine_al|constitution_hill_al,6.8
+mullumbimby_upper_main_arm,Mullumbimby (Upper Main Arm),-28.506,153.387,21.34,False,324,4,324,4,0,3,2,4,4,mullumbimby_chincoga|goonellabah_wyreem|tuckombil,0.7
+binna_burra_al,Binna Burra AL,-28.200556,153.187222,18.14,False,1394,17,1367,16,0,10,6,10,15,tallai_al|tallebudgera_ck_rd_al|mt_tamborine_al|molendinar_al|constitution_hill_al,16.6
+oyster_ck_al,Oyster Ck AL,-28.111014,153.438835,27.89,False,2101,25,2043,23,0,23,12,19,20,tallebudgera_ck_rd_al|tallai_al|molendinar_al|mt_tamborine_al|constitution_hill_al,10.4
+clagiraba_road_al,Clagiraba Road AL,-27.99,153.243611,38.21,False,1492,17,1470,17,0,11,5,10,16,mt_tamborine_al|molendinar_al|tallai_al|tallebudgera_ck_rd_al|constitution_hill_al,0.9
+upper_springbrook_al,Upper Springbrook AL,-28.231389,153.283611,11.08,False,2524,27,2490,25,0,11,7,15,27,tallebudgera_ck_rd_al|tallai_al|molendinar_al|mt_tamborine_al|constitution_hill_al,25.6
+coplicks_br_al,Coplicks Br AL,-28.136362,153.425344,24.79,False,2732,29,2689,28,0,22,14,19,29,tallebudgera_ck_rd_al|tallai_al|molendinar_al|mt_tamborine_al|constitution_hill_al,23.1
+clearview_al,Clearview AL,-28.0017,153.3083,36.51,False,1952,20,1925,20,0,18,4,18,20,molendinar_al|tallai_al|mt_tamborine_al|tallebudgera_ck_rd_al|constitution_hill_al,37.6
+schuster_park_north_al,Schuster Park North AL,-28.125,153.4414,26.67,False,1864,18,1850,18,0,16,2,17,17,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,23.3
+tomewin_al,Tomewin AL,-28.240608,153.377767,12.52,True,1149,11,1135,11,0,8,5,7,10,,
+numinbah_al,Numinbah AL,-28.165278,153.216111,20.08,False,1176,11,1160,11,0,7,3,8,10,tallai_al|tallebudgera_ck_rd_al|mt_tamborine_al|molendinar_al|constitution_hill_al,13.4
+carrara_al,Carrara AL,-28.005042,153.367918,36.74,False,3301,30,3252,28,0,18,10,21,29,molendinar_al|tallai_al|mt_tamborine_al|tallebudgera_ck_rd_al|constitution_hill_al,40.6
+molendinar_al,Molendinar AL,-27.978843,153.352765,39.39,True,1002,9,987,9,0,4,2,8,9,,
+mudgeeraba_al,Mudgeeraba AL,-28.0847,153.3717,28.17,False,1901,17,1879,17,0,16,6,14,16,tallai_al|tallebudgera_ck_rd_al|molendinar_al|mt_tamborine_al|constitution_hill_al,39
+lillian_rock_williams_road,Lillian Rock (Williams Road),-28.528,153.152,26.35,False,344,3,291,3,0,3,1,3,3,mullumbimby_chincoga|murwillumbah_hartigans_hill|goonellabah_wyreem|tweed_heads_duranba,1.9
+billinudgel_marshal,Billinudgel,-28.5016,153.5268,29.26,False,1495,13,1492,13,0,12,9,13,13,mullumbimby_chincoga|tuckombil|goonellabah_wyreem,6
+currumbin_ck_robert_neumann_pk_al,Currumbin Ck (Robert Neumann Pk) AL,-28.1686,153.4434,22.79,False,703,6,701,5,0,4,0,6,6,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,10.8
+air_sea_rescue_al,Air Sea Rescue AL,-27.9525,153.4242,43.71,False,4125,34,4065,30,0,25,20,16,28,molendinar_al|tallai_al|mt_tamborine_al|tallebudgera_ck_rd_al|constitution_hill_al,30.5
+lake_orr_weir_tw_al,Lake Orr Weir TW AL,-28.073935,153.419813,30.8,False,2324,19,2306,19,0,13,7,14,17,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,23.8
+palmers_rd,Palmers Road,-28.434,153.295,11.57,False,1729,12,1639,12,0,9,5,12,12,murwillumbah_hartigans_hill|mullumbimby_chincoga|tweed_heads_duranba|goonellabah_wyreem,15.2
+north_murwillumbah_tweed_river,Murwillumbah (Tweed River),-28.3274,153.402,9.99,False,6031,41,5998,40,0,28,12,39,41,murwillumbah_hartigans_hill|tweed_heads_duranba|mullumbimby_chincoga|goonellabah_wyreem,52.3
+loder_ck_al,Loder Ck AL,-27.967559,153.399713,41.47,False,3659,22,3613,22,0,15,9,13,20,molendinar_al|tallai_al|mt_tamborine_al|tallebudgera_ck_rd_al|constitution_hill_al,32
+springbrook_national_park_al,Springbrook National Park AL,-28.1909,153.2725,15.7,False,895,5,895,5,0,2,0,5,5,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,2.6
+tallebudgera_ck_mouth_al,Tallebudgera Ck Mouth AL,-28.097081,153.460236,30.29,False,6478,35,6343,34,0,24,19,18,34,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,11.9
+tugun_al,Tugun AL,-28.1525,153.4998,27.8,False,2231,12,2231,12,0,8,2,12,11,tallebudgera_ck_rd_al|tallai_al|molendinar_al|constitution_hill_al,10
+chinderah_tweed_riv,Chinderah (Tweed River),-28.225833,153.555501,27.57,False,6917,36,6912,36,0,19,14,36,36,tweed_heads_duranba|murwillumbah_hartigans_hill|mullumbimby_chincoga|goonellabah_wyreem,37
+bonogin_ck_hardys_rd_al,Bonogin Ck (Hardys Rd) AL,-28.112218,153.363454,25,False,1225,5,1210,5,0,4,3,3,5,tallebudgera_ck_rd_al|tallai_al|molendinar_al|mt_tamborine_al|constitution_hill_al,6.5
+natural_bridge_al,Natural Bridge AL,-28.1988,153.2308,16.09,False,620,2,619,2,0,0,0,2,2,tallai_al|tallebudgera_ck_rd_al|molendinar_al|constitution_hill_al,-11.4
+clarrie_hall_dam,Clarrie Hall Dam,-28.44,153.304,12.24,False,1752,5,1654,5,0,5,1,5,5,murwillumbah_hartigans_hill|mullumbimby_chincoga|tweed_heads_duranba|goonellabah_wyreem,-2.5
+tumbulgum_tweed_riv,Tumbulgum,-28.2769,153.4608,16.81,False,5510,14,5508,13,0,11,1,13,14,tweed_heads_duranba|murwillumbah_hartigans_hill|mullumbimby_chincoga|goonellabah_wyreem,35.5
+dry_dock_terranora,Dry Dock,-28.193,153.524,26.71,False,5608,14,5604,13,0,8,6,13,14,tweed_heads_duranba|murwillumbah_hartigans_hill|mullumbimby_chincoga|goonellabah_wyreem,12.7
+goolmangar_goolmang,Goolmangar (Goolmangar Ck),-28.4788,153.218,18.39,False,11471,25,11466,25,0,21,5,24,25,dunoon|goonellabah_wyreem|tuckombil,-13.9
+murwillumbah_br,Murwillumbah Bridge,-28.3283,153.4,9.79,False,5799,4,5771,4,0,2,2,4,4,murwillumbah_hartigans_hill|tweed_heads_duranba|mullumbimby_chincoga|goonellabah_wyreem,53.7
+kynnumboon,Kynnumboon,-28.3167,153.3833,8.29,False,2,0,2,0,0,0,0,0,0,murwillumbah_hartigans_hill|tweed_heads_duranba|mullumbimby_chincoga|goonellabah_wyreem,49.9
+clarrie_hall_dam_d_s,Clarie Hall Dam D/S,-28.43,153.315,11.22,False,8,0,8,0,0,0,0,0,0,murwillumbah_hartigans_hill|mullumbimby_chincoga|tweed_heads_duranba|goonellabah_wyreem,1.8
+upper_crabbes_ck,Upper Crabbes Creek (Crabbes Creek Rd),-28.4635,153.4526,21.05,False,3,0,3,0,0,0,0,0,0,mullumbimby_chincoga|tuckombil|goonellabah_wyreem,4.9
+yelgun_creek_helen_st_bridge,Yelgun Creek (Helen St Bridge),-28.497,153.545,30.31,False,15,0,15,0,0,0,0,0,0,,
+mullumbimby_ck_azal,Mullumbimby Ck (Azalea St Bridge),-28.5598,153.4933,31.78,False,8,0,8,0,0,0,0,0,0,,
+brunswick_heads_brunswick_river,Brunswick Heads (Brunswick River),-28.5383,153.5517,33.8,False,6,0,6,0,0,0,0,0,0,mullumbimby_chincoga|coopers_shoot_repeat|goonellabah_wyreem,15.5
+jiggi_gwynne_rd,Jiggi (Gwynne Street),-28.676,153.1538,41.04,False,8,0,8,0,0,0,0,0,0,goonellabah_wyreem|mullumbimby_chincoga|tuckombil,27.7
+keerong_br_rd,"Terania Creek (Green Bridge, Keerrong)",-28.7138,153.2584,42.87,False,6,0,6,0,0,0,0,0,0,,

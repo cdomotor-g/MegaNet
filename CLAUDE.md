@@ -122,6 +122,9 @@ How they fit together: Flood-Net's station list becomes the radio's station tabl
   - Not sure? `explain` it first (without `analyze`). A `Seq Scan` on `reception`, `reading` or `reading_raw` means rethink.
   - Weeks of raw rows for research: restore the archived days (`tools/archive/restore-day.mjs`, `docs/data-archive.md`) and work on the copy, not the live table.
 
+## Investigations of strange data
+- When I ask for an investigation, follow `docs/investigation-guide.md`. It covers the method, where the page and its PDF go (`investigations/`, `investigations/pdf/`), the wording rules (everything is a suggestion, every assumption is marked, possibilities are ranked), the rule against claims about equipment I haven't confirmed, the standard sections, and the hardware facts confirmed so far. Add to that list only what I confirm or the repo states with a source.
+
 ## Agent API and MCP server (`worker/api.js`)
 - `https://floodwarning.net/api/v1` (REST; OpenAPI at `/api/v1/openapi.json`) and `https://floodwarning.net/api/mcp` (MCP, Streamable HTTP) serve public station data, read-only, to AI agents and scripts. The user doc is `docs/agent-api.md`. From Claude Code: `claude mcp add --transport http floodnet https://floodwarning.net/api/mcp`.
 - Keep it read-only by construction. Upstream requests are GETs to PostgREST with the publishable key, only for relations in `READABLE_RELATIONS`, and nothing from the caller's request is forwarded. Add a relation only if a migration grants it to `anon` and `db/README.md` lists it as public. No RPCs. Besides the database it may read the public data files this site already serves to anybody (now `data/acma-licensing.json`, the ACMA register extract, via `worker/acma.js`, and `docs/api-changelog.json`, via `worker/changelog.js`) through the Worker's `ASSETS` binding — a GET of a fixed path, never one built from the request — still read-only and public-only.

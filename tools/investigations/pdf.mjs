@@ -32,7 +32,9 @@ const MAX_PAGES = 2;
 function playwright() {
   const req = createRequire(import.meta.url);
   try { return req('playwright'); } catch (_) { /* fall through to the test suite's copy */ }
-  return createRequire(path.join(ROOT, 'test', 'package.json'))('playwright');
+  const test = createRequire(path.join(ROOT, 'test', 'package.json'));
+  try { return test('playwright'); } catch (_) { /* the suite itself lists only playwright-core */ }
+  return test('playwright-core');
 }
 
 export function pdfName(file, html) {
@@ -51,7 +53,8 @@ async function main() {
   const files = fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-[a-z0-9-]+\.html$/.test(f)).sort();
   fs.mkdirSync(OUT, { recursive: true });
   const { chromium } = playwright();
-  const browser = await chromium.launch();
+  // CHROMIUM_PATH: a Chromium of your own, when Playwright's download is missing or a different version.
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   let bad = 0;
   try {
     for (const file of files) {
