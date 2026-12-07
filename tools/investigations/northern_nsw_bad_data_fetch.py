@@ -13,7 +13,7 @@ data/investigations/2026-12-northern-nsw-bad-data/:
   area_stations.json   every station within 45 km of the two sites
   radio_paths.json     each station's repeaters and best path to a base
 
-The Elements 360 exports beside them came from the owner. The rollup queries
+The ARRO exports beside them came from the owner. The rollup queries
 (northern_nsw_bad_data.sql) were run by hand through the Supabase connector and
 their answers saved as CSV beside these.
 """

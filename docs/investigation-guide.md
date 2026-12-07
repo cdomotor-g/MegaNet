@@ -16,7 +16,7 @@ script behind every figure in the repository, so anyone can check it or run it a
 |---|---|
 | The report, as a self-contained page | `investigations/<yyyy>-<mm>-<short-name>.html` (no script, no font, no stylesheet to fetch) |
 | Its PDF (the page printed, A4) | `investigations/pdf/floodnet-investigation-<nn>-<short-name>.pdf`, made by `node tools/investigations/pdf.mjs <nn>` |
-| The inputs (the owner's exports, screenshots, saved query answers) | `data/investigations/<yyyy>-<mm>-<short-name>/` |
+| The inputs (the ARRO exports, screenshots, saved query answers) | `data/investigations/<yyyy>-<mm>-<short-name>/` |
 | The script that draws the page, and any fetch script or SQL | `tools/investigations/<short_name>.py` (+ `_fetch.py`, `.sql`) |
 | The list | the top of `investigations/index.html` (with its PDF link), and `sitemap.xml` |
 
@@ -28,7 +28,7 @@ linking its own PDF. Run the script, then `pdf.mjs`, in the same push. Show the 
 
 1. **Read first.** `CLAUDE.md`, especially *Querying the live database by hand* and *Private data*,
    then the earlier investigations (`investigations/`). Earlier ones often found the same mechanism.
-2. **Inputs.** The owner usually attaches Elements 360 (ARRO) CSV exports and chart screenshots. If the
+2. **Inputs.** The owner usually attaches ARRO CSV exports and chart screenshots. If the
    request mentions them and they are not there, ask for them before anything else. Note their time
    zone: the exports so far are UTC+10.
 3. **Flood-Net's own copy, cheaply.**
@@ -42,7 +42,7 @@ linking its own PDF. Run the script, then `pdf.mjs`, in the same push. Show the 
      `reception` or `reading` by time on its indexed column, a day or two at a time. Never
      `count(*)` a big table; `explain` first if unsure. Weeks of raw rows: `tools/archive/`
      (`docs/data-archive.md`). Aggregate in SQL so the answer is small.
-4. **Match by timestamp.** Put the owner's export and Flood-Net's copy side by side, second by
+4. **Match by timestamp.** Put the ARRO export and Flood-Net's copy side by side, second by
    second. A bad value both received at the same moment arrived over the air before their routes
    split. A bad value only one of them has was made on that route, or later in the chain.
 5. **Map it.** Every station in the area, good and bad. The repeaters whose pass ranges carry each
@@ -112,11 +112,11 @@ Add to this list as the owner confirms more. Ask before you rely on anything tha
 
 Not yet confirmed. Ask the owner before relying on any of these:
 
-- What the "canister" radio boards at the NSW stations and repeaters are (make and model), and how
-  their receivers behave when a signal fades.
+- What the "canister" radio boards at the NSW stations and repeaters are (make and model), how
+  their receivers behave when a signal fades, and what a PLL (phase-locked loop) fault would do to a frame.
 - Whether a legacy repeater can relay a copy it hears from another repeater, so that copies loop,
   or whether it ignores repeats.
-- What the Elements 360 quality codes (A, DD, MM, MX, PD, AN, ND) mean, and which marks the chart
+- What the ARRO quality codes (A, DD, MM, MX, PD, AN, ND) mean, and which marks the chart
   shows as "Data Quality" crosses or "Out of Service" triangles.
-- Which route the Bureau's own copy of a reading takes to Elements 360 (its base stations and
+- Which route the Bureau's own copy of a reading takes to ARRO (its base stations and
   repeaters).

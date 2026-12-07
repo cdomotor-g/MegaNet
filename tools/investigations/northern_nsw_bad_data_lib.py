@@ -39,7 +39,7 @@ def parse_utc(s):
 
 
 def elements_rows(path):
-    """An Elements 360 export: (utc time, raw value, quality code, receive time utc).
+    """An ARRO export: (utc time, raw value, quality code, receive time utc).
     Its times are UTC+10 (checked against Flood-Net's copies: 0 matches at +9 or
     +11 hours, 973 and 1,272 at +10)."""
     out = []
