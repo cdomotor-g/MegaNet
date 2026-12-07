@@ -1100,6 +1100,15 @@ const MapHops = (function () {
 
     active() { return !!onId; },
     stationId() { return onId; },
+    // The masts a station's readings take first, as the routes here would
+    // draw them, the best route's first — for 〰️ Echoes (map-multipath.js),
+    // which asks without lighting anything or changing the card.
+    firstHops(id) {
+      const st = byId(id);
+      if (!st || !canShow(st)) return [];
+      const p = build(st);
+      return [...new Set(p.routes.map(r => r.ids[1]).filter(Boolean))];
+    },
     sync,
 
     legendHtml() {

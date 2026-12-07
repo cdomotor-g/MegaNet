@@ -2889,9 +2889,9 @@ function dockStripGroups() {
 const DOCK_JOBS = {
   radio: {
     name: 'Radio',
-    label: 'Radio — the best repeater, coverage, radio links, better sites, repeater comparison and licences',
+    label: 'Radio — the best repeater, coverage, echoes, radio links, better sites, repeater comparison and licences',
     lead: 'What hears what, and where a radio would be heard best.',
-    keys: ['map-bestrep', 'map-polar', 'paths', 'better', 'map-repcompare', 'map-acma'],
+    keys: ['map-bestrep', 'map-polar', 'map-multipath', 'paths', 'better', 'map-repcompare', 'map-acma'],
   },
   site: {
     name: 'Site',
@@ -2942,6 +2942,7 @@ const DOCK_LOOK = ['map-display', 'map-history', 'map-legend', 'map-latency'];
 const DOCK_NEEDS = {
   'map-bestrep': 'a station',
   'map-polar': 'a spot or a station',
+  'map-multipath': 'a station',
   paths: 'two points',
   'map-relocate': 'a station',
   'map-riverscout': 'a station and a river',
@@ -3535,6 +3536,7 @@ const DOCK_LIVE = {
   'map-draw':     () => !!(state.draw && (state.draw.tool || state.draw.shapes.length)),
   'map-latency':  () => MapLatency.on(),
   'map-polar':    () => MapPolar.active(),
+  'map-multipath': () => typeof MapMultipath !== 'undefined' && MapMultipath.active(),
   'map-sites':    () => MapSites.live(),
   'map-relocate': () => MapRelocate.live(),
   'map-bestrep':  () => MapBestRepeater.live(),
@@ -3572,6 +3574,7 @@ function openStationsTool(key) {
 const STATIONS_TOOLS = [
   { key: 'map-bestrep', icon: 'bestrep', name: 'Best repeater', where: 'Radio', find: 'which repeater hears heard best base route' },
   { key: 'map-polar', icon: 'coverage', name: 'Radio coverage', where: 'Radio', find: 'coverage range polar hear reach around' },
+  { key: 'map-multipath', icon: 'multipath', name: 'Echoes', where: 'Radio', find: 'echoes multipath reflection bounce scatter ray interference fade mountain ripple delay' },
   { key: 'paths', icon: 'paths', name: 'Radio link', where: 'Radio', find: 'link profile elevation fade margin budget fresnel line of sight between two points' },
   { key: 'better', icon: 'sites', name: 'Find a better site', where: 'Radio', find: 'better site move build new repeater relocate station river riverside hilltop' },
   { key: 'map-sites', icon: 'sites', name: 'Move or build a repeater', where: 'Radio › Find a better site', find: 'move new repeater build site finder hilltop' },
@@ -5843,6 +5846,7 @@ function clearStationsMapMarks() {
   });
   try_(() => LinkBudget.reset());
   try_(() => { if (MapPolar.active()) MapPolar.clear(); });
+  try_(() => { if (typeof MapMultipath !== 'undefined' && MapMultipath.active()) MapMultipath.clear(); });
   try_(() => MapSites.clear());
   try_(() => MapRelocate.clear());
   try_(() => MapBestRepeater.clear());
@@ -7216,6 +7220,7 @@ function stopStationsMap() {
   MapMobileCoverage.detach();
   MapPeaks.detach();
   MapPolar.detach();
+  if (typeof MapMultipath !== 'undefined') MapMultipath.detach();
   MapSites.detach();
   MapRelocate.detach();
   MapBestRepeater.detach();
@@ -7478,6 +7483,10 @@ function initMap() {
   // shape as Radio Mobile's own window, which is what an operator coming from
   // that tool is looking for.
   MapPolar.attach(state.map);
+  // 〰️ Echoes, beside it: a station's signal off the land on its way to its
+  // next hop (map-multipath.js) — the same kind of pane, a station to pick
+  // and a button to press.
+  if (typeof MapMultipath !== 'undefined') MapMultipath.attach(state.map);
   // The repeater site finder, a dialog of the same kind: the sites a new
   // repeater has to serve go in, and the places it would serve them from come
   // out. After MapDraw, whose circle it selects with — though like every other
@@ -10071,6 +10080,9 @@ function stnToolBarHtml(s) {
     located && typeof MapPolar !== 'undefined' && MapPolar.pickCentre
       ? b('map-polar', ico('coverage'), 'Radio coverage', `stnToolCoverage('${id}')`,
         `Radio coverage: how far round ${s.name} a radio there would be heard — set on this station, then Draw`) : '',
+    located && typeof MapMultipath !== 'undefined' && MapMultipath.openFor
+      ? b('map-multipath', ico('multipath'), 'Echoes', `stnToolEchoes('${id}')`,
+        `Echoes: ${s.name}'s signal bouncing off the land on its way to its next hop, animated, with what it does to its packets`) : '',
     located && typeof MapDig !== 'undefined' && MapDig._station
       ? b('map-dig', ico('dig'), 'Before you dig', `MapDig._station('${id}')`,
         `Before you dig: the power lines, cables, pipes, property boundary and soil at ${s.name}`) : '',
@@ -10087,6 +10099,12 @@ function stnToolBarHtml(s) {
 function stnToolCoverage(id) {
   MapPolar.pickCentre(id);
   setDockTab('map-polar');
+}
+
+// Echoes from this station: its pane up, traced to its first hop.
+function stnToolEchoes(id) {
+  setDockTab('map-multipath');
+  MapMultipath.openFor(id);
 }
 
 // Visits, at its head: the door into the station's inspection history.

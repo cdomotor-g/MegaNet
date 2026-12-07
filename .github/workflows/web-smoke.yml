@@ -710,6 +710,14 @@ jobs:
         working-directory: test
         run: npm run bitbench
 
+      # 〰️ Echoes (multipath.js): Fresnel's reflection, the two-ray bounce on
+      # flat ground, a mountain's scatter found and hidden by a wall, the fades
+      # and frames, the timing. Node only.
+      - name: Echoes
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run multipath
+
       # 📟 The SWR Meter (swr-model.js, swr-meter.js): the arithmetic against
       # figures worked by hand and held to the inspection form's bands, the
       # link budget card's, the Propagation bench's flutter and the Bit

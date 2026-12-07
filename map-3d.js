@@ -18,7 +18,8 @@
 // dimOthers), to map-draw.js for Draw & measure (MapDraw.drawn, drawnLive,
 // click3d, move3d, select, finishLine, flatAgain), to map-photos.js for the
 // field photos' pins (MapPhotos.drawn, badgeHtml, conePath, open), to map-polar.js for the polar
-// coverage plot's image (MapPolar.drawn), to map-leader.js for the
+// coverage plot's image (MapPolar.drawn), to map-multipath.js for 〰️ Echoes'
+// own layer (MapMultipath.on3d, off3d), to map-leader.js for the
 // station card's leader (MapLeader.sync, reveal), to flood-stages.js for the
 // twin's rise (FloodStages.cycle, RISE_S, HOLD_S, DRAIN_S), to site-features.js
 // for the stations' site features (SiteFeatures.drawn, LOOK, MIN_ZOOM,
@@ -4047,6 +4048,9 @@ const Map3D = (function () {
       // pin, ring and badge stood on it: a hop's sheet starts at the pin it
       // comes from, and drawn over it, the pin was behind a coloured film.
       map.addLayer(sheetLayer, 'mn-sites-targets');
+      // 〰️ Echoes' spreading shell and its rays, when it is showing: a layer
+      // of its own that map-multipath.js adds and draws (its on3d()).
+      if (typeof MapMultipath !== 'undefined') MapMultipath.on3d(map, ml);
       syncBaseRefs();
       syncElevation();
       syncCadastre();
@@ -5528,6 +5532,8 @@ const Map3D = (function () {
     water.scale = null;
     // The minimap back on the 2-D map before this one goes.
     if (map && typeof MapMini !== 'undefined' && MapMini.camera) MapMini.camera(null);
+    // 〰️ Echoes' layer goes with the map; its animation goes back to 2-D.
+    if (typeof MapMultipath !== 'undefined') MapMultipath.off3d();
     if (map) { try { map.remove(); } catch (_) {} }
     map = null;
     ready = false;

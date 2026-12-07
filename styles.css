@@ -32388,3 +32388,32 @@ details.tm-fold summary { cursor: pointer; }
    shows on a phone only. */
 .stn-card-head-btns { display: inline-flex; align-items: center; gap: .15rem; }
 @media (min-width: 561px) { .stn-card-expand { display: none; } }
+
+/* 〰️ Echoes (map-multipath.js): the pane's headings, chips and table, the
+   one-bit bar the latest echo is measured against, and the frame's forty
+   bits shaded by how often each went wrong. */
+.mp-h { font-size: .95rem; margin: .9rem 0 .3rem; }
+.mp-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: .3rem 0 .5rem; }
+.mp-sw { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .3em; vertical-align: middle; }
+.mp-table tr.is-dim { opacity: .45; }
+.mp-table tr.is-here th { font-weight: 700; }
+.mp-table td, .mp-frames td { font-variant-numeric: tabular-nums; }
+.mp-clock { font-variant-numeric: tabular-nums; min-height: 1.2em; }
+.mp-inline { display: inline-flex; gap: .35rem; align-items: center; }
+.mp-range input[type="range"] { width: 100%; }
+.mp-verdict { border-left: 3px solid var(--accent); padding-left: .5rem; }
+.mp-bitbar { margin: .3rem 0; }
+.mp-bit { fill: var(--subtle); stroke: var(--border); }
+.mp-bit-echo { fill: var(--warn); }
+.mp-bit-tick { stroke: var(--warn); stroke-width: 2; }
+.mp-bit-lbl { font-size: 9px; fill: var(--muted); }
+.mp-cells { display: grid; grid-template-columns: repeat(40, 1fr); gap: 1px; margin: .25rem 0; }
+.mp-cell { display: inline-block; height: 14px; min-width: 4px; border-bottom: 3px solid transparent;
+           background: color-mix(in srgb, var(--map-line-blocked, #d81b60) calc(var(--k, 0) * 100%), var(--subtle)); }
+.mp-cells-key .mp-cell { width: 12px; height: 10px; vertical-align: middle; margin-left: .4em; }
+.mp-cell-frame { border-bottom-color: var(--muted); }
+.mp-cell-addr { border-bottom-color: var(--accent); }
+.mp-cell-value { border-bottom-color: var(--ok); }
+.mp-cell-check { border-bottom-color: var(--warn); }
+.mp-words dt { font-weight: 600; margin-top: .3rem; }
+.mp-words dd { margin: 0 0 0 .8rem; }
