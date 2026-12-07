@@ -3849,6 +3849,9 @@ function setDockTab(id, opts = {}) {
     renderTabs();
   }
   renderDock(opts);
+  // 〰️ Echoes drew its panel once, when the map was built: opened now, it
+  // takes up the station selected since, if it has none of its own.
+  if (id === 'map-multipath' && typeof MapMultipath !== 'undefined' && MapMultipath.shown) MapMultipath.shown();
   dockTabInView(id);
 }
 
@@ -10082,7 +10085,7 @@ function stnToolBarHtml(s) {
         `Radio coverage: how far round ${s.name} a radio there would be heard — set on this station, then Draw`) : '',
     located && typeof MapMultipath !== 'undefined' && MapMultipath.openFor
       ? b('map-multipath', ico('multipath'), 'Echoes', `stnToolEchoes('${id}')`,
-        `Echoes: ${s.name}'s signal bouncing off the land on its way to its next hop, animated, with what it does to its packets`) : '',
+        `Echoes: ${s.name}'s signal bouncing off the land on its way to the repeater or base that hears it, animated, with what it does to its packets`) : '',
     located && typeof MapDig !== 'undefined' && MapDig._station
       ? b('map-dig', ico('dig'), 'Before you dig', `MapDig._station('${id}')`,
         `Before you dig: the power lines, cables, pipes, property boundary and soil at ${s.name}`) : '',

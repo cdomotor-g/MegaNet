@@ -390,7 +390,7 @@ const Capabilities = (function () {
         { name: 'Radio coverage', tab: 'stations', where: 'side panel › Radio › Radio coverage', open: { panel: 'polar' },
           what: 'Where a radio at a site would reach, as Radio Mobile draws it; its data saved as CSV.', find: 'polar' },
         { name: 'Echoes', tab: 'stations', where: 'side panel › Radio › Echoes', open: { panel: 'multipath' },
-          what: 'A station\'s signal spreading out, bouncing and scattering off the land, and arriving at its next hop more than one way — animated on the map in 2-D and 3-D, with how late and how strong each echo is, what it would do to ALERT frames, and what the network actually heard.',
+          what: 'A station\'s signal spreading out, bouncing and scattering off the land, and arriving at the repeater or base that hears it more than one way — animated on the map in 2-D and 3-D, with how late and how strong each echo is, what it would do to ALERT frames, and what the network actually heard.',
           find: 'multipath reflection echo bounce scatter interference fade ray' },
         { name: 'Repeater site finder', tab: 'stations', where: 'side panel › Radio › Find a better site › Move or build a repeater', open: { panel: 'sites' },
           what: 'Ranks the best few spots for a new repeater to hear a set of stations and pass their readings on to the repeaters and bases it must reach; KMZ, KML or CSV.',

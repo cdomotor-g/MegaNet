@@ -32417,3 +32417,5 @@ details.tm-fold summary { cursor: pointer; }
 .mp-cell-check { border-bottom-color: var(--warn); }
 .mp-words dt { font-weight: 600; margin-top: .3rem; }
 .mp-words dd { margin: 0 0 0 .8rem; }
+.mp-why { border-left: 3px solid var(--accent, #1e88e5); padding: 4px 8px; background: color-mix(in srgb, var(--accent, #1e88e5) 8%, transparent); }
+.mp-use-sel { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

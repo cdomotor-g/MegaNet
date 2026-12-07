@@ -2,11 +2,11 @@
 //
 //   MapMultipath   〰️ Echoes, a Radio tool on the Stations map: one station's
 //                  signal going out, meeting the land, and arriving at its
-//                  next hop by more than one way. A ring (a dome in 3-D)
+//                  target by more than one way. A ring (a dome in 3-D)
 //                  spreads from the station; where it reaches a patch of
-//                  ground that throws a copy of the signal on to the next hop,
+//                  ground that throws a copy of the signal on to the target,
 //                  that patch flashes and the whole bent path — station to
-//                  patch to next hop — appears at once. Beside it, what the
+//                  patch to target — appears at once. Beside it, what the
 //                  echoes would do to the signal and to ALERT frames, and,
 //                  where the network has heard this station, what it heard.
 //
@@ -26,13 +26,13 @@
 //
 // ── What is drawn ────────────────────────────────────────────────────────────
 // The animation is slowed light. Its clock runs the ring out to the distance
-// the slider sets (the Stations map's Max TX distance to start, 100 km) in a
+// the slider sets (40 km to start, DEFAULT_KM) in a
 // few seconds, and the readout gives the real time the ring stands for —
 // 100 km is 334 µs. Each echo flashes when the ring reaches its patch of
 // ground, and from then its path is drawn: the leg out as a solid line, the
-// leg on to the next hop the same, both at once, because the time the second
+// leg on to the target the same, both at once, because the time the second
 // leg takes is not what the picture is about — where the echo came from is.
-// The direct path appears when the ring reaches the next hop. Then the ring
+// The direct path appears when the ring reaches the target. Then the ring
 // carries on to its edge, holds, and starts again.
 //
 // Mirror bounces (solid) and hillside scatter (dashed) are drawn alike but
@@ -54,10 +54,11 @@ const MapMultipath = (function () {
   const HOLD_S = 2.5;
   const SPARK_S = 0.9;
   const DATA_DAYS = 30;
+  const DEFAULT_KM = 40;          // how far out the ring goes until the slider says otherwise
 
   // The words on this tool that mean something particular here.
   const WORDS = {
-    echo: 'A second copy of the signal that reaches the next hop the long way round — off a patch of ground — rather than straight there.',
+    echo: 'A second copy of the signal that reaches the target the long way round — off a patch of ground — rather than straight there.',
     bounce: 'An echo off ground tilted just right to act as a mirror between the two antennas (angle in equals angle out). Usually near the straight line, on a valley floor or a gentle slope. Drawn solid.',
     scatter: 'An echo from a hillside both antennas can see, throwing a little of the signal every way. Much weaker than a bounce, but from farther off and later. Drawn dashed.',
     extra: 'How much longer the echo\'s path is than the straight path, in kilometres. Light covers 0.3 km in a microsecond.',
@@ -65,12 +66,15 @@ const MapMultipath = (function () {
     ofbit: 'The echo\'s lateness as a share of one bit. Under a few percent, the echo cannot smear one bit into the next; what it does instead is add to or cancel the straight signal.',
     strength: 'How strong the echo is against the straight signal, in dB. 0 dB is as strong; −6 dB is half as strong; −20 dB a tenth. Above 0 the echo is stronger, which happens when the straight path is blocked.',
     turns: 'How many times the echo goes from adding to cancelling and back as the air\'s bending changes over a day. One or more means fades that come and go with the weather.',
-    fade: 'How far the signal at the next hop dips below or rises above its average as the echoes line up with the straight signal or against it.',
+    fade: 'How far the signal at the target dips below or rises above its average as the echoes line up with the straight signal or against it.',
     clean: 'A frame read exactly as sent.',
     rejected: 'A frame with bits wrong that its start, stop or check bits gave away, so the receiver threw it out. Lost data, but no wrong number.',
     ghost: 'A frame with bits wrong in the address that still passed its checks: a reading filed against the wrong station.',
     wrong: 'A frame with bits wrong in the value that still passed its checks: the right station, the wrong number.',
     flipRate: 'Of this transmitter\'s bursts in the last week, the share the network caught arriving as a corrupted copy — one or two bits off another copy heard within five seconds (🔀 Bit-Flip Sources).',
+    target: 'The repeater or base station that hears this station — for most stations its first hop: the repeater its readings go to, or a base station if it reaches one directly. Any other station can be picked instead.',
+    moves: 'How far this echo on its own can push the signal at the target up (lined up with the straight signal) or down (against it), in dB. Under ±1 dB nobody would notice; a frame starts to suffer when a fade is deeper than the link has to spare.',
+    margin: 'How far the signal\'s average at the target sits above the weakest the receiver is rated to read, from the radios on file. A rough figure: 〽️ Radio link prices the path properly.',
     swing: 'How far apart the weakest and strongest burst from this station were at a base station over the last 30 days, in dB of signal-to-noise.',
   };
   const term = (k, text) => termHtml(text, WORDS[k]);
@@ -78,6 +82,8 @@ const MapMultipath = (function () {
   const cfg = { stationId: null, targetId: null, radiusKm: null, speed: 'normal', still: false, floorDb: -60, kinds: { bounce: true, scatter: true } };
   let map = null, body = null;
   let hitQ = '';
+  let tgtQ = '';           // the search for a target of the user's own choosing
+  let tgtOther = false;    // that search is open
   let status = { kind: 'idle', text: '' };
   let res = null;        // the last run: trace, ends, budget, fades, frames
   let job = 0;           // bumps to cancel a run in flight
@@ -88,7 +94,7 @@ const MapMultipath = (function () {
   const byId = id => stations().find(s => s.id === id) || null;
   const placed = s => !!(s && Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon)) && s.lat != null && s.lon != null);
   const isMast = s => !!(s && Array.isArray(s.roles) && (s.roles.includes('repeater') || s.roles.includes('base')));
-  const radiusKm = () => (cfg.radiusKm > 0 ? cfg.radiusKm : (state.mapMaxLinkKm > 0 ? state.mapMaxLinkKm : 100));
+  const radiusKm = () => (cfg.radiusKm > 0 ? cfg.radiusKm : DEFAULT_KM);
 
   function kmBetween(a, b) { return acmaHaversineKm(Number(a.lat), Number(a.lon), Number(b.lat), Number(b.lon)); }
 
@@ -100,6 +106,7 @@ const MapMultipath = (function () {
     try { if (typeof MapHops !== 'undefined' && MapHops.firstHops) first = MapHops.firstHops(st.id); } catch (_) { first = []; }
     const out = [];
     const seen = new Set([st.id]);
+    const own = cfg.targetId && !first.includes(cfg.targetId) ? byId(cfg.targetId) : null;
     for (const id of first) {
       const s = byId(id);
       if (s && placed(s) && !seen.has(id)) { out.push({ s, km: kmBetween(st, s), first: true }); seen.add(id); }
@@ -111,7 +118,23 @@ const MapMultipath = (function () {
       .sort((a, b) => a.km - b.km)
       .slice(0, 30)
       .forEach(x => out.push(x));
+    if (own && placed(own) && own.id !== st.id && !out.some(x => x.s.id === own.id)) out.unshift({ s: own, km: kmBetween(st, own), first: false, own: true });
     return out;
+  }
+
+  // A target of the user's own choosing: any placed station but the sender.
+  function tgtHits() {
+    const q = tgtQ.trim().toLowerCase();
+    if (!q) return [];
+    return stations().filter(s => s.id !== cfg.stationId && placed(s) && (`${s.name} ${s.station_number || ''} ${s.id}`).toLowerCase().includes(q)).slice(0, 8);
+  }
+  const roleOf = s => (s.roles || []).includes('repeater') ? 'repeater' : (s.roles || []).includes('base') ? 'base' : 'field station';
+
+  // The station already selected on the map or in the list, if it is one the
+  // tool can trace from.
+  function selectedStation() {
+    const s = state.selectedId ? byId(state.selectedId) : null;
+    return placed(s) ? s : null;
   }
 
   function hits() {
@@ -170,7 +193,7 @@ const MapMultipath = (function () {
   function run() {
     const st = byId(cfg.stationId), tgt = byId(cfg.targetId);
     if (!st) { setStatus('blocked', 'Pick a station first.'); return; }
-    if (!tgt) { setStatus('blocked', 'Pick the next hop it sends to.'); return; }
+    if (!tgt) { setStatus('blocked', 'Pick the target that hears it.'); return; }
     if (!placed(st) || !placed(tgt)) { setStatus('blocked', 'Both ends need a place on the map.'); return; }
     const R = radiusKm();
     const my = ++job;
@@ -235,7 +258,8 @@ const MapMultipath = (function () {
   function colourOf(db) {
     if (db >= -6) return cssVar('--map-line-blocked', '#d81b60');
     if (db >= -20) return cssVar('--warn', '#f9a825');
-    return cssVar('--accent', '#1e88e5');
+    // Not the accent: that is the dome's colour, and the sea's on most bases.
+    return '#26c6da';
   }
   function weightOf(db) { return Math.max(1.2, Math.min(4.5, 4.5 + db / 12)); }
   function opacityOf(db) { return Math.max(0.35, Math.min(0.95, 0.95 + db / 80)); }
@@ -256,7 +280,7 @@ const MapMultipath = (function () {
     txMark = L.circleMarker([tx.lat, tx.lon], { pane: PANE, radius: 7, color: '#fff', weight: 2, fillColor: accent, fillOpacity: 1 })
       .bindTooltip(`${esc(tx.name)} — transmitting`, { direction: 'top' }).addTo(layer);
     targetMark = L.circleMarker([rx.lat, rx.lon], { pane: PANE, radius: 8, color: accent, weight: 2, fill: false, dashArray: '3 3' })
-      .bindTooltip(`${esc(rx.name)} — the next hop`, { direction: 'top' }).addTo(layer);
+      .bindTooltip(`${esc(rx.name)} — the target`, { direction: 'top' }).addTo(layer);
     directLine = L.polyline([[tx.lat, tx.lon], [rx.lat, rx.lon]], { pane: PANE, color: cssVar('--ok', '#2e7d32'), weight: 3.5, opacity: 0, dashArray: '10 6', interactive: false }).addTo(layer);
     ring = L.circle([tx.lat, tx.lon], { pane: PANE, radius: 1, color: accent, weight: 3, opacity: 0.9, fill: true, fillOpacity: 0.05, interactive: false }).addTo(layer);
     trail = L.circle([tx.lat, tx.lon], { pane: PANE, radius: 1, color: accent, weight: 1, opacity: 0.35, fill: false, interactive: false }).addTo(layer);
@@ -364,7 +388,9 @@ const MapMultipath = (function () {
     gl.map = m; gl.ml = ml; gl.geom = null; gl.key = '';
     try {
       if (m.getLayer && m.getLayer(LAYER3D.id)) m.removeLayer(LAYER3D.id);
-      const before = m.getLayer && m.getLayer('mn-sites-targets') ? 'mn-sites-targets' : undefined;
+      // Over the network's links (a ray under a web of white lines is lost)
+      // and under the station dots, so a station can still be clicked through.
+      const before = ['mn-stations-outline', 'mn-stations', 'mn-sites-targets'].find(id => m.getLayer && m.getLayer(id));
       m.addLayer(LAYER3D, before);
     } catch (_) { /* a style without the anchor layer: drawn on top */ }
     if (res && !anim.raf) startAnim();
@@ -390,13 +416,16 @@ const MapMultipath = (function () {
     const M = (lat, lon, alt) => { const c = ml.MercatorCoordinate.fromLngLat({ lng: lon, lat }, alt * ex); return [c.x, c.y, c.z]; };
     const T = M(tx.lat, tx.lon, tx.ground + tx.agl), Rr = M(rx.lat, rx.lon, rx.ground + rx.agl);
     const unit = ml.MercatorCoordinate.fromLngLat({ lng: tx.lon, lat: tx.lat }, 0).meterInMercatorCoordinateUnits();
-    // Ribbons: 6 vertices a segment, 12 floats a vertex —
-    // pos(3) dir(3) side(1) hit(1) colour(4).
+    // Ribbons: 6 vertices a segment, 13 floats a vertex —
+    // pos(3) dir(3) side(1) hit(1) colour(4) dash(1). Dash is how far along
+    // the leg the vertex is, in metres, for a dashed leg (scatter), and −1 for
+    // a solid one.
     const rib = [];
-    const seg = (a, b, hit, col, w) => {
+    const seg = (a, b, hit, col, w, dashed) => {
       const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-      const v = (p, s) => rib.push(p[0], p[1], p[2], d[0], d[1], d[2], s * w, hit, col[0], col[1], col[2], col[3]);
-      v(a, -1); v(a, 1); v(b, 1); v(a, -1); v(b, 1); v(b, -1);
+      const len = dashed ? Math.hypot(d[0], d[1], d[2]) / unit : -1;
+      const v = (p, s, at) => rib.push(p[0], p[1], p[2], d[0], d[1], d[2], s * w, hit, col[0], col[1], col[2], col[3], dashed ? at : -1);
+      v(a, -1, 0); v(a, 1, 0); v(b, 1, len); v(a, -1, 0); v(b, 1, len); v(b, -1, len);
     };
     const pts = [];   // sparks: pos(3) hit(1) colour(4)
     seg(T, Rr, tr.direct.dP * 1000, rgba(cssVar('--ok', '#2e7d32'), 0.9), 3.5);
@@ -404,20 +433,11 @@ const MapMultipath = (function () {
       if (!shown(p)) continue;
       const P = M(p.lat, p.lon, p.ground + 6);
       const col = rgba(colourOf(p.db), opacityOf(p.db));
-      const w = weightOf(p.db) + 0.5;
+      const w = weightOf(p.db) * 1.4 + 1;
       const hit = p.dP * 1000;
-      if (p.kind === 'scatter') {
-        // Dashed: every other tenth of each leg.
-        for (const [a, b] of [[T, P], [P, Rr]]) {
-          for (let k = 0; k < 10; k += 2) {
-            const f0 = k / 10, f1 = (k + 1) / 10;
-            seg(a.map((c, i) => c + (b[i] - c) * f0), a.map((c, i) => c + (b[i] - c) * f1), hit, col, w);
-          }
-        }
-      } else {
-        seg(T, P, hit, col, w);
-        seg(P, Rr, hit, col, w);
-      }
+      const dashed = p.kind === 'scatter';
+      seg(T, P, hit, col, w, dashed);
+      seg(P, Rr, hit, col, w, dashed);
       pts.push(P[0], P[1], P[2], hit, col[0], col[1], col[2], 1);
     }
     // The dome: a unit hemisphere, scaled in the shader.
@@ -430,7 +450,7 @@ const MapMultipath = (function () {
         for (const p of [p00, p01, p11, p00, p11, p10]) dome.push(...p);
       }
     }
-    gl.geom = { rib: new Float32Array(rib), ribN: rib.length / 12, pts: new Float32Array(pts), ptsN: pts.length / 8,
+    gl.geom = { rib: new Float32Array(rib), ribN: rib.length / 13, pts: new Float32Array(pts), ptsN: pts.length / 8,
                 dome: new Float32Array(dome), domeN: dome.length / 4, T, unit, ex, gen: (gl.geom ? gl.geom.gen : 0) + 1 };
     gl.key = key;
     return gl.geom;
@@ -440,6 +460,22 @@ const MapMultipath = (function () {
     return Array.isArray(args) ? args
       : args && args.defaultProjectionData ? args.defaultProjectionData.mainMatrix
       : args && args.modelViewProjectionMatrix ? args.modelViewProjectionMatrix : null;
+  }
+
+  // Where the station and each echo point land on the 3-D canvas, in CSS
+  // pixels, through the matrix the layer last drew with: for the tests, to say
+  // the layer draws where the map is, not only that it drew.
+  function onScreen3d(G) {
+    const m = gl.mat, cv = gl.map.getCanvas(), dpr = gl.map.getPixelRatio ? gl.map.getPixelRatio() : 1;
+    const at = (x, y, z) => {
+      const c = [0, 1, 2, 3].map(i => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]);
+      return c[3] > 0 ? [Math.round((c[0] / c[3] + 1) / 2 * cv.width / dpr), Math.round((1 - c[1] / c[3]) / 2 * cv.height / dpr)] : null;
+    };
+    const pts = [];
+    for (let i = 0; i < G.ptsN; i++) pts.push(at(G.pts[i * 8], G.pts[i * 8 + 1], G.pts[i * 8 + 2]));
+    const ll = res ? gl.map.project([res.tx.lon, res.tx.lat]) : null;
+    return { station: at(G.T[0], G.T[1], G.T[2]), stationByMap: ll ? [Math.round(ll.x), Math.round(ll.y)] : null, points: pts,
+             canvas: [cv.width / dpr, cv.height / dpr] };
   }
 
   const LAYER3D = {
@@ -456,11 +492,12 @@ const MapMultipath = (function () {
       };
       this.rib = prog(`#version 300 es
         uniform mat4 u_matrix; uniform vec2 u_half; uniform float u_r; uniform float u_dpr;
-        in vec3 a_pos; in vec3 a_dir; in float a_side; in float a_hit; in vec4 a_col;
-        out vec4 v_col;
+        in vec3 a_pos; in vec3 a_dir; in float a_side; in float a_hit; in vec4 a_col; in float a_dash;
+        out vec4 v_col; out float v_dash;
         vec2 onScreen(vec4 c, vec4 d) { return (d.xy * c.w - c.xy * d.w) * u_half; }
         void main() {
           v_col = a_hit <= u_r ? a_col : vec4(0.0);
+          v_dash = a_dash;
           vec4 c = u_matrix * vec4(a_pos, 1.0);
           gl_Position = c;
           if (c.w <= 0.0) return;
@@ -470,8 +507,12 @@ const MapMultipath = (function () {
           vec2 n = vec2(-along.y, along.x) / len;
           gl_Position.xy += n * (a_side * 0.5 * u_dpr) / u_half * c.w;
         }`, `#version 300 es
-        precision highp float; in vec4 v_col; out vec4 fragColor;
-        void main() { if (v_col.a <= 0.0) discard; fragColor = vec4(v_col.rgb * v_col.a, v_col.a); }`);
+        precision highp float; uniform float u_dashM; in vec4 v_col; in float v_dash; out vec4 fragColor;
+        void main() {
+          if (v_col.a <= 0.0) discard;
+          if (v_dash >= 0.0 && fract(v_dash / u_dashM) > 0.55) discard;
+          fragColor = vec4(v_col.rgb * v_col.a, v_col.a);
+        }`);
       this.pt = prog(`#version 300 es
         uniform mat4 u_matrix; uniform float u_r; uniform float u_span; uniform float u_dpr;
         in vec3 a_pos; in float a_hit; in vec4 a_col;
@@ -481,15 +522,15 @@ const MapMultipath = (function () {
           float age = (u_r - a_hit) / u_span;
           v_col = a_hit <= u_r ? a_col : vec4(0.0);
           v_flash = age >= 0.0 && age < 1.0 ? 1.0 - age : 0.0;
-          gl_PointSize = (8.0 + 46.0 * (age >= 0.0 && age < 1.0 ? age : 0.0)) * u_dpr;
+          gl_PointSize = (11.0 + 46.0 * (age >= 0.0 && age < 1.0 ? age : 0.0)) * u_dpr;
         }`, `#version 300 es
         precision highp float; in vec4 v_col; in float v_flash; out vec4 fragColor;
         void main() {
           if (v_col.a <= 0.0) discard;
           vec2 q = gl_PointCoord * 2.0 - 1.0; float d = length(q);
           if (d > 1.0) discard;
-          float core = smoothstep(0.35, 0.0, d);
-          float glow = v_flash * smoothstep(1.0, 0.2, d);
+          float core = 1.0 - smoothstep(0.0, 0.35, d);
+          float glow = v_flash * (1.0 - smoothstep(0.2, 1.0, d));
           vec3 c = mix(v_col.rgb, vec3(1.0, 0.98, 0.85), glow);
           float a = max(core, glow * 0.9);
           fragColor = vec4(c * a, a);
@@ -515,8 +556,8 @@ const MapMultipath = (function () {
         }`);
       this.loc = {};
       const L_ = (p, n) => g.getAttribLocation(p, n), U = (p, n) => g.getUniformLocation(p, n);
-      this.loc.rib = { pos: L_(this.rib, 'a_pos'), dir: L_(this.rib, 'a_dir'), side: L_(this.rib, 'a_side'), hit: L_(this.rib, 'a_hit'), col: L_(this.rib, 'a_col'),
-                       mat: U(this.rib, 'u_matrix'), half: U(this.rib, 'u_half'), r: U(this.rib, 'u_r'), dpr: U(this.rib, 'u_dpr') };
+      this.loc.rib = { pos: L_(this.rib, 'a_pos'), dir: L_(this.rib, 'a_dir'), side: L_(this.rib, 'a_side'), hit: L_(this.rib, 'a_hit'), col: L_(this.rib, 'a_col'), dash: L_(this.rib, 'a_dash'),
+                       dashM: U(this.rib, 'u_dashM'), mat: U(this.rib, 'u_matrix'), half: U(this.rib, 'u_half'), r: U(this.rib, 'u_r'), dpr: U(this.rib, 'u_dpr') };
       this.loc.pt = { pos: L_(this.pt, 'a_pos'), hit: L_(this.pt, 'a_hit'), col: L_(this.pt, 'a_col'),
                       mat: U(this.pt, 'u_matrix'), r: U(this.pt, 'u_r'), span: U(this.pt, 'u_span'), dpr: U(this.pt, 'u_dpr') };
       this.loc.dome = { u: L_(this.dome, 'a_u'), mat: U(this.dome, 'u_matrix'), c: U(this.dome, 'u_c'), rm: U(this.dome, 'u_rm'),
@@ -538,6 +579,7 @@ const MapMultipath = (function () {
       const G = geom3d();
       if (!G) return;
       gl.frames = (gl.frames || 0) + 1;
+      gl.mat = mat;
       if (this.gen !== G.gen) {
         g.bindBuffer(g.ARRAY_BUFFER, this.bufRib); g.bufferData(g.ARRAY_BUFFER, G.rib, g.DYNAMIC_DRAW);
         g.bindBuffer(g.ARRAY_BUFFER, this.bufPt); g.bufferData(g.ARRAY_BUFFER, G.pts, g.DYNAMIC_DRAW);
@@ -571,7 +613,11 @@ const MapMultipath = (function () {
         off(D.u);
       }
 
-      // The rays.
+      // The rays, and then the flashes, over the relief rather than into it.
+      // The trace already priced every leg against the ground; MapLibre's
+      // terrain is a coarser mesh than the trace's lattice, and testing against
+      // it buries a leg that runs a few metres over a hillside.
+      g.disable(g.DEPTH_TEST);
       if (G.ribN) {
         const B = this.loc.rib;
         g.useProgram(this.rib);
@@ -579,16 +625,19 @@ const MapMultipath = (function () {
         g.uniform2f(B.half, g.drawingBufferWidth / 2, g.drawingBufferHeight / 2);
         g.uniform1f(B.r, r);
         g.uniform1f(B.dpr, dpr);
+        // A dash about 14 px long on screen wherever the camera is: metres a
+        // pixel at the map's centre, from its zoom.
+        const mPerPx = 40075016.7 * Math.cos(gl.map.getCenter().lat * Math.PI / 180) / (512 * Math.pow(2, gl.map.getZoom()));
+        g.uniform1f(B.dashM, Math.max(1, 14 * mPerPx));
         g.bindBuffer(g.ARRAY_BUFFER, this.bufRib);
-        attr(B.pos, 3, 12, 0); attr(B.dir, 3, 12, 3); attr(B.side, 1, 12, 6); attr(B.hit, 1, 12, 7); attr(B.col, 4, 12, 8);
+        attr(B.pos, 3, 13, 0); attr(B.dir, 3, 13, 3); attr(B.side, 1, 13, 6); attr(B.hit, 1, 13, 7); attr(B.col, 4, 13, 8); attr(B.dash, 1, 13, 12);
         g.drawArrays(g.TRIANGLES, 0, G.ribN);
-        off(B.pos, B.dir, B.side, B.hit, B.col);
+        off(B.pos, B.dir, B.side, B.hit, B.col, B.dash);
       }
 
       // The flashes, over everything.
       if (G.ptsN) {
         const P = this.loc.pt;
-        g.disable(g.DEPTH_TEST);
         g.useProgram(this.pt);
         g.uniformMatrix4fv(P.mat, false, mat);
         g.uniform1f(P.r, r);
@@ -598,8 +647,8 @@ const MapMultipath = (function () {
         attr(P.pos, 3, 8, 0); attr(P.hit, 1, 8, 3); attr(P.col, 4, 8, 4);
         g.drawArrays(g.POINTS, 0, G.ptsN);
         off(P.pos, P.hit, P.col);
-        g.enable(g.DEPTH_TEST);
       }
+      g.enable(g.DEPTH_TEST);
       g.depthMask(true);
     },
   };
@@ -617,32 +666,45 @@ const MapMultipath = (function () {
   function pickHtml() {
     const st = byId(cfg.stationId);
     const tg = st ? targets(st) : [];
+    const useSel = `<button type="button" class="draw-btn mp-use-sel" onclick="MapMultipath.useSelected()"
+                 title="Send from the station selected on the map or in the station list">📍 Use the selected station</button>`;
+    const opt = x => `<option value="${esc(x.s.id)}" ${x.s.id === cfg.targetId ? 'selected' : ''}>${x.first ? '★ ' : ''}${esc(x.s.name)} (${roleOf(x.s)}) — ${x.km.toFixed(1)} km</option>`;
+    const own = tg.filter(x => x.own), first = tg.filter(x => x.first), rest = tg.filter(x => !x.first && !x.own);
     return `
       <fieldset class="polar-fs">
         <legend>Station sending</legend>
+        <div class="draw-btns">${useSel}</div>
         <input type="search" id="mp-find" class="polar-find" autocomplete="off" spellcheck="false"
-               value="${esc(hitQ)}" placeholder="Name or station #" aria-label="Find the station sending"
+               value="${esc(hitQ)}" placeholder="…or find one: name or station #" aria-label="Find the station sending"
                oninput="MapMultipath.setSearch(this.value)">
         <div class="polar-hits" id="mp-hits">${hitsHtml()}</div>
-        <p class="small polar-picked">${st ? `Sending: <strong>${esc(st.name)}</strong>` : 'No station picked yet.'}</p>
+        <p class="small polar-picked">${st ? `Sending: <strong>${esc(st.name)}</strong> (${roleOf(st)})` : 'No station picked yet.'}</p>
       </fieldset>
       <fieldset class="polar-fs">
-        <legend>Next hop</legend>
-        ${st ? (tg.length ? `
+        <legend>${term('target', 'Target')}</legend>
+        ${st ? `
           <label class="filter-field">
-            <span class="sr-only">Next hop</span>
+            <span class="sr-only">Target: the station that hears it</span>
             <select id="mp-target" onchange="MapMultipath.set('targetId', this.value)">
-              ${tg.map(x => `<option value="${esc(x.s.id)}" ${x.s.id === cfg.targetId ? 'selected' : ''}>${
-                x.first ? '★ ' : ''}${esc(x.s.name)} — ${x.km.toFixed(1)} km</option>`).join('')}
+              ${tg.length ? '' : '<option value="" selected>Pick one…</option>'}
+              ${own.length ? `<optgroup label="Your pick">${own.map(opt).join('')}</optgroup>` : ''}
+              ${first.length ? `<optgroup label="Its first hop (🪜 Hops to base)">${first.map(opt).join('')}</optgroup>` : ''}
+              ${rest.length ? `<optgroup label="Other repeaters and bases within ${radiusKm()} km">${rest.map(opt).join('')}</optgroup>` : ''}
+              <option value="__other" ${tgtOther ? 'selected' : ''}>Somewhere else — find any station…</option>
             </select>
           </label>
-          <p class="small txt-muted">★ is where 🪜 Hops to base says its readings go first; the rest are the repeaters and bases within the distance below.</p>`
-          : '<p class="small txt-warn">No repeater or base within the distance below.</p>') : '<p class="small txt-muted">Pick the station first.</p>'}
+          ${tgtOther ? `
+            <input type="search" id="mp-tfind" class="polar-find" autocomplete="off" spellcheck="false"
+                   value="${esc(tgtQ)}" placeholder="Target: name or station #" aria-label="Find the target"
+                   oninput="MapMultipath.setTargetSearch(this.value)">
+            <div class="polar-hits" id="mp-thits">${tgtHitsHtml()}</div>` : ''}
+          <p class="small txt-muted">The repeater or base that hears ${esc(st.name)}. ★ is its first hop, from 🪜 Hops to base: the repeater its readings go to, or a base it reaches directly.${first.length ? '' : ' None is on file for this station, so the nearest masts are listed.'}</p>`
+          : '<p class="small txt-muted">Pick the station sending first.</p>'}
       </fieldset>
       <fieldset class="polar-fs">
         <legend>How far</legend>
         <label class="filter-field mp-range">
-          <span>${termHtml('Out to', 'How far from the station the wavefront spreads and the ground is searched for echoes. Starts at the map\'s Max TX distance.')}
+          <span>${termHtml('Out to', `How far from the station the wavefront spreads and the ground is searched for echoes. Starts at ${DEFAULT_KM} km: ground farther off throws back too little to matter.`)}
             <strong id="mp-km">${radiusKm()} km</strong></span>
           <input type="range" min="10" max="150" step="5" value="${radiusKm()}" aria-label="How far out to search, km"
                  oninput="document.getElementById('mp-km').textContent = this.value + ' km'"
@@ -654,6 +716,13 @@ const MapMultipath = (function () {
         </div>
         <p class="filter-note" id="mp-status">${statusHtml()}</p>
       </fieldset>`;
+  }
+
+  function tgtHitsHtml() {
+    return tgtHits().map(s => `
+      <button type="button" class="polar-hit${s.id === cfg.targetId ? ' is-here' : ''}" onclick="MapMultipath.pickTarget('${escAttr(s.id)}')">
+        <span>${esc(s.name)} <span class="small txt-muted">(${roleOf(s)})</span></span><span class="small txt-muted">${esc(s.station_number || '')}</span>
+      </button>`).join('') || (tgtQ.trim() ? '<p class="small txt-muted">No station by that name.</p>' : '');
   }
 
   function hitsHtml() {
@@ -693,6 +762,7 @@ const MapMultipath = (function () {
     }
     const rows = tr.paths.map((p, i) => {
       const t = Multipath.timing(p.delay_us);
+      const up = 20 * Math.log10(1 + p.rho), down = 20 * Math.log10(Math.max(1e-6, 1 - Math.min(p.rho, 0.999999)));
       return `<tr class="${shown(p) ? '' : 'is-dim'}">
         <th scope="row"><span class="mp-sw" style="background:${colourOf(p.db)}"></span>${i + 1}</th>
         <td>${p.kind === 'scatter' ? 'Scatter' : 'Bounce'}</td>
@@ -701,10 +771,16 @@ const MapMultipath = (function () {
         <td>${fmt(p.delay_us, p.delay_us < 1 ? 3 : 1)}</td>
         <td>${fmt(t.ofBit * 100, 2)}%</td>
         <td>${fmt(p.db, 1)}</td>
+        <td>+${fmt(up, 1)} / ${fmt(down, 1)}</td>
         <td>${fmt(p.turns, 1)}</td>
       </tr>`;
     }).join('');
+    const strongest = tr.paths.reduce((m, p) => Math.max(m, p.rho), 0);
     return `
+      <p class="small">Each row is one patch of ground that throws a copy of the signal on to ${esc(res.tgt.name)}: the numbered
+        dots on the map, strongest first. Read across for where it is, how much longer its path is than the straight one, how late
+        that makes it, and how strong it is beside the straight signal. ${term('strength', 'Strength')} is the column that decides
+        whether it matters: ${strongest < 0.12 ? `here every echo is under a tenth of the straight signal's strength, so none can move it by more than about ±1 dB` : `the strongest here can move the signal by up to ${fmt(20 * Math.log10(1 + strongest), 1)} dB up or ${fmt(-20 * Math.log10(Math.max(1e-6, 1 - Math.min(strongest, 0.999999))), 1)} dB down`} (${term('moves', 'Moves it')}).</p>
       <div class="table-wrap"><table class="data-table mp-table">
         <caption class="sr-only">Echoes found, strongest first</caption>
         <thead><tr><th scope="col">#</th><th scope="col">Kind</th>
@@ -713,6 +789,7 @@ const MapMultipath = (function () {
           <th scope="col">${term('late', 'Late')} µs</th>
           <th scope="col">${term('ofbit', 'Of a bit')}</th>
           <th scope="col">${term('strength', 'Strength')} dB</th>
+          <th scope="col">${term('moves', 'Moves it')} dB</th>
           <th scope="col">${term('turns', 'Turns')}</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`;
@@ -731,7 +808,7 @@ const MapMultipath = (function () {
         <span class="term-chip" title="${escAttr(WORDS.strength)}">Strongest ${top ? `${fmt(top.db, 1)} dB` : '—'}</span>
         <span class="term-chip" title="${escAttr(WORDS.late)}">Latest ${fmt(late, 0)} µs</span>
         <span class="term-chip" title="${escAttr(WORDS.fade)}">${term('fade', 'Fades')} ${fmt(fd.p10, 1)} to ${fmt(fd.p90, 1)} dB, 1 in 100 below ${fmt(fd.p1, 1)} dB</span>
-        <span class="term-chip" title="The signal's average at the next hop against its receiver's rated threshold, from the radios on file — a rough figure: 〽️ Radio link prices the path properly.">Margin ${fmt(budget.margin, 0)} dB</span>
+        <span class="term-chip" title="${escAttr(WORDS.margin)}">Margin ${fmt(budget.margin, 0)} dB</span>
       </div>`;
   }
 
@@ -774,6 +851,7 @@ const MapMultipath = (function () {
     }).join('');
     const through = W.counts.ghost + W.counts.wrong, through0 = O.counts.ghost + O.counts.wrong;
     return `
+      ${whyHtml()}
       <div class="table-wrap"><table class="data-table mp-frames">
         <caption class="small">${f.n.toLocaleString()} ALERT frames at an average ${fmt(res.budget.snr, 0)} dB signal-to-noise (from the ${fmt(res.budget.margin, 0)} dB margin)</caption>
         <thead><tr><th scope="col">Frame</th><th scope="col">With the echoes</th><th scope="col">Straight path only</th></tr></thead>
@@ -784,6 +862,27 @@ const MapMultipath = (function () {
       <p class="small mp-cells-key"><span class="mp-cell mp-cell-frame"></span> start/stop <span class="mp-cell mp-cell-addr"></span> address
         <span class="mp-cell mp-cell-value"></span> value <span class="mp-cell mp-cell-check"></span> check</p>
       <p class="small">${expectHtml(W, O, through, through0, f.n)}</p>`;
+  }
+
+  // Why the frames came out as they did, in one paragraph: the deepest fade
+  // the echoes can make against how much the link has to spare.
+  function whyHtml() {
+    const { fades: fd, budget, tr } = res;
+    const deep = -fd.p1, spare = budget.margin;
+    const strongest = tr.paths.length ? tr.paths[0] : null;
+    let text;
+    if (!strongest) {
+      text = `No echoes, so the frames are what the straight path gives on its own.`;
+    } else if (deep < spare - 3) {
+      text = `Why the two columns match: the deepest fade these echoes make — 1 frame in 100 — is ${fmt(deep, 1)} dB, and the signal
+        arrives ${fmt(spare, 0)} dB above where bits start to go wrong (its ${term('margin', 'margin')}). A fade has to eat that whole
+        margin before a frame suffers, so here the echoes are real but harmless. They start to cost frames when an echo comes
+        within a few dB of the straight signal's strength (a blocked straight path does that), or on a link with little to spare.`;
+    } else {
+      text = `The deepest fade these echoes make — 1 frame in 100 — is ${fmt(deep, 1)} dB, against a ${term('margin', 'margin')} of
+        ${fmt(spare, 0)} dB: deep enough, at the worst line-ups, to push the signal down to where bits go wrong.`;
+    }
+    return `<p class="small mp-why">${text}</p>`;
   }
 
   // What that would look like in the data, in words.
@@ -944,9 +1043,11 @@ const MapMultipath = (function () {
 
   function panelHtml() {
     if (!state.data) return '<p class="filter-note">No stations are loaded.</p>';
+    // Opened with nothing picked and a station selected: start from that one.
+    if (!cfg.stationId && selectedStation()) choose(selectedStation().id);
     return `
       <div class="polar-panel mp-panel" data-tour="mp-panel">
-        <p class="small">Watch a station's signal spread out, meet the land, and reach its next hop more than one way.</p>
+        <p class="small">Watch a station's signal spread out, meet the land, and reach its target — the repeater or base that hears it — more than one way.</p>
         ${pickHtml()}
         ${res ? `
           ${playHtml()}
@@ -986,7 +1087,7 @@ const MapMultipath = (function () {
       layer = null;
       MapChrome.panel(m, {
         id: 'multipath', icon: '〰️', dockIcon: Glyphs.rail('multipath'), title: 'Echoes',
-        btnLabel: 'Echoes — a station\'s signal bouncing off the land on its way to the next hop',
+        btnLabel: 'Echoes — a station\'s signal bouncing off the land on its way to the repeater or base that hears it',
         group: 'tools', order: 20.5,
         html: () => panelHtml(),
         onMount(el) { body = el; },
@@ -1011,12 +1112,9 @@ const MapMultipath = (function () {
 
     // A station picked: its first hop picked with it.
     pick(id) {
-      cfg.stationId = id;
+      choose(id);
       const st = byId(id);
       const tg = st ? targets(st) : [];
-      cfg.targetId = tg.length ? tg[0].s.id : null;
-      hitQ = '';
-      invalidate();
       if (st && map) mapNote(`Echoes from ${st.name}${tg.length ? ` to ${tg[0].s.name}` : ''}. Press Trace the echoes.`, 5000);
       render();
     },
@@ -1027,10 +1125,36 @@ const MapMultipath = (function () {
       if (cfg.targetId) run();
     },
 
+    // The dock pane opened (app.js setDockTab): drawn again, so it can take
+    // up a station selected since.
+    shown() { if (body && !res) render(); },
+
+    // The station already selected on the map or in the list.
+    useSelected() {
+      const s = selectedStation();
+      if (!s) { if (map) mapNote('Select a station on the map or in the station list first.', 4000); return; }
+      this.pick(s.id);
+    },
+
+    // A target from the search, of the user's own choosing.
+    pickTarget(id) {
+      if (!byId(id)) return;
+      cfg.targetId = id; tgtOther = false; tgtQ = '';
+      invalidate(); render();
+    },
+    setTargetSearch(v) { tgtQ = String(v || ''); const el = document.getElementById('mp-thits'); if (el) el.innerHTML = tgtHitsHtml(); },
+
     setSearch(v) { hitQ = String(v || ''); const el = document.getElementById('mp-hits'); if (el) el.innerHTML = hitsHtml(); },
 
     set(key, value) {
-      if (key === 'targetId') { cfg.targetId = String(value || '') || null; invalidate(); render(); return; }
+      if (key === 'targetId') {
+        if (value === '__other') {
+          tgtOther = true; render();
+          const el = document.getElementById('mp-tfind'); if (el) el.focus();
+          return;
+        }
+        cfg.targetId = String(value || '') || null; tgtOther = false; invalidate(); render(); return;
+      }
       if (key === 'radiusKm') { const v = Number(value); cfg.radiusKm = v > 0 ? v : null; if (res) run(); else render(); return; }
       if (key === 'speed') { if (SPEEDS[value]) cfg.speed = value; if (res) startAnim(); sync3d(); return; }
       if (key === 'still') { cfg.still = !!value; if (res) { startAnim(); frame(performance.now()); } render(); sync3d(); return; }
@@ -1074,10 +1198,21 @@ const MapMultipath = (function () {
     state3d() {
       const G = gl.map && res ? geom3d() : null;
       return { map: !!gl.map, added: !!gl.added, frames: gl.frames || 0, failed: gl.failed || null,
-               rays: G ? G.ribN / 6 : 0, sparks: G ? G.ptsN : 0, r: gl.r };
+               rays: G ? G.ribN / 6 : 0, sparks: G ? G.ptsN : 0, r: gl.r, onScreen: G && gl.mat ? onScreen3d(G) : null };
     },
     dataState() { return { phase: data.phase, flip: data.flip ? data.flip.length : 0, links: data.links ? data.links.length : 0, err: data.err }; },
   };
+
+  // The sending station set, and its first hop (or nearest mast) as target.
+  function choose(id) {
+    cfg.stationId = id;
+    cfg.targetId = null;
+    const st = byId(id);
+    const tg = st ? targets(st) : [];
+    cfg.targetId = tg.length ? tg[0].s.id : null;
+    hitQ = ''; tgtQ = ''; tgtOther = false;
+    invalidate();
+  }
 
   // Play again from where it was paused, without moving the clock.
   function startAnimKeep() {
