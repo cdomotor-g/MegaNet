@@ -27,6 +27,7 @@ import datetime as dt
 import html
 import json
 import math
+import re
 import os
 import sys
 
@@ -86,15 +87,15 @@ def term(text, meaning):
 
 WORDS = [
     ('Copy', 'One reading as one receiver heard it.'),
-    ('Bad copy', "16 counts or more from its transmission's clean value."),
-    ('Legacy ALERT', 'The older 151.5 MHz radio format: four bytes, no checksum.'),
-    ('Concentrator', 'Decodes legacy ALERT and sends it on in ALERT2 (Tallai AL).'),
+    ('Bad copy', "16+ counts from its transmission's clean value."),
+    ('Legacy ALERT', 'The older 151.5 MHz format: 4 bytes, no checksum.'),
+    ('Concentrator', 'Decodes legacy ALERT, resends it in ALERT2 (Tallai).'),
     ('Repeater', 'A hilltop relay for the addresses in its pass range.'),
     ('Pass range', 'The block of addresses a repeater is set to relay.'),
     ('Repeating transmission', 'Copies of one reading arriving for over 20 s.'),
     ('Rank correlation', 'Do two measures order stations alike? 0 no, ±1 fully.'),
     ('Attenuator test', 'A site check of how far a signal can be weakened.'),
-    ('Fade margin', "Modelled signal headroom over the receiver's need, dB."),
+    ('Fade margin', 'Modelled signal headroom, in dB.'),
 ]
 W = dict(WORDS)
 
@@ -325,7 +326,7 @@ def attention(rows, addrs, days=31):
         lst = addrs.get(r['station_id'], [])
         notes = []
         if r['station_id'] in REPEATERS:
-            notes.append("a repeater's own sensors")
+            notes.append("its own sensors")
         if len(lst) > 1:
             sh_a = sorted(((b / n, a) for a, n, b, _ in lst), reverse=True)
             if sh_a[0][0] >= max(.10, 2 * sh) or sh_a[-1][0] >= .3:
@@ -337,10 +338,49 @@ def attention(rows, addrs, days=31):
         if r['long'] >= 10:
             notes.append(f"{r['long']} repeats")
         if r['lat'] > -28.17 or (r['station_id'].endswith('_al') and r['station_id'] not in REPEATERS):
-            notes.append('Gold Coast; other repeaters')
+            notes.append('Gold Coast')
         out.append((pts, perday, r, '; '.join(notes)))
     out.sort(key=lambda x: (-x[0], -x[1]))
     return [x for x in out if x[0] >= 3]
+
+
+# Station names in the text and tables get a [field] or [repeater] tag, on their
+# first mention in each paragraph, cell or list item (not in headings, the meta
+# line or the figures).
+KIND = {
+    'field': ['Tyalgum Bridge', 'Tyalgum Creek', 'Tyalgum Ck', 'Tyalgum', 'Boat Harbour', 'Eungella', 'Doon Doon',
+              'Brays Creek', 'Brays Ck', 'Uki', 'Murwillumbah Bridge', 'Burringbar Rd', 'Burleigh Waters AL',
+              'Neranwood AL'],
+    'repeater': ['Numinbah', 'Hartigans Hill', 'Kunghur', 'Limpinwood', 'Duranbah', 'Chincogan', 'Goonellabah',
+                 'Tallai AL', 'Tallai'],
+}
+_KIND_OF = {n: k for k, ns in KIND.items() for n in ns}
+_NAME_RE = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(_KIND_OF, key=len, reverse=True))
+                      + r")((?:'s)?(?: \([A-Z][^)<]*\))?)(?![\w\[])")
+_SKIP_RE = re.compile(r'(<svg.*?</svg>|<h1.*?</h1>|<h2.*?</h2>|<p class="meta">.*?</p>|<dt>.*?</dt>|<[^>]+>)',
+                      re.S)
+_BLOCK = ('<p', '<li', '<td', '<th', '<caption', '<figcaption', '<dd')
+
+
+def tag_kinds(html_text):
+    out, seen = [], set()
+    for part in _SKIP_RE.split(html_text):
+        if not part:
+            continue
+        if part.startswith('<'):
+            if part.startswith(_BLOCK):
+                seen = set()
+            out.append(part)
+            continue
+        def sub(m):
+            name = m.group(1)
+            key = 'Tyalgum Bridge' if name == 'Tyalgum' else name
+            if key in seen:
+                return m.group(0)
+            seen.add(key)
+            return f'{m.group(0)} <span class="tag">[{_KIND_OF[name]}]</span>'
+        out.append(_NAME_RE.sub(sub, part))
+    return ''.join(out)
 
 
 # ── figures ─────────────────────────────────────────────────────────────────────
@@ -528,8 +568,10 @@ def css():
     s = open(CSS_FROM, encoding='utf-8').read()
     s = s[s.index('<style>') + 7:s.index('</style>')]
     return s + '''
+    .tag { font-size: .82em; color: var(--ink-2); white-space: nowrap; }
     table.att td:nth-child(n+3), table.att th:nth-child(n+3) { text-align: right; }
     table.att td:nth-child(2), table.att th:nth-child(2) { text-align: left; }
+    table.att th, table.att td:nth-child(2) { white-space: nowrap; }
     table.att td:last-child, table.att th:last-child { text-align: left; padding-left: .8rem; }
     table.rank td, table.rank th { text-align: left !important; vertical-align: top; }
     table.rank td:first-child { font-weight: 600; }
@@ -616,8 +658,7 @@ def build(area_rows, bits, hours, tog):
         Gold Coast stations heard the same way, {100 * med([r['share'] for r in qld]):.1f}% (Figure 1).</li>
       <li><strong>One cause or several.</strong> No single repeater fits. Most repeaters that relay a badly hit
         station also relay a nearly clean one; Limpinwood, first only for Tyalgum and Eungella, is the
-        exception. Bad copies at different stations coincide only {together:.1f} times as
-        often as chance gives. The pattern fits several causes, perhaps with one shared by the stations around
+        exception. The pattern fits several causes, perhaps with one shared by the stations around
         the Limpinwood and Kunghur repeaters.</li>
       <li><strong>Equipment, interference or a repeater.</strong> Everywhere, the damage mostly turns bits from 0 to 1
         ({pct(up, up + down)} of changed bits), most of all in the last byte. Whether a weak
@@ -635,15 +676,14 @@ def build(area_rows, bits, hours, tog):
   <div class="row wide">
     <div>
       <h2>Every station in the area, bad and good</h2>
-      <p>Flood-Net hears these stations almost wholly through the Tallai AL
-        {term("concentrator", T("Concentrator"))}. We counted every copy of every station within 45 km from 6 November to 7 December. A copy counts as
+      <p>We counted every copy of every station within 45 km from 6 November to 7 December. A copy counts as
         {term("bad", T("Bad copy"))} when it sits 16 counts or more from its transmission's clean value.</p>
       <p class="assume"><b>Assumption:</b> a real change of 16 counts (0.16 m of water level) between copies of
         one reading, seconds apart, is unlikely, so such a copy is taken as damaged.</p>
       <p>Most repeaters carry clean stations beside bad ones: Hartigans Hill is first for Boat Harbour
         ({sh('boat_harbour_rous_r')}) and Murwillumbah Bridge ({sh('murwillumbah_br')}), Kunghur for Doon Doon
         ({sh('doon_doon_mccabes_road')}) and Uki ({sh('uki_tweed_river')}). Neither the modelled
-        {term("fade margin", T("Fade margin"))} of each station's best first hop
+        {term("fade margin", T("Fade margin"))} of the best first hop
         ({term("rank correlation", T("Rank correlation"))} {rho:+.2f}, {len(x)} stations), nor distance, nor the
         hour of day ({100 * hr_sorted[0]:.1f}–{100 * hr_sorted[-2]:.1f}%; 1–2 am {100 * max(s for _, s in hr):.1f}%)
         sorts them.</p>
@@ -771,8 +811,8 @@ def build(area_rows, bits, hours, tog):
       <h2>What could be considered</h2>
       <ul>
         <li>A recording of 151.5 MHz near Limpinwood or Tyalgum could show where the repeats start.</li>
-        <li>ARRO exports with receive paths, and from before 19 October, could show which repeater carries the
-          bad copies and when Tyalgum's share changed.</li>
+        <li>ARRO exports with receive paths, or from before 19 October, could show which repeater carries the
+          bad copies, and when.</li>
         <li>A radio check and attenuator test at Tyalgum and Eungella could be considered at the next visits.</li>
       </ul>
     </div>
@@ -781,9 +821,8 @@ def build(area_rows, bits, hours, tog):
   <footer class="small">
     <p>Method: Flood-Net's raw readings of every station within 45 km of Boat Harbour, 6 November – 7 December
       2026 (the two sites from 15 October), from the public agent API; the ARRO exports (UTC+10), 7 November –
-      7 December; repeaters, pass ranges and modelled paths from the register. Copies of one reading are grouped when under
-      15 s apart; a copy is bad 16 counts or more from the transmission's clean value. Stations with fewer than 50
-      copies are left out. Data, queries, script: <code>data/investigations/2026-12-northern-nsw-bad-data/</code>,
+      7 December; repeaters, pass ranges and modelled paths from the register. Copies under 15 s apart are one transmission;
+      stations with fewer than 50 copies are left out. Data, queries, script: <code>data/investigations/2026-12-northern-nsw-bad-data/</code>,
       <code>tools/investigations/northern_nsw_bad_data.sql</code>,
       <code>tools/investigations/northern_nsw_bad_data.py</code>.</p>
     <p><b>Words used here.</b></p>
@@ -810,7 +849,7 @@ def build(area_rows, bits, hours, tog):
   <style>{css()}</style>
 </head>
 <body>
-<main>{p1}{p2}
+<main>{tag_kinds(p1)}{tag_kinds(p2)}
 </main>
 </body>
 </html>
