@@ -5411,6 +5411,90 @@ html[data-lat-anim][data-look="signs"] #help-panel.rail-names .dock-tab[data-doc
 .mn-height-tip > strong { font-size: var(--fs-sm); }
 .mn-height-tip > span { color: var(--muted); }
 
+/* 🔑 under AHD: the map key (map-key.js) — a button in 💬's dress, and the
+   card it opens, top-right over the map, just left of the corner's column.
+   On, the button wears the accent, as AHD does. The card scrolls inside
+   itself, so a long key never runs off the map. */
+.mn-map-tips.mn-map-key.is-on {
+  background: var(--accent, #0b5cab);
+  opacity: 1;
+}
+.mn-key {
+  position: absolute;
+  /* Below the View and Imagery pills, and over Leaflet's corners (1000), so
+     nothing the map draws — names, pills — lands on top of it. */
+  top: 2.9rem;
+  right: 3.6rem;
+  z-index: 1001;
+  width: min(20rem, calc(100% - 4.6rem));
+  max-height: calc(100% - 3.7rem);
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-2);
+  font-size: var(--fs-sm);
+}
+.mn-key[hidden] { display: none; }
+.mn-key-head {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+  padding: .35rem .5rem .3rem;
+  border-bottom: 1px solid var(--border);
+}
+.mn-key-sub { flex: 1; min-width: 0; }
+.mn-key-close {
+  flex: none;
+  padding: 0 .3rem;
+  line-height: 1.4;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+.mn-key-close:hover, .mn-key-close:focus-visible { color: var(--text); }
+.mn-key-body {
+  overflow: auto;
+  padding: .35rem .5rem;
+  overscroll-behavior: contain;
+}
+/* The legend's own markup, packed for a card this size: one column, the
+   section bands slimmer and the cards flat. */
+.mn-key-body.map-legend {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: .3rem;
+}
+.mn-key-body .map-display-h {
+  margin: .35rem 0 0;
+  padding: .15rem .45rem;
+  font-size: .66rem;
+}
+.mn-key-body .map-display-h:first-child { margin-top: 0; }
+.mn-key-body .legend-card {
+  padding: .3rem .45rem;
+  box-shadow: none;
+  gap: .15rem;
+}
+.mn-key-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem .6rem;
+  padding: .3rem .5rem .4rem;
+  border-top: 1px solid var(--border);
+}
+.mn-key-words ul { margin: .25rem 0 0; padding-left: 1rem; }
+@media (pointer: coarse) {
+  .mn-key { right: 4.6rem; width: min(20rem, calc(100% - 5.6rem)); }
+  .mn-key-close { padding: .2rem .5rem; font-size: 1rem; }
+}
+
 .mn-prop-tip-h { font-weight: 700; }
 .mn-prop-tip-l { font-weight: 500; font-size: .68rem; color: #5d4037; }
 /* The More map layers under the pointer (map-feed-tip.js): wider, since a

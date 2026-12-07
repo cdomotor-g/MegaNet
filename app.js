@@ -6831,7 +6831,12 @@ function mapLegendSection(title, cards) {
   return body ? `<div class="map-display-h">${title}</div>${body}` : '';
 }
 
-function mapLegendHtml() {
+// `view`, when given, is MapKey's count of the station pins in view
+// (map-key.js): the role rows and the filter's rows then name only what is on
+// screen, each with its number, and the "also available" list is left to the
+// full legend. Without it this is the side panel's whole legend, as ever.
+function mapLegendHtml(view) {
+  const n = k => view ? ` <span class="txt-muted">· ${view.roles[k] || 0}</span>` : '';
   // With Colour pins by health on (#218) the fills are health, not role, so
   // the role rows give way to its key — and a proposed station, hollow in a
   // dashed ring of its role's colour, is a no-data pin like any other unheard
@@ -6848,34 +6853,34 @@ function mapLegendHtml() {
     // green flash as a message lands, while it is animated — under any
     // colouring of the pins (map-latency.js).
     mapLegendCard(`
-    ${latency ? MapLatency.legendHtml() : health ? HealthGlance.legendHtml() : Object.entries(ROLE_LABEL).map(([k, v]) => `
+    ${latency ? MapLatency.legendHtml() : health ? HealthGlance.legendHtml() : Object.entries(ROLE_LABEL).filter(([k]) => !view || view.roles[k]).map(([k, v]) => `
       <span class="legend-item">
         <span class="legend-dot" style="--dot:${roleVar(k)}"></span>
-        <span class="small">${v}${state.mapRolesOff.has(k) ? ' — not drawn (Layers › Show these stations)' : ''}</span>
+        <span class="small">${v}${n(k)}${state.mapRolesOff.has(k) ? ' — not drawn (Layers › Show these stations)' : ''}</span>
       </span>`).join('')}
-    ${MapSymbols.legendHtml({ health })}
+    ${MapSymbols.legendHtml({ health, view })}
     ${MapLatency.barsLegendHtml()}
     ${MapLatency.liveLegendHtml()}
     ${MapCluster.legendHtml()}`),
     // What the filter did to a pin, and a proposed station (0039): hollow, in
     // a dashed ring of its role's colour — planned, not built.
     mapLegendCard(`
-    <span class="legend-item">
+    ${!view || view.hit ? `<span class="legend-item">
       <span class="legend-dot legend-dot-hit" style="--dot:${roleVar('field')}"></span>
       <span class="small">Matches filter</span>
     </span>
     <span class="legend-item">
       <span class="legend-dot legend-dot-rel" style="--dot:${roleVar('repeater')}"></span>
       <span class="small">Related by pass range</span>
-    </span>
-    ${health ? '' : `<span class="legend-item">
+    </span>` : ''}
+    ${health || (view && !view.proposed) ? '' : `<span class="legend-item">
       <span class="legend-dot legend-dot-proposed" style="--dot:${roleVar('field')}"></span>
-      <span class="small">Proposed — not yet established</span>
+      <span class="small">Proposed — not yet established${view ? ` <span class="txt-muted">· ${view.proposed}</span>` : ''}</span>
     </span>`}
-    <span class="legend-item" title="${escAttr(DECOMMISSIONED_MEANS)}">
+    ${view && !view.decom ? '' : `<span class="legend-item" title="${escAttr(DECOMMISSIONED_MEANS)}">
       <span class="legend-dot legend-dot-decom"></span>
-      <span class="small">Decommissioned — kept, greyed</span>
-    </span>`),
+      <span class="small">Decommissioned — kept, greyed${view ? ` <span class="txt-muted">· ${view.decom}</span>` : ''}</span>
+    </span>`}`),
   ];
   const links = [
     // The plain link colour. With a colouring running it is not what a link
@@ -7022,7 +7027,16 @@ function mapLegendHtml() {
         <span class="small">${m.label}</span>
       </span>`).join('') + `
     <span class="legend-item"><span class="small">ACMA RRL data (CC BY 4.0)${state.acma.threats ? ' · ' + esc(state.acma.threats.meta.source_date) : ''}</span></span>`)] : [];
+  if (view) return `
+    ${view.total ? mapLegendSection('Station pins in view', pins) : ''}
+    ${mapLegendSection('Links', links)}
+    ${mapLegendSection(termHtml('Layers on', MapKey.WORDS.layersOn), overlays)}
+    ${mapLegendSection('ACMA licences', acma)}`;
   return `
+    <span class="legend-item legend-off">
+      <span class="small txt-muted">Tip: the 🔑 button on the map, under AHD, opens a small key over the map
+        showing just what is in view.</span>
+    </span>
     ${mapLegendSection('Station pins', pins)}
     ${mapLegendSection('Links', links)}
     ${mapLegendSection('Overlay layers', overlays)}
@@ -7034,6 +7048,8 @@ function rerenderMapLegend() {
   if (state.mapRefreshHold) return;       // a view being applied repaints it once, at the end
   const el = document.getElementById('map-legend');
   if (el) el.innerHTML = mapLegendHtml();
+  // …and the 🔑 key on the map, which is the same legend asked about the view.
+  if (typeof MapKey !== 'undefined' && MapKey.isOpen()) MapKey.refresh();
 }
 
 // A short-lived note over the map (location errors, label caps). Empty clears it.
@@ -7523,6 +7539,9 @@ function initMap() {
   // digital twin shows it — 5 m LiDAR where it covers, ~30 m terrain
   // elsewhere — on or off, remembered (map-height.js).
   MapHeight.attachSwitch(state.map);
+  // 🔑 under AHD: the key — what the symbols, lines and colours on the map
+  // mean, for what is in view and switched on (map-key.js).
+  MapKey.attach(state.map);
   MapPhotos.attach(state.map);
   MapCameras.attach(state.map);
   MapRain.attach(state.map);

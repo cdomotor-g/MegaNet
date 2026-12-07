@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 316, date: '2026-12-07', items: [
+      '🔑 <strong>A key on the map.</strong> A new 🔑 button in the Stations map\u2019s top-right corner, under AHD, opens a small key over the map: what each pin, line and colour means. '
+        + 'It lists only what is on screen and switched on \u2014 the kinds of station in view, with how many of each, and a row for every map layer you have turned on \u2014 and changes as you pan, zoom, filter or switch layers. '
+        + '<em>Full legend</em> opens the whole legend in the side panel. Press \u2715 or 🔑 again to put it away; it stays open next time if you leave it open.',
+    ] },
     { n: 315, date: '2026-12-04', items: [
       '📼 <strong>Every serial session is now saved by itself.</strong> On the Serial Monitor, whenever a card opens a COM port, everything the radio or device sends, and everything sent to it, is saved on this computer as it happens, about once a second. If the laptop loses power or the browser crashes, the session is still there next time, marked <em>Cut short</em>. '
         + 'The new <em>Saved sessions</em> panel under the cards lists them. <em>View</em> reads one as text, <em>.txt</em> and <em>.jsonl</em> download it, and <em>Choose a folder\u2026</em> also writes every session there as ordinary files. '

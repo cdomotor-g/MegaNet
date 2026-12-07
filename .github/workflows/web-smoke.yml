@@ -415,6 +415,14 @@ jobs:
         working-directory: test
         run: npm run mapheight
 
+      # Node-only and fast. map-key.js, the 🔑 key over the Stations map: the
+      # count of the pins in view by kind, filter match, proposed and
+      # decommissioned, and the card's words and buttons.
+      - name: Map key — what is in view, the card
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run mapkey
+
       # Node-only and fast. plot-lines.js — the parser behind a function typed
       # on the Plots chart, and the curve fits — against answers known in
       # advance, and the parser refusing anything outside its grammar.

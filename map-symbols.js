@@ -850,36 +850,42 @@ const MapSymbols = (function () {
       <polygon points="8,2 14.2,12.75 1.8,12.75" fill="none" stroke="${colour}" stroke-width="2.5" stroke-linejoin="round"${d}/></svg>`;
   }
 
-  function legendHtml({ health = false } = {}) {
+  // `view`, from the 🔑 key (map-key.js): only the shapes and colours some pin
+  // in view is wearing. Without it, every one whose switch is on.
+  function legendHtml({ health = false, view = null } = {}) {
+    const seen = k => !view || !!(view.sym && view.sym[k]);
     const fieldFill = typeof ROLE_COLOR !== 'undefined' ? ROLE_COLOR.field : '#107c10';
     const rows = [];
-    if (state.mapPinShapes) {
+    if (state.mapPinShapes && seen('triangle')) {
       rows.push(`
     <span class="legend-item">
       ${triSvg(health ? '#ffffff' : fieldFill, health ? '#5c6670' : '#ffffff', 1.5)}
       <span class="small">River height (water level) gauge — a rain gauge, or a station that measures neither, is a circle</span>
     </span>`);
     }
-    if (state.mapPinManual && !health) {
+    if (state.mapPinManual && !health && seen('manual')) {
       rows.push(`
     <span class="legend-item">
       <span class="legend-dot" style="--dot:${MANUAL}"></span>
       <span class="small">Read by hand — a manual gauge, silent on the radio</span>
     </span>`);
     }
-    if (state.mapPinTm && !health) {
+    if (state.mapPinTm && !health && seen('tm')) {
       rows.push(`
     <span class="legend-item">
       ${dotSvg(TM, '#ffffff', 1.5)}
       <span class="small">TM station — a data logger and modem, not an ALERT radio</span>
     </span>`);
     }
-    if (state.mapPinSls) {
+    if (state.mapPinSls && seen('forecast')) {
       rows.push(`
     <span class="legend-item">
       ${outlineSvg(FORECAST)}
       <span class="small">Forecast location (Bureau SLS) — solid outline</span>
-    </span>
+    </span>`);
+    }
+    if (state.mapPinSls && seen('information')) {
+      rows.push(`
     <span class="legend-item">
       ${outlineSvg(INFORMATION, INFORMATION_DASH)}
       <span class="small">Information location (Bureau SLS) — dashed outline</span>
