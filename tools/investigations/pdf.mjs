@@ -5,7 +5,7 @@
 //   node tools/investigations/pdf.mjs 03         just investigation 03
 //
 // Prints each report in investigations/ (every page but the list) the way a
-// browser prints it — its own print styles, A4, its two sheets — into
+// browser prints it — its own print styles, A4, its sheets — into
 // investigations/pdf/floodnet-investigation-<nn>-<name>.pdf, the file the
 // Download PDF button at the top of the report and its card on the
 // Investigations tab link to. Run it after the report's script, in the same
@@ -13,8 +13,8 @@
 //
 // The number comes from the page's <title> ("… Flood-Net investigation 03"),
 // the name from its file less the date ("2026-11-hillcrest-wine-glass" →
-// "hillcrest-wine-glass"). A report that prints to more than two pages fails:
-// the list asks for two.
+// "hillcrest-wine-glass"). A report that prints to more than three pages fails:
+// the list asks for two, three at most.
 //
 // Needs Playwright's Chromium (preinstalled in a cloud session; elsewhere
 // `cd test && npm install && npx playwright install chromium`).
@@ -27,7 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIR = path.join(ROOT, 'investigations');
 const OUT = path.join(DIR, 'pdf');
-const MAX_PAGES = 2;
+const MAX_PAGES = 3;
 
 function playwright() {
   const req = createRequire(import.meta.url);

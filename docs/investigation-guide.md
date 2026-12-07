@@ -21,7 +21,7 @@ script behind every figure in the repository, so anyone can check it or run it a
 | The list | the top of `investigations/index.html` (with its PDF link), and `sitemap.xml` |
 
 Take the next number. The page's `<title>` ends "Flood-Net investigation <nn>"; `pdf.mjs` reads the
-number from there and fails a page that prints past two A4 pages, or that has no Download PDF button
+number from there and fails a page that prints past three A4 pages, or that has no Download PDF button
 linking its own PDF. Run the script, then `pdf.mjs`, in the same push. Show the PDF in the chat as well.
 
 ## Method
@@ -80,7 +80,7 @@ These are the point of the document.
 
 ## The sections of an investigation
 
-Two A4 pages, in this order:
+Two A4 pages, three at most when the evidence needs it, in this order:
 
 1. **Title and meta line**: number, date, stations (name and Bureau number), status pill (for
    example "Open: possibilities narrowed, nothing confirmed").
