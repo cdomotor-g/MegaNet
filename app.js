@@ -10019,6 +10019,12 @@ function stnParkSlots() {
 
 // The side panel's header for the station: ← All stations and Edit either
 // side, the name, its kind and when it was last heard under them.
+// "58204 - Boat Harbour (Rous River)": the station number leads its name in
+// the card's title; a station with no number shows the name alone.
+function stnCardTitleText(s) {
+  return s.station_number ? `${s.station_number} - ${s.name}` : s.name;
+}
+
 function stnDockHeadHtml(s) {
   const editing = !!state.stnCard.editing;
   const kind = [
@@ -10043,7 +10049,7 @@ function stnDockHeadHtml(s) {
                 >${editing ? '✓ Done' : '✏️ Edit'}</button>
       </span>
       <div class="stn-dock-id">
-        <strong id="stn-card-title">${esc(s.name)}</strong>
+        <strong id="stn-card-title">${esc(stnCardTitleText(s))}</strong>
         <span class="stn-dock-kind">${kind}</span>
         <span class="stn-dock-heard small" id="stn-dock-heard">${heard}</span>
       </div>
@@ -10417,7 +10423,7 @@ function stnCardHtml(s) {
   const head = docked ? stnDockHeadHtml(s) : `
     <div class="acma-card-head">
       <span>
-        <strong id="stn-card-title">${esc(s.name)}</strong><br>
+        <strong id="stn-card-title">${esc(stnCardTitleText(s))}</strong><br>
         ${s.roles.map(r => `<span class="mn-pop-pill" style="--pill:${ROLE_COLOR[r]}">${esc(r)}</span>`).join('')}${proposedTagHtml(s)}
       </span>
       <span class="stn-card-head-btns">
