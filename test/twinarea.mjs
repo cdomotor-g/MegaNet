@@ -451,7 +451,14 @@ async function main() {
 
     await page.evaluate(() => { DigitalTwin.topView(); DigitalTwin.setFlood(true); });
     await page.waitForTimeout(300);
-    const c1 = { x: cv.x + cv.w * 0.40, y: cv.y + cv.h * 0.50 }, c2 = { x: cv.x + cv.w * 0.62, y: cv.y + cv.h * 0.60 };
+    const c1 = { x: cv.x + cv.w * 0.40, y: cv.y + cv.h * 0.50 };
+    // B: the first spot, going left from 62 % across, with the canvas itself under it (the flood scale's
+    // peak labels sit over the canvas and can land on a fixed spot).
+    let c2 = { x: cv.x + cv.w * 0.62, y: cv.y + cv.h * 0.60 };
+    for (const fx of [0.62, 0.58, 0.54, 0.50, 0.46, 0.66, 0.70]) {
+      const t = { x: cv.x + cv.w * fx, y: cv.y + cv.h * 0.60 };
+      if (await page.evaluate(([x, y]) => document.elementFromPoint(x, y) === document.getElementById('twin-canvas'), [t.x, t.y])) { c2 = t; break; }
+    }
     const hits = await page.evaluate(([a, b]) => [DigitalTwin._probeHit(a.x, a.y), DigitalTwin._probeHit(b.x, b.y)], [c1, c2]);
     await page.mouse.click(c1.x, c1.y);
     await page.waitForTimeout(150);
