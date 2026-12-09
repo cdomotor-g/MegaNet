@@ -11897,7 +11897,7 @@ body .map-panel.is-driving {
 .stn-dock-line { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; }
 .stn-dock-line > strong { font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
 .stn-dock-latlon { font-variant-numeric: tabular-nums; color: var(--muted, inherit); }
-.stn-dock-copy { font-size: .68rem; line-height: 1.2; padding: .02rem .4rem; background: transparent; color: var(--muted, #8b949e); border-color: transparent; opacity: .8; }
+.stn-dock-copy { font-size: .58rem; line-height: 1; min-height: 0; height: auto; padding: .1rem .3rem; background: transparent; color: var(--muted, #8b949e); border-color: transparent; opacity: 1; font-weight: 400; }
 .stn-dock-copy:hover, .stn-dock-copy:focus-visible { opacity: 1; border-color: currentColor; }
 .stn-dock-copy .pill-ic { display: none; }
 .stn-dock-kind { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
