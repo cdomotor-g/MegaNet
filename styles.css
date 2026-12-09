@@ -32419,3 +32419,105 @@ details.tm-fold summary { cursor: pointer; }
 .mp-words dd { margin: 0 0 0 .8rem; }
 .mp-why { border-left: 3px solid var(--accent, #1e88e5); padding: 4px 8px; background: color-mix(in srgb, var(--accent, #1e88e5) 8%, transparent); }
 .mp-use-sel { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 💧 Rivers & Catchments (rivers-kb.js) ─────────────────────────────────
+   Colours are the theme's tokens, so both themes read; the rivers are the
+   map's own river blue. The transit lines flow (a moving dash) unless the
+   reader has asked for less motion. */
+.rk-page { --rk-river: var(--map-river-line, #1f6fd1); --rk-ink: var(--text); --rk-soft: var(--muted); }
+.rk-pick { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .4rem 0; }
+.rk-pick select { max-width: 100%; }
+.rk-locator { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+.rk-locsvg { width: 220px; max-width: 100%; height: auto; flex: 0 0 auto; }
+.rk-loc { fill: var(--subtle); stroke: var(--border); stroke-width: .6; cursor: pointer; }
+.rk-loc:hover { fill: color-mix(in srgb, var(--rk-river) 25%, var(--panel)); }
+.rk-loc.is-on { fill: var(--rk-river); stroke: var(--rk-river); }
+.rk-loc-note { font-size: 10px; fill: var(--rk-soft); }
+.rk-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; flex: 1 1 300px; margin: 0; }
+.rk-tiles > div { background: var(--subtle); border: 1px solid var(--border); border-radius: 8px; padding: .4rem .6rem; }
+.rk-tiles dt { font-size: .78rem; color: var(--rk-soft); }
+.rk-tiles dd { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.rk-tools { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .4rem 0; }
+.rk-tools button[aria-pressed="true"] { background: var(--rk-river); color: #fff; border-color: var(--rk-river); }
+.rk-hint { font-size: .85rem; }
+.rk-clock { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--rk-river); }
+.rk-drawwrap { overflow: auto; max-height: 75vh; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-sub); }
+.rk-svg { display: block; min-width: 100%; height: auto; max-width: none; }
+.rk-svg.is-real { cursor: crosshair; }
+.rk-outline { fill: color-mix(in srgb, var(--rk-river) 6%, transparent); stroke: var(--rk-soft); stroke-width: 1; stroke-dasharray: 4 3; }
+.rk-real { fill: none; stroke: var(--rk-river); stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.rk-line { fill: none; stroke: var(--rk-river); stroke-width: var(--rk-w, 4px); stroke-linecap: round; stroke-linejoin: round; }
+@keyframes rk-flow { to { stroke-dashoffset: -20; } }
+.rk-rname { font-size: 11px; font-style: italic; fill: var(--rk-river); font-weight: 600; }
+.rk-sname { font-size: 10px; fill: var(--rk-ink); text-anchor: middle; paint-order: stroke; stroke: var(--panel-sub); stroke-width: 3px; }
+.rk-leg { font-size: 9.5px; font-weight: 700; fill: var(--rk-soft); text-anchor: middle; paint-order: stroke; stroke: var(--panel-sub); stroke-width: 3px; }
+.rk-exit path { stroke: var(--rk-soft); stroke-width: 2; fill: none; }
+.rk-exit text { font-size: 10.5px; fill: var(--rk-soft); }
+.rk-arrowhead { fill: var(--rk-soft); }
+.rk-stop { cursor: pointer; }
+.rk-stop circle { fill: var(--panel); stroke: var(--rk-ink); stroke-width: 2; transition: r .2s; }
+.rk-stop:hover circle, .rk-stop:focus circle { stroke: var(--rk-river); stroke-width: 3; }
+.rk-stop:focus { outline: none; }
+.rk-stop:focus-visible circle { stroke: var(--focus, #f0bf3c); stroke-width: 4; }
+.rk-stop.is-on circle { fill: var(--rk-river); stroke: var(--rk-ink); }
+.rk-stop.fc1 circle, .rk-sw.fc1 { fill: #f2c200; background: #f2c200; }
+.rk-stop.fc2 circle, .rk-sw.fc2 { fill: #f07800; background: #f07800; }
+.rk-stop.fc3 circle, .rk-sw.fc3 { fill: #d0201a; background: #d0201a; }
+.rk-stop.is-wet circle { fill: #00a3e0; stroke: #005f87; }
+.rk-arr { font-size: 9.5px; font-weight: 700; fill: #005f87; text-anchor: middle; paint-order: stroke; stroke: var(--panel-sub); stroke-width: 3px; }
+[data-theme="dark"] .rk-arr { fill: #6fd3ff; }
+.rk-wave { fill: #00a3e0; opacity: .55; filter: drop-shadow(0 0 6px #00a3e0); }
+.rk-trail { fill: none; stroke: #00a3e0; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.rk-drop { fill: #00a3e0; stroke: #005f87; stroke-width: 1.2; }
+.rk-note { min-height: 1.4em; margin: .5rem 0; font-weight: 600; }
+.rk-stop h4, .rk-stop.panel h4 { margin: .2rem 0; }
+#rk-stop { border-top: 1px solid var(--border); padding-top: .5rem; }
+.rk-facts { margin: .3rem 0 .6rem 1.1rem; padding: 0; }
+.rk-facts li { margin: .15rem 0; }
+.rk-chartwrap { overflow-x: auto; }
+.rk-chartwrap svg { display: block; width: 100%; max-width: 680px; height: auto; }
+.rk-bars text { font-size: 11px; fill: var(--rk-ink); }
+.rk-bar { cursor: pointer; }
+.rk-bar rect { fill: color-mix(in srgb, var(--rk-river) 45%, var(--panel)); transform-origin: left; animation: rk-grow .7s ease-out both; animation-delay: var(--rk-d, 0ms); }
+.rk-bar.is-on rect { fill: var(--rk-river); }
+.rk-bar.is-on text { font-weight: 700; }
+.rk-bar:hover rect { fill: var(--rk-river); }
+.rk-barval { fill: var(--rk-soft) !important; font-size: 10px !important; }
+@keyframes rk-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.rk-ref line { stroke: var(--rk-soft); stroke-dasharray: 3 3; }
+.rk-ref text { font-size: 9.5px; fill: var(--rk-soft); }
+.rk-shapes { display: flex; flex-wrap: wrap; gap: 1rem; }
+.rk-shape { margin: 0; flex: 1 1 260px; max-width: 320px; }
+.rk-shape svg { width: 100%; height: auto; animation: rk-pop .6s ease-out both; }
+.rk-shape figcaption { text-align: center; font-size: .9rem; }
+.rk-shape-a { fill: color-mix(in srgb, var(--rk-river) 55%, var(--panel)); stroke: var(--rk-river); }
+.rk-shape-b { fill: color-mix(in srgb, #c77700 45%, var(--panel)); stroke: #c77700; }
+.rk-scale line { stroke: var(--rk-ink); stroke-width: 2; }
+.rk-scale text { font-size: 10px; fill: var(--rk-ink); }
+@keyframes rk-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.rk-scatter text, .rk-years text { font-size: 10px; fill: var(--rk-soft); }
+.rk-tick line { stroke: var(--border); }
+.rk-axis { font-size: 11px !important; fill: var(--rk-ink) !important; }
+.rk-dot { fill: color-mix(in srgb, var(--rk-soft) 45%, transparent); cursor: pointer; }
+.rk-dot.is-on { fill: var(--rk-river); stroke: var(--panel); stroke-width: .8; }
+.rk-dot:hover { fill: #c77700; }
+.rk-years rect { fill: var(--rk-river); }
+.rk-years rect:hover { fill: #d0201a; }
+.rk-floods { list-style: none; padding: 0; margin: .3rem 0; }
+.rk-floods li { margin: .25rem 0; }
+.rk-floods button[aria-pressed="true"] { background: var(--rk-river); color: #fff; }
+.rk-key { font-size: .85rem; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.rk-sw { display: inline-block; width: .9rem; height: .9rem; border-radius: 50%; border: 1px solid var(--rk-ink); }
+.rk-q { font-weight: 600; }
+.rk-opt.is-right { background: #1d8a3a; color: #fff; }
+.rk-opt.is-wrong { background: #b3261e; color: #fff; }
+.rk-words dl { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: .25rem .8rem; }
+.rk-words dt { font-weight: 600; }
+.rk-words dd { margin: 0; }
+.rk-inline-h { display: inline; font-size: 1rem; }
+@media (max-width: 560px) { .rk-words dl { grid-template-columns: 1fr; } .rk-words dd { margin-left: .6rem; } }
+@media (prefers-reduced-motion: reduce) { .rk-flow, .rk-bar rect, .rk-shape svg { animation: none; } }
+.rk-flow { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 1.6px; stroke-dasharray: 3 17; stroke-linecap: round; animation: rk-flow 1.2s linear infinite; pointer-events: none; }
+[data-theme="dark"] .rk-flow { stroke: rgba(10,20,30,.7); }
+.rk-zoom { display: inline-flex; gap: .2rem; }
+.rk-zoom button { min-width: 2.2rem; }

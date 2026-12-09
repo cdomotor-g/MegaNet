@@ -331,6 +331,7 @@ const ExportMenu = (function () {
     kblifecycle: 'A lesson with scenarios to work through — nothing on it is a record to keep as a file.',
     kblevel:     'A walkthrough of a day\'s levelling, practised on made-up figures — nothing on it is a record to keep as a file.',
     kbriver:     'A walkthrough of a routine site visit, practised on made-up figures — nothing on it is a record to keep as a file.',
+    rivers:      'A page to explore and learn from — the river data it draws is a file this site serves (data/rivers-kb.json), and every gauge opens on the Stations tab, which exports them.',
     videos:      'Short films to watch — each plays on its own page, with nothing of its own to keep as a file.',
     bulletins:   'The daily and weekly network bulletins, played as short animated news items — a bulletin is a presentation to watch, with nothing of its own to keep as a file.',
     basestations: 'The fleet\'s live state, for administering it — nothing here is a record to keep as a file.',

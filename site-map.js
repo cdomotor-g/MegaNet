@@ -539,6 +539,14 @@ const SiteMap = (function () {
         'Refresh the order of the jobs and the checks between them',
       ],
     },
+    rivers: {
+      what: 'The rivers the stations stand on: where they go, which flows into which, how big their basins are, and how long a flood takes from gauge to gauge.',
+      use: [
+        'See how long a flood takes to get from one gauge to the next',
+        'Follow a raindrop, or a flood, down to the mouth',
+        'Compare a basin\'s size with the others and with places you know',
+      ],
+    },
     kbriver: {
       what: 'A routine visit to a river station, step by step — the jobs in order, each with a practice reading or decision.',
       use: [
@@ -557,7 +565,7 @@ const SiteMap = (function () {
     'Start here': { step: 'Getting set up',
       blurb: 'Before the work: the front page, and this guide — what every tab is for, everything Flood-Net can do on one list, and short videos. Getting a device ready for a site with no signal is the 📲 button in the banner; choosing what the bar lists is in 🎨 Theme & layout.' },
     'Stations & networks': { step: 'What is out there',
-      blurb: 'The stations themselves, the ALERT addresses each repeater passes on, and the repeaters — with how long each waits before it passes a reading on. Most days start here.' },
+      blurb: 'The stations themselves, the ALERT addresses each repeater passes on, and the repeaters — with how long each waits before it passes a reading on — and the rivers the stations stand on: which flows into which, and how long a flood takes from gauge to gauge. Most days start here.' },
     'Maps & files': { step: 'On paper and in files',
       blurb: 'The network on map sheets — the bundled radio-path PDFs, and new sheets made to order for print or a laser cutter — and the files Radio Mobile reads.' },
     'Radio & signals': { step: 'What is on the air',
@@ -625,6 +633,7 @@ const SiteMap = (function () {
     { text: 'Practise a path test from a Quansheng radio',  tab: 'qsim' },
     { text: 'Practise reading a levelling staff',          tab: 'kbstaff' },
     { text: 'Walk through a routine river station visit',  tab: 'kbriver' },
+    { text: 'See how long a flood takes from gauge to gauge', tab: 'rivers' },
   ];
 
   const SELF = 'sitemap';

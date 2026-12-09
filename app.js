@@ -4442,7 +4442,7 @@ function renderMain() {
   // 📟 The SWR Meter works on made-up stations and readings typed in, and
   // 💾 A2 Firmware on a made-up unit and versions pasted in. 🎬 Videos are
   // about the app; with no list a video's counts fall back to its own.
-  const noDataTabs = ['sitemap', 'capabilities', 'videos', 'offline', 'views', 'bitbench', 'biterrors', 'swr', 'pinouts', 'a2firmware', 'qsim', 'licensing', 'packets', 'alert2', 'hfem', 'maps', 'serial', 'arro', 'arrodata', 'history', 'msglog', 'telemetry', 'mapgen', 'photos', 'camera', 'levels', 'twopeg', 'surveyguide', 'kbstaff', 'kblogbook', 'kblifecycle', 'kblevel', 'kbriver', 'admin', 'basestations', 'tdma'];
+  const noDataTabs = ['sitemap', 'capabilities', 'videos', 'offline', 'views', 'bitbench', 'biterrors', 'swr', 'pinouts', 'a2firmware', 'qsim', 'licensing', 'packets', 'alert2', 'hfem', 'maps', 'serial', 'arro', 'arrodata', 'history', 'msglog', 'telemetry', 'mapgen', 'photos', 'camera', 'levels', 'twopeg', 'surveyguide', 'kbstaff', 'kblogbook', 'kblifecycle', 'kblevel', 'kbriver', 'rivers', 'admin', 'basestations', 'tdma'];
   // The Stations cards may be in the side panel rather than in here, and the
   // innerHTML below does not reach them there. Out first, whatever is about to
   // be drawn: a render of the Stations tab emits a fresh copy of every card,
@@ -4514,6 +4514,7 @@ function renderMain() {
     case 'kblifecycle': el.innerHTML = KbLifecycle.render();  KbLifecycle.init();  break;
     case 'kblevel':     el.innerHTML = KbLevel.render();      KbLevel.init();      break;
     case 'kbriver':     el.innerHTML = KbRiver.render();      KbRiver.init();      break;
+    case 'rivers':      el.innerHTML = RiversKb.render();     RiversKb.init();     break;
     case 'export':     el.innerHTML = renderExportHtml();                      break;
     case 'admin':      el.innerHTML = Admin.render();         Admin.init();        break;
     case 'basestations': el.innerHTML = BaseStations.render(); BaseStations.init(); break;

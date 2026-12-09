@@ -169,6 +169,7 @@ MegaNet/
 ├── kb-lifecycle.js         ← KbLifecycle — Site Lifecycle tab (after Mallee HydroTech)
 ├── kb-level.js             ← KbLevel — Levelling Day tab (after Mallee HydroTech)
 ├── kb-river.js             ← KbRiver — River Visit Day tab (after Mallee HydroTech)
+├── rivers-kb.js            ← RiversKb — Rivers & Catchments tab (data/rivers-kb.json, built by tools/build_rivers_kb.py)
 ├── photo-review.js         ← PhotoReview — the tab's Review panel, equipment
 │                             suggestions, the station card's Equipment section
 ├── station-history.js      ← StationHistory — the station card's History: who

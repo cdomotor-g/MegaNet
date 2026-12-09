@@ -180,6 +180,13 @@ const TABS = [
         { id: 'repdelays', label: 'Repeater Delays', icon: '⏳', view: 'Delays',
           find: 'repeater delay delays stagger staggered staggering wait milliseconds ms timing simultaneous same time retransmit re-transmit relay copies on top overlap plan programme program setting settings recommend recommended suggestion' }
       ] },
+    // 💧 Rivers & Catchments: where the rivers the stations stand on go, how
+    // big their basins are and how long a flood takes from gauge to gauge.
+    // Filed here rather than with the lessons because every gauge on it opens
+    // on the Stations tab, and the Learn groups are radio and Mallee
+    // HydroTech's field practice.
+    { id: 'rivers', label: 'Rivers & Catchments', icon: '💧',
+      find: 'rivers creeks catchments drainage basins tributary tributaries flows into feeds which river mouth upstream downstream travel times flood wave how long does a flood take gauge to gauge transit subway schematic straightened river diagram size compare bigger area km2 length longest murray darling raindrop where does rain go flood history floods on record biggest floods quiz learn geography' },
   ] },
   // The network on paper and in files: the bundled radio-path PDFs, sheets
   // made to order, and the CSVs Radio Mobile reads. 📤 was "Export", which the
@@ -2728,6 +2735,25 @@ const HELP = {
       'Each tab in Learn: field practice is adapted from Mallee HydroTech and ends with a <strong>Source and credit</strong> panel: the original, its licences and what Flood-Net changed.',
     ],
     related: ['inspections', 'camera', 'health'],
+  },
+
+  rivers: {
+    summary: 'The rivers the stations stand on, one <strong>basin</strong> at a time: where they are, which flows into which, '
+           + 'and how long a flood takes from one gauge to the next. The basin is drawn twice — the <strong>real map</strong> and '
+           + 'a <strong>transit map</strong> that straightens every bend the way a train map does — and one morphs into the other. '
+           + 'Send a flood down from any gauge, drop a raindrop anywhere and follow it to the mouth, compare the basin\'s size with '
+           + 'the others and with places you know, look back at its biggest floods, and try the quiz.',
+    watch: [
+      '<strong>The travel times are estimates.</strong> Each is the middle gap between peaks at the two gauges over at least three '
+      + 'past floods, worked out from the Bureau\'s peak records Flood-Net holds — not the Bureau\'s own published travel times. '
+      + 'A leg with too few floods, or with floods too scattered to trust, shows none.',
+      'The transit map keeps only rivers with a gauge on them, and the national river layer leaves out small creeks (Oxley Creek, '
+      + 'the Mooloolah), so a gauge on one of those is not drawn.',
+      'Every gauge opens on the <strong>Stations</strong> tab from its details, and <em>Show its stations</em> filters the Stations '
+      + 'tab to the basin.',
+      'Flow (how much water, in cubic metres a second) is not shown: Flood-Net holds no flow records yet.',
+    ],
+    related: ['stations', 'maps', 'health'],
   },
 
   surveyguide: {

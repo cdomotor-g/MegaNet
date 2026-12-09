@@ -694,6 +694,15 @@ const SEED_TP = `async () => {
   TwoPeg.open(t.id);
   for (const d of document.querySelectorAll('#main-content details')) d.open = true;
 }`;
+// 💧 Rivers & Catchments reads its file after it draws: wait for it, pick a
+// gauge so its details (and their buttons) are on the page, open the words.
+const SEED_RK = `async () => {
+  await RiversKb.init();
+  const d = RiversKb._data();
+  const k = d && d.rivers.find(r => r.basin === 'brisbane' && r.stops.length).stops[0];
+  if (k) RiversKb.pick(k);
+  for (const d of document.querySelectorAll('#main-content details')) d.open = true;
+}`;
 const SEED_SG = `() => {
   for (const d of document.querySelectorAll('#main-content details')) d.open = true;
 }`;
@@ -1190,6 +1199,7 @@ const CONVERTED = [
   { id: 'kblifecycle', label: 'Site Lifecycle — as it opens', issue: 'born converted' },
   { id: 'kblevel',    label: 'Levelling Day — as it opens', issue: 'born converted' },
   { id: 'kbriver',    label: 'River Visit Day — as it opens', issue: 'born converted' },
+  { id: 'rivers',     label: 'Rivers & Catchments — a gauge picked, the words open', issue: 'born converted', seed: SEED_RK },
 ];
 
 

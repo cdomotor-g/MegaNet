@@ -156,7 +156,7 @@ const Glyphs = (() => {
     arro: 'launch', arrodata: 'data', field: 'level', msglog: 'inbox', telemetry: 'traffic', health: 'health', bulletins: 'screen', signalroutes: 'routes',
     nearby: 'nearby', inspections: 'inspect', maintenance: 'tools', history: 'history', camera: 'camera', photos: 'photos',
     levels: 'survey', twopeg: 'pegs', surveyguide: 'book',
-    propagation: 'waves', biterrors: 'bolt', swr: 'meter', pinouts: 'dsub', a2firmware: 'flash', qsim: 'signal', licensing: 'licence', kbstaff: 'staff', kblogbook: 'logbook', kblifecycle: 'cycle', kblevel: 'solar', kbriver: 'gauge',
+    propagation: 'waves', biterrors: 'bolt', swr: 'meter', pinouts: 'dsub', a2firmware: 'flash', qsim: 'signal', licensing: 'licence', kbstaff: 'staff', kblogbook: 'logbook', kblifecycle: 'cycle', kblevel: 'solar', kbriver: 'gauge', rivers: 'waves',
     admin: 'admin', basestations: 'base', backbone: 'backbone', review: 'review', a2plan: 'plan', tdma: 'slots',
     investigations: 'casefile', methodology: 'scales', tasks: 'task',
   };
