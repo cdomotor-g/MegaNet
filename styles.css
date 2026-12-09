@@ -23373,6 +23373,8 @@ body.has-sort-bridge .signin-nudge { display: none; }
   .rlc-wave, .rlc-pkt, .rlc-st-pulse, .rlc-shape-pulse, .rlc-sweep, .rlc-word.is-lit { animation: none; }
   .rlc-wave { opacity: .7; }
   .rlc-sweep { display: none; }
+  /* 💧 Rivers & Catchments: the flowing dashes, growing bars and shape morphs stand still. */
+  .rk-flow, .rk-bar rect, .rk-shape svg { animation: none; }
   .fw-pane.is-active, .fw-ledchip-dot, .fw-player[data-mode="live"] .fw-stage:not(:focus) .fw-typehint { animation: none; }
   .fw-ledchip-dot { background: #ffe35a; }
 
@@ -32520,7 +32522,6 @@ details.tm-fold summary { cursor: pointer; }
 .rk-stop { cursor: pointer; }
 .rk-stop circle { fill: var(--panel); stroke: var(--rk-ink); stroke-width: 2; transition: r .2s; }
 .rk-stop:hover circle, .rk-stop:focus circle { stroke: var(--rk-river); stroke-width: 3; }
-.rk-stop:focus { outline: none; }
 .rk-stop:focus-visible circle { stroke: var(--focus, #f0bf3c); stroke-width: 4; }
 .rk-stop.is-on circle { fill: var(--rk-river); stroke: var(--rk-ink); }
 .rk-stop.fc1 circle, .rk-sw.fc1 { fill: #f2c200; background: #f2c200; }
@@ -32579,7 +32580,6 @@ details.tm-fold summary { cursor: pointer; }
 .rk-words dd { margin: 0; }
 .rk-inline-h { display: inline; font-size: 1rem; }
 @media (max-width: 560px) { .rk-words dl { grid-template-columns: 1fr; } .rk-words dd { margin-left: .6rem; } }
-@media (prefers-reduced-motion: reduce) { .rk-flow, .rk-bar rect, .rk-shape svg { animation: none; } }
 .rk-flow { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 1.6px; stroke-dasharray: 3 17; stroke-linecap: round; animation: rk-flow 1.2s linear infinite; pointer-events: none; }
 [data-theme="dark"] .rk-flow { stroke: rgba(10,20,30,.7); }
 .rk-zoom { display: inline-flex; gap: .2rem; }
