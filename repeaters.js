@@ -82,7 +82,7 @@ const Repeaters = (() => {
   const WARN_PPM = 2.5;            // the server's off-channel line (tx_offset_warn_ppm)
   const RUNS_SHOWN = 8;            // heard runs in a cell; the rest when the row opens
   const LIST_SHOWN = 24;           // addresses listed in a detail line before "and N more"
-  const LS_SORT = 'mn-rpt-sort', LS_FULL = 'mn-rpt-full', LS_KM = 'mn-rpt-km', LS_LAYERS = 'mn-rpt-layers';
+  const LS_SORT = 'mn-rpt-sort', LS_FULL = 'mn-rpt-full', LS_KM = 'mn-rpt-km', LS_LAYERS = 'mn-rpt-layers', LS_FILTER = 'mn-rpt-filter';
   // The frame and the transmitter's coming up, the Repeater Delays plan's own
   // figures (delay-plan.js), taken off a measured turnaround to leave the delay.
   const FRAME_MS = 133, LEAD_MS = 300;
@@ -122,6 +122,12 @@ const Repeaters = (() => {
       measured: 'Repeaters whose carrier the base stations measured in the last week, against the fleet — the server judges it hourly.',
       found: 'Repeaters whose carrier was picked out at a base station over the last week, so what they relay is known.',
       timed: 'Repeaters whose turnaround was measured over the last week: a station\'s own burst and the repeater\'s copy of it, both heard at one base station.',
+      // The filter over the table.
+      entry: 'One thing to look for: a station name (or part of one), a station number, an AlertID or an AlertID range such as 4021-4025. Each line of a box is an entry, and so is each part split off with a comma. The number beside it is how many repeaters carry it.',
+      lookIn: 'Where the entries in this box are looked for: the station name, the station number, the AlertIDs, or any of them. Untick the ones you do not mean, so a list of AlertIDs cannot pick up station numbers that share the digits.',
+      carries: 'A repeater carries an entry when it is that station itself, when it passes on a station the entry matches (by name, station number or AlertID), or when the AlertID — or an AlertID on file inside the range — is inside its pass ranges.',
+      modeAny: 'Show every repeater that carries at least one of the entries, in any box: several lists looked up at once.',
+      modeAll: 'Show only the repeaters that carry every one of the entries, in every box: the repeaters a set of stations all go through. An entry no repeater carries (marked) leaves none.',
       // The map's overlay layers (🗺️ Layers on the map).
       layElev: 'The ground itself as colour, in the Radio Mobile colour file\'s height bands (the key is under the switch), from ~30 m terrain tiles, above the EGM96 geoid — the Stations map\'s elevation shading. A picture of the ground: a link\'s own ground is read when it is pressed.',
       layCouncils: 'Council areas: each local government area (LGA) — the area one council governs — outlined, and named once the map is close enough for the name to fit. The Australian Bureau of Statistics\' set (2026), an approximation of the legal boundaries.',
@@ -164,6 +170,7 @@ const Repeaters = (() => {
     ['fade', 'Fade margin'], ['eirp', 'EIRP'], ['fspl', 'Free-space loss'], ['terrain', 'Terrain'], ['stats', 'Statistics'],
     ['floor', 'Obstruction floor'], ['allowance', 'Field allowance'], ['clutter', 'Ground cover'], ['pathLoss', 'Path loss'],
     ['received', 'Received signal'], ['threshold', 'RX threshold'],
+    ['entry', 'Entry'], ['lookIn', 'Look in'], ['carries', 'Carries'], ['modeAny', 'Any entry'], ['modeAll', 'Every entry'],
   ];
   // The bands and the allowance the words quote, read from the files that set
   // them (link-budget.js, path-profile.js) when the words are written.
@@ -191,8 +198,12 @@ const Repeaters = (() => {
   const SORT_SAID = { name: 'name', num: 'station number', net: 'network', chan: 'channel', addr: 'addresses', stns: 'stations',
     links: 'links', ranges: 'pass ranges', heard: 'addresses heard', cfo: 'size of carrier offset', delay: 'actual delay', plan: 'planned delay' };
 
+  // One box of the filter: its text, and where its entries are looked for.
+  const newEntry = (text = '') => ({ text: String(text || ''), name: true, number: true, alert: true });
+
   const S = {
-    q: '',
+    rows: [newEntry()],  // the filter's boxes, each holding entries a line
+    mode: 'any',         // 'any': a repeater carrying one entry; 'all': every entry
     sort: { key: 'name', dir: 1 },
     open: new Set(),     // rows opened
     pick: null,          // the repeater picked on the map
@@ -241,6 +252,13 @@ const Repeaters = (() => {
       if (s && COLS.some(c => c.key === s.key) && (s.dir === 1 || s.dir === -1)) S.sort = { key: s.key, dir: s.dir };
     } catch (_) { /* a hand-edited store */ }
     S.full = readLS(LS_FULL) === '1';
+    try {
+      const f = JSON.parse(readLS(LS_FILTER) || 'null');
+      if (f && Array.isArray(f.rows) && f.rows.length) {
+        S.rows = f.rows.slice(0, 12).map(r => ({ text: String((r && r.text) || ''), name: r.name !== false, number: r.number !== false, alert: r.alert !== false }));
+        S.mode = f.mode === 'all' ? 'all' : 'any';
+      }
+    } catch (_) { /* a hand-edited store */ }
     const km = Number(readLS(LS_KM));
     if (Number.isFinite(km) && km >= 10 && km <= KM_MAX) S.km = km;
     try {
@@ -406,9 +424,81 @@ const Repeaters = (() => {
     return S.M;
   }
 
+  // ── The filter ────────────────────────────────────────────────────────────
+  // Boxes of entries, as the Stations filter has them: each line of a box (or
+  // each part split off by a comma) is one entry, and each box says where its
+  // entries are looked for. Unlike the Stations box, every entry is counted on
+  // its own, not every box: "every entry" means a repeater has to carry each
+  // name, number and AlertID typed, wherever it was typed. An entry is the
+  // shared search rules (app.js: parseSearchTerms, parseIdRange,
+  // stationMatchesSearch) asked about one thing.
+  let FP = { sig: null, items: [] };
+  const HITS = { M: null, map: new Map() };   // entry → the repeaters carrying it, per model
+  function filterItems() {
+    const sig = JSON.stringify(S.rows);
+    if (FP.sig !== sig) {
+      const items = [];
+      S.rows.forEach((row, i) => {
+        const fields = { name: !!row.name, number: !!row.number, alert: !!row.alert };
+        const pointed = fields.name || fields.number || fields.alert;
+        // The tag shows an entry as it was typed; the match is on its lower case.
+        const typed = new Map();
+        row.text.split(/[,;|\t\r\n]+/).forEach(c => c.trim().split(/\s+/).concat(c.trim())
+          .forEach(w => { if (w && !typed.has(w.toLowerCase())) typed.set(w.toLowerCase(), w); }));
+        for (const t of parseSearchTerms(row.text)) {
+          const range = parseIdRange(t);
+          const prep = range ? { terms: [], nums: [], ranges: [range], res: [] }
+            : { terms: [t], nums: /^\d+$/.test(t) ? [t] : [], ranges: [], res: [termExpansionRe(t)] };
+          items.push({ row: i, t, label: typed.get(t) || t, fields, pointed, prep, key: `${+fields.name}${+fields.number}${+fields.alert}|${t}` });
+        }
+      });
+      FP = { sig, items };
+    }
+    return FP.items;
+  }
+  const activeItems = () => filterItems().filter(it => it.pointed);
+  const filtering = () => activeItems().length > 0;
+
+  // Does this repeater carry this entry? It is the station; it passes on a
+  // station the entry matches; or the AlertID (any on file in a range) is in
+  // its pass ranges — the rules passRangeRepeaterMatch keeps for one box.
+  function carries(it, r) {
+    const { prep, fields } = it;
+    if (stationMatchesSearch(r.st, prep, fields)) return true;
+    if (r.carried.some(s => stationMatchesSearch(s, prep, fields))) return true;
+    if (!fields.alert) return false;
+    const rep = r.st.repeater;
+    if (prep.nums.some(t => passRangeCoversId(rep, Number(t)))) return true;
+    return prep.ranges.some(([lo, hi]) => alertIdsInRange(lo, hi).some(id => passRangeCoversId(rep, id)));
+  }
+  // The repeaters carrying an entry, worked out once per entry per model, so
+  // typing a new line works out that line alone.
+  function hitsOf(it, M) {
+    if (HITS.M !== M) { HITS.M = M; HITS.map = new Map(); }
+    let h = HITS.map.get(it.key);
+    if (!h) { h = new Set(M.rows.filter(r => carries(it, r)).map(r => r.id)); HITS.map.set(it.key, h); }
+    return h;
+  }
+
   function filtered(M) {
-    const q = S.q;
-    return q ? M.rows.filter(r => passRangeRepeaterMatch(r.st, r.carried, q)) : M.rows.slice();
+    const items = activeItems();
+    if (!items.length) return M.rows.slice();
+    const sets = items.map(it => hitsOf(it, M));
+    return M.rows.filter(r => (S.mode === 'all' ? sets.every(h => h.has(r.id)) : sets.some(h => h.has(r.id))));
+  }
+
+  // A station one of the entries matches: marked and listed first in a row.
+  const stationHit = s => activeItems().some(it => stationMatchesSearch(s, it.prep, it.fields));
+
+  // What the table marks, each entry only in the field its box looks in.
+  function marks() {
+    const P = { terms: [], res: [], numTerms: [], nums: [], ranges: [] };
+    for (const it of activeItems()) {
+      if (it.fields.name) { P.terms.push(...it.prep.terms); P.res.push(...it.prep.res.filter(Boolean)); }
+      if (it.fields.number) P.numTerms.push(...it.prep.terms);
+      if (it.fields.alert) { P.nums.push(...it.prep.nums); P.ranges.push(...it.prep.ranges); }
+    }
+    return P;
   }
 
   function sortVal(r, k) {
@@ -537,9 +627,9 @@ const Repeaters = (() => {
 
   function rowHtml(r, P) {
     const open = S.open.has(r.id);
-    const { terms, res, nums, ranges } = P;
+    const { terms, res, nums, ranges, numTerms } = P;
     const searchIds = nums.map(Number);
-    const hits = S.q ? r.carried.filter(s => passRangeMatch(s, S.q)).length : 0;
+    const hits = filtering() ? r.carried.filter(stationHit).length : 0;
     const opt = c => (COLS.find(x => x.key === c).opt ? ' class="col-optional"' : '');
     return `
       <tr class="row-link rptr-row${open ? ' is-open' : ''}${S.pick === r.id ? ' is-picked' : ''}" id="rptr-r-${escAttr(r.id)}"
@@ -547,7 +637,7 @@ const Repeaters = (() => {
         <td><button type="button" class="row-open rptr-open" id="rptr-b-${escAttr(r.id)}" aria-expanded="${open}"${open ? ` aria-controls="rptr-d-${escAttr(r.id)}"` : ''}
               onclick="event.stopPropagation();Repeaters.toggle('${escAttr(r.id)}')"
               title="${open ? 'Close' : 'Open'} the list of stations ${escAttr(r.name)} passes on"><span class="rptr-chev" aria-hidden="true">▸</span><span>${markHits(r.name, terms, res)}</span></button></td>
-        <td${opt('num')}><span class="small">${r.num ? markHits(String(r.num), terms) : '—'}</span></td>
+        <td${opt('num')}><span class="small">${r.num ? markHits(String(r.num), numTerms) : '—'}</span></td>
         <td${opt('net')}><span class="small">${r.nets.length ? r.nets.map(esc).join(', ') : '—'}</span></td>
         <td${opt('chan')}><span class="small">${chanHtml(r)}</span></td>
         <td><span class="badge">${r.addresses == null ? '—' : num(r.addresses)}</span></td>
@@ -572,14 +662,14 @@ const Repeaters = (() => {
 
   function detailHtml(r, P) {
     const M = S.M;
-    const { terms, res } = P;
+    const { terms, res, numTerms } = P;
     // The stations it passes on, by name; with a filter running, the ones it
     // matched first and marked, so the row says why it is in the list.
     const byName = r.carried.slice().sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-    const list = S.q ? byName.filter(s => passRangeMatch(s, S.q)).concat(byName.filter(s => !passRangeMatch(s, S.q))) : byName;
+    const list = filtering() ? byName.filter(stationHit).concat(byName.filter(s => !stationHit(s))) : byName;
     const stns = list.length
       ? `<ul class="rptr-stns">${list.map(s => `<li>${stationLink(s, markHits(s.name, terms, res))}${s.station_number
-          ? ` <span class="small txt-muted">${markHits(String(s.station_number), terms)}</span>` : ''}</li>`).join('')}</ul>`
+          ? ` <span class="small txt-muted">${markHits(String(s.station_number), numTerms)}</span>` : ''}</li>`).join('')}</ul>`
       : '<p class="small txt-muted">No field station has an address in its pass ranges.</p>';
     const reps = r.links.reps.length
       ? `<ul class="rptr-dl">${r.links.reps.map(n => `<li><button type="button" class="link-btn" onclick="Repeaters.goTo('${escAttr(n.st.id)}')">${esc(n.st.name)}</button>
@@ -699,7 +789,7 @@ const Repeaters = (() => {
 
   function tableHtml(M) {
     const list = sorted(filtered(M));
-    const P = prepareSearch(S.q);
+    const P = marks();
     const total = M.rows.length;
     const of = list.length === total ? `${num(total)}` : `${num(list.length)} of ${num(total)}`;
     if (!list.length) return { html: '<p class="small table-empty">No repeater matches this filter.</p>', of, n: 0 };
@@ -800,11 +890,7 @@ const Repeaters = (() => {
           heading to sort by it; open a row to list its stations. The map's 🗺️ Layers adds ground height, council areas, maintenance
           hubs and catchments under the links.</p>
         <div id="rptr-tiles">${tilesHtml(M)}</div>
-        <label class="pr-filter">
-          Filter by station number, AlertID, AlertID range or station name
-          <input type="search" id="rptr-filter" value="${esc(S.q)}" placeholder="e.g. 540123, 6128, 4021-4025 or Amiens…"
-                 oninput="Repeaters.filter(this.value)">
-        </label>
+        ${filterHtml(T)}
         <p id="rptr-found" class="sr-only" role="status" aria-live="polite">${esc(foundText(T))}</p>
       </div>
 
@@ -848,7 +934,172 @@ const Repeaters = (() => {
   }
 
   function foundText(T) {
-    return S.q ? `${T.of} repeaters` : '';
+    return filtering() ? `${T.of} repeaters` : '';
+  }
+
+  // ── The filter, drawn ─────────────────────────────────────────────────────
+  // Drawn whole only when a box is added, removed or cleared; typing redraws
+  // the entries under each box and the note, so the box keeps its caret.
+  function filterHtml(T) {
+    const n = S.rows.length;
+    return `
+      <div class="rptr-filter" id="rptr-filter-stack" role="group" aria-labelledby="rptr-filter-h">
+        <p class="rptr-filter-h" id="rptr-filter-h">Filter by station name, station number, AlertID or AlertID range —
+          one ${term('entry', 'entry')} a line (press Enter), or split them with commas</p>
+        ${S.rows.map((row, i) => filterRowHtml(row, i, n)).join('')}
+        <div class="search-foot">
+          <span class="rptr-filter-btns">
+            <button type="button" class="search-add" onclick="Repeaters.addEntry()"
+              title="Another box, with its own Look in — so a list of AlertIDs and a list of names cannot pick each other up">+ Add a box</button>
+            <button type="button" class="search-add" id="rptr-filter-clear" onclick="Repeaters.clearFilter()"
+              ${filterText() ? '' : 'hidden'} title="Empty every box and show every repeater">Clear</button>
+          </span>
+          ${modeHtml()}
+        </div>
+        <p class="filter-note" id="rptr-filter-note">${filterNote(T)}</p>
+      </div>`;
+  }
+  const filterText = () => S.rows.some(r => r.text.trim());
+
+  function filterRowHtml(row, i, n) {
+    const fields = [['name', 'Name', 'the station name'], ['number', 'Stn #', 'the station number'], ['alert', 'AlertID', 'the AlertIDs']];
+    return `
+      <div class="search-row">
+        <textarea id="rptr-filter-${i}" class="filter-search" rows="1" spellcheck="false"
+                  aria-label="${n > 1 ? `Filter box ${i + 1} of ${n}` : 'Filter the repeaters'}"
+                  placeholder="e.g. 540123, 6128, 4021-4025 or Amiens — Enter for the next one"
+                  oninput="Repeaters.setText(${i}, this.value);autoGrowSearch(this)">${esc(row.text)}</textarea>
+        <div class="search-scope" role="group" aria-labelledby="rptr-scope-${i}">
+          <span class="search-scope-lead" id="rptr-scope-${i}">${term('lookIn', 'Look in')}</span>
+          ${fields.map(([k, label, hint]) => `
+            <label class="search-field" title="Look for this box's entries in ${escAttr(hint)}">
+              <input type="checkbox" ${row[k] ? 'checked' : ''} onchange="Repeaters.setField(${i}, '${k}', this.checked)"> ${esc(label)}
+            </label>`).join('')}
+          <button type="button" class="search-remove" onclick="Repeaters.removeEntry(${i})"
+                  aria-label="Remove filter box ${i + 1}" title="Remove this box" ${n > 1 ? '' : 'hidden'}>−</button>
+        </div>
+        <div id="rptr-chips-${i}">${chipsHtml(i)}</div>
+      </div>`;
+  }
+
+  // Each entry of a box as a tag, with how many repeaters carry it and a ×.
+  function chipsHtml(i) {
+    const items = filterItems().filter(it => it.row === i);
+    if (!items.length) return '';
+    if (!items[0].pointed) return '<p class="filter-note">Not looking anywhere — tick Name, Stn # or AlertID, or this box is left out.</p>';
+    const M = S.M;
+    return `<ul class="rptr-chips" aria-label="The entries in box ${i + 1}">${items.map((it, j) => {
+      const n = M ? hitsOf(it, M).size : null;
+      const none = n === 0;
+      const tip = n == null ? it.label : none
+        ? `No repeater carries “${it.label}”${S.mode === 'all' ? ', so no repeater carries every entry.' : '.'}`
+        : `${plural(n, 'repeater')} ${n === 1 ? 'carries' : 'carry'} “${it.label}”.`;
+      return `<li class="rptr-chip${none ? ' is-none' : ''}" title="${escAttr(tip)}"><span class="rptr-chip-t">${esc(it.label)}</span>${
+        n == null ? '' : `<span class="rptr-chip-n" aria-label="${escAttr(tip)}">${num(n)}</span>`}<button type="button" class="rptr-chip-x"
+        aria-label="Remove ${escAttr(it.label)}" title="Take “${escAttr(it.label)}” out of the box" onclick="Repeaters.dropTerm(${i}, ${j})">×</button></li>`;
+    }).join('')}</ul>`;
+  }
+
+  function modeHtml() {
+    const opt = (m, k, label) => `
+      <label class="search-mode-opt">
+        <input type="radio" name="rptr-mode" value="${m}" ${S.mode === m ? 'checked' : ''} onchange="Repeaters.setMode('${m}')"> ${term(k, label)}
+      </label>`;
+    return `
+      <span class="search-mode" role="radiogroup" aria-label="Which repeaters to show">
+        <span class="search-mode-lead">Show repeaters that ${term('carries', 'carry')}</span>
+        ${opt('any', 'modeAny', 'any entry')}${opt('all', 'modeAll', 'every entry')}
+      </span>`;
+  }
+
+  // What the filter is doing, in a line.
+  function filterNote(T) {
+    const items = activeItems();
+    if (!items.length) return '';
+    const n = items.length;
+    const shown = T ? T.n : null;
+    const how = n === 1 ? 'the entry' : S.mode === 'all' ? `every one of the ${num(n)} entries` : `any of the ${num(n)} entries`;
+    let out = shown == null ? '' : `${plural(shown, 'repeater')} ${shown === 1 ? 'carries' : 'carry'} ${how}.`;
+    const M = S.M;
+    if (M && S.mode === 'all' && n > 1) {
+      const zero = items.filter(it => !hitsOf(it, M).size).map(it => `“${it.label}”`);
+      if (zero.length) out += ` No repeater carries ${zero.join(', ')}.`;
+    }
+    return esc(out);
+  }
+
+  // ── The filter, changed ───────────────────────────────────────────────────
+  function saveFilter() { writeLS(LS_FILTER, JSON.stringify({ rows: S.rows, mode: S.mode })); }
+  function filterChanged() { saveFilter(); refresh({ keepScroll: false }); }
+  function drawFilter(focus) {
+    const el = document.getElementById('rptr-filter-stack');
+    if (!el) return;
+    el.outerHTML = filterHtml(null);
+    document.querySelectorAll('#rptr-filter-stack .filter-search').forEach(b => { if (typeof autoGrowSearch === 'function') autoGrowSearch(b); });
+    const box = focus == null ? null : document.getElementById(`rptr-filter-${focus}`);
+    if (box) box.focus();
+  }
+  function setText(i, v) {
+    const row = S.rows[i];
+    if (!row) return;
+    row.text = String(v || '');
+    filterChanged();
+  }
+  // The old one-box call: the text into the first box.
+  function filter(q) {
+    S.rows[0].text = String(q || '');
+    drawFilter(null);
+    filterChanged();
+  }
+  function setField(i, k, on) {
+    const row = S.rows[i];
+    if (!row || !['name', 'number', 'alert'].includes(k)) return;
+    row[k] = !!on;
+    filterChanged();
+  }
+  function setMode(m) {
+    S.mode = m === 'all' ? 'all' : 'any';
+    filterChanged();
+  }
+  function addEntry() {
+    if (S.rows.length >= 12) return;
+    S.rows.push(newEntry());
+    saveFilter();
+    drawFilter(S.rows.length - 1);
+  }
+  function removeEntry(i) {
+    if (i < 0 || i >= S.rows.length) return;
+    S.rows.splice(i, 1);
+    if (!S.rows.length) S.rows.push(newEntry());
+    drawFilter(Math.min(i, S.rows.length - 1));
+    filterChanged();
+  }
+  function clearFilter() {
+    S.rows = [newEntry()];
+    drawFilter(0);
+    filterChanged();
+  }
+  // One entry out of its box, the rest of the box as it was typed.
+  function dropTerm(i, j) {
+    const row = S.rows[i];
+    const it = filterItems().filter(x => x.row === i)[j];
+    if (!row || !it) return;
+    const kept = [];
+    for (const chunk of row.text.split(/[,;|\t\r\n]+/)) {
+      const c = chunk.trim();
+      if (!c || c.toLowerCase() === it.t) continue;
+      const parts = c.split(/\s+/);
+      if (parts.length > 1 && parts.every(p => /^\d+$/.test(p) || parseIdRange(p))) {
+        const rest = parts.filter(p => p.toLowerCase() !== it.t);
+        if (rest.length) kept.push(rest.join(' '));
+      } else kept.push(c);
+    }
+    row.text = kept.join('\n');
+    const box = document.getElementById(`rptr-filter-${i}`);
+    if (box) { box.value = row.text; if (typeof autoGrowSearch === 'function') autoGrowSearch(box); }
+    filterChanged();
+    const next = document.querySelectorAll(`#rptr-chips-${i} .rptr-chip-x`)[Math.max(0, j - 1)] || box;
+    if (next) next.focus();
   }
 
   // Everything but the filter box, the folds and the map itself, drawn again
@@ -875,6 +1126,10 @@ const Repeaters = (() => {
     if (count) count.textContent = T.of;
     const found = document.getElementById('rptr-found');
     if (found) found.textContent = foundText(T);
+    S.rows.forEach((_, i) => set(`rptr-chips-${i}`, chipsHtml(i)));
+    set('rptr-filter-note', filterNote(T));
+    const clr = document.getElementById('rptr-filter-clear');
+    if (clr) clr.hidden = !filterText();
     footFits();
     if (S.path) computePath();
     drawPath();
@@ -1117,7 +1372,7 @@ const Repeaters = (() => {
     const M = S.M;
     if (!M) return;
     layer.clearLayers();
-    const shown = S.q ? new Set(filtered(M).map(r => r.id)) : null;
+    const shown = filtering() ? new Set(filtered(M).map(r => r.id)) : null;
     const ink = cssVar('--map-backbone', '#000000'), acc = cssVar('--accent', '#0b5cab'), warn = cssVar('--warn', '#9e5e00');
     const repC = cssVar('--role-repeater', '#0b5cab');
     const pick = S.pick && M.byId.has(S.pick) ? S.pick : null;
@@ -1793,10 +2048,6 @@ const Repeaters = (() => {
     const btn = document.querySelector(`#rptr-table .th-sort[data-key="${key}"]`);
     if (btn) btn.focus();
   }
-  function filter(q) {
-    S.q = String(q || '');
-    refresh({ keepScroll: false });
-  }
   function setFull(on) {
     S.full = !!on;
     writeLS(LS_FULL, S.full ? '1' : '0');
@@ -1834,10 +2085,10 @@ const Repeaters = (() => {
     const M = S.M;
     if (!M || !M.byId.has(id)) return;
     closeFull();
-    if (S.q && !filtered(M).some(r => r.id === id)) {
-      S.q = '';
-      const box = document.getElementById('rptr-filter');
-      if (box) box.value = '';
+    if (filtering() && !filtered(M).some(r => r.id === id)) {
+      S.rows = [newEntry()];
+      saveFilter();
+      drawFilter(null);
     }
     S.open.add(id);
     S.pick = id;
@@ -1962,6 +2213,7 @@ const Repeaters = (() => {
       window.addEventListener('resize', S.pathResize);
     }
     initMap();
+    document.querySelectorAll('#rptr-filter-stack .filter-search').forEach(b => { if (typeof autoGrowSearch === 'function') autoGrowSearch(b); });
     footFits();
     // A link left open last visit: drawn to the width it has now, and read
     // again if what it rests on changed meanwhile on the Stations map.
@@ -2014,7 +2266,7 @@ const Repeaters = (() => {
     dlText(`repeaters-${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n') + '\n');
   }
 
-  return { render, init, refresh, authChanged, toggle, sort, filter, setFull, kmShow, setKm, pick: pickRep, goTo, showOnMap, openFull, closeFull,
+  return { render, init, refresh, authChanged, toggle, sort, filter, setText, setField, setMode, addEntry, removeEntry, clearFilter, dropTerm, setFull, kmShow, setKm, pick: pickRep, goTo, showOnMap, openFull, closeFull,
            openStation, readAir, exportCsv, model, state: () => S,
            openPath, closePath, pathKey, pathOnStations, pathRetry, pathReport, setLayer, layOpacity };
 })();
