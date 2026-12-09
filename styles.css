@@ -11897,8 +11897,11 @@ body .map-panel.is-driving {
 .stn-dock-line { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; }
 .stn-dock-line > strong { font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
 .stn-dock-latlon { font-variant-numeric: tabular-nums; color: var(--muted, inherit); }
-.stn-dock-copy { font-size: .58rem; line-height: 1; min-height: 0; height: auto; padding: .1rem .3rem; background: transparent; color: var(--muted, #8b949e); border-color: transparent; opacity: 1; font-weight: 400; }
-.stn-dock-copy:hover, .stn-dock-copy:focus-visible { opacity: 1; border-color: currentColor; }
+/* The header's Copy pills: small grey words. Written as .stn-dock-head
+   button.stn-dock-copy so it outranks button.pill and .acma-card-head button
+   (and the touch-size rule for the latter), which otherwise win. */
+.stn-dock-head button.stn-dock-copy { font-size: .62rem; line-height: 1.2; min-width: 0; min-height: 0; padding: 0 .3rem; background: transparent; color: var(--muted); border: 1px solid transparent; font-weight: 400; }
+.stn-dock-head button.stn-dock-copy:hover, .stn-dock-head button.stn-dock-copy:focus-visible { border-color: var(--border); background: transparent; }
 .stn-dock-copy .pill-ic { display: none; }
 .stn-dock-kind { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
 .stn-dock-kind:empty, .stn-dock-heard:empty { display: none; }
