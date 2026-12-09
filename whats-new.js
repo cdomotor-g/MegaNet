@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 317, date: '2026-12-09', items: [
+      '🕵️ <strong>Which repeater could it be?</strong> A new 🕵️ <em>Suspect repeater</em> tool in the Stations map’s Tools. Mark stations bad, good, worse from a date or better from a date, and it scores every repeater and every two-hop route by how well it explains the pattern: the bad stations go through it, the good ones don’t. '
+        + 'A switch ignores the pass ranges on record, to ask which repeater <em>could</em> hear them by radio. The suspects show on the map, and the top three’s hops are run through the Echoes simulation for echoes, delay spread and damaged frames; any hop opens in Radio or Echoes. '
+        + '<em>Load the worked example</em> brings up the northern NSW stations from investigation 07.',
+    ] },
     { n: 316, date: '2026-12-07', items: [
       '🔑 <strong>A key on the map.</strong> A new 🔑 button in the Stations map\u2019s top-right corner, under AHD, opens a small key over the map: what each pin, line and colour means. '
         + 'It lists only what is on screen and switched on \u2014 the kinds of station in view, with how many of each, and a row for every map layer you have turned on \u2014 and changes as you pan, zoom, filter or switch layers. '

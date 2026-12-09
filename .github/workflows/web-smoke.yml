@@ -718,6 +718,14 @@ jobs:
         working-directory: test
         run: npm run multipath
 
+      # 🕵️ Suspect repeater (suspect-finder.js): the points it writes out, the
+      # pass ranges on file and set aside, address blocks, second hops, dates;
+      # and Echoes' delay spread it quotes. Node only.
+      - name: Suspect repeater
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run suspect
+
       # 📟 The SWR Meter (swr-model.js, swr-meter.js): the arithmetic against
       # figures worked by hand and held to the inspection form's bands, the
       # link budget card's, the Propagation bench's flutter and the Bit

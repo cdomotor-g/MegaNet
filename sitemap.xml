@@ -56,6 +56,12 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://floodwarning.net/investigations/2026-12-northern-nsw-bad-routes</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://floodwarning.net/investigations/2026-12-northern-nsw-rf-changes</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>yearly</changefreq>

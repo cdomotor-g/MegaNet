@@ -1,0 +1,5604 @@
+{
+ "_source": "suspect-finder.js over investigation 04's link_model.json (modelled, nothing measured) and the 2019 pass ranges on file; marks as in marks.json.",
+ "sets": {
+  "owner": {
+   "label": "The owner's list",
+   "stations": [
+    {
+     "id": "boat_harbour_rous_r",
+     "name": "Boat Harbour (Rous River)",
+     "addrs": [
+      7153,
+      7154,
+      7155
+     ],
+     "mark": "worse",
+     "date": "2026-07-01"
+    },
+    {
+     "id": "tyalgum_br_tya",
+     "name": "Tyalgum Bridge",
+     "addrs": [
+      3467,
+      3468,
+      3469
+     ],
+     "mark": "worse",
+     "date": "2026-07-15"
+    },
+    {
+     "id": "banora_sewerage_tre",
+     "name": "Banora WWTP",
+     "addrs": [
+      3470,
+      3471
+     ],
+     "mark": "worse",
+     "date": "2026-09-25"
+    },
+    {
+     "id": "kynnumboon",
+     "name": "Kynnumboon",
+     "addrs": [
+      7196,
+      7197
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "cudgera_ck_potts",
+     "name": "Pottsville West Reservoir",
+     "addrs": [
+      3461,
+      3462
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "brays_creek_misty_mountain",
+     "name": "Brays Creek (Misty mountain)",
+     "addrs": [
+      7165,
+      7166
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "limpinwood_bald_mountain",
+     "name": "Limpinwood (Bald Mountain)",
+     "addrs": [
+      7163,
+      7175
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "chillingham",
+     "name": "Chillingham",
+     "addrs": [
+      3457,
+      3458,
+      3459
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "durrumbul_brunswick",
+     "name": "Durrumbul (Brunswick River)",
+     "addrs": [
+      7541,
+      7542
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "jiggi_gwynne_rd",
+     "name": "Jiggi (Gwynne Street)",
+     "addrs": [
+      7536,
+      7537
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "eungella_oxley_rive",
+     "name": "Eungella (Oxley River)",
+     "addrs": [
+      7157,
+      7158,
+      7159
+     ],
+     "mark": "better",
+     "date": "2026-07-01"
+    },
+    {
+     "id": "mullumbimby_chincoga",
+     "name": "Mullumbimby (Chincogan)",
+     "addrs": [
+      7474,
+      7475
+     ],
+     "mark": "better",
+     "date": "2026-07-01"
+    }
+   ],
+   "records": {
+    "suspects": [
+     {
+      "kind": "repeater",
+      "id": "tweed_heads_duranba",
+      "r1": "tweed_heads_duranba",
+      "r1Name": "Tweed Heads (Duranbah)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 6,
+      "explains": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)",
+        "db": 2.6,
+        "weak": true,
+        "mark": "worse"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon",
+        "db": 23.5,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)",
+        "db": 2.4,
+        "date": "2026-07-01"
+       }
+      ],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir"
+       }
+      ],
+      "blocks": null,
+      "weakest": 2.6,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 31.8,
+        "weak": false
+       },
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 13.4,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 11.3,
+        "weak": false
+       },
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 11.2,
+        "weak": false
+       },
+       {
+        "id": "molendinar_al",
+        "name": "Molendinar AL",
+        "db": 7.2,
+        "weak": false
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 0.9,
+        "weak": true
+       }
+      ],
+      "rank": 1
+     },
+     {
+      "kind": "repeater",
+      "id": "mullumbimby_chincoga",
+      "r1": "mullumbimby_chincoga",
+      "r1Name": "Mullumbimby (Chincogan)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 3,
+      "explains": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)",
+        "db": 0.1,
+        "weak": true,
+        "mark": "worse"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir",
+        "db": 19.8,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "durrumbul_brunswick",
+        "name": "Durrumbul (Brunswick River)",
+        "db": 48.7
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon"
+       }
+      ],
+      "blocks": null,
+      "weakest": 0.1,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 28.5,
+        "weak": false
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 11.3,
+        "weak": false
+       },
+       {
+        "id": "burringbar_reservo",
+        "name": "Burringbar Reservoir",
+        "db": 11,
+        "weak": false
+       },
+       {
+        "id": "goonellabah_wyreem",
+        "name": "Goonellabah (Wyreema Rd)",
+        "db": 9.9,
+        "weak": false
+       },
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 5.6,
+        "weak": true
+       },
+       {
+        "id": "dunoon",
+        "name": "Dunoon",
+        "db": 2.2,
+        "weak": true
+       }
+      ],
+      "rank": 2
+     },
+     {
+      "kind": "repeater",
+      "id": "murwillumbah_hartigans_hill",
+      "r1": "murwillumbah_hartigans_hill",
+      "r1Name": "Murwillumbah (Hartigans Hill)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 3,
+      "explains": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)",
+        "db": 22.4,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon",
+        "db": 49.9,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "chillingham",
+        "name": "Chillingham",
+        "db": 7.4
+       }
+      ],
+      "better": [
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)",
+        "db": 23.6,
+        "date": "2026-07-01"
+       }
+      ],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir"
+       }
+      ],
+      "blocks": null,
+      "weakest": 22.4,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 31.8,
+        "weak": false
+       },
+       {
+        "id": "burringbar_reservo",
+        "name": "Burringbar Reservoir",
+        "db": 12.6,
+        "weak": false
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 7.2,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 5.6,
+        "weak": true
+       },
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 0.9,
+        "weak": true
+       },
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 0.1,
+        "weak": true
+       }
+      ],
+      "rank": 3
+     },
+     {
+      "kind": "repeater",
+      "id": "limpinwood_bald_mountain",
+      "r1": "limpinwood_bald_mountain",
+      "r1Name": "Limpinwood (Bald Mountain)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 2,
+      "explains": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge",
+        "db": 6.1,
+        "weak": false,
+        "mark": "worse"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir"
+       }
+      ],
+      "blocks": null,
+      "weakest": 6.1,
+      "recorded": true,
+      "onward": [],
+      "rank": 4
+     }
+    ],
+    "bad": 5,
+    "good": 5,
+    "better": 2,
+    "mode": "records",
+    "hearDb": 0,
+    "okDb": 6,
+    "ids": [
+     "boat_harbour_rous_r",
+     "tyalgum_br_tya",
+     "banora_sewerage_tre",
+     "kynnumboon",
+     "cudgera_ck_potts",
+     "brays_creek_misty_mountain",
+     "limpinwood_bald_mountain",
+     "chillingham",
+     "durrumbul_brunswick",
+     "jiggi_gwynne_rd",
+     "eungella_oxley_rive",
+     "mullumbimby_chincoga"
+    ]
+   },
+   "radio": {
+    "suspects": [
+     {
+      "kind": "repeater",
+      "id": "murwillumbah_hartigans_hill",
+      "r1": "murwillumbah_hartigans_hill",
+      "r1Name": "Murwillumbah (Hartigans Hill)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 12,
+      "explains": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)",
+        "db": 22.4,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge",
+        "db": 6.2,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP",
+        "db": 3.2,
+        "weak": true,
+        "mark": "worse"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon",
+        "db": 49.9,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir",
+        "db": 5.2,
+        "weak": true,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [],
+      "blocks": [
+       [
+        3461,
+        3471
+       ],
+       [
+        7153,
+        7155
+       ],
+       [
+        7196,
+        7197
+       ]
+      ],
+      "weakest": 3.2,
+      "recorded": false,
+      "onward": [
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 31.8,
+        "weak": false
+       },
+       {
+        "id": "burringbar_reservo",
+        "name": "Burringbar Reservoir",
+        "db": 12.6,
+        "weak": false
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 7.2,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 5.6,
+        "weak": true
+       },
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 0.9,
+        "weak": true
+       },
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 0.1,
+        "weak": true
+       }
+      ],
+      "rank": 1
+     },
+     {
+      "kind": "repeater",
+      "id": "tweed_heads_duranba",
+      "r1": "tweed_heads_duranba",
+      "r1Name": "Tweed Heads (Duranbah)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 9,
+      "explains": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)",
+        "db": 2.6,
+        "weak": true,
+        "mark": "worse"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP",
+        "db": 18.8,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon",
+        "db": 23.5,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir",
+        "db": 25.4,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       }
+      ],
+      "blocks": [
+       [
+        3461,
+        3471
+       ],
+       [
+        7153,
+        7155
+       ],
+       [
+        7196,
+        7197
+       ]
+      ],
+      "weakest": 2.6,
+      "recorded": false,
+      "onward": [
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 31.8,
+        "weak": false
+       },
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 13.4,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 11.3,
+        "weak": false
+       },
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 11.2,
+        "weak": false
+       },
+       {
+        "id": "molendinar_al",
+        "name": "Molendinar AL",
+        "db": 7.2,
+        "weak": false
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 0.9,
+        "weak": true
+       }
+      ],
+      "rank": 2
+     },
+     {
+      "kind": "repeater",
+      "id": "mullumbimby_chincoga",
+      "r1": "mullumbimby_chincoga",
+      "r1Name": "Mullumbimby (Chincogan)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 5,
+      "explains": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)",
+        "db": 0.1,
+        "weak": true,
+        "mark": "worse"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir",
+        "db": 19.8,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon"
+       }
+      ],
+      "blocks": [
+       [
+        3461,
+        3462
+       ],
+       [
+        7153,
+        7155
+       ]
+      ],
+      "weakest": 0.1,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 28.5,
+        "weak": false
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 11.3,
+        "weak": false
+       },
+       {
+        "id": "burringbar_reservo",
+        "name": "Burringbar Reservoir",
+        "db": 11,
+        "weak": false
+       },
+       {
+        "id": "goonellabah_wyreem",
+        "name": "Goonellabah (Wyreema Rd)",
+        "db": 9.9,
+        "weak": false
+       },
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 5.6,
+        "weak": true
+       },
+       {
+        "id": "dunoon",
+        "name": "Dunoon",
+        "db": 2.2,
+        "weak": true
+       }
+      ],
+      "rank": 3
+     },
+     {
+      "kind": "repeater",
+      "id": "burringbar_reservo",
+      "r1": "burringbar_reservo",
+      "r1Name": "Burringbar Reservoir",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 5,
+      "explains": [
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon",
+        "db": 1.6,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir",
+        "db": 7.5,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)"
+       },
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP"
+       }
+      ],
+      "blocks": [
+       [
+        3461,
+        3462
+       ],
+       [
+        7196,
+        7197
+       ]
+      ],
+      "weakest": 1.6,
+      "recorded": false,
+      "onward": [
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 12.6,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 11,
+        "weak": false
+       }
+      ],
+      "rank": 4
+     },
+     {
+      "kind": "repeater",
+      "id": "tallai_al",
+      "r1": "tallai_al",
+      "r1Name": "Tallai AL",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 5,
+      "explains": [
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP",
+        "db": 12.4,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir",
+        "db": 2.9,
+        "weak": true,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)"
+       },
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon"
+       }
+      ],
+      "blocks": [
+       [
+        3461,
+        3471
+       ]
+      ],
+      "weakest": 2.9,
+      "recorded": false,
+      "onward": [
+       {
+        "id": "molendinar_al",
+        "name": "Molendinar AL",
+        "db": 34.4,
+        "weak": false
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 13.4,
+        "weak": false
+       },
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 0.1,
+        "weak": true
+       }
+      ],
+      "rank": 5
+     },
+     {
+      "kind": "repeater",
+      "id": "limpinwood_bald_mountain",
+      "r1": "limpinwood_bald_mountain",
+      "r1Name": "Limpinwood (Bald Mountain)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 2,
+      "explains": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge",
+        "db": 6.1,
+        "weak": false,
+        "mark": "worse"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir"
+       }
+      ],
+      "blocks": [
+       [
+        3467,
+        3469
+       ]
+      ],
+      "weakest": 6.1,
+      "recorded": true,
+      "onward": [],
+      "rank": 6
+     },
+     {
+      "kind": "repeater",
+      "id": "numinbah",
+      "r1": "numinbah",
+      "r1Name": "Numinbah",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 2,
+      "explains": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)",
+        "db": 8.5,
+        "weak": false,
+        "mark": "worse"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon"
+       },
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir"
+       }
+      ],
+      "blocks": [
+       [
+        7153,
+        7155
+       ]
+      ],
+      "weakest": 8.5,
+      "recorded": false,
+      "onward": [
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 7.2,
+        "weak": false
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 0.3,
+        "weak": true
+       }
+      ],
+      "rank": 7
+     },
+     {
+      "kind": "repeater",
+      "id": "coopers_shoot_repeat",
+      "r1": "coopers_shoot_repeat",
+      "r1Name": "Coopers Shoot Repeater",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 2,
+      "explains": [
+       {
+        "id": "cudgera_ck_potts",
+        "name": "Pottsville West Reservoir",
+        "db": 9.3,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "boat_harbour_rous_r",
+        "name": "Boat Harbour (Rous River)"
+       },
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "banora_sewerage_tre",
+        "name": "Banora WWTP"
+       },
+       {
+        "id": "kynnumboon",
+        "name": "Kynnumboon"
+       }
+      ],
+      "blocks": [
+       [
+        3461,
+        3462
+       ]
+      ],
+      "weakest": 9.3,
+      "recorded": false,
+      "onward": [],
+      "rank": 8
+     }
+    ],
+    "bad": 5,
+    "good": 5,
+    "better": 2,
+    "mode": "radio",
+    "hearDb": 0,
+    "okDb": 6,
+    "ids": [
+     "boat_harbour_rous_r",
+     "tyalgum_br_tya",
+     "banora_sewerage_tre",
+     "kynnumboon",
+     "cudgera_ck_potts",
+     "brays_creek_misty_mountain",
+     "limpinwood_bald_mountain",
+     "chillingham",
+     "durrumbul_brunswick",
+     "jiggi_gwynne_rd",
+     "eungella_oxley_rive",
+     "mullumbimby_chincoga"
+    ]
+   }
+  },
+  "floodnet": {
+   "label": "From Flood-Net's own copies, 12 Oct – 9 Dec 2026",
+   "stations": [
+    {
+     "id": "tyalgum_br_tya",
+     "name": "Tyalgum Bridge",
+     "addrs": [
+      3467,
+      3468,
+      3469
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "numinbah",
+     "name": "Numinbah",
+     "addrs": [
+      3450,
+      3451
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "tyalgum_creek",
+     "name": "Tyalgum Creek",
+     "addrs": [
+      7164,
+      7167
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "doon_doon_mccabes_road",
+     "name": "Doon Doon (Mccabes Road)",
+     "addrs": [
+      7169,
+      7173
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "upper_burringbar_rd",
+     "name": "Upper Burringbar Rd",
+     "addrs": [
+      3483,
+      3484
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "eungella_oxley_rive",
+     "name": "Eungella (Oxley River)",
+     "addrs": [
+      7157,
+      7158,
+      7159
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "burringbar_north_arm",
+     "name": "Burringbar North Arm (Harwood Rd)",
+     "addrs": [
+      3485,
+      3486
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "burringbar_burringbar_creek",
+     "name": "Burringbar (Burringbar Creek)",
+     "addrs": [
+      3487
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "bilambil_heights_ma",
+     "name": "Marana St Reservoir",
+     "addrs": [
+      3456,
+      3460
+     ],
+     "mark": "bad",
+     "date": null
+    },
+    {
+     "id": "burleigh_waters_al",
+     "name": "Burleigh Waters AL",
+     "addrs": [
+      2380,
+      2381,
+      2382
+     ],
+     "mark": "worse",
+     "date": "2026-11-09"
+    },
+    {
+     "id": "lower_springbrook_al",
+     "name": "Lower Springbrook AL",
+     "addrs": [
+      2205,
+      2206
+     ],
+     "mark": "worse",
+     "date": "2026-11-09"
+    },
+    {
+     "id": "lumeah_al",
+     "name": "Lumeah AL",
+     "addrs": [
+      5313,
+      5314,
+      5315
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "deickmans_br_ale",
+     "name": "Dieckmans Bridge AL",
+     "addrs": [
+      5332
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "burringbar_reservo",
+     "name": "Burringbar Reservoir",
+     "addrs": [
+      3463,
+      3464
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "palm_beach_sarawak_ave_al",
+     "name": "Palm Beach (Sarawak Ave) AL",
+     "addrs": [
+      2427,
+      2428
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "kingscliff_sewerage",
+     "name": "Kingscliff WWTP",
+     "addrs": [
+      3472,
+      3473
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "hinze_dam_hw_al",
+     "name": "Hinze Dam HW AL",
+     "addrs": [
+      2225,
+      2226,
+      2228
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "schuster_park_south_al",
+     "name": "Schuster Park South AL",
+     "addrs": [
+      2431,
+      2432
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "upper_rous_river_ho",
+     "name": "Hopkins Creek",
+     "addrs": [
+      3452,
+      3453
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "crabbes_creek_crabbes_creek",
+     "name": "Crabbes Creek",
+     "addrs": [
+      3489,
+      3490
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "clarrie_hall_dam_d_s",
+     "name": "Clarie Hall Dam D/S",
+     "addrs": [
+      7148,
+      7194
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "repentance_coopers",
+     "name": "Repentance (Coopers Creek)",
+     "addrs": [
+      7096,
+      7097,
+      7109
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "nimbin_goolmangar_c",
+     "name": "Nimbin (Goolmanger Creek)",
+     "addrs": [
+      7105,
+      7126,
+      7127
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "upper_tallebudgera_al",
+     "name": "Upper Tallebudgera AL",
+     "addrs": [
+      2403,
+      2404
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "tweed_heads_duranba",
+     "name": "Tweed Heads (Duranbah)",
+     "addrs": [
+      7170,
+      7176
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "tyungun_al",
+     "name": "Tyungun AL",
+     "addrs": [
+      2281,
+      2282
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "goonengerry",
+     "name": "Goonengerry",
+     "addrs": [
+      7092,
+      7093
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "canungra_army_al",
+     "name": "Canungra Army AL",
+     "addrs": [
+      2339,
+      2340,
+      2341
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "lacks_ck_middle",
+     "name": "Lacks Creek (Middle Pocket)",
+     "addrs": [
+      7570,
+      7571,
+      7572
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "tallebudgera_ck_rd_al",
+     "name": "Tallebudgera Ck Rd AL",
+     "addrs": [
+      2356,
+      2357,
+      2358
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "bray_park_water_tre",
+     "name": "Bray Park WTP",
+     "addrs": [
+      3478,
+      3479
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "loder_ck_dam_al",
+     "name": "Loder Ck Dam AL",
+     "addrs": [
+      2365,
+      2366,
+      2367
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "north_murwillumbah_tweed_river",
+     "name": "Murwillumbah (Tweed River)",
+     "addrs": [
+      7150,
+      7151,
+      7152
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "laheys_lookout_al",
+     "name": "Laheys Lookout AL",
+     "addrs": [
+      5301
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "mullumbimby_upper_main_arm",
+     "name": "Mullumbimby (Upper Main Arm)",
+     "addrs": [
+      7470,
+      7471
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "murwillumbah_sewera",
+     "name": "Murwillumbah WWTP",
+     "addrs": [
+      3476,
+      3477
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "tallai_al",
+     "name": "Tallai AL",
+     "addrs": [
+      2200,
+      2202
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "bonogin_parkmeadows_crt_al",
+     "name": "Bonogin (Parkmeadows Crt) AL",
+     "addrs": [
+      2423,
+      2424
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "currumbin_ck_robert_neumann_pk_al",
+     "name": "Currumbin Ck (Robert Neumann Pk) AL",
+     "addrs": [
+      2425,
+      2426
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "bonogin_al",
+     "name": "Bonogin AL",
+     "addrs": [
+      2359,
+      2360
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "carool_cougal_road",
+     "name": "Carool (Cougal Road)",
+     "addrs": [
+      7190,
+      7191
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "mullumbimby_ck_m",
+     "name": "Mullumbimby Creek (Mullumbimby Ck)",
+     "addrs": [
+      7560,
+      7561,
+      7562
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "boobegan_ck_lock_al",
+     "name": "Boobegan Ck Lock AL",
+     "addrs": [
+      2245,
+      2246,
+      2248
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "chillingham",
+     "name": "Chillingham",
+     "addrs": [
+      3457,
+      3458,
+      3459
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "mt_nimmel_al",
+     "name": "Mt Nimmel AL",
+     "addrs": [
+      2361,
+      2362
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "beechmont_al",
+     "name": "Beechmont AL",
+     "addrs": [
+      2215,
+      2216
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "lillian_rock_williams_road",
+     "name": "Lillian Rock (Williams Road)",
+     "addrs": [
+      7179,
+      7180
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "mullumbimby_chincoga",
+     "name": "Mullumbimby (Chincogan)",
+     "addrs": [
+      7474,
+      7475
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "pacific_pines_al",
+     "name": "Pacific Pines AL",
+     "addrs": [
+      2421,
+      2422
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "palmers_rd",
+     "name": "Palmers Road",
+     "addrs": [
+      7149,
+      7198,
+      7199
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "currumbin_ck_al",
+     "name": "Currumbin Ck AL",
+     "addrs": [
+      2415,
+      2416,
+      2417
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "biggera_ck_dam_al",
+     "name": "Biggera Ck Dam AL",
+     "addrs": [
+      2368,
+      2369,
+      2370
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "worongary_creek_al",
+     "name": "Worongary Creek AL",
+     "addrs": [
+      2400,
+      2401,
+      2402
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "nicolls_bridge_al",
+     "name": "Nicolls Bridge AL",
+     "addrs": [
+      2354,
+      2355
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "tomewin_al",
+     "name": "Tomewin AL",
+     "addrs": [
+      2363,
+      2364
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "molendinar_al",
+     "name": "Molendinar AL",
+     "addrs": [
+      2201,
+      2203
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "tallebudgera_ck_dam_al",
+     "name": "Tallebudgera Ck Dam AL",
+     "addrs": [
+      2371,
+      2372,
+      2373
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "bray_park_weir",
+     "name": "Bray Park Weir",
+     "addrs": [
+      7187,
+      7189
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "evandale_al",
+     "name": "Evandale AL",
+     "addrs": [
+      2348,
+      2349,
+      2350
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "clagiraba_road_al",
+     "name": "Clagiraba Road AL",
+     "addrs": [
+      2336,
+      2337,
+      2338
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "oyster_ck_al",
+     "name": "Oyster Ck AL",
+     "addrs": [
+      2265,
+      2266,
+      2267
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "coplicks_br_al",
+     "name": "Coplicks Br AL",
+     "addrs": [
+      2342,
+      2343,
+      2344
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "clearview_al",
+     "name": "Clearview AL",
+     "addrs": [
+      2234,
+      2235,
+      2238
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "upper_springbrook_al",
+     "name": "Upper Springbrook AL",
+     "addrs": [
+      2389,
+      2390
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "numinbah_al",
+     "name": "Numinbah AL",
+     "addrs": [
+      2250,
+      2251
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "billinudgel_marshal",
+     "name": "Billinudgel",
+     "addrs": [
+      7580,
+      7581
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "lake_orr_weir_tw_al",
+     "name": "Lake Orr Weir TW AL",
+     "addrs": [
+      2407,
+      2408
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "mudgeeraba_al",
+     "name": "Mudgeeraba AL",
+     "addrs": [
+      2229,
+      2230,
+      2233
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "air_sea_rescue_al",
+     "name": "Air Sea Rescue AL",
+     "addrs": [
+      2254,
+      2255,
+      2258
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "binna_burra_al",
+     "name": "Binna Burra AL",
+     "addrs": [
+      2210,
+      2211
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "schuster_park_north_al",
+     "name": "Schuster Park North AL",
+     "addrs": [
+      2429,
+      2430
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "carrara_al",
+     "name": "Carrara AL",
+     "addrs": [
+      2345,
+      2346,
+      2347
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "springbrook_national_park_al",
+     "name": "Springbrook National Park AL",
+     "addrs": [
+      2433,
+      2434
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "clarrie_hall_dam",
+     "name": "Clarrie Hall Dam",
+     "addrs": [
+      7185,
+      7186,
+      7200
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "bonogin_ck_hardys_rd_al",
+     "name": "Bonogin Ck (Hardys Rd) AL",
+     "addrs": [
+      2383,
+      2384
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "loder_ck_al",
+     "name": "Loder Ck AL",
+     "addrs": [
+      2259,
+      2260,
+      2261
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "chinderah_tweed_riv",
+     "name": "Chinderah (Tweed River)",
+     "addrs": [
+      7174,
+      7177,
+      7178
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "tugun_al",
+     "name": "Tugun AL",
+     "addrs": [
+      2435,
+      2436,
+      2437
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "tallebudgera_ck_mouth_al",
+     "name": "Tallebudgera Ck Mouth AL",
+     "addrs": [
+      2409,
+      2410,
+      2411
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "natural_bridge_al",
+     "name": "Natural Bridge AL",
+     "addrs": [
+      2440,
+      2441
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "goolmangar_goolmang",
+     "name": "Goolmangar (Goolmangar Ck)",
+     "addrs": [
+      7130,
+      7134,
+      7136
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "tumbulgum_tweed_riv",
+     "name": "Tumbulgum",
+     "addrs": [
+      7156,
+      7171,
+      7172
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "dry_dock_terranora",
+     "name": "Dry Dock",
+     "addrs": [
+      7182,
+      7183
+     ],
+     "mark": "good",
+     "date": null
+    },
+    {
+     "id": "murwillumbah_br",
+     "name": "Murwillumbah Bridge",
+     "addrs": [
+      7193,
+      7195
+     ],
+     "mark": "good",
+     "date": null
+    }
+   ],
+   "records": {
+    "suspects": [
+     {
+      "kind": "hop",
+      "id": "mullumbimby_chincoga>burringbar_reservo",
+      "r1": "mullumbimby_chincoga",
+      "r1Name": "Mullumbimby (Chincogan)",
+      "r2": "burringbar_reservo",
+      "r2Name": "Burringbar Reservoir",
+      "hopDb": 11,
+      "weakHop": false,
+      "points": 5,
+      "explains": [
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd",
+        "db": 8.7,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)",
+        "db": 25.4,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)",
+        "db": 1.9,
+        "weak": true,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "crabbes_creek_crabbes_creek",
+        "name": "Crabbes Creek",
+        "db": 5.5
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 1.9,
+      "recorded": true,
+      "rank": 1
+     },
+     {
+      "kind": "repeater",
+      "id": "burringbar_reservo",
+      "r1": "burringbar_reservo",
+      "r1Name": "Burringbar Reservoir",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 4,
+      "explains": [
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd",
+        "db": 38.2,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)",
+        "db": 43.3,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)",
+        "db": 63.2,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "crabbes_creek_crabbes_creek",
+        "name": "Crabbes Creek",
+        "db": 11.1
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 38.2,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 12.6,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 11,
+        "weak": false
+       }
+      ],
+      "rank": 2
+     },
+     {
+      "kind": "repeater",
+      "id": "limpinwood_bald_mountain",
+      "r1": "limpinwood_bald_mountain",
+      "r1Name": "Limpinwood (Bald Mountain)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 2,
+      "explains": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge",
+        "db": 6.1,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 6.1,
+      "recorded": true,
+      "onward": [],
+      "rank": 3
+     },
+     {
+      "kind": "repeater",
+      "id": "kunghur_the_junction",
+      "r1": "kunghur_the_junction",
+      "r1Name": "Kunghur (The Junction)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 2,
+      "explains": [
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)",
+        "db": 11.2,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 11.2,
+      "recorded": true,
+      "onward": [],
+      "rank": 4
+     },
+     {
+      "kind": "hop",
+      "id": "tweed_heads_duranba>numinbah",
+      "r1": "tweed_heads_duranba",
+      "r1Name": "Tweed Heads (Duranbah)",
+      "r2": "numinbah",
+      "r2Name": "Numinbah",
+      "hopDb": 0.9,
+      "weakHop": true,
+      "points": 2,
+      "explains": [
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 28.9,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 28.9,
+      "recorded": true,
+      "rank": 5
+     },
+     {
+      "kind": "hop",
+      "id": "murwillumbah_hartigans_hill>numinbah",
+      "r1": "murwillumbah_hartigans_hill",
+      "r1Name": "Murwillumbah (Hartigans Hill)",
+      "r2": "numinbah",
+      "r2Name": "Numinbah",
+      "hopDb": 7.2,
+      "weakHop": false,
+      "points": -2,
+      "explains": [
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 13.6,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "upper_rous_river_ho",
+        "name": "Hopkins Creek",
+        "db": 14.3
+       },
+       {
+        "id": "chillingham",
+        "name": "Chillingham",
+        "db": 7.4
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 13.6,
+      "recorded": true,
+      "rank": 6
+     },
+     {
+      "kind": "hop",
+      "id": "mullumbimby_chincoga>tweed_heads_duranba",
+      "r1": "mullumbimby_chincoga",
+      "r1Name": "Mullumbimby (Chincogan)",
+      "r2": "tweed_heads_duranba",
+      "r2Name": "Tweed Heads (Duranbah)",
+      "hopDb": 11.3,
+      "weakHop": false,
+      "points": -6,
+      "explains": [
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 11.1,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "north_murwillumbah_tweed_river",
+        "name": "Murwillumbah (Tweed River)",
+        "db": 1.7
+       },
+       {
+        "id": "carool_cougal_road",
+        "name": "Carool (Cougal Road)",
+        "db": 12.6
+       },
+       {
+        "id": "tumbulgum_tweed_riv",
+        "name": "Tumbulgum",
+        "db": 2.6
+       },
+       {
+        "id": "murwillumbah_br",
+        "name": "Murwillumbah Bridge",
+        "db": 2.6
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 11.1,
+      "recorded": true,
+      "rank": 7
+     },
+     {
+      "kind": "hop",
+      "id": "mullumbimby_chincoga>murwillumbah_hartigans_hill",
+      "r1": "mullumbimby_chincoga",
+      "r1Name": "Mullumbimby (Chincogan)",
+      "r2": "murwillumbah_hartigans_hill",
+      "r2Name": "Murwillumbah (Hartigans Hill)",
+      "hopDb": 5.6,
+      "weakHop": true,
+      "points": -8,
+      "explains": [
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 11.1,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 11.3
+       },
+       {
+        "id": "north_murwillumbah_tweed_river",
+        "name": "Murwillumbah (Tweed River)",
+        "db": 1.7
+       },
+       {
+        "id": "carool_cougal_road",
+        "name": "Carool (Cougal Road)",
+        "db": 12.6
+       },
+       {
+        "id": "tumbulgum_tweed_riv",
+        "name": "Tumbulgum",
+        "db": 2.6
+       },
+       {
+        "id": "murwillumbah_br",
+        "name": "Murwillumbah Bridge",
+        "db": 2.6
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 11.1,
+      "recorded": true,
+      "rank": 8
+     },
+     {
+      "kind": "repeater",
+      "id": "tweed_heads_duranba",
+      "r1": "tweed_heads_duranba",
+      "r1Name": "Tweed Heads (Duranbah)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": -10,
+      "explains": [
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 0.3,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)",
+        "db": 2.4,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 28.9,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "north_murwillumbah_tweed_river",
+        "name": "Murwillumbah (Tweed River)",
+        "db": 13.4
+       },
+       {
+        "id": "carool_cougal_road",
+        "name": "Carool (Cougal Road)",
+        "db": 26.5
+       },
+       {
+        "id": "lillian_rock_williams_road",
+        "name": "Lillian Rock (Williams Road)",
+        "db": 1.9
+       },
+       {
+        "id": "palmers_rd",
+        "name": "Palmers Road",
+        "db": 2
+       },
+       {
+        "id": "bray_park_weir",
+        "name": "Bray Park Weir",
+        "db": 9.2
+       },
+       {
+        "id": "chinderah_tweed_riv",
+        "name": "Chinderah (Tweed River)",
+        "db": 37
+       },
+       {
+        "id": "tumbulgum_tweed_riv",
+        "name": "Tumbulgum",
+        "db": 35.5
+       },
+       {
+        "id": "dry_dock_terranora",
+        "name": "Dry Dock",
+        "db": 12.7
+       },
+       {
+        "id": "murwillumbah_br",
+        "name": "Murwillumbah Bridge",
+        "db": 16.8
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 0.3,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 31.8,
+        "weak": false
+       },
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 13.4,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 11.3,
+        "weak": false
+       },
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 11.2,
+        "weak": false
+       },
+       {
+        "id": "molendinar_al",
+        "name": "Molendinar AL",
+        "db": 7.2,
+        "weak": false
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 0.9,
+        "weak": true
+       }
+      ],
+      "rank": 9
+     },
+     {
+      "kind": "hop",
+      "id": "murwillumbah_hartigans_hill>tweed_heads_duranba",
+      "r1": "murwillumbah_hartigans_hill",
+      "r1Name": "Murwillumbah (Hartigans Hill)",
+      "r2": "tweed_heads_duranba",
+      "r2Name": "Tweed Heads (Duranbah)",
+      "hopDb": 31.8,
+      "weakHop": false,
+      "points": -14,
+      "explains": [
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 7.2,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)",
+        "db": 23.6,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 13.6,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "upper_rous_river_ho",
+        "name": "Hopkins Creek",
+        "db": 14.3
+       },
+       {
+        "id": "clarrie_hall_dam_d_s",
+        "name": "Clarie Hall Dam D/S",
+        "db": 1.8
+       },
+       {
+        "id": "north_murwillumbah_tweed_river",
+        "name": "Murwillumbah (Tweed River)",
+        "db": 52.3
+       },
+       {
+        "id": "carool_cougal_road",
+        "name": "Carool (Cougal Road)",
+        "db": 19.2
+       },
+       {
+        "id": "chillingham",
+        "name": "Chillingham",
+        "db": 7.4
+       },
+       {
+        "id": "palmers_rd",
+        "name": "Palmers Road",
+        "db": 15.2
+       },
+       {
+        "id": "bray_park_weir",
+        "name": "Bray Park Weir",
+        "db": 39.5
+       },
+       {
+        "id": "chinderah_tweed_riv",
+        "name": "Chinderah (Tweed River)",
+        "db": 3.7
+       },
+       {
+        "id": "tumbulgum_tweed_riv",
+        "name": "Tumbulgum",
+        "db": 14.3
+       },
+       {
+        "id": "murwillumbah_br",
+        "name": "Murwillumbah Bridge",
+        "db": 53.7
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 7.2,
+      "recorded": true,
+      "rank": 10
+     },
+     {
+      "kind": "repeater",
+      "id": "murwillumbah_hartigans_hill",
+      "r1": "murwillumbah_hartigans_hill",
+      "r1Name": "Murwillumbah (Hartigans Hill)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": -16,
+      "explains": [
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 7.2,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)",
+        "db": 23.6,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 13.6,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "upper_rous_river_ho",
+        "name": "Hopkins Creek",
+        "db": 14.3
+       },
+       {
+        "id": "clarrie_hall_dam_d_s",
+        "name": "Clarie Hall Dam D/S",
+        "db": 1.8
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 31.8
+       },
+       {
+        "id": "north_murwillumbah_tweed_river",
+        "name": "Murwillumbah (Tweed River)",
+        "db": 52.3
+       },
+       {
+        "id": "carool_cougal_road",
+        "name": "Carool (Cougal Road)",
+        "db": 19.2
+       },
+       {
+        "id": "chillingham",
+        "name": "Chillingham",
+        "db": 7.4
+       },
+       {
+        "id": "palmers_rd",
+        "name": "Palmers Road",
+        "db": 15.2
+       },
+       {
+        "id": "bray_park_weir",
+        "name": "Bray Park Weir",
+        "db": 39.5
+       },
+       {
+        "id": "chinderah_tweed_riv",
+        "name": "Chinderah (Tweed River)",
+        "db": 3.7
+       },
+       {
+        "id": "tumbulgum_tweed_riv",
+        "name": "Tumbulgum",
+        "db": 14.3
+       },
+       {
+        "id": "murwillumbah_br",
+        "name": "Murwillumbah Bridge",
+        "db": 53.7
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 7.2,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 31.8,
+        "weak": false
+       },
+       {
+        "id": "burringbar_reservo",
+        "name": "Burringbar Reservoir",
+        "db": 12.6,
+        "weak": false
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 7.2,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 5.6,
+        "weak": true
+       },
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 0.9,
+        "weak": true
+       },
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 0.1,
+        "weak": true
+       }
+      ],
+      "rank": 11
+     },
+     {
+      "kind": "repeater",
+      "id": "mullumbimby_chincoga",
+      "r1": "mullumbimby_chincoga",
+      "r1Name": "Mullumbimby (Chincogan)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": -17,
+      "explains": [
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd",
+        "db": 8.7,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)",
+        "db": 25.4,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)",
+        "db": 1.9,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 11.1,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "burringbar_reservo",
+        "name": "Burringbar Reservoir",
+        "db": 11
+       },
+       {
+        "id": "crabbes_creek_crabbes_creek",
+        "name": "Crabbes Creek",
+        "db": 5.5
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 11.3
+       },
+       {
+        "id": "lacks_ck_middle",
+        "name": "Lacks Creek (Middle Pocket)",
+        "db": 24.6
+       },
+       {
+        "id": "bray_park_water_tre",
+        "name": "Bray Park WTP",
+        "db": 2.1
+       },
+       {
+        "id": "north_murwillumbah_tweed_river",
+        "name": "Murwillumbah (Tweed River)",
+        "db": 1.7
+       },
+       {
+        "id": "mullumbimby_upper_main_arm",
+        "name": "Mullumbimby (Upper Main Arm)",
+        "db": 0.7
+       },
+       {
+        "id": "murwillumbah_sewera",
+        "name": "Murwillumbah WWTP",
+        "db": 0.1
+       },
+       {
+        "id": "carool_cougal_road",
+        "name": "Carool (Cougal Road)",
+        "db": 12.6
+       },
+       {
+        "id": "mullumbimby_ck_m",
+        "name": "Mullumbimby Creek (Mullumbimby Ck)",
+        "db": 40.7
+       },
+       {
+        "id": "billinudgel_marshal",
+        "name": "Billinudgel",
+        "db": 6
+       },
+       {
+        "id": "tumbulgum_tweed_riv",
+        "name": "Tumbulgum",
+        "db": 2.6
+       },
+       {
+        "id": "murwillumbah_br",
+        "name": "Murwillumbah Bridge",
+        "db": 2.6
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 1.9,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 28.5,
+        "weak": false
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 11.3,
+        "weak": false
+       },
+       {
+        "id": "burringbar_reservo",
+        "name": "Burringbar Reservoir",
+        "db": 11,
+        "weak": false
+       },
+       {
+        "id": "goonellabah_wyreem",
+        "name": "Goonellabah (Wyreema Rd)",
+        "db": 9.9,
+        "weak": false
+       },
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 5.6,
+        "weak": true
+       },
+       {
+        "id": "dunoon",
+        "name": "Dunoon",
+        "db": 2.2,
+        "weak": true
+       }
+      ],
+      "rank": 12
+     },
+     {
+      "kind": "repeater",
+      "id": "tallebudgera_ck_rd_al",
+      "r1": "tallebudgera_ck_rd_al",
+      "r1Name": "Tallebudgera Ck Rd AL",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": -17,
+      "explains": [
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL",
+        "db": 3.7,
+        "weak": true,
+        "mark": "worse"
+       }
+      ],
+      "against": [
+       {
+        "id": "palm_beach_sarawak_ave_al",
+        "name": "Palm Beach (Sarawak Ave) AL",
+        "db": 1.3
+       },
+       {
+        "id": "schuster_park_south_al",
+        "name": "Schuster Park South AL",
+        "db": 11.6
+       },
+       {
+        "id": "currumbin_ck_robert_neumann_pk_al",
+        "name": "Currumbin Ck (Robert Neumann Pk) AL",
+        "db": 10.8
+       },
+       {
+        "id": "nicolls_bridge_al",
+        "name": "Nicolls Bridge AL",
+        "db": 6.8
+       },
+       {
+        "id": "tallebudgera_ck_dam_al",
+        "name": "Tallebudgera Ck Dam AL",
+        "db": 0.2
+       },
+       {
+        "id": "oyster_ck_al",
+        "name": "Oyster Ck AL",
+        "db": 10.4
+       },
+       {
+        "id": "coplicks_br_al",
+        "name": "Coplicks Br AL",
+        "db": 23.1
+       },
+       {
+        "id": "lake_orr_weir_tw_al",
+        "name": "Lake Orr Weir TW AL",
+        "db": 6.1
+       },
+       {
+        "id": "schuster_park_north_al",
+        "name": "Schuster Park North AL",
+        "db": 13.4
+       },
+       {
+        "id": "tallebudgera_ck_mouth_al",
+        "name": "Tallebudgera Ck Mouth AL",
+        "db": 6.8
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": null,
+      "weakest": 3.7,
+      "recorded": true,
+      "onward": [],
+      "rank": 13
+     },
+     {
+      "kind": "hop",
+      "id": "molendinar_al>tallai_al",
+      "r1": "molendinar_al",
+      "r1Name": "Molendinar AL",
+      "r2": "tallai_al",
+      "r2Name": "Tallai AL",
+      "hopDb": 34.4,
+      "weakHop": false,
+      "points": -44,
+      "explains": [
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL",
+        "db": 14.4,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL",
+        "db": 26.2,
+        "weak": false,
+        "mark": "worse"
+       }
+      ],
+      "against": [
+       {
+        "id": "palm_beach_sarawak_ave_al",
+        "name": "Palm Beach (Sarawak Ave) AL",
+        "db": 0.2
+       },
+       {
+        "id": "hinze_dam_hw_al",
+        "name": "Hinze Dam HW AL",
+        "db": 19.5
+       },
+       {
+        "id": "loder_ck_dam_al",
+        "name": "Loder Ck Dam AL",
+        "db": 32.3
+       },
+       {
+        "id": "bonogin_parkmeadows_crt_al",
+        "name": "Bonogin (Parkmeadows Crt) AL",
+        "db": 3
+       },
+       {
+        "id": "boobegan_ck_lock_al",
+        "name": "Boobegan Ck Lock AL",
+        "db": 32.8
+       },
+       {
+        "id": "mt_nimmel_al",
+        "name": "Mt Nimmel AL",
+        "db": 28.7
+       },
+       {
+        "id": "beechmont_al",
+        "name": "Beechmont AL",
+        "db": 16.5
+       },
+       {
+        "id": "pacific_pines_al",
+        "name": "Pacific Pines AL",
+        "db": 8.2
+       },
+       {
+        "id": "biggera_ck_dam_al",
+        "name": "Biggera Ck Dam AL",
+        "db": 28
+       },
+       {
+        "id": "worongary_creek_al",
+        "name": "Worongary Creek AL",
+        "db": 5.6
+       },
+       {
+        "id": "tomewin_al",
+        "name": "Tomewin AL",
+        "db": 9.6
+       },
+       {
+        "id": "evandale_al",
+        "name": "Evandale AL",
+        "db": 25.8
+       },
+       {
+        "id": "oyster_ck_al",
+        "name": "Oyster Ck AL",
+        "db": 4.7
+       },
+       {
+        "id": "coplicks_br_al",
+        "name": "Coplicks Br AL",
+        "db": 8.2
+       },
+       {
+        "id": "clearview_al",
+        "name": "Clearview AL",
+        "db": 36.6
+       },
+       {
+        "id": "upper_springbrook_al",
+        "name": "Upper Springbrook AL",
+        "db": 25.6
+       },
+       {
+        "id": "lake_orr_weir_tw_al",
+        "name": "Lake Orr Weir TW AL",
+        "db": 18.3
+       },
+       {
+        "id": "mudgeeraba_al",
+        "name": "Mudgeeraba AL",
+        "db": 23.5
+       },
+       {
+        "id": "air_sea_rescue_al",
+        "name": "Air Sea Rescue AL",
+        "db": 27.5
+       },
+       {
+        "id": "schuster_park_north_al",
+        "name": "Schuster Park North AL",
+        "db": 3.5
+       },
+       {
+        "id": "carrara_al",
+        "name": "Carrara AL",
+        "db": 40.6
+       },
+       {
+        "id": "bonogin_ck_hardys_rd_al",
+        "name": "Bonogin Ck (Hardys Rd) AL",
+        "db": 2.7
+       },
+       {
+        "id": "loder_ck_al",
+        "name": "Loder Ck AL",
+        "db": 27.9
+       },
+       {
+        "id": "tallebudgera_ck_mouth_al",
+        "name": "Tallebudgera Ck Mouth AL",
+        "db": 4.7
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       }
+      ],
+      "blocks": null,
+      "weakest": 14.4,
+      "recorded": true,
+      "rank": 14
+     },
+     {
+      "kind": "repeater",
+      "id": "molendinar_al",
+      "r1": "molendinar_al",
+      "r1Name": "Molendinar AL",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": -46,
+      "explains": [
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL",
+        "db": 14.4,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL",
+        "db": 26.2,
+        "weak": false,
+        "mark": "worse"
+       }
+      ],
+      "against": [
+       {
+        "id": "palm_beach_sarawak_ave_al",
+        "name": "Palm Beach (Sarawak Ave) AL",
+        "db": 0.2
+       },
+       {
+        "id": "hinze_dam_hw_al",
+        "name": "Hinze Dam HW AL",
+        "db": 19.5
+       },
+       {
+        "id": "loder_ck_dam_al",
+        "name": "Loder Ck Dam AL",
+        "db": 32.3
+       },
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 34.4
+       },
+       {
+        "id": "bonogin_parkmeadows_crt_al",
+        "name": "Bonogin (Parkmeadows Crt) AL",
+        "db": 3
+       },
+       {
+        "id": "boobegan_ck_lock_al",
+        "name": "Boobegan Ck Lock AL",
+        "db": 32.8
+       },
+       {
+        "id": "mt_nimmel_al",
+        "name": "Mt Nimmel AL",
+        "db": 28.7
+       },
+       {
+        "id": "beechmont_al",
+        "name": "Beechmont AL",
+        "db": 16.5
+       },
+       {
+        "id": "pacific_pines_al",
+        "name": "Pacific Pines AL",
+        "db": 8.2
+       },
+       {
+        "id": "biggera_ck_dam_al",
+        "name": "Biggera Ck Dam AL",
+        "db": 28
+       },
+       {
+        "id": "worongary_creek_al",
+        "name": "Worongary Creek AL",
+        "db": 5.6
+       },
+       {
+        "id": "tomewin_al",
+        "name": "Tomewin AL",
+        "db": 9.6
+       },
+       {
+        "id": "evandale_al",
+        "name": "Evandale AL",
+        "db": 25.8
+       },
+       {
+        "id": "oyster_ck_al",
+        "name": "Oyster Ck AL",
+        "db": 4.7
+       },
+       {
+        "id": "coplicks_br_al",
+        "name": "Coplicks Br AL",
+        "db": 8.2
+       },
+       {
+        "id": "clearview_al",
+        "name": "Clearview AL",
+        "db": 36.6
+       },
+       {
+        "id": "upper_springbrook_al",
+        "name": "Upper Springbrook AL",
+        "db": 25.6
+       },
+       {
+        "id": "lake_orr_weir_tw_al",
+        "name": "Lake Orr Weir TW AL",
+        "db": 18.3
+       },
+       {
+        "id": "mudgeeraba_al",
+        "name": "Mudgeeraba AL",
+        "db": 23.5
+       },
+       {
+        "id": "air_sea_rescue_al",
+        "name": "Air Sea Rescue AL",
+        "db": 27.5
+       },
+       {
+        "id": "schuster_park_north_al",
+        "name": "Schuster Park North AL",
+        "db": 3.5
+       },
+       {
+        "id": "carrara_al",
+        "name": "Carrara AL",
+        "db": 40.6
+       },
+       {
+        "id": "bonogin_ck_hardys_rd_al",
+        "name": "Bonogin Ck (Hardys Rd) AL",
+        "db": 2.7
+       },
+       {
+        "id": "loder_ck_al",
+        "name": "Loder Ck AL",
+        "db": 27.9
+       },
+       {
+        "id": "tallebudgera_ck_mouth_al",
+        "name": "Tallebudgera Ck Mouth AL",
+        "db": 4.7
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       }
+      ],
+      "blocks": null,
+      "weakest": 14.4,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 34.4,
+        "weak": false
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 7.2,
+        "weak": false
+       }
+      ],
+      "rank": 15
+     },
+     {
+      "kind": "hop",
+      "id": "tallai_al>molendinar_al",
+      "r1": "tallai_al",
+      "r1Name": "Tallai AL",
+      "r2": "molendinar_al",
+      "r2Name": "Molendinar AL",
+      "hopDb": 34.4,
+      "weakHop": false,
+      "points": -54,
+      "explains": [
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL",
+        "db": 33.4,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL",
+        "db": 30.4,
+        "weak": false,
+        "mark": "worse"
+       }
+      ],
+      "against": [
+       {
+        "id": "palm_beach_sarawak_ave_al",
+        "name": "Palm Beach (Sarawak Ave) AL",
+        "db": 22.3
+       },
+       {
+        "id": "hinze_dam_hw_al",
+        "name": "Hinze Dam HW AL",
+        "db": 44
+       },
+       {
+        "id": "schuster_park_south_al",
+        "name": "Schuster Park South AL",
+        "db": 22.7
+       },
+       {
+        "id": "loder_ck_dam_al",
+        "name": "Loder Ck Dam AL",
+        "db": 32.5
+       },
+       {
+        "id": "currumbin_ck_robert_neumann_pk_al",
+        "name": "Currumbin Ck (Robert Neumann Pk) AL",
+        "db": 1.4
+       },
+       {
+        "id": "bonogin_al",
+        "name": "Bonogin AL",
+        "db": 5.9
+       },
+       {
+        "id": "boobegan_ck_lock_al",
+        "name": "Boobegan Ck Lock AL",
+        "db": 36.2
+       },
+       {
+        "id": "mt_nimmel_al",
+        "name": "Mt Nimmel AL",
+        "db": 34.7
+       },
+       {
+        "id": "beechmont_al",
+        "name": "Beechmont AL",
+        "db": 31.5
+       },
+       {
+        "id": "pacific_pines_al",
+        "name": "Pacific Pines AL",
+        "db": 13.5
+       },
+       {
+        "id": "biggera_ck_dam_al",
+        "name": "Biggera Ck Dam AL",
+        "db": 31.5
+       },
+       {
+        "id": "worongary_creek_al",
+        "name": "Worongary Creek AL",
+        "db": 42.5
+       },
+       {
+        "id": "tomewin_al",
+        "name": "Tomewin AL",
+        "db": 2.6
+       },
+       {
+        "id": "evandale_al",
+        "name": "Evandale AL",
+        "db": 33
+       },
+       {
+        "id": "oyster_ck_al",
+        "name": "Oyster Ck AL",
+        "db": 7.1
+       },
+       {
+        "id": "coplicks_br_al",
+        "name": "Coplicks Br AL",
+        "db": 11.3
+       },
+       {
+        "id": "clearview_al",
+        "name": "Clearview AL",
+        "db": 37.6
+       },
+       {
+        "id": "upper_springbrook_al",
+        "name": "Upper Springbrook AL",
+        "db": 18.6
+       },
+       {
+        "id": "numinbah_al",
+        "name": "Numinbah AL",
+        "db": 13.4
+       },
+       {
+        "id": "lake_orr_weir_tw_al",
+        "name": "Lake Orr Weir TW AL",
+        "db": 23.8
+       },
+       {
+        "id": "mudgeeraba_al",
+        "name": "Mudgeeraba AL",
+        "db": 39
+       },
+       {
+        "id": "air_sea_rescue_al",
+        "name": "Air Sea Rescue AL",
+        "db": 30.5
+       },
+       {
+        "id": "schuster_park_north_al",
+        "name": "Schuster Park North AL",
+        "db": 23.3
+       },
+       {
+        "id": "carrara_al",
+        "name": "Carrara AL",
+        "db": 36.1
+       },
+       {
+        "id": "springbrook_national_park_al",
+        "name": "Springbrook National Park AL",
+        "db": 2.6
+       },
+       {
+        "id": "bonogin_ck_hardys_rd_al",
+        "name": "Bonogin Ck (Hardys Rd) AL",
+        "db": 6.5
+       },
+       {
+        "id": "loder_ck_al",
+        "name": "Loder Ck AL",
+        "db": 32
+       },
+       {
+        "id": "tugun_al",
+        "name": "Tugun AL",
+        "db": 10
+       },
+       {
+        "id": "tallebudgera_ck_mouth_al",
+        "name": "Tallebudgera Ck Mouth AL",
+        "db": 11.9
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       }
+      ],
+      "blocks": null,
+      "weakest": 30.4,
+      "recorded": true,
+      "rank": 16
+     },
+     {
+      "kind": "repeater",
+      "id": "tallai_al",
+      "r1": "tallai_al",
+      "r1Name": "Tallai AL",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": -56,
+      "explains": [
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL",
+        "db": 33.4,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL",
+        "db": 30.4,
+        "weak": false,
+        "mark": "worse"
+       }
+      ],
+      "against": [
+       {
+        "id": "palm_beach_sarawak_ave_al",
+        "name": "Palm Beach (Sarawak Ave) AL",
+        "db": 22.3
+       },
+       {
+        "id": "hinze_dam_hw_al",
+        "name": "Hinze Dam HW AL",
+        "db": 44
+       },
+       {
+        "id": "schuster_park_south_al",
+        "name": "Schuster Park South AL",
+        "db": 22.7
+       },
+       {
+        "id": "loder_ck_dam_al",
+        "name": "Loder Ck Dam AL",
+        "db": 32.5
+       },
+       {
+        "id": "currumbin_ck_robert_neumann_pk_al",
+        "name": "Currumbin Ck (Robert Neumann Pk) AL",
+        "db": 1.4
+       },
+       {
+        "id": "bonogin_al",
+        "name": "Bonogin AL",
+        "db": 5.9
+       },
+       {
+        "id": "boobegan_ck_lock_al",
+        "name": "Boobegan Ck Lock AL",
+        "db": 36.2
+       },
+       {
+        "id": "mt_nimmel_al",
+        "name": "Mt Nimmel AL",
+        "db": 34.7
+       },
+       {
+        "id": "beechmont_al",
+        "name": "Beechmont AL",
+        "db": 31.5
+       },
+       {
+        "id": "pacific_pines_al",
+        "name": "Pacific Pines AL",
+        "db": 13.5
+       },
+       {
+        "id": "biggera_ck_dam_al",
+        "name": "Biggera Ck Dam AL",
+        "db": 31.5
+       },
+       {
+        "id": "worongary_creek_al",
+        "name": "Worongary Creek AL",
+        "db": 42.5
+       },
+       {
+        "id": "tomewin_al",
+        "name": "Tomewin AL",
+        "db": 2.6
+       },
+       {
+        "id": "molendinar_al",
+        "name": "Molendinar AL",
+        "db": 34.4
+       },
+       {
+        "id": "evandale_al",
+        "name": "Evandale AL",
+        "db": 33
+       },
+       {
+        "id": "oyster_ck_al",
+        "name": "Oyster Ck AL",
+        "db": 7.1
+       },
+       {
+        "id": "coplicks_br_al",
+        "name": "Coplicks Br AL",
+        "db": 11.3
+       },
+       {
+        "id": "clearview_al",
+        "name": "Clearview AL",
+        "db": 37.6
+       },
+       {
+        "id": "upper_springbrook_al",
+        "name": "Upper Springbrook AL",
+        "db": 18.6
+       },
+       {
+        "id": "numinbah_al",
+        "name": "Numinbah AL",
+        "db": 13.4
+       },
+       {
+        "id": "lake_orr_weir_tw_al",
+        "name": "Lake Orr Weir TW AL",
+        "db": 23.8
+       },
+       {
+        "id": "mudgeeraba_al",
+        "name": "Mudgeeraba AL",
+        "db": 39
+       },
+       {
+        "id": "air_sea_rescue_al",
+        "name": "Air Sea Rescue AL",
+        "db": 30.5
+       },
+       {
+        "id": "schuster_park_north_al",
+        "name": "Schuster Park North AL",
+        "db": 23.3
+       },
+       {
+        "id": "carrara_al",
+        "name": "Carrara AL",
+        "db": 36.1
+       },
+       {
+        "id": "springbrook_national_park_al",
+        "name": "Springbrook National Park AL",
+        "db": 2.6
+       },
+       {
+        "id": "bonogin_ck_hardys_rd_al",
+        "name": "Bonogin Ck (Hardys Rd) AL",
+        "db": 6.5
+       },
+       {
+        "id": "loder_ck_al",
+        "name": "Loder Ck AL",
+        "db": 32
+       },
+       {
+        "id": "tugun_al",
+        "name": "Tugun AL",
+        "db": 10
+       },
+       {
+        "id": "tallebudgera_ck_mouth_al",
+        "name": "Tallebudgera Ck Mouth AL",
+        "db": 11.9
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       }
+      ],
+      "blocks": null,
+      "weakest": 30.4,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "molendinar_al",
+        "name": "Molendinar AL",
+        "db": 34.4,
+        "weak": false
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 13.4,
+        "weak": false
+       },
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 0.1,
+        "weak": true
+       }
+      ],
+      "rank": 17
+     }
+    ],
+    "bad": 11,
+    "good": 73,
+    "better": 0,
+    "mode": "records",
+    "hearDb": 0,
+    "okDb": 6,
+    "ids": [
+     "tyalgum_br_tya",
+     "numinbah",
+     "tyalgum_creek",
+     "doon_doon_mccabes_road",
+     "upper_burringbar_rd",
+     "eungella_oxley_rive",
+     "burringbar_north_arm",
+     "burringbar_burringbar_creek",
+     "bilambil_heights_ma",
+     "burleigh_waters_al",
+     "lower_springbrook_al",
+     "lumeah_al",
+     "deickmans_br_ale",
+     "burringbar_reservo",
+     "palm_beach_sarawak_ave_al",
+     "kingscliff_sewerage",
+     "hinze_dam_hw_al",
+     "schuster_park_south_al",
+     "upper_rous_river_ho",
+     "crabbes_creek_crabbes_creek",
+     "clarrie_hall_dam_d_s",
+     "repentance_coopers",
+     "nimbin_goolmangar_c",
+     "upper_tallebudgera_al",
+     "tweed_heads_duranba",
+     "tyungun_al",
+     "goonengerry",
+     "canungra_army_al",
+     "lacks_ck_middle",
+     "tallebudgera_ck_rd_al",
+     "bray_park_water_tre",
+     "loder_ck_dam_al",
+     "north_murwillumbah_tweed_river",
+     "laheys_lookout_al",
+     "mullumbimby_upper_main_arm",
+     "murwillumbah_sewera",
+     "tallai_al",
+     "bonogin_parkmeadows_crt_al",
+     "currumbin_ck_robert_neumann_pk_al",
+     "bonogin_al",
+     "carool_cougal_road",
+     "mullumbimby_ck_m",
+     "boobegan_ck_lock_al",
+     "chillingham",
+     "mt_nimmel_al",
+     "beechmont_al",
+     "lillian_rock_williams_road",
+     "mullumbimby_chincoga",
+     "pacific_pines_al",
+     "palmers_rd",
+     "currumbin_ck_al",
+     "biggera_ck_dam_al",
+     "worongary_creek_al",
+     "nicolls_bridge_al",
+     "tomewin_al",
+     "molendinar_al",
+     "tallebudgera_ck_dam_al",
+     "bray_park_weir",
+     "evandale_al",
+     "clagiraba_road_al",
+     "oyster_ck_al",
+     "coplicks_br_al",
+     "clearview_al",
+     "upper_springbrook_al",
+     "numinbah_al",
+     "billinudgel_marshal",
+     "lake_orr_weir_tw_al",
+     "mudgeeraba_al",
+     "air_sea_rescue_al",
+     "binna_burra_al",
+     "schuster_park_north_al",
+     "carrara_al",
+     "springbrook_national_park_al",
+     "clarrie_hall_dam",
+     "bonogin_ck_hardys_rd_al",
+     "loder_ck_al",
+     "chinderah_tweed_riv",
+     "tugun_al",
+     "tallebudgera_ck_mouth_al",
+     "natural_bridge_al",
+     "goolmangar_goolmang",
+     "tumbulgum_tweed_riv",
+     "dry_dock_terranora",
+     "murwillumbah_br"
+    ]
+   },
+   "radio": {
+    "suspects": [
+     {
+      "kind": "repeater",
+      "id": "tweed_heads_duranba",
+      "r1": "tweed_heads_duranba",
+      "r1Name": "Tweed Heads (Duranbah)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 10,
+      "explains": [
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 0.3,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)",
+        "db": 2.4,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 28.9,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL",
+        "db": 17.1,
+        "weak": false,
+        "mark": "worse"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       }
+      ],
+      "blocks": [
+       [
+        2205,
+        2206
+       ],
+       [
+        3450,
+        3460
+       ],
+       [
+        7157,
+        7159
+       ]
+      ],
+      "weakest": 0.3,
+      "recorded": false,
+      "onward": [
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 31.8,
+        "weak": false
+       },
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 13.4,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 11.3,
+        "weak": false
+       },
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 11.2,
+        "weak": false
+       },
+       {
+        "id": "molendinar_al",
+        "name": "Molendinar AL",
+        "db": 7.2,
+        "weak": false
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 0.9,
+        "weak": true
+       }
+      ],
+      "rank": 1
+     },
+     {
+      "kind": "repeater",
+      "id": "burringbar_reservo",
+      "r1": "burringbar_reservo",
+      "r1Name": "Burringbar Reservoir",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 9,
+      "explains": [
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd",
+        "db": 38.2,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)",
+        "db": 43.3,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)",
+        "db": 63.2,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 1,
+        "weak": true,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": [
+       [
+        3456,
+        3460
+       ],
+       [
+        3483,
+        3487
+       ]
+      ],
+      "weakest": 1,
+      "recorded": false,
+      "onward": [
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 12.6,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 11,
+        "weak": false
+       }
+      ],
+      "rank": 2
+     },
+     {
+      "kind": "repeater",
+      "id": "mullumbimby_chincoga",
+      "r1": "mullumbimby_chincoga",
+      "r1Name": "Mullumbimby (Chincogan)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 9,
+      "explains": [
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd",
+        "db": 8.7,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)",
+        "db": 25.4,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)",
+        "db": 1.9,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 11.1,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": [
+       [
+        3456,
+        3460
+       ],
+       [
+        3483,
+        3487
+       ]
+      ],
+      "weakest": 1.9,
+      "recorded": true,
+      "onward": [
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 28.5,
+        "weak": false
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 11.3,
+        "weak": false
+       },
+       {
+        "id": "burringbar_reservo",
+        "name": "Burringbar Reservoir",
+        "db": 11,
+        "weak": false
+       },
+       {
+        "id": "goonellabah_wyreem",
+        "name": "Goonellabah (Wyreema Rd)",
+        "db": 9.9,
+        "weak": false
+       },
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 5.6,
+        "weak": true
+       },
+       {
+        "id": "dunoon",
+        "name": "Dunoon",
+        "db": 2.2,
+        "weak": true
+       }
+      ],
+      "rank": 3
+     },
+     {
+      "kind": "repeater",
+      "id": "tallai_al",
+      "r1": "tallai_al",
+      "r1Name": "Tallai AL",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 9,
+      "explains": [
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd",
+        "db": 5.8,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 27.5,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL",
+        "db": 33.4,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL",
+        "db": 30.4,
+        "weak": false,
+        "mark": "worse"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       }
+      ],
+      "blocks": [
+       [
+        2205,
+        2206
+       ],
+       [
+        2380,
+        2382
+       ],
+       [
+        3456,
+        3460
+       ],
+       [
+        3483,
+        3484
+       ]
+      ],
+      "weakest": 5.8,
+      "recorded": false,
+      "onward": [
+       {
+        "id": "molendinar_al",
+        "name": "Molendinar AL",
+        "db": 34.4,
+        "weak": false
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 13.4,
+        "weak": false
+       },
+       {
+        "id": "murwillumbah_hartigans_hill",
+        "name": "Murwillumbah (Hartigans Hill)",
+        "db": 0.1,
+        "weak": true
+       }
+      ],
+      "rank": 4
+     },
+     {
+      "kind": "hop",
+      "id": "murwillumbah_hartigans_hill>burringbar_reservo",
+      "r1": "murwillumbah_hartigans_hill",
+      "r1Name": "Murwillumbah (Hartigans Hill)",
+      "r2": "burringbar_reservo",
+      "r2Name": "Burringbar Reservoir",
+      "hopDb": 12.6,
+      "weakHop": false,
+      "points": 7,
+      "explains": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge",
+        "db": 6.2,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 7.2,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd",
+        "db": 1,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)",
+        "db": 23.6,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)",
+        "db": 3.9,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)",
+        "db": 1.2,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 13.6,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "kingscliff_sewerage",
+        "name": "Kingscliff WWTP",
+        "db": 13.4
+       },
+       {
+        "id": "upper_rous_river_ho",
+        "name": "Hopkins Creek",
+        "db": 14.3
+       },
+       {
+        "id": "bray_park_water_tre",
+        "name": "Bray Park WTP",
+        "db": 41.7
+       },
+       {
+        "id": "murwillumbah_sewera",
+        "name": "Murwillumbah WWTP",
+        "db": 24.8
+       },
+       {
+        "id": "chillingham",
+        "name": "Chillingham",
+        "db": 7.4
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": [
+       [
+        3450,
+        3487
+       ],
+       [
+        7157,
+        7159
+       ]
+      ],
+      "weakest": 1,
+      "recorded": false,
+      "rank": 5
+     },
+     {
+      "kind": "repeater",
+      "id": "molendinar_al",
+      "r1": "molendinar_al",
+      "r1Name": "Molendinar AL",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 6,
+      "explains": [
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 16.8,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL",
+        "db": 14.4,
+        "weak": false,
+        "mark": "worse"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL",
+        "db": 26.2,
+        "weak": false,
+        "mark": "worse"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       }
+      ],
+      "blocks": [
+       [
+        2205,
+        2206
+       ],
+       [
+        2380,
+        2382
+       ],
+       [
+        3456,
+        3460
+       ]
+      ],
+      "weakest": 14.4,
+      "recorded": false,
+      "onward": [
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 34.4,
+        "weak": false
+       },
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 7.2,
+        "weak": false
+       }
+      ],
+      "rank": 6
+     },
+     {
+      "kind": "repeater",
+      "id": "tallebudgera_ck_rd_al",
+      "r1": "tallebudgera_ck_rd_al",
+      "r1Name": "Tallebudgera Ck Rd AL",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 6,
+      "explains": [
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 5.7,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL",
+        "db": 3.7,
+        "weak": true,
+        "mark": "worse"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": [
+       [
+        2380,
+        2382
+       ],
+       [
+        3456,
+        3460
+       ]
+      ],
+      "weakest": 3.7,
+      "recorded": false,
+      "onward": [],
+      "rank": 7
+     },
+     {
+      "kind": "repeater",
+      "id": "murwillumbah_hartigans_hill",
+      "r1": "murwillumbah_hartigans_hill",
+      "r1Name": "Murwillumbah (Hartigans Hill)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 5,
+      "explains": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge",
+        "db": 6.2,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 7.2,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd",
+        "db": 1,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)",
+        "db": 23.6,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)",
+        "db": 3.9,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)",
+        "db": 1.2,
+        "weak": true,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 13.6,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [
+       {
+        "id": "burringbar_reservo",
+        "name": "Burringbar Reservoir",
+        "db": 12.6
+       },
+       {
+        "id": "kingscliff_sewerage",
+        "name": "Kingscliff WWTP",
+        "db": 13.4
+       },
+       {
+        "id": "upper_rous_river_ho",
+        "name": "Hopkins Creek",
+        "db": 14.3
+       },
+       {
+        "id": "bray_park_water_tre",
+        "name": "Bray Park WTP",
+        "db": 41.7
+       },
+       {
+        "id": "murwillumbah_sewera",
+        "name": "Murwillumbah WWTP",
+        "db": 24.8
+       },
+       {
+        "id": "chillingham",
+        "name": "Chillingham",
+        "db": 7.4
+       }
+      ],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": [
+       [
+        3450,
+        3487
+       ],
+       [
+        7157,
+        7159
+       ]
+      ],
+      "weakest": 1,
+      "recorded": false,
+      "onward": [
+       {
+        "id": "tweed_heads_duranba",
+        "name": "Tweed Heads (Duranbah)",
+        "db": 31.8,
+        "weak": false
+       },
+       {
+        "id": "burringbar_reservo",
+        "name": "Burringbar Reservoir",
+        "db": 12.6,
+        "weak": false
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah",
+        "db": 7.2,
+        "weak": false
+       },
+       {
+        "id": "mullumbimby_chincoga",
+        "name": "Mullumbimby (Chincogan)",
+        "db": 5.6,
+        "weak": true
+       },
+       {
+        "id": "coopers_shoot_repeat",
+        "name": "Coopers Shoot Repeater",
+        "db": 0.9,
+        "weak": true
+       },
+       {
+        "id": "tallai_al",
+        "name": "Tallai AL",
+        "db": 0.1,
+        "weak": true
+       }
+      ],
+      "rank": 8
+     },
+     {
+      "kind": "repeater",
+      "id": "coopers_shoot_repeat",
+      "r1": "coopers_shoot_repeat",
+      "r1Name": "Coopers Shoot Repeater",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 4,
+      "explains": [
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)",
+        "db": 14.8,
+        "weak": false,
+        "mark": "bad"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir",
+        "db": 12.8,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": [
+       [
+        3456,
+        3460
+       ],
+       [
+        3485,
+        3486
+       ]
+      ],
+      "weakest": 12.8,
+      "recorded": false,
+      "onward": [],
+      "rank": 9
+     },
+     {
+      "kind": "repeater",
+      "id": "limpinwood_bald_mountain",
+      "r1": "limpinwood_bald_mountain",
+      "r1Name": "Limpinwood (Bald Mountain)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 2,
+      "explains": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge",
+        "db": 6.1,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": [
+       [
+        3467,
+        3469
+       ]
+      ],
+      "weakest": 6.1,
+      "recorded": true,
+      "onward": [],
+      "rank": 10
+     },
+     {
+      "kind": "repeater",
+      "id": "kunghur_the_junction",
+      "r1": "kunghur_the_junction",
+      "r1Name": "Kunghur (The Junction)",
+      "r2": null,
+      "r2Name": null,
+      "hopDb": null,
+      "weakHop": false,
+      "points": 2,
+      "explains": [
+       {
+        "id": "doon_doon_mccabes_road",
+        "name": "Doon Doon (Mccabes Road)",
+        "db": 11.2,
+        "weak": false,
+        "mark": "bad"
+       }
+      ],
+      "against": [],
+      "better": [],
+      "missed": [
+       {
+        "id": "tyalgum_br_tya",
+        "name": "Tyalgum Bridge"
+       },
+       {
+        "id": "numinbah",
+        "name": "Numinbah"
+       },
+       {
+        "id": "tyalgum_creek",
+        "name": "Tyalgum Creek"
+       },
+       {
+        "id": "upper_burringbar_rd",
+        "name": "Upper Burringbar Rd"
+       },
+       {
+        "id": "eungella_oxley_rive",
+        "name": "Eungella (Oxley River)"
+       },
+       {
+        "id": "burringbar_north_arm",
+        "name": "Burringbar North Arm (Harwood Rd)"
+       },
+       {
+        "id": "burringbar_burringbar_creek",
+        "name": "Burringbar (Burringbar Creek)"
+       },
+       {
+        "id": "bilambil_heights_ma",
+        "name": "Marana St Reservoir"
+       },
+       {
+        "id": "burleigh_waters_al",
+        "name": "Burleigh Waters AL"
+       },
+       {
+        "id": "lower_springbrook_al",
+        "name": "Lower Springbrook AL"
+       }
+      ],
+      "blocks": [
+       [
+        7169,
+        7173
+       ]
+      ],
+      "weakest": 11.2,
+      "recorded": true,
+      "onward": [],
+      "rank": 11
+     }
+    ],
+    "bad": 11,
+    "good": 73,
+    "better": 0,
+    "mode": "radio",
+    "hearDb": 0,
+    "okDb": 6,
+    "ids": [
+     "tyalgum_br_tya",
+     "numinbah",
+     "tyalgum_creek",
+     "doon_doon_mccabes_road",
+     "upper_burringbar_rd",
+     "eungella_oxley_rive",
+     "burringbar_north_arm",
+     "burringbar_burringbar_creek",
+     "bilambil_heights_ma",
+     "burleigh_waters_al",
+     "lower_springbrook_al",
+     "lumeah_al",
+     "deickmans_br_ale",
+     "burringbar_reservo",
+     "palm_beach_sarawak_ave_al",
+     "kingscliff_sewerage",
+     "hinze_dam_hw_al",
+     "schuster_park_south_al",
+     "upper_rous_river_ho",
+     "crabbes_creek_crabbes_creek",
+     "clarrie_hall_dam_d_s",
+     "repentance_coopers",
+     "nimbin_goolmangar_c",
+     "upper_tallebudgera_al",
+     "tweed_heads_duranba",
+     "tyungun_al",
+     "goonengerry",
+     "canungra_army_al",
+     "lacks_ck_middle",
+     "tallebudgera_ck_rd_al",
+     "bray_park_water_tre",
+     "loder_ck_dam_al",
+     "north_murwillumbah_tweed_river",
+     "laheys_lookout_al",
+     "mullumbimby_upper_main_arm",
+     "murwillumbah_sewera",
+     "tallai_al",
+     "bonogin_parkmeadows_crt_al",
+     "currumbin_ck_robert_neumann_pk_al",
+     "bonogin_al",
+     "carool_cougal_road",
+     "mullumbimby_ck_m",
+     "boobegan_ck_lock_al",
+     "chillingham",
+     "mt_nimmel_al",
+     "beechmont_al",
+     "lillian_rock_williams_road",
+     "mullumbimby_chincoga",
+     "pacific_pines_al",
+     "palmers_rd",
+     "currumbin_ck_al",
+     "biggera_ck_dam_al",
+     "worongary_creek_al",
+     "nicolls_bridge_al",
+     "tomewin_al",
+     "molendinar_al",
+     "tallebudgera_ck_dam_al",
+     "bray_park_weir",
+     "evandale_al",
+     "clagiraba_road_al",
+     "oyster_ck_al",
+     "coplicks_br_al",
+     "clearview_al",
+     "upper_springbrook_al",
+     "numinbah_al",
+     "billinudgel_marshal",
+     "lake_orr_weir_tw_al",
+     "mudgeeraba_al",
+     "air_sea_rescue_al",
+     "binna_burra_al",
+     "schuster_park_north_al",
+     "carrara_al",
+     "springbrook_national_park_al",
+     "clarrie_hall_dam",
+     "bonogin_ck_hardys_rd_al",
+     "loder_ck_al",
+     "chinderah_tweed_riv",
+     "tugun_al",
+     "tallebudgera_ck_mouth_al",
+     "natural_bridge_al",
+     "goolmangar_goolmang",
+     "tumbulgum_tweed_riv",
+     "dry_dock_terranora",
+     "murwillumbah_br"
+    ]
+   }
+  }
+ }
+}

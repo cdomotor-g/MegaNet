@@ -1,0 +1,571 @@
+{
+"air_sea_rescue_al": [
+2254,
+2255,
+2258
+],
+"banora_sewerage_tre": [
+3470,
+3471
+],
+"beechmont_al": [
+2215,
+2216
+],
+"benobble_al": [
+5316,
+5317,
+5318
+],
+"biggera_ck_dam_al": [
+2368,
+2369,
+2370
+],
+"bilambil_heights_ma": [
+3456,
+3460
+],
+"billinudgel_marshal": [
+7580,
+7581
+],
+"binna_burra_al": [
+2210,
+2211
+],
+"boat_harbour_rous_r": [
+7153,
+7154,
+7155
+],
+"bonogin_al": [
+2359,
+2360
+],
+"bonogin_ck_hardys_rd_al": [
+2383,
+2384
+],
+"bonogin_parkmeadows_crt_al": [
+2423,
+2424
+],
+"boobegan_ck_lock_al": [
+2245,
+2246,
+2248
+],
+"bray_park_water_tre": [
+3478,
+3479
+],
+"bray_park_weir": [
+7187,
+7189
+],
+"brays_creek_misty_mountain": [
+7165,
+7166
+],
+"brunswick_heads_brunswick_river": [
+7554,
+7555
+],
+"burleigh_waters_al": [
+2380,
+2381,
+2382
+],
+"burringbar_burringbar_creek": [
+3487
+],
+"burringbar_north_arm": [
+3485,
+3486
+],
+"burringbar_rd_burringbar_creek": [
+3480,
+3481,
+3482
+],
+"burringbar_reservo": [
+3463,
+3464
+],
+"canungra_army_al": [
+2339,
+2340,
+2341
+],
+"carool_cougal_road": [
+7190,
+7191
+],
+"carrara_al": [
+2345,
+2346,
+2347
+],
+"cawongla": [
+7091,
+7098
+],
+"chillingham": [
+3457,
+3458,
+3459
+],
+"chinderah_tweed_riv": [
+7174,
+7177,
+7178
+],
+"clagiraba_road_al": [
+2336,
+2337,
+2338
+],
+"clarrie_hall_dam": [
+7185,
+7186,
+7200
+],
+"clarrie_hall_dam_d_s": [
+7148,
+7194
+],
+"clearview_al": [
+2234,
+2235,
+2238
+],
+"clothiers_ck": [
+3465,
+3466
+],
+"coplicks_br_al": [
+2342,
+2343,
+2344
+],
+"corndale_coopers_cr": [
+7121,
+7122,
+7137
+],
+"couchy_ck": [
+3454,
+3455
+],
+"crabbes_creek_crabbes_creek": [
+3489,
+3490
+],
+"crabbes_creek_wooyung_rd": [
+7573,
+7575,
+7576
+],
+"cudgera_ck_potts": [
+3461,
+3462
+],
+"currumbin_ck_al": [
+2415,
+2416,
+2417
+],
+"currumbin_ck_robert_neumann_pk_al": [
+2425,
+2426
+],
+"darlington_al": [
+5304,
+5305
+],
+"darlington_school_al": [
+5391,
+5392,
+5393
+],
+"deickmans_br_ale": [
+5332
+],
+"doon_doon_mccabes_road": [
+7169,
+7173
+],
+"double_crossing_rd_a": [
+5380,
+5381,
+5382
+],
+"dry_dock_terranora": [
+7182,
+7183
+],
+"dunbible_creek_at_dunbible_creek_rail_trail_bridge": [
+7141,
+7143
+],
+"dunoon": [
+7099,
+7100
+],
+"durrumbul_brunswick": [
+7541,
+7542
+],
+"eungella_oxley_rive": [
+7157,
+7158,
+7159
+],
+"evandale_al": [
+2348,
+2349,
+2350
+],
+"foxley_al": [
+5306,
+5307
+],
+"goolmangar_goolmang": [
+7130,
+7134,
+7136
+],
+"goonengerry": [
+7092,
+7093
+],
+"hastings_sewerage_t": [
+3474,
+3475
+],
+"hinze_dam_hw_al": [
+2225,
+2226,
+2228
+],
+"innisplain_al": [
+5394,
+5395,
+5396
+],
+"jiggi_gwynne_rd": [
+7536,
+7537
+],
+"keerong_br_rd": [
+3493,
+3494
+],
+"kingscliff_sewerage": [
+3472,
+3473
+],
+"kunghur_the_junction": [
+7168,
+7181
+],
+"kynnumboon": [
+7196,
+7197
+],
+"lacks_ck_middle": [
+7570,
+7571,
+7572
+],
+"laheys_lookout_al": [
+5301
+],
+"lake_orr_al": [
+2405,
+2406
+],
+"lake_orr_weir_tw_al": [
+2407,
+2408
+],
+"lillian_rock_williams_road": [
+7179,
+7180
+],
+"limpinwood_bald_mountain": [
+7163,
+7175
+],
+"little_nerang_dam_al": [
+2219,
+2220,
+2223
+],
+"loder_ck_al": [
+2259,
+2260,
+2261
+],
+"loder_ck_dam_al": [
+2365,
+2366,
+2367
+],
+"lower_springbrook_al": [
+2205,
+2206
+],
+"lumeah_al": [
+5313,
+5314,
+5315
+],
+"molendinar_al": [
+2201,
+2203
+],
+"mt_nimmel_al": [
+2361,
+2362
+],
+"mt_tamborine_al": [
+2275,
+2276
+],
+"mudgeeraba_al": [
+2229,
+2230,
+2233
+],
+"mullumbimby_brunswi": [
+7551,
+7552
+],
+"mullumbimby_chincoga": [
+7474,
+7475
+],
+"mullumbimby_ck_azal": [
+7708,
+7709
+],
+"mullumbimby_ck_m": [
+7560,
+7561,
+7562
+],
+"mullumbimby_upper_main_arm": [
+7470,
+7471
+],
+"murwillumbah_br": [
+7193,
+7195
+],
+"murwillumbah_hartigans_hill": [
+7184
+],
+"murwillumbah_sewera": [
+3476,
+3477
+],
+"myocum": [
+7579,
+7584
+],
+"natural_bridge_al": [
+2440,
+2441
+],
+"neranwood_al": [
+2397,
+2398,
+2399
+],
+"nicolls_bridge_al": [
+2354,
+2355
+],
+"nimbin_goolmangar_c": [
+7105,
+7126,
+7127
+],
+"north_murwillumbah_tweed_river": [
+7150,
+7151,
+7152
+],
+"north_tamborine_aler": [
+5389,
+5390
+],
+"numinbah": [
+3450,
+3451
+],
+"numinbah_al": [
+2250,
+2251
+],
+"numinbah_valley_al": [
+2394,
+2395,
+2396
+],
+"o_reillys_al": [
+5302,
+5303
+],
+"oyster_ck_al": [
+2265,
+2266,
+2267
+],
+"pacific_pines_al": [
+2421,
+2422
+],
+"palm_beach_sarawak_ave_al": [
+2427,
+2428
+],
+"palmers_rd": [
+7149,
+7198,
+7199
+],
+"rathdowney_al": [
+5341
+],
+"repentance_coopers": [
+7096,
+7097,
+7109
+],
+"rocky_creek_dam": [
+7106
+],
+"schuster_park_north_al": [
+2429,
+2430
+],
+"schuster_park_south_al": [
+2431,
+2432
+],
+"springbrook_national_park_al": [
+2433,
+2434
+],
+"stokers_siding": [
+7147,
+7188
+],
+"tallai_al": [
+2200,
+2202
+],
+"tallebudgera_ck_dam_al": [
+2371,
+2372,
+2373
+],
+"tallebudgera_ck_mouth_al": [
+2409,
+2410,
+2411
+],
+"tallebudgera_ck_rd_al": [
+2356,
+2357,
+2358
+],
+"terania_ck": [
+7110,
+7113
+],
+"the_channon": [
+7094,
+7095,
+7107,
+7108
+],
+"the_pocket_marshall": [
+7531,
+7532
+],
+"tomewin_al": [
+2363,
+2364
+],
+"tugun_al": [
+2435,
+2436,
+2437
+],
+"tumbulgum_tweed_riv": [
+7156,
+7171,
+7172
+],
+"tweed_heads_duranba": [
+7170,
+7176
+],
+"tyalgum_br_tya": [
+3467,
+3468,
+3469
+],
+"tyalgum_creek": [
+7164,
+7167
+],
+"tyungun_al": [
+2281,
+2282
+],
+"uki_tweed_river": [
+7160,
+7161,
+7162
+],
+"upper_burringbar_rd": [
+3483,
+3484
+],
+"upper_crabbes_ck": [
+7574,
+7577
+],
+"upper_rous_river_ho": [
+3452,
+3453
+],
+"upper_springbrook_al": [
+2389,
+2390
+],
+"upper_tallebudgera_al": [
+2403,
+2404
+],
+"worongary_creek_al": [
+2400,
+2401,
+2402
+],
+"yelgun_creek_helen_st_bridge": [
+7710,
+7711,
+7712
+],
+"yelgun_yelgun_creek": [
+7563,
+7564,
+7565
+]
+}

@@ -190,6 +190,40 @@ const MapMultipath = (function () {
     return { txDbm, fspl, obstruction: tr.direct.lossDb, direct, avg, thr, margin, snr };
   }
 
+  // The terrain, the trace and the sums for one pair, drawing nothing: the
+  // tool's run below, and 🕵️ Suspect repeater's per-hop simulation
+  // (simulate()), both come here. Resolves to { ok, res } or { ok: false, error }.
+  function compute(st, tgt, R, onStage) {
+    const box = boxFor(st, tgt, R);
+    const wKm = (box.east - box.west) * 111.195 * Math.cos(Number(st.lat) * Math.PI / 180);
+    const hKm = (box.north - box.south) * 111.195;
+    const nx = wKm >= hKm ? LATTICE : Math.max(64, Math.round(LATTICE * wKm / hKm));
+    const ny = hKm >= wKm ? LATTICE : Math.max(64, Math.round(LATTICE * hKm / wKm));
+    return Terrain.grid(box, nx, ny).then(g => {
+      if (!g.ok) return { ok: false, error: g.error || 'The terrain could not be had.' };
+      const G = { nx: g.nx, ny: g.ny, elev: g.elev, box };
+      return Promise.all([Terrain.sample(Number(st.lat), Number(st.lon), 12), Terrain.sample(Number(tgt.lat), Number(tgt.lon), 12)])
+        .catch(() => [null, null])
+        .then(([fa, fb]) => {
+          const tx = endOf(st, G, fa), rx = endOf(tgt, G, fb);
+          if (tx.ground == null || rx.ground == null) return { ok: false, error: 'No ground height at one end.' };
+          if (onStage) onStage('trace');
+          // Let a status paint before a second or two of arithmetic.
+          return new Promise(done => setTimeout(() => {
+            const fMhz = freqOf(st, tgt);
+            const tr = Multipath.trace(G, tx, rx, { fMhz, radiusKm: R, minDb: -40, minScatterDb: -80, maxPaths: 10, maxScatter: 10 });
+            if (!tr.ok) { done({ ok: false, error: tr.error }); return; }
+            const used = tr.paths.filter(p => p.db >= -40);
+            const rhos = used.map(p => p.rho);
+            const budget = budgetOf(st, tgt, tr, rhos);
+            const fd = Multipath.fades(rhos);
+            const fr = Multipath.frames(rhos, budget.snr, { n: 3000 });
+            done({ ok: true, res: { st, tgt, tx, rx, tr, budget, fades: fd, frames: fr, R, at: Date.now(), resolution: g.resolution_m } });
+          }, 30));
+        });
+    });
+  }
+
   function run() {
     const st = byId(cfg.stationId), tgt = byId(cfg.targetId);
     if (!st) { setStatus('blocked', 'Pick a station first.'); return; }
@@ -201,46 +235,34 @@ const MapMultipath = (function () {
     clearDrawn();
     res = null;
     setStatus('running', 'Fetching the terrain…');
-    const box = boxFor(st, tgt, R);
-    const wKm = (box.east - box.west) * 111.195 * Math.cos(Number(st.lat) * Math.PI / 180);
-    const hKm = (box.north - box.south) * 111.195;
-    const nx = wKm >= hKm ? LATTICE : Math.max(64, Math.round(LATTICE * wKm / hKm));
-    const ny = hKm >= wKm ? LATTICE : Math.max(64, Math.round(LATTICE * hKm / wKm));
-    Terrain.grid(box, nx, ny).then(g => {
+    compute(st, tgt, R, () => { if (my === job) setStatus('running', 'Following the signal over the ground…'); }).then(out => {
       if (my !== job) return;
-      if (!g.ok) { setStatus('blocked', g.error || 'The terrain could not be had.'); return; }
-      const G = { nx: g.nx, ny: g.ny, elev: g.elev, box };
-      return Promise.all([Terrain.sample(Number(st.lat), Number(st.lon), 12), Terrain.sample(Number(tgt.lat), Number(tgt.lon), 12)])
-        .catch(() => [null, null])
-        .then(([fa, fb]) => traced(my, st, tgt, G, endOf(st, G, fa), endOf(tgt, G, fb), R, g));
+      if (!out.ok) { setStatus('blocked', out.error); return; }
+      res = out.res;
+      const tr = res.tr;
+      data = { phase: 'idle', flip: null, links: null, err: '', forKey: '' };
+      setStatus('done', '');
+      draw();
+      sync3d();
+      announce(`Echoes: ${tr.paths.length} echo${tr.paths.length === 1 ? '' : 'es'} found between ${st.name} and ${tgt.name}.`);
+      loadData();
     });
   }
 
-  function traced(my, st, tgt, G, tx, rx, R, g) {
-    {
-      if (my !== job) return;
-      if (tx.ground == null || rx.ground == null) { setStatus('blocked', 'No ground height at one end.'); return; }
-      setStatus('running', 'Following the signal over the ground…');
-      // Let the status paint before a second or two of arithmetic.
-      setTimeout(() => {
-        if (my !== job) return;
-        const fMhz = freqOf(st, tgt);
-        const tr = Multipath.trace(G, tx, rx, { fMhz, radiusKm: R, minDb: -40, minScatterDb: -80, maxPaths: 10, maxScatter: 10 });
-        if (!tr.ok) { setStatus('blocked', tr.error); return; }
-        const used = tr.paths.filter(p => p.db >= -40);
-        const rhos = used.map(p => p.rho);
-        const budget = budgetOf(st, tgt, tr, rhos);
-        const fd = Multipath.fades(rhos);
-        const fr = Multipath.frames(rhos, budget.snr, { n: 3000 });
-        res = { st, tgt, tx, rx, tr, budget, fades: fd, frames: fr, R, at: Date.now(), resolution: g.resolution_m };
-        data = { phase: 'idle', flip: null, links: null, err: '', forKey: '' };
-        setStatus('done', '');
-        draw();
-        sync3d();
-        announce(`Echoes: ${tr.paths.length} echo${tr.paths.length === 1 ? '' : 'es'} found between ${st.name} and ${tgt.name}.`);
-        loadData();
-      }, 30);
-    }
+  // One hop's simulation in a few numbers (simulate(), for 🕵️ Suspect repeater).
+  function summaryOf(r) {
+    const used = r.tr.paths.filter(p => p.db >= -40);
+    const ds = Multipath.delaySpread(used);
+    const w = r.frames ? r.frames.withEchoes : null;
+    const damaged = w ? (w.counts.wrong + w.counts.ghost) / w.n : null;
+    const lost = w ? (w.counts.lost + w.counts.rejected) / w.n : null;
+    return {
+      echoes: used.length, strongestDb: used.length ? Math.max(...used.map(p => p.db)) : null,
+      spreadUs: ds.rms, maxDelayUs: ds.max, obstructionDb: r.tr.direct.lossDb,
+      marginDb: r.budget.margin, ownMarginDb: r.budget.given ? r.budget.ownMargin : r.budget.margin, snrDb: r.budget.snr,
+      fadeP1: r.fades.p1, fadeP10: r.fades.p10,
+      damaged, lost, frames: w ? w.n : 0,
+    };
   }
 
   function setStatus(kind, text) {
@@ -1185,6 +1207,41 @@ const MapMultipath = (function () {
     },
 
     on3d, off3d,
+
+    // 🕵️ Suspect repeater's per-hop simulation: the same trace and sums for
+    // one pair, drawing nothing and leaving this tool as it is. Resolves to
+    // { ok, summary } (summaryOf) or { ok: false, error }.
+    simulate(fromId, toId, opt) {
+      const st = byId(fromId), tgt = byId(toId);
+      if (!placed(st) || !placed(tgt)) return Promise.resolve({ ok: false, error: 'Both ends need a place on the map.' });
+      const R = (opt && opt.radiusKm > 0) ? opt.radiusKm : radiusKm();
+      // A fade margin from the caller (the Longley–Rice figure the fade margin
+      // layer gives the hop) stands in for this tool's own rough budget, so the
+      // frames are sent at the signal the rest of the app expects there.
+      const given = opt && Number.isFinite(opt.marginDb) ? opt.marginDb : null;
+      return compute(st, tgt, R).then(out => {
+        if (!out.ok) return out;
+        if (given != null) {
+          const r = out.res;
+          const rhos = r.tr.paths.filter(p => p.db >= -40).map(p => p.rho);
+          const snr = Math.max(-5, Math.min(40, SNR_AT_THRESHOLD + given));
+          r.budget = { ...r.budget, ownMargin: r.budget.margin, margin: given, snr, given: true };
+          r.frames = Multipath.frames(rhos, snr, { n: 3000 });
+        }
+        return { ok: true, summary: summaryOf(out.res) };
+      })
+        .catch(e => ({ ok: false, error: (e && e.message) || String(e) }));
+    },
+
+    // Opened on one pair and traced: 🕵️ Suspect repeater's "Echoes" link.
+    openPair(fromId, toId) {
+      if (!byId(fromId) || !byId(toId)) return;
+      choose(fromId);
+      cfg.targetId = toId; tgtOther = false;
+      invalidate();
+      render();
+      run();
+    },
 
     // For tests and the agent of a page: what the last run found.
     result() {

@@ -1,0 +1,1507 @@
+{
+ "_source": "🕵️ Suspect repeater (map-suspect.js), preset nnsw07, mode radio, run 2026-12-09 by tools/investigations/northern_nsw_bad_routes_sim.mjs against the live station list: hops from the fade margin layer (MapFade.work: Longley–Rice over ~30 m terrain, the radios on file), the first three suspects' hops simulated with Echoes (multipath.js). Modelled, nothing measured.",
+ "result": {
+  "mode": "radio",
+  "suspects": [
+   {
+    "kind": "repeater",
+    "id": "murwillumbah_hartigans_hill",
+    "r1": "murwillumbah_hartigans_hill",
+    "r1Name": "Murwillumbah (Hartigans Hill)",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 12,
+    "explains": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)",
+      "db": 22.401638445610416,
+      "weak": false,
+      "mark": "worse"
+     },
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge",
+      "db": 6.160502132366673,
+      "weak": false,
+      "mark": "worse"
+     },
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP",
+      "db": 3.2097693300829633,
+      "weak": true,
+      "mark": "worse"
+     },
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon",
+      "db": 49.89050956393233,
+      "weak": false,
+      "mark": "bad"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir",
+      "db": 5.228308729929211,
+      "weak": true,
+      "mark": "bad"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [],
+    "blocks": [
+     [
+      3461,
+      3471
+     ],
+     [
+      7153,
+      7155
+     ],
+     [
+      7196,
+      7197
+     ]
+    ],
+    "weakest": 3.2097693300829633,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "tweed_heads_duranba",
+      "name": "Tweed Heads (Duranbah)",
+      "db": 31.75925505368403,
+      "weak": false
+     },
+     {
+      "id": "tomewin_al",
+      "name": "Tomewin AL",
+      "db": 18.95862402110336,
+      "weak": false
+     },
+     {
+      "id": "limpinwood_bald_mountain",
+      "name": "Limpinwood (Bald Mountain)",
+      "db": 16.794565604441914,
+      "weak": false
+     },
+     {
+      "id": "burringbar_reservo",
+      "name": "Burringbar Reservoir",
+      "db": 12.587946665934282,
+      "weak": false
+     },
+     {
+      "id": "numinbah",
+      "name": "Numinbah",
+      "db": 7.193996864659198,
+      "weak": false
+     },
+     {
+      "id": "mullumbimby_chincoga",
+      "name": "Mullumbimby (Chincogan)",
+      "db": 5.582067903354073,
+      "weak": true
+     },
+     {
+      "id": "coopers_shoot_repeat",
+      "name": "Coopers Shoot Repeater",
+      "db": 0.9177017936923448,
+      "weak": true
+     },
+     {
+      "id": "tallai_al",
+      "name": "Tallai AL",
+      "db": 0.13183075756543872,
+      "weak": true
+     }
+    ],
+    "rank": 1,
+    "sim": {
+     "damaged": 0.07366666666666667,
+     "fade": -2.0192166455876475,
+     "spread": 2.942376170033818,
+     "n": 5
+    }
+   },
+   {
+    "kind": "repeater",
+    "id": "tweed_heads_duranba",
+    "r1": "tweed_heads_duranba",
+    "r1Name": "Tweed Heads (Duranbah)",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 9,
+    "explains": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)",
+      "db": 2.5698061167835817,
+      "weak": true,
+      "mark": "worse"
+     },
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP",
+      "db": 18.846239053431418,
+      "weak": false,
+      "mark": "worse"
+     },
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon",
+      "db": 23.509159008323422,
+      "weak": false,
+      "mark": "bad"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir",
+      "db": 25.40270029509088,
+      "weak": false,
+      "mark": "bad"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge"
+     }
+    ],
+    "blocks": [
+     [
+      3461,
+      3471
+     ],
+     [
+      7153,
+      7155
+     ],
+     [
+      7196,
+      7197
+     ]
+    ],
+    "weakest": 2.5698061167835817,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "murwillumbah_hartigans_hill",
+      "name": "Murwillumbah (Hartigans Hill)",
+      "db": 31.75925505368403,
+      "weak": false
+     },
+     {
+      "id": "lower_springbrook_al",
+      "name": "Lower Springbrook AL",
+      "db": 17.107481621328162,
+      "weak": false
+     },
+     {
+      "id": "tallai_al",
+      "name": "Tallai AL",
+      "db": 13.39299463876489,
+      "weak": false
+     },
+     {
+      "id": "mullumbimby_chincoga",
+      "name": "Mullumbimby (Chincogan)",
+      "db": 11.346684467448597,
+      "weak": false
+     },
+     {
+      "id": "coopers_shoot_repeat",
+      "name": "Coopers Shoot Repeater",
+      "db": 11.247207359485003,
+      "weak": false
+     },
+     {
+      "id": "mt_tamborine_al",
+      "name": "Mt Tamborine AL",
+      "db": 10.984541205218505,
+      "weak": false
+     },
+     {
+      "id": "laheys_lookout_al",
+      "name": "Laheys Lookout AL",
+      "db": 7.334559239280395,
+      "weak": false
+     },
+     {
+      "id": "molendinar_al",
+      "name": "Molendinar AL",
+      "db": 7.216180428148931,
+      "weak": false
+     },
+     {
+      "id": "limpinwood_bald_mountain",
+      "name": "Limpinwood (Bald Mountain)",
+      "db": 1.6625023485661359,
+      "weak": true
+     },
+     {
+      "id": "tomewin_al",
+      "name": "Tomewin AL",
+      "db": 0.4862096440726873,
+      "weak": true
+     },
+     {
+      "id": "numinbah",
+      "name": "Numinbah",
+      "db": 0.25614290450042176,
+      "weak": true
+     }
+    ],
+    "rank": 2,
+    "sim": {
+     "damaged": 0.065,
+     "fade": -5.492555036410783,
+     "spread": 2.1107973269540388,
+     "n": 5
+    }
+   },
+   {
+    "kind": "repeater",
+    "id": "limpinwood_bald_mountain",
+    "r1": "limpinwood_bald_mountain",
+    "r1Name": "Limpinwood (Bald Mountain)",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 6,
+    "explains": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)",
+      "db": 8.665233272165295,
+      "weak": false,
+      "mark": "worse"
+     },
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge",
+      "db": 23.81717927735008,
+      "weak": false,
+      "mark": "worse"
+     },
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon",
+      "db": 6.385932565650478,
+      "weak": false,
+      "mark": "bad"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir"
+     }
+    ],
+    "blocks": [
+     [
+      3467,
+      3469
+     ],
+     [
+      7153,
+      7155
+     ],
+     [
+      7196,
+      7197
+     ]
+    ],
+    "weakest": 6.385932565650478,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "murwillumbah_hartigans_hill",
+      "name": "Murwillumbah (Hartigans Hill)",
+      "db": 16.794565604441914,
+      "weak": false
+     },
+     {
+      "id": "tweed_heads_duranba",
+      "name": "Tweed Heads (Duranbah)",
+      "db": 1.6625023485661359,
+      "weak": true
+     }
+    ],
+    "rank": 3,
+    "sim": {
+     "damaged": 0.08633333333333333,
+     "fade": -7.9897440594949884,
+     "spread": 3.2704145977219885,
+     "n": 4
+    }
+   },
+   {
+    "kind": "repeater",
+    "id": "mullumbimby_chincoga",
+    "r1": "mullumbimby_chincoga",
+    "r1Name": "Mullumbimby (Chincogan)",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 5,
+    "explains": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)",
+      "db": 0.13838099299510986,
+      "weak": true,
+      "mark": "worse"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir",
+      "db": 19.842944859523442,
+      "weak": false,
+      "mark": "bad"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge"
+     },
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP"
+     },
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon"
+     }
+    ],
+    "blocks": [
+     [
+      3461,
+      3462
+     ],
+     [
+      7153,
+      7155
+     ]
+    ],
+    "weakest": 0.13838099299510986,
+    "recorded": true,
+    "onward": [
+     {
+      "id": "coopers_shoot_repeat",
+      "name": "Coopers Shoot Repeater",
+      "db": 28.532548198541207,
+      "weak": false
+     },
+     {
+      "id": "tweed_heads_duranba",
+      "name": "Tweed Heads (Duranbah)",
+      "db": 11.346684467448597,
+      "weak": false
+     },
+     {
+      "id": "burringbar_reservo",
+      "name": "Burringbar Reservoir",
+      "db": 10.978077473754553,
+      "weak": false
+     },
+     {
+      "id": "goonellabah_wyreem",
+      "name": "Goonellabah (Wyreema Rd)",
+      "db": 9.89179184725947,
+      "weak": false
+     },
+     {
+      "id": "murwillumbah_hartigans_hill",
+      "name": "Murwillumbah (Hartigans Hill)",
+      "db": 5.582067903354073,
+      "weak": true
+     },
+     {
+      "id": "tomewin_al",
+      "name": "Tomewin AL",
+      "db": 3.5644253865980318,
+      "weak": true
+     },
+     {
+      "id": "dunoon",
+      "name": "Dunoon",
+      "db": 2.185223707579837,
+      "weak": true
+     }
+    ],
+    "rank": 4,
+    "sim": null
+   },
+   {
+    "kind": "repeater",
+    "id": "burringbar_reservo",
+    "r1": "burringbar_reservo",
+    "r1Name": "Burringbar Reservoir",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 5,
+    "explains": [
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon",
+      "db": 1.5713274792137781,
+      "weak": true,
+      "mark": "bad"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir",
+      "db": 7.513023019598393,
+      "weak": false,
+      "mark": "bad"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)"
+     },
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge"
+     },
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP"
+     }
+    ],
+    "blocks": [
+     [
+      3461,
+      3462
+     ],
+     [
+      7196,
+      7197
+     ]
+    ],
+    "weakest": 1.5713274792137781,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "murwillumbah_hartigans_hill",
+      "name": "Murwillumbah (Hartigans Hill)",
+      "db": 12.587946665934282,
+      "weak": false
+     },
+     {
+      "id": "mullumbimby_chincoga",
+      "name": "Mullumbimby (Chincogan)",
+      "db": 10.978077473754553,
+      "weak": false
+     },
+     {
+      "id": "tomewin_al",
+      "name": "Tomewin AL",
+      "db": 3.8235552325099604,
+      "weak": true
+     }
+    ],
+    "rank": 5,
+    "sim": null
+   },
+   {
+    "kind": "repeater",
+    "id": "tallai_al",
+    "r1": "tallai_al",
+    "r1Name": "Tallai AL",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 5,
+    "explains": [
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP",
+      "db": 12.361139479571364,
+      "weak": false,
+      "mark": "worse"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir",
+      "db": 2.877772625151664,
+      "weak": true,
+      "mark": "bad"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)"
+     },
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge"
+     },
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon"
+     }
+    ],
+    "blocks": [
+     [
+      3461,
+      3471
+     ]
+    ],
+    "weakest": 2.877772625151664,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "molendinar_al",
+      "name": "Molendinar AL",
+      "db": 34.43089736472484,
+      "weak": false
+     },
+     {
+      "id": "lower_springbrook_al",
+      "name": "Lower Springbrook AL",
+      "db": 30.40713284743029,
+      "weak": false
+     },
+     {
+      "id": "o_reillys_al",
+      "name": "OReillys AL",
+      "db": 26.62970342737961,
+      "weak": false
+     },
+     {
+      "id": "tweed_heads_duranba",
+      "name": "Tweed Heads (Duranbah)",
+      "db": 13.39299463876489,
+      "weak": false
+     },
+     {
+      "id": "laheys_lookout_al",
+      "name": "Laheys Lookout AL",
+      "db": 12.959279112784799,
+      "weak": false
+     },
+     {
+      "id": "mt_tamborine_al",
+      "name": "Mt Tamborine AL",
+      "db": 5.428864785221947,
+      "weak": true
+     },
+     {
+      "id": "tomewin_al",
+      "name": "Tomewin AL",
+      "db": 2.5526676433579496,
+      "weak": true
+     },
+     {
+      "id": "kooralbyn_al",
+      "name": "Kooralbyn AL",
+      "db": 1.9888802500517784,
+      "weak": true
+     },
+     {
+      "id": "murwillumbah_hartigans_hill",
+      "name": "Murwillumbah (Hartigans Hill)",
+      "db": 0.13183075756543872,
+      "weak": true
+     }
+    ],
+    "rank": 6,
+    "sim": null
+   },
+   {
+    "kind": "repeater",
+    "id": "tomewin_al",
+    "r1": "tomewin_al",
+    "r1Name": "Tomewin AL",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 4,
+    "explains": [
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon",
+      "db": 17.91656930764009,
+      "weak": false,
+      "mark": "bad"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir",
+      "db": 19.229645291213558,
+      "weak": false,
+      "mark": "bad"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)"
+     },
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge"
+     },
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP"
+     }
+    ],
+    "blocks": [
+     [
+      3461,
+      3462
+     ],
+     [
+      7196,
+      7197
+     ]
+    ],
+    "weakest": 17.91656930764009,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "murwillumbah_hartigans_hill",
+      "name": "Murwillumbah (Hartigans Hill)",
+      "db": 18.95862402110336,
+      "weak": false
+     },
+     {
+      "id": "molendinar_al",
+      "name": "Molendinar AL",
+      "db": 9.58962839724245,
+      "weak": false
+     },
+     {
+      "id": "burringbar_reservo",
+      "name": "Burringbar Reservoir",
+      "db": 3.8235552325099604,
+      "weak": true
+     },
+     {
+      "id": "mullumbimby_chincoga",
+      "name": "Mullumbimby (Chincogan)",
+      "db": 3.5644253865980318,
+      "weak": true
+     },
+     {
+      "id": "coopers_shoot_repeat",
+      "name": "Coopers Shoot Repeater",
+      "db": 3.2670649165523287,
+      "weak": true
+     },
+     {
+      "id": "tallai_al",
+      "name": "Tallai AL",
+      "db": 2.5526676433579496,
+      "weak": true
+     },
+     {
+      "id": "tweed_heads_duranba",
+      "name": "Tweed Heads (Duranbah)",
+      "db": 0.4862096440726873,
+      "weak": true
+     }
+    ],
+    "rank": 7,
+    "sim": null
+   },
+   {
+    "kind": "repeater",
+    "id": "laheys_lookout_al",
+    "r1": "laheys_lookout_al",
+    "r1Name": "Laheys Lookout AL",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 3,
+    "explains": [
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP",
+      "db": 0.3010455287929972,
+      "weak": true,
+      "mark": "worse"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)"
+     },
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge"
+     },
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir"
+     }
+    ],
+    "blocks": [
+     [
+      3470,
+      3471
+     ]
+    ],
+    "weakest": 0.3010455287929972,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "lower_springbrook_al",
+      "name": "Lower Springbrook AL",
+      "db": 26.761754790869446,
+      "weak": false
+     },
+     {
+      "id": "o_reillys_al",
+      "name": "OReillys AL",
+      "db": 26.27124137431349,
+      "weak": false
+     },
+     {
+      "id": "kooralbyn_al",
+      "name": "Kooralbyn AL",
+      "db": 24.36925364434316,
+      "weak": false
+     },
+     {
+      "id": "tallai_al",
+      "name": "Tallai AL",
+      "db": 12.959279112784799,
+      "weak": false
+     },
+     {
+      "id": "mt_tamborine_al",
+      "name": "Mt Tamborine AL",
+      "db": 7.620115307594773,
+      "weak": false
+     },
+     {
+      "id": "tweed_heads_duranba",
+      "name": "Tweed Heads (Duranbah)",
+      "db": 7.334559239280395,
+      "weak": false
+     },
+     {
+      "id": "molendinar_al",
+      "name": "Molendinar AL",
+      "db": 6.970311088357789,
+      "weak": false
+     }
+    ],
+    "rank": 8,
+    "sim": null
+   },
+   {
+    "kind": "repeater",
+    "id": "numinbah",
+    "r1": "numinbah",
+    "r1Name": "Numinbah",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 2,
+    "explains": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)",
+      "db": 8.516491993419265,
+      "weak": false,
+      "mark": "worse"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge"
+     },
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP"
+     },
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir"
+     }
+    ],
+    "blocks": [
+     [
+      7153,
+      7155
+     ]
+    ],
+    "weakest": 8.516491993419265,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "murwillumbah_hartigans_hill",
+      "name": "Murwillumbah (Hartigans Hill)",
+      "db": 7.193996864659198,
+      "weak": false
+     },
+     {
+      "id": "tweed_heads_duranba",
+      "name": "Tweed Heads (Duranbah)",
+      "db": 0.25614290450042176,
+      "weak": true
+     }
+    ],
+    "rank": 9,
+    "sim": null
+   },
+   {
+    "kind": "repeater",
+    "id": "coopers_shoot_repeat",
+    "r1": "coopers_shoot_repeat",
+    "r1Name": "Coopers Shoot Repeater",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 2,
+    "explains": [
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir",
+      "db": 9.281346426593387,
+      "weak": false,
+      "mark": "bad"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)"
+     },
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge"
+     },
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP"
+     },
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon"
+     }
+    ],
+    "blocks": [
+     [
+      3461,
+      3462
+     ]
+    ],
+    "weakest": 9.281346426593387,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "mullumbimby_chincoga",
+      "name": "Mullumbimby (Chincogan)",
+      "db": 28.532548198541207,
+      "weak": false
+     },
+     {
+      "id": "dunoon",
+      "name": "Dunoon",
+      "db": 25.726600191799037,
+      "weak": false
+     },
+     {
+      "id": "tweed_heads_duranba",
+      "name": "Tweed Heads (Duranbah)",
+      "db": 11.247207359485003,
+      "weak": false
+     },
+     {
+      "id": "goonellabah_wyreem",
+      "name": "Goonellabah (Wyreema Rd)",
+      "db": 4.133980754526505,
+      "weak": true
+     },
+     {
+      "id": "tomewin_al",
+      "name": "Tomewin AL",
+      "db": 3.2670649165523287,
+      "weak": true
+     },
+     {
+      "id": "murwillumbah_hartigans_hill",
+      "name": "Murwillumbah (Hartigans Hill)",
+      "db": 0.9177017936923448,
+      "weak": true
+     }
+    ],
+    "rank": 10,
+    "sim": null
+   },
+   {
+    "kind": "repeater",
+    "id": "mt_tamborine_al",
+    "r1": "mt_tamborine_al",
+    "r1Name": "Mt Tamborine AL",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 2,
+    "explains": [
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP",
+      "db": 10.136681678038059,
+      "weak": false,
+      "mark": "worse"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)"
+     },
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge"
+     },
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir"
+     }
+    ],
+    "blocks": [
+     [
+      3470,
+      3471
+     ]
+    ],
+    "weakest": 10.136681678038059,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "molendinar_al",
+      "name": "Molendinar AL",
+      "db": 31.95320788617741,
+      "weak": false
+     },
+     {
+      "id": "lower_springbrook_al",
+      "name": "Lower Springbrook AL",
+      "db": 26.06185307860318,
+      "weak": false
+     },
+     {
+      "id": "o_reillys_al",
+      "name": "OReillys AL",
+      "db": 25.15797849418351,
+      "weak": false
+     },
+     {
+      "id": "tweed_heads_duranba",
+      "name": "Tweed Heads (Duranbah)",
+      "db": 10.984541205218505,
+      "weak": false
+     },
+     {
+      "id": "kooralbyn_al",
+      "name": "Kooralbyn AL",
+      "db": 9.469213762786012,
+      "weak": false
+     },
+     {
+      "id": "laheys_lookout_al",
+      "name": "Laheys Lookout AL",
+      "db": 7.620115307594773,
+      "weak": false
+     },
+     {
+      "id": "tallai_al",
+      "name": "Tallai AL",
+      "db": 5.428864785221947,
+      "weak": true
+     }
+    ],
+    "rank": 11,
+    "sim": null
+   },
+   {
+    "kind": "repeater",
+    "id": "lower_springbrook_al",
+    "r1": "lower_springbrook_al",
+    "r1Name": "Lower Springbrook AL",
+    "r2": null,
+    "r2Name": null,
+    "hopDb": null,
+    "weakHop": false,
+    "points": 2,
+    "explains": [
+     {
+      "id": "banora_sewerage_tre",
+      "name": "Banora WWTP",
+      "db": 10.530053472772636,
+      "weak": false,
+      "mark": "worse"
+     }
+    ],
+    "against": [],
+    "better": [],
+    "missed": [
+     {
+      "id": "boat_harbour_rous_r",
+      "name": "Boat Harbour (Rous River)"
+     },
+     {
+      "id": "tyalgum_br_tya",
+      "name": "Tyalgum Bridge"
+     },
+     {
+      "id": "kynnumboon",
+      "name": "Kynnumboon"
+     },
+     {
+      "id": "cudgera_ck_potts",
+      "name": "Pottsville West Reservoir"
+     }
+    ],
+    "blocks": [
+     [
+      3470,
+      3471
+     ]
+    ],
+    "weakest": 10.530053472772636,
+    "recorded": false,
+    "onward": [
+     {
+      "id": "tallai_al",
+      "name": "Tallai AL",
+      "db": 30.381196649200888,
+      "weak": false
+     },
+     {
+      "id": "laheys_lookout_al",
+      "name": "Laheys Lookout AL",
+      "db": 26.735907030453035,
+      "weak": false
+     },
+     {
+      "id": "molendinar_al",
+      "name": "Molendinar AL",
+      "db": 26.203436272497356,
+      "weak": false
+     },
+     {
+      "id": "mt_tamborine_al",
+      "name": "Mt Tamborine AL",
+      "db": 26.035959812888933,
+      "weak": false
+     },
+     {
+      "id": "tweed_heads_duranba",
+      "name": "Tweed Heads (Duranbah)",
+      "db": 17.069463087841484,
+      "weak": false
+     },
+     {
+      "id": "kooralbyn_al",
+      "name": "Kooralbyn AL",
+      "db": 7.2168665690271325,
+      "weak": false
+     },
+     {
+      "id": "o_reillys_al",
+      "name": "OReillys AL",
+      "db": 0.463555069134145,
+      "weak": true
+     }
+    ],
+    "rank": 12,
+    "sim": null
+   }
+  ]
+ },
+ "sims": [
+  {
+   "k": "banora_sewerage_tre>murwillumbah_hartigans_hill",
+   "state": "done",
+   "summary": {
+    "echoes": 7,
+    "strongestDb": -29.161587103006326,
+    "spreadUs": 0.00008739188764317105,
+    "maxDelayUs": 0.0023423666013486304,
+    "obstructionDb": 14.882957902957301,
+    "marginDb": 3.2097693300829633,
+    "ownMarginDb": 32.39204187126319,
+    "snrDb": 13.209769330082963,
+    "fadeP1": -0.8182041984040687,
+    "fadeP10": -0.4896536205369797,
+    "damaged": 0.001,
+    "lost": 0.0013333333333333333,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "cudgera_ck_potts>murwillumbah_hartigans_hill",
+   "state": "done",
+   "summary": {
+    "echoes": 3,
+    "strongestDb": -32.0273756884933,
+    "spreadUs": 2.942376170033818,
+    "maxDelayUs": 94.27745882515569,
+    "obstructionDb": 21.116712029859414,
+    "marginDb": 5.228308729929211,
+    "ownMarginDb": 28.01172191969013,
+    "snrDb": 15.22830872992921,
+    "fadeP1": -0.5443163720577361,
+    "fadeP10": -0.329263059814133,
+    "damaged": 0,
+    "lost": 0,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "tyalgum_br_tya>murwillumbah_hartigans_hill",
+   "state": "done",
+   "summary": {
+    "echoes": 10,
+    "strongestDb": -24.09355746215458,
+    "spreadUs": 2.863760965419091,
+    "maxDelayUs": 61.883925872861255,
+    "obstructionDb": 17.12961846478597,
+    "marginDb": 6.160502132366673,
+    "ownMarginDb": 31.168996324549468,
+    "snrDb": 16.160502132366673,
+    "fadeP1": -1.3968102739461699,
+    "fadeP10": -0.8125680575722843,
+    "damaged": 0,
+    "lost": 0,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "boat_harbour_rous_r>murwillumbah_hartigans_hill",
+   "state": "done",
+   "summary": {
+    "echoes": 8,
+    "strongestDb": -18.05910493866736,
+    "spreadUs": 0.33847784856303365,
+    "maxDelayUs": 16.27357634953487,
+    "obstructionDb": 14.241648562121473,
+    "marginDb": 22.401638445610416,
+    "ownMarginDb": 46.43058313742888,
+    "snrDb": 32.401638445610416,
+    "fadeP1": -2.0192166455876475,
+    "fadeP10": -1.303503500860819,
+    "damaged": 0,
+    "lost": 0,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "murwillumbah_hartigans_hill>tallai_al",
+   "state": "done",
+   "summary": {
+    "echoes": 1,
+    "strongestDb": -36.21205926434169,
+    "spreadUs": 0.6146627826895122,
+    "maxDelayUs": 39.75060652832806,
+    "obstructionDb": 23.03870489008242,
+    "marginDb": 0.13183075756543872,
+    "ownMarginDb": 20.51309313272995,
+    "snrDb": 10.131830757565439,
+    "fadeP1": -0.13635147216891405,
+    "fadeP10": -0.13019129535269724,
+    "damaged": 0.07366666666666667,
+    "lost": 0.044333333333333336,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "boat_harbour_rous_r>tweed_heads_duranba",
+   "state": "done",
+   "summary": {
+    "echoes": 17,
+    "strongestDb": -14.478406929690404,
+    "spreadUs": 2.1107973269540388,
+    "maxDelayUs": 110.67818098037134,
+    "obstructionDb": 18.032505785897897,
+    "marginDb": 2.5698061167835817,
+    "ownMarginDb": 30.202184649446494,
+    "snrDb": 12.569806116783582,
+    "fadeP1": -4.397001261893694,
+    "fadeP10": -2.578318520233913,
+    "damaged": 0.024666666666666667,
+    "lost": 0.017333333333333333,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "banora_sewerage_tre>tweed_heads_duranba",
+   "state": "done",
+   "summary": {
+    "echoes": 2,
+    "strongestDb": -23.15053305301744,
+    "spreadUs": 0.000055692223146539286,
+    "maxDelayUs": 0.0007994842895712329,
+    "obstructionDb": 15.49332090531752,
+    "marginDb": 18.846239053431418,
+    "ownMarginDb": 39.943106359876154,
+    "snrDb": 28.846239053431418,
+    "fadeP1": -0.7321541153072029,
+    "fadeP10": -0.6072946334154647,
+    "damaged": 0,
+    "lost": 0,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "kynnumboon>tweed_heads_duranba",
+   "state": "done",
+   "summary": {
+    "echoes": 10,
+    "strongestDb": -18.526807357190297,
+    "spreadUs": 0.00019018809072847412,
+    "maxDelayUs": 0.003556832882327396,
+    "obstructionDb": 3.7941448711598458,
+    "marginDb": 23.509159008323422,
+    "ownMarginDb": 46.15567605301562,
+    "snrDb": 33.50915900832342,
+    "fadeP1": -2.7750836224173066,
+    "fadeP10": -1.5796805067984478,
+    "damaged": 0,
+    "lost": 0,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "cudgera_ck_potts>tweed_heads_duranba",
+   "state": "done",
+   "summary": {
+    "echoes": 5,
+    "strongestDb": -7.880206899228806,
+    "spreadUs": 0.003220676679482312,
+    "maxDelayUs": 0.23451622553446622,
+    "obstructionDb": 5.580133460851768,
+    "marginDb": 25.40270029509088,
+    "ownMarginDb": 45.25786220408695,
+    "snrDb": 35.40270029509088,
+    "fadeP1": -5.492555036410783,
+    "fadeP10": -4.6120661104035845,
+    "damaged": 0,
+    "lost": 0,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "tweed_heads_duranba>numinbah",
+   "state": "done",
+   "summary": {
+    "echoes": 10,
+    "strongestDb": -25.87346785695402,
+    "spreadUs": 1.5068588732127057,
+    "maxDelayUs": 29.305980338779012,
+    "obstructionDb": 22.19929102343704,
+    "marginDb": 0.25614290450042176,
+    "ownMarginDb": 22.376767526889083,
+    "snrDb": 10.256142904500422,
+    "fadeP1": -1.4681792402838325,
+    "fadeP10": -0.8262906003426597,
+    "damaged": 0.065,
+    "lost": 0.047,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "kynnumboon>limpinwood_bald_mountain",
+   "state": "done",
+   "summary": {
+    "echoes": 9,
+    "strongestDb": -14.932926375546423,
+    "spreadUs": 1.3362276701854354,
+    "maxDelayUs": 55.26658491831841,
+    "obstructionDb": 16.997830824821925,
+    "marginDb": 6.385932565650478,
+    "ownMarginDb": 33.01968188525275,
+    "snrDb": 16.385932565650478,
+    "fadeP1": -2.3804207609356105,
+    "fadeP10": -1.780412558926501,
+    "damaged": 0,
+    "lost": 0,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "boat_harbour_rous_r>limpinwood_bald_mountain",
+   "state": "done",
+   "summary": {
+    "echoes": 4,
+    "strongestDb": -22.192707287883717,
+    "spreadUs": 1.1177931054384649,
+    "maxDelayUs": 42.68644628733465,
+    "obstructionDb": 15.808437900198207,
+    "marginDb": 8.665233272165295,
+    "ownMarginDb": 36.45542414466328,
+    "snrDb": 18.665233272165295,
+    "fadeP1": -1.126791916151944,
+    "fadeP10": -0.753531715484759,
+    "damaged": 0,
+    "lost": 0,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "tyalgum_br_tya>limpinwood_bald_mountain",
+   "state": "done",
+   "summary": {
+    "echoes": 7,
+    "strongestDb": -24.42107004133289,
+    "spreadUs": 0.6703237036450459,
+    "maxDelayUs": 35.12062094905788,
+    "obstructionDb": 12.171081761475406,
+    "marginDb": 23.81717927735008,
+    "ownMarginDb": 45.46102667717561,
+    "snrDb": 33.81717927735008,
+    "fadeP1": -1.1155640417941446,
+    "fadeP10": -0.6848746455739825,
+    "damaged": 0,
+    "lost": 0,
+    "frames": 3000
+   }
+  },
+  {
+   "k": "limpinwood_bald_mountain>tweed_heads_duranba",
+   "state": "done",
+   "summary": {
+    "echoes": 8,
+    "strongestDb": -6.67061099591622,
+    "spreadUs": 3.2704145977219885,
+    "maxDelayUs": 97.28560690835701,
+    "obstructionDb": 16.052657806394176,
+    "marginDb": 1.6625023485661359,
+    "ownMarginDb": 28.828656803912665,
+    "snrDb": 11.662502348566136,
+    "fadeP1": -7.9897440594949884,
+    "fadeP10": -5.516048269730489,
+    "damaged": 0.08633333333333333,
+    "lost": 0.16366666666666665,
+    "frames": 3000
+   }
+  }
+ ],
+ "marks": [
+  {
+   "id": "boat_harbour_rous_r",
+   "mark": "worse",
+   "date": "2026-07-01"
+  },
+  {
+   "id": "tyalgum_br_tya",
+   "mark": "worse",
+   "date": "2026-07-15"
+  },
+  {
+   "id": "banora_sewerage_tre",
+   "mark": "worse",
+   "date": "2026-09-25"
+  },
+  {
+   "id": "kynnumboon",
+   "mark": "bad",
+   "date": ""
+  },
+  {
+   "id": "cudgera_ck_potts",
+   "mark": "bad",
+   "date": ""
+  },
+  {
+   "id": "brays_creek_misty_mountain",
+   "mark": "good",
+   "date": ""
+  },
+  {
+   "id": "limpinwood_bald_mountain",
+   "mark": "good",
+   "date": ""
+  },
+  {
+   "id": "chillingham",
+   "mark": "good",
+   "date": ""
+  },
+  {
+   "id": "durrumbul_brunswick",
+   "mark": "good",
+   "date": ""
+  },
+  {
+   "id": "jiggi_gwynne_rd",
+   "mark": "good",
+   "date": ""
+  },
+  {
+   "id": "eungella_oxley_rive",
+   "mark": "better",
+   "date": "2026-07-01"
+  },
+  {
+   "id": "mullumbimby_chincoga",
+   "mark": "better",
+   "date": "2026-07-01"
+  }
+ ]
+}

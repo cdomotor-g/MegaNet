@@ -38,3 +38,6 @@ __pycache__/
 /data/inspections/
 /tools/ingest/inspection_extract_sample.json
 tools/ground/node_modules/
+
+# Investigation 07: the raw copies (48 MB), remade by tools/investigations/northern_nsw_bad_routes_fetch.py
+data/investigations/2026-12-northern-nsw-bad-routes/area_raw.csv

@@ -1,0 +1,153 @@
+station_id,name,number,repeater,in_link_model,copies,bad,share,first3_copies,first3_share,last3_copies,last3_share
+tyalgum_br_tya,Tyalgum Bridge,558088,False,True,14393,7904,0.5492,5614,0.5431,6878,0.5589
+numinbah,Numinbah,558081,True,True,838,291,0.3473,473,0.3108,276,0.4638
+durrumbul_brunswick,Durrumbul (Brunswick River),558007,False,True,23,4,0.1739,10,0.3,7,0.0
+tyalgum_creek,Tyalgum Creek,558129,False,True,2106,299,0.142,1587,0.1437,313,0.1534
+doon_doon_mccabes_road,Doon Doon (Mccabes Road),58019,False,True,700,93,0.1329,366,0.1038,151,0.1258
+upper_burringbar_rd,Upper Burringbar Rd,558107,False,True,517,63,0.1219,269,0.1115,157,0.1083
+eungella_oxley_rive,Eungella (Oxley River),58193,False,True,2340,274,0.1171,1251,0.0959,662,0.0801
+burringbar_north_arm,Burringbar North Arm (Harwood Rd),558104,False,True,359,42,0.117,193,0.1036,105,0.1429
+burringbar_burringbar_creek,Burringbar (Burringbar Creek),558103,False,True,102,11,0.1078,62,0.1452,29,0.0345
+bilambil_heights_ma,Marana St Reservoir,558085,False,True,656,70,0.1067,372,0.1102,167,0.1018
+stokers_siding,Stokers Siding,558127,False,True,47,5,0.1064,27,0.1111,12,0.1667
+murwillumbah_hartigans_hill,Murwillumbah (Hartigans Hill),58215,True,True,157,13,0.0828,80,0.05,61,0.0984
+rock_valley_leycest,Rock Valley (Leycester Creek),58199,False,False,1087,89,0.0819,619,0.0808,243,0.0741
+banora_sewerage_tre,Banora WWTP,558089,False,True,655,51,0.0779,355,0.0761,174,0.069
+boat_harbour_rous_r,Boat Harbour (Rous River),58204,False,True,4545,352,0.0774,2376,0.0758,1133,0.0724
+yelgun_yelgun_creek,Yelgun (Yelgun Creek),558096,False,True,109,8,0.0734,36,0.0278,47,0.1489
+brays_creek_misty_mountain,Brays Creek (Misty mountain),58005,False,True,1467,102,0.0695,762,0.0787,437,0.0526
+limpinwood_bald_mountain,Limpinwood (Bald Mountain),558032,True,True,913,63,0.069,529,0.0907,215,0.0419
+terania_ck,Terania Creek,558078,False,True,523,35,0.0669,279,0.086,113,0.0354
+the_pocket_marshall,The Pocket (Marshalls Creek),558004,False,True,15,1,0.0667,7,0.0,4,0.25
+round_mountain_al,Round Mountain AL,40945,False,False,1174,78,0.0664,146,0.0411,812,0.0739
+the_channon,The Channon,58147,False,True,1201,78,0.0649,674,0.089,311,0.0354
+burleigh_waters_al,Burleigh Waters AL,40981,False,True,3830,242,0.0632,1429,0.0105,1614,0.109
+dunbible_creek_at_dunbible_creek_rail_trail_bridge,Dunbible Creek at Dunbible Creek Rail Trail Bridge,558130,False,True,666,40,0.0601,530,0.066,109,0.0367
+goonellabah_wyreem,Goonellabah (Wyreema Rd),558035,True,False,254,15,0.0591,125,0.056,72,0.0556
+jiggi_gwynne_rd,Jiggi (Gwynne Street),558086,False,True,17,1,0.0588,10,0.1,4,0.0
+byron_bay_tallow_ck_bridge,Byron Bay (Tallow Ck Bridge),558098,False,False,52,3,0.0577,30,0.0333,14,0.0
+darlington_school_al,Darlington School AL,540796,False,True,817,45,0.0551,34,0.1176,536,0.0504
+couchy_ck,Couchy Creek,558079,False,True,720,39,0.0542,445,0.0517,170,0.0529
+lake_orr_al,Lake Orr AL,540564,False,True,2451,131,0.0534,920,0.0174,1044,0.091
+houghlahan_s_ck,Houghlahans Creek,558069,False,False,665,35,0.0526,377,0.0557,162,0.0556
+dunoon,Dunoon,558031,True,True,544,28,0.0515,285,0.0561,146,0.0616
+clothiers_ck,Clothiers Ck Rd,558082,False,True,281,14,0.0498,208,0.0385,39,0.1026
+mullumbimby_brunswi,Mullumbimby -Federation Bridge(Brunswick River),558006,False,True,102,5,0.049,60,0.0667,28,0.0357
+crabbes_creek_wooyung_rd,Crabbes Creek (Wooyung Rd),558095,False,True,1430,69,0.0483,911,0.0461,245,0.049
+little_nerang_dam_al,Little Nerang Dam AL,540054,False,True,1390,66,0.0475,749,0.0454,406,0.0443
+neranwood_al,Neranwood AL,540440,False,True,4899,231,0.0472,1641,0.0146,1837,0.0615
+hastings_sewerage_t,Hastings WWTP,558091,False,True,88,4,0.0455,52,0.0769,15,0.0
+double_crossing_rd_a,Double Crossing Rd AL,540715,False,True,1329,59,0.0444,193,0.0466,673,0.0535
+rathdowney_al,Rathdowney AL,40946,False,True,414,18,0.0435,30,0.0333,293,0.0478
+nashua_wilsons_rive,Nashua (Wilsons River),58162,False,False,853,37,0.0434,505,0.0495,187,0.0267
+mt_tamborine_al,Mt Tamborine AL,40335,True,True,1734,75,0.0433,247,0.0445,1041,0.0336
+kunghur_the_junction,Kunghur (The Junction),58129,True,True,500,21,0.042,199,0.0352,153,0.0327
+eltham_wilsons_cree,Eltham (Wilsons Creek),58200,False,False,1291,54,0.0418,887,0.044,222,0.036
+rocky_creek_dam,Rocky Creek Dam,58234,False,True,239,10,0.0418,126,0.0397,50,0.04
+o_reillys_al,OReillys AL,40931,True,True,730,30,0.0411,98,0.0816,462,0.0411
+uki_tweed_river,Uki (Tweed River),58167,False,True,1817,74,0.0407,883,0.0566,578,0.0277
+burringbar_rd_burringbar_creek,Burringbar Rd (Burringbar Creek),558106,False,True,4804,194,0.0404,1246,0.0297,1925,0.0291
+cudgera_ck_potts,Pottsville West Reservoir,558084,False,True,299,12,0.0401,222,0.027,42,0.0952
+foxley_al,Foxley AL,40933,False,True,928,34,0.0366,230,0.0478,425,0.0329
+innisplain_al,Innisplain AL,540797,False,True,1345,49,0.0364,63,0.0317,1011,0.0386
+cawongla,Cawongla,558024,False,True,553,20,0.0362,319,0.0313,127,0.0236
+lower_springbrook_al,Lower Springbrook AL,40848,True,True,497,18,0.0362,193,0.0052,96,0.1042
+benobble_al,Benobble AL,40937,False,True,1339,47,0.0351,192,0.0938,698,0.0301
+numinbah_valley_al,Numinbah Valley AL,540438,False,True,1402,48,0.0342,740,0.0432,420,0.0167
+darlington_al,Darlington AL,40932,False,True,920,31,0.0337,262,0.0496,408,0.0392
+myocum,Myocum,558036,False,True,633,21,0.0332,357,0.042,144,0.0347
+corndale_coopers_cr,Ewing Bridge Corndale (Coopers Ck),58206,False,True,991,31,0.0313,591,0.0254,220,0.0409
+maguires_ck_at_tevan,Maguires Ck at Tevan,558070,False,False,743,23,0.031,359,0.0251,241,0.0166
+north_tamborine_aler,North Tamborine AL,540729,False,True,1719,52,0.0303,782,0.0256,509,0.0472
+lumeah_al,Lumeah AL,40936,False,True,1280,37,0.0289,164,0.0488,675,0.0311
+deickmans_br_ale,Dieckmans Bridge AL,40943,False,True,312,9,0.0288,27,0.037,210,0.0333
+nindooinbah_dam_al,Nindooinbah Dam AL,540480,False,False,940,27,0.0287,81,0.0617,514,0.0331
+burringbar_reservo,Burringbar Reservoir,558083,True,True,561,16,0.0285,280,0.0286,159,0.0377
+palm_beach_sarawak_ave_al,Palm Beach (Sarawak Ave) AL,540838,False,True,679,19,0.028,375,0.0293,175,0.0343
+byron_bay_belongil_ck_bridge,Byron Bay (Belongil Ck Bridge),558099,False,False,538,15,0.0279,328,0.0305,116,0.0172
+kingscliff_sewerage,Kingscliff WWTP,558090,False,True,626,17,0.0272,352,0.0227,153,0.0261
+hinze_dam_hw_al,Hinze Dam HW AL,40847,False,True,1492,40,0.0268,687,0.0204,534,0.0337
+schuster_park_south_al,Schuster Park South AL,540840,False,True,1821,47,0.0258,967,0.0165,449,0.0223
+upper_rous_river_ho,Hopkins Creek,558080,False,True,822,21,0.0255,515,0.0233,172,0.0291
+crabbes_creek_crabbes_creek,Crabbes Creek,558105,False,True,236,6,0.0254,145,0.0207,56,0.0357
+clarrie_hall_dam_d_s,Clarie Hall Dam D/S,558009,False,True,363,9,0.0248,356,0.0253,4,0.0
+repentance_coopers,Repentance (Coopers Creek),558000,False,True,940,22,0.0234,545,0.0275,212,0.0189
+nimbin_goolmangar_c,Nimbin (Goolmanger Creek),58180,False,True,1373,32,0.0233,889,0.0202,264,0.0265
+upper_tallebudgera_al,Upper Tallebudgera AL,540497,False,True,1417,33,0.0233,700,0.0114,438,0.0434
+tweed_heads_duranba,Tweed Heads (Duranbah),558011,True,True,609,14,0.023,349,0.0115,126,0.0556
+tyungun_al,Tyungun AL,40376,False,True,1633,37,0.0227,1095,0.0201,291,0.0309
+goonengerry,Goonengerry,558033,False,True,587,13,0.0221,326,0.0184,137,0.0438
+canungra_army_al,Canungra Army AL,540290,False,True,960,21,0.0219,478,0.0146,268,0.0448
+lacks_ck_middle,Lacks Creek (Middle Pocket),558005,False,True,892,17,0.0191,537,0.013,201,0.0348
+tallebudgera_ck_rd_al,Tallebudgera Ck Rd AL,540356,True,True,1783,34,0.0191,1007,0.0129,586,0.0307
+woodlawn_wilsons_ri,Woodlawn,558012,False,False,7310,138,0.0189,3767,0.0257,2001,0.0125
+bentley_back_ck,Bentley (Back Creek),58202,False,False,5475,100,0.0183,3708,0.0221,291,0.0275
+bray_park_water_tre,Bray Park WTP,558092,False,True,661,12,0.0182,386,0.0052,138,0.0507
+loder_ck_dam_al,Loder Ck Dam AL,540359,False,True,4609,84,0.0182,2314,0.0143,1530,0.0242
+north_murwillumbah_tweed_river,Murwillumbah (Tweed River),58186,False,True,11426,189,0.0165,5926,0.0256,2933,0.0075
+laheys_lookout_al,Laheys Lookout AL,40930,True,True,306,5,0.0163,26,0.0,167,0.024
+mullumbimby_upper_main_arm,Mullumbimby (Upper Main Arm),558034,False,True,675,11,0.0163,369,0.019,175,0.0171
+murwillumbah_sewera,Murwillumbah WWTP,558093,False,True,682,11,0.0161,369,0.0163,159,0.0189
+tallai_al,Tallai AL,540287,True,True,2149,33,0.0154,933,0.0086,755,0.0265
+bonogin_parkmeadows_crt_al,Bonogin (Parkmeadows Crt) AL,540834,False,True,1696,26,0.0153,927,0.0129,423,0.0236
+currumbin_ck_robert_neumann_pk_al,Currumbin Ck (Robert Neumann Pk) AL,540835,False,True,1317,20,0.0152,684,0.019,313,0.0192
+bonogin_al,Bonogin AL,540352,False,True,2129,32,0.015,995,0.0151,807,0.0211
+carool_cougal_road,Carool (Cougal Road),558128,False,True,813,12,0.0148,462,0.013,187,0.0214
+mullumbimby_ck_m,Mullumbimby Creek (Mullumbimby Ck),558008,False,True,3123,46,0.0147,1649,0.0109,314,0.0637
+boobegan_ck_lock_al,Boobegan Ck Lock AL,540253,False,True,3517,50,0.0142,1525,0.0059,1312,0.0229
+chillingham,Chillingham,58011,False,True,2445,34,0.0139,1345,0.0134,590,0.0203
+mt_nimmel_al,Mt Nimmel AL,540353,False,True,2384,33,0.0138,1106,0.0118,854,0.0211
+beechmont_al,Beechmont AL,40844,False,True,2189,30,0.0137,947,0.0116,819,0.0195
+lillian_rock_williams_road,Lillian Rock (Williams Road),58148,False,True,665,9,0.0135,329,0.0152,173,0.0173
+mullumbimby_chincoga,Mullumbimby (Chincogan),558025,True,True,677,9,0.0133,381,0.0131,159,0.0189
+pacific_pines_al,Pacific Pines AL,540693,False,True,2453,31,0.0126,881,0.0068,1171,0.0205
+palmers_rd,Palmers Road,558018,False,True,2948,36,0.0122,1386,0.0173,863,0.0104
+currumbin_ck_al,Currumbin Ck AL,540640,False,True,2581,31,0.012,1222,0.0082,887,0.0203
+biggera_ck_dam_al,Biggera Ck Dam AL,540360,False,True,4080,48,0.0118,1987,0.0065,1412,0.0191
+worongary_creek_al,Worongary Creek AL,540597,False,True,4055,48,0.0118,2030,0.0094,1412,0.0184
+nicolls_bridge_al,Nicolls Bridge AL,540070,False,True,1860,21,0.0113,805,0.0062,692,0.0159
+tomewin_al,Tomewin AL,540354,True,True,2130,24,0.0113,1003,0.012,708,0.0113
+lismore_wilsons_river,Lismore (Wilsons River),58176,False,False,7563,79,0.0104,4032,0.0112,1735,0.0115
+molendinar_al,Molendinar AL,540428,True,True,2014,21,0.0104,956,0.0115,649,0.0108
+tallebudgera_ck_dam_al,Tallebudgera Ck Dam AL,540366,False,True,5039,50,0.0099,2142,0.0023,1872,0.0203
+bray_park_weir,Bray Park Weir,558065,False,True,819,8,0.0098,483,0.0062,208,0.0096
+evandale_al,Evandale AL,540318,False,True,6037,59,0.0098,2572,0.0047,2279,0.0176
+clagiraba_road_al,Clagiraba Road AL,540291,False,True,2793,27,0.0097,1305,0.0077,1000,0.015
+oyster_ck_al,Oyster Ck AL,540252,False,True,3602,34,0.0094,1510,0.0046,1344,0.0164
+coplicks_br_al,Coplicks Br AL,540320,False,True,4736,43,0.0091,2075,0.0048,1762,0.0142
+clearview_al,Clearview AL,40846,False,True,3390,30,0.0088,1455,0.0076,1276,0.0102
+upper_springbrook_al,Upper Springbrook AL,540400,False,True,4545,38,0.0084,2044,0.0049,1643,0.0152
+numinbah_al,Numinbah AL,40882,False,True,2099,17,0.0081,945,0.0063,712,0.0154
+billinudgel_marshal,Billinudgel,558020,False,True,2869,23,0.008,1544,0.0071,643,0.014
+lake_orr_weir_tw_al,Lake Orr Weir TW AL,540565,False,True,3981,32,0.008,1780,0.0067,1432,0.0112
+mudgeeraba_al,Mudgeeraba AL,540254,False,True,3485,26,0.0075,1613,0.0068,1293,0.0093
+air_sea_rescue_al,Air Sea Rescue AL,40881,False,True,6745,50,0.0074,2768,0.0047,2859,0.0115
+binna_burra_al,Binna Burra AL,40845,False,True,2557,19,0.0074,1189,0.0034,886,0.0158
+schuster_park_north_al,Schuster Park North AL,540839,False,True,3488,25,0.0072,1749,0.004,957,0.0146
+carrara_al,Carrara AL,540319,False,True,5680,38,0.0067,2480,0.0036,2136,0.0126
+springbrook_national_park_al,Springbrook National Park AL,540841,False,True,1789,11,0.0061,968,0.0052,462,0.0108
+clarrie_hall_dam,Clarrie Hall Dam,558028,False,True,3327,20,0.006,1755,0.008,833,0.0036
+tuncester_leycester,Tuncester (Leycester Creek),58201,False,False,6281,35,0.0056,3916,0.0046,1957,0.0077
+coombabah_al,Coombabah AL,540673,False,False,4503,22,0.0049,1850,0.0005,1650,0.0115
+bonogin_ck_hardys_rd_al,Bonogin Ck (Hardys Rd) AL,540453,False,True,2301,11,0.0048,1066,0.0056,858,0.0058
+loder_ck_al,Loder Ck AL,540238,False,True,6465,31,0.0048,2945,0.0027,2267,0.0079
+chinderah_tweed_riv,Chinderah (Tweed River),558010,False,True,12448,59,0.0047,6226,0.0043,3309,0.0066
+tugun_al,Tugun AL,540842,False,True,4435,21,0.0047,2461,0.0049,977,0.0072
+tallebudgera_ck_mouth_al,Tallebudgera Ck Mouth AL,540577,False,True,11269,48,0.0043,5024,0.0028,4327,0.0076
+natural_bridge_al,Natural Bridge AL,540837,False,True,1214,5,0.0041,679,0.0044,243,0.0082
+goolmangar_goolmang,Goolmangar (Goolmangar Ck),558075,False,True,17436,67,0.0038,7490,0.006,5871,0.0019
+tumbulgum_tweed_riv,Tumbulgum,558014,False,True,10470,27,0.0026,5531,0.0024,2686,0.0022
+dry_dock_terranora,Dry Dock,558029,False,True,10433,26,0.0025,5467,0.0026,2685,0.0022
+murwillumbah_br,Murwillumbah Bridge,558067,False,True,10878,10,0.0009,5738,0.0012,2706,0.0007
+alstonville_stp,Alstonville STP,558072,False,False,12,0,0.0,3,0.0,5,0.0
+brunswick_heads_brunswick_river,Brunswick Heads (Brunswick River),558019,False,True,10,0,0.0,4,0.0,4,0.0
+coopers_shoot_repeat,Coopers Shoot Repeater,558109,True,False,29,0,0.0,8,0.0,10,0.0
+keerong_br_rd,"Terania Creek (Green Bridge, Keerrong)",558122,False,True,9,0,0.0,1,0.0,3,0.0
+kynnumboon,Kynnumboon,558051,False,True,11,0,0.0,9,0.0,0,
+lismore_dawson_stre,Lismore (Dawson Street),558087,False,False,20,0,0.0,10,0.0,6,0.0
+lismore_wilsons_riv,Lismore (Wilsons River AT Browns Ck),558100,False,False,32,0,0.0,21,0.0,5,0.0
+mullumbimby_ck_azal,Mullumbimby Ck (Azalea St Bridge),558111,False,True,11,0,0.0,2,0.0,6,0.0
+south_lismore_rober,Leycester Creek (Robert White Bridge),556040,False,False,11,0,0.0,5,0.0,3,0.0
+tuckombil,Tuckombil,558071,True,False,8,0,0.0,2,0.0,3,0.0
+upper_crabbes_ck,Upper Crabbes Creek (Crabbes Creek Rd),558094,False,True,7,0,0.0,4,0.0,2,0.0
+yelgun_creek_helen_st_bridge,Yelgun Creek (Helen St Bridge),558112,False,True,22,0,0.0,8,0.0,10,0.0

@@ -2889,9 +2889,9 @@ function dockStripGroups() {
 const DOCK_JOBS = {
   radio: {
     name: 'Radio',
-    label: 'Radio — the best repeater, coverage, echoes, radio links, better sites, repeater comparison and licences',
+    label: 'Radio — the best repeater, suspect repeaters, coverage, echoes, radio links, better sites, repeater comparison and licences',
     lead: 'What hears what, and where a radio would be heard best.',
-    keys: ['map-bestrep', 'map-polar', 'map-multipath', 'paths', 'better', 'map-repcompare', 'map-acma'],
+    keys: ['map-bestrep', 'map-suspect', 'map-polar', 'map-multipath', 'paths', 'better', 'map-repcompare', 'map-acma'],
   },
   site: {
     name: 'Site',
@@ -3540,6 +3540,7 @@ const DOCK_LIVE = {
   'map-sites':    () => MapSites.live(),
   'map-relocate': () => MapRelocate.live(),
   'map-bestrep':  () => MapBestRepeater.live(),
+  'map-suspect':  () => typeof MapSuspect !== 'undefined' && MapSuspect.live(),
   'btn-mn-map-here': () => MapHere.armed(),
   better:         () => dockFamilyKeys('better').some(dockToolLive),
 };
@@ -5569,6 +5570,7 @@ function stationsMapPanels(map) {
   // 🗼 Repeater site finder tools/25, from MapSites.attach() after it,
   // 🚚 Station relocation finder tools/26, from MapRelocate.attach() after that,
   // 🎯 Best repeater tools/27, from MapBestRepeater.attach() after that,
+  // 🕵️ Suspect repeater tools/27.5, from MapSuspect.attach() after that,
   // ⚖️ Repeater comparison tools/28, from MapRepCompare.attach() after that,
   // 📜 ACMA licences tools/29, from MapAcma.attach() after that, and
   // 🌊 Riverside sites tools/29.5, from MapRiverScout.attach() last.
@@ -5854,6 +5856,7 @@ function clearStationsMapMarks() {
   try_(() => MapSites.clear());
   try_(() => MapRelocate.clear());
   try_(() => MapBestRepeater.clear());
+  try_(() => { if (typeof MapSuspect !== 'undefined') MapSuspect.clear(); });
   try_(() => MapHops.clear({ quiet: true }));
   //    A tool that says how to clear itself where it makes its panel
   //    (MapChrome.panel's `clear`, map-controls.js) needs no line above:
@@ -6991,6 +6994,7 @@ function mapLegendHtml(view) {
     MapSites.active() ? MapSites.legendHtml() : '',
     MapRelocate.active() ? MapRelocate.legendHtml() : '',
     MapBestRepeater.active() ? MapBestRepeater.legendHtml() : '',
+    typeof MapSuspect !== 'undefined' && MapSuspect.live() ? MapSuspect.legendHtml() : '',
     MapRepCompare.active() ? MapRepCompare.legendHtml() : '',
     typeof MapRiverScout !== 'undefined' && MapRiverScout.active() ? MapRiverScout.legendHtml() : '',
     typeof MapAcma !== 'undefined' && MapAcma.active() ? MapAcma.legendHtml() : '',
@@ -7228,6 +7232,7 @@ function stopStationsMap() {
   MapSites.detach();
   MapRelocate.detach();
   MapBestRepeater.detach();
+  if (typeof MapSuspect !== 'undefined') MapSuspect.detach();
   MapRepCompare.detach();
   if (typeof MapRiverScout !== 'undefined') MapRiverScout.detach();
   if (typeof MapAcma !== 'undefined') MapAcma.detach();
@@ -7504,6 +7509,10 @@ function initMap() {
   // goes in, and every mast already standing near it comes out in order of
   // how well it would hear it — and hand it on to a base.
   MapBestRepeater.attach(state.map);
+  // 🕵️ Suspect repeater: the stations sending bad data, and the clean ones,
+  // go in; the repeaters and second hops that explain them best come out
+  // (map-suspect.js), each hop a click from the Radio link card and Echoes.
+  if (typeof MapSuspect !== 'undefined') MapSuspect.attach(state.map);
   // ⚖️ Repeater comparison: two or more masts already standing go in, and the
   // sites they both carry come out, each path up to each of them side by side.
   MapRepCompare.attach(state.map);

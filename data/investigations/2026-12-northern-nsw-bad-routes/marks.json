@@ -1,0 +1,310 @@
+{
+ "_source": "The owner's list of 9 Dec 2026 (ARRO graphs): bad, less bad, and two that got better. Extended Range AL (531116) is left out: Flood-Net places it near the Atherton Tablelands, Queensland, not in northern NSW. Dates are the owner's reading of the ARRO graphs, unconfirmed.",
+ "sets": {
+  "owner": {
+   "label": "The owner's list",
+   "stations": {
+    "boat_harbour_rous_r": {
+     "mark": "worse",
+     "date": "2026-07-01"
+    },
+    "tyalgum_br_tya": {
+     "mark": "worse",
+     "date": "2026-07-15"
+    },
+    "banora_sewerage_tre": {
+     "mark": "worse",
+     "date": "2026-09-25"
+    },
+    "kynnumboon": {
+     "mark": "bad"
+    },
+    "cudgera_ck_potts": {
+     "mark": "bad"
+    },
+    "brays_creek_misty_mountain": {
+     "mark": "good"
+    },
+    "limpinwood_bald_mountain": {
+     "mark": "good"
+    },
+    "chillingham": {
+     "mark": "good"
+    },
+    "durrumbul_brunswick": {
+     "mark": "good"
+    },
+    "jiggi_gwynne_rd": {
+     "mark": "good"
+    },
+    "eungella_oxley_rive": {
+     "mark": "better",
+     "date": "2026-07-01"
+    },
+    "mullumbimby_chincoga": {
+     "mark": "better",
+     "date": "2026-07-01"
+    }
+   }
+  },
+  "floodnet": {
+   "label": "From Flood-Net's own copies, 12 Oct \u2013 9 Dec 2026",
+   "stations": {
+    "tyalgum_br_tya": {
+     "mark": "bad"
+    },
+    "numinbah": {
+     "mark": "bad"
+    },
+    "tyalgum_creek": {
+     "mark": "bad"
+    },
+    "doon_doon_mccabes_road": {
+     "mark": "bad"
+    },
+    "upper_burringbar_rd": {
+     "mark": "bad"
+    },
+    "eungella_oxley_rive": {
+     "mark": "bad"
+    },
+    "burringbar_north_arm": {
+     "mark": "bad"
+    },
+    "burringbar_burringbar_creek": {
+     "mark": "bad"
+    },
+    "bilambil_heights_ma": {
+     "mark": "bad"
+    },
+    "burleigh_waters_al": {
+     "mark": "worse",
+     "date": "2026-11-09"
+    },
+    "lower_springbrook_al": {
+     "mark": "worse",
+     "date": "2026-11-09"
+    },
+    "lumeah_al": {
+     "mark": "good"
+    },
+    "deickmans_br_ale": {
+     "mark": "good"
+    },
+    "burringbar_reservo": {
+     "mark": "good"
+    },
+    "palm_beach_sarawak_ave_al": {
+     "mark": "good"
+    },
+    "kingscliff_sewerage": {
+     "mark": "good"
+    },
+    "hinze_dam_hw_al": {
+     "mark": "good"
+    },
+    "schuster_park_south_al": {
+     "mark": "good"
+    },
+    "upper_rous_river_ho": {
+     "mark": "good"
+    },
+    "crabbes_creek_crabbes_creek": {
+     "mark": "good"
+    },
+    "clarrie_hall_dam_d_s": {
+     "mark": "good"
+    },
+    "repentance_coopers": {
+     "mark": "good"
+    },
+    "nimbin_goolmangar_c": {
+     "mark": "good"
+    },
+    "upper_tallebudgera_al": {
+     "mark": "good"
+    },
+    "tweed_heads_duranba": {
+     "mark": "good"
+    },
+    "tyungun_al": {
+     "mark": "good"
+    },
+    "goonengerry": {
+     "mark": "good"
+    },
+    "canungra_army_al": {
+     "mark": "good"
+    },
+    "lacks_ck_middle": {
+     "mark": "good"
+    },
+    "tallebudgera_ck_rd_al": {
+     "mark": "good"
+    },
+    "bray_park_water_tre": {
+     "mark": "good"
+    },
+    "loder_ck_dam_al": {
+     "mark": "good"
+    },
+    "north_murwillumbah_tweed_river": {
+     "mark": "good"
+    },
+    "laheys_lookout_al": {
+     "mark": "good"
+    },
+    "mullumbimby_upper_main_arm": {
+     "mark": "good"
+    },
+    "murwillumbah_sewera": {
+     "mark": "good"
+    },
+    "tallai_al": {
+     "mark": "good"
+    },
+    "bonogin_parkmeadows_crt_al": {
+     "mark": "good"
+    },
+    "currumbin_ck_robert_neumann_pk_al": {
+     "mark": "good"
+    },
+    "bonogin_al": {
+     "mark": "good"
+    },
+    "carool_cougal_road": {
+     "mark": "good"
+    },
+    "mullumbimby_ck_m": {
+     "mark": "good"
+    },
+    "boobegan_ck_lock_al": {
+     "mark": "good"
+    },
+    "chillingham": {
+     "mark": "good"
+    },
+    "mt_nimmel_al": {
+     "mark": "good"
+    },
+    "beechmont_al": {
+     "mark": "good"
+    },
+    "lillian_rock_williams_road": {
+     "mark": "good"
+    },
+    "mullumbimby_chincoga": {
+     "mark": "good"
+    },
+    "pacific_pines_al": {
+     "mark": "good"
+    },
+    "palmers_rd": {
+     "mark": "good"
+    },
+    "currumbin_ck_al": {
+     "mark": "good"
+    },
+    "biggera_ck_dam_al": {
+     "mark": "good"
+    },
+    "worongary_creek_al": {
+     "mark": "good"
+    },
+    "nicolls_bridge_al": {
+     "mark": "good"
+    },
+    "tomewin_al": {
+     "mark": "good"
+    },
+    "molendinar_al": {
+     "mark": "good"
+    },
+    "tallebudgera_ck_dam_al": {
+     "mark": "good"
+    },
+    "bray_park_weir": {
+     "mark": "good"
+    },
+    "evandale_al": {
+     "mark": "good"
+    },
+    "clagiraba_road_al": {
+     "mark": "good"
+    },
+    "oyster_ck_al": {
+     "mark": "good"
+    },
+    "coplicks_br_al": {
+     "mark": "good"
+    },
+    "clearview_al": {
+     "mark": "good"
+    },
+    "upper_springbrook_al": {
+     "mark": "good"
+    },
+    "numinbah_al": {
+     "mark": "good"
+    },
+    "billinudgel_marshal": {
+     "mark": "good"
+    },
+    "lake_orr_weir_tw_al": {
+     "mark": "good"
+    },
+    "mudgeeraba_al": {
+     "mark": "good"
+    },
+    "air_sea_rescue_al": {
+     "mark": "good"
+    },
+    "binna_burra_al": {
+     "mark": "good"
+    },
+    "schuster_park_north_al": {
+     "mark": "good"
+    },
+    "carrara_al": {
+     "mark": "good"
+    },
+    "springbrook_national_park_al": {
+     "mark": "good"
+    },
+    "clarrie_hall_dam": {
+     "mark": "good"
+    },
+    "bonogin_ck_hardys_rd_al": {
+     "mark": "good"
+    },
+    "loder_ck_al": {
+     "mark": "good"
+    },
+    "chinderah_tweed_riv": {
+     "mark": "good"
+    },
+    "tugun_al": {
+     "mark": "good"
+    },
+    "tallebudgera_ck_mouth_al": {
+     "mark": "good"
+    },
+    "natural_bridge_al": {
+     "mark": "good"
+    },
+    "goolmangar_goolmang": {
+     "mark": "good"
+    },
+    "tumbulgum_tweed_riv": {
+     "mark": "good"
+    },
+    "dry_dock_terranora": {
+     "mark": "good"
+    },
+    "murwillumbah_br": {
+     "mark": "good"
+    }
+   }
+  }
+ }
+}

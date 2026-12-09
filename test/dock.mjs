@@ -119,7 +119,7 @@ const STRIP_GROUPS = ['rail', 'jobs', 'foot'];
 // What each job's pane lists, top to bottom: panes by key, a family by its
 // name, a plain button by `btn-<class>`.
 const JOBS = {
-  radio: ['map-bestrep', 'map-polar', 'map-multipath', 'paths', 'better', 'map-repcompare', 'map-acma'],
+  radio: ['map-bestrep', 'map-suspect', 'map-polar', 'map-multipath', 'paths', 'better', 'map-repcompare', 'map-acma'],
   site: ['map-dig', 'btn-mn-map-here', 'map-draw', 'twin'],
 };
 // The map's top-right corner, top to bottom: 🗺️ Map look, 🔍, ⛰️ and its

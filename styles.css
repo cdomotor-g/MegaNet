@@ -32584,3 +32584,23 @@ details.tm-fold summary { cursor: pointer; }
 [data-theme="dark"] .rk-flow { stroke: rgba(10,20,30,.7); }
 .rk-zoom { display: inline-flex; gap: .2rem; }
 .rk-zoom button { min-width: 2.2rem; }
+
+/* ── 🕵️ Suspect repeater (map-suspect.js) ─────────────────────────────────── */
+.suspect-marks { width: 100%; border-collapse: collapse; font-size: var(--fs-sm, 0.85rem); }
+.suspect-marks th, .suspect-marks td { text-align: left; padding: 2px 4px; vertical-align: middle; }
+.suspect-marks select, .suspect-marks input[type="date"] { font-size: inherit; max-width: 9.5em; }
+.suspect-results { padding-left: 0; list-style: none; }
+.suspect-row { border: 1px solid var(--border, #ccc); border-radius: 6px; margin: var(--sp-1, 4px) 0; }
+.suspect-row.is-on { border-color: var(--accent); }
+.suspect-head { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 6px 8px; cursor: pointer; color: inherit; }
+.suspect-head .small { display: block; color: var(--muted); }
+.suspect-detail { padding: 0 8px 8px; }
+.suspect-hops { margin: 2px 0 6px; padding-left: 1.1em; }
+.suspect-hops li { margin: 3px 0; }
+.suspect-sim { display: block; color: var(--muted); }
+.suspect-links { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.suspect-db { font-weight: 600; white-space: nowrap; }
+.suspect-good { color: var(--map-fade-good-text, #2e7d32); }
+.suspect-ok { color: var(--map-fade-ok-text, #b26a00); }
+.suspect-bad { color: var(--map-fade-bad, #e53935); }
+.suspect-flag { color: var(--map-fade-bad, #e53935); font-weight: 600; }

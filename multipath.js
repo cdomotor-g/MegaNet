@@ -61,7 +61,7 @@
 // and the packet model runs frames across that spread (fades()).
 //
 // Exposes: C, GROUND, BIT_US, TONES_HZ, K_STD, gammaV, jv, trace, fades,
-//          frames, timing, phasorAmp, mulberry, groundAt.
+//          frames, timing, phasorAmp, mulberry, groundAt, delaySpread.
 
 const Multipath = (function () {
   const C = 299792458;                  // m/s
@@ -600,6 +600,23 @@ const Multipath = (function () {
     return Number.isFinite(h) ? h : null;
   }
 
+  // The delay spread: how far the echoes' arrivals are smeared out in time,
+  // the direct signal (strength 1, no delay) and each echo weighted by its
+  // power (rho squared). rms is the usual single figure; max the latest echo
+  // kept. Both in µs. A bit lasts BIT_US (3,333 µs), so at 300 baud a spread
+  // of tens of µs smears nothing: what echoes do here is fade the signal.
+  function delaySpread(paths) {
+    const ps = (paths || []).filter(p => p && p.rho > 0 && Number.isFinite(p.delay_us));
+    let w = 1, m1 = 0, m2 = 0, max = 0;
+    for (const p of ps) {
+      const q = p.rho * p.rho;
+      w += q; m1 += q * p.delay_us; m2 += q * p.delay_us * p.delay_us;
+      if (p.delay_us > max) max = p.delay_us;
+    }
+    const mean = m1 / w;
+    return { rms: Math.sqrt(Math.max(0, m2 / w - mean * mean)), mean, max, n: ps.length };
+  }
+
   // An echo's lateness in the units that decide what it can do.
   function timing(delay_us) {
     return {
@@ -611,5 +628,5 @@ const Multipath = (function () {
     };
   }
 
-  return { C, GROUND, BIT_US, TONES_HZ, K_STD, gammaV, jv, trace, fades, frames, timing, phasorAmp, mulberry, groundAt };
+  return { C, GROUND, BIT_US, TONES_HZ, K_STD, gammaV, jv, trace, fades, frames, timing, phasorAmp, mulberry, groundAt, delaySpread };
 })();
