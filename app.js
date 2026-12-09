@@ -10038,6 +10038,20 @@ function stnCardTitleText(s) {
   return s.station_number ? `${s.station_number} - ${s.name}` : s.name;
 }
 
+// A small Copy pill beside a line of the card's header: one click puts the
+// line's text (carried on the button) on the clipboard.
+function stnDockCopyPill(text, what) {
+  return `<button type="button" class="pill stn-dock-copy" data-copy="${escAttr(text)}"
+      onclick="stnDockCopy(this, '${what}')"
+      title="Copy the ${what} — ${escAttr(text)} — to the clipboard">${pillText('📋', 'Copy')}</button>`;
+}
+function stnDockCopy(btn, what) {
+  const value = btn.getAttribute('data-copy') || '';
+  copyToClipboard(value).then(ok => ok
+    ? flashPill(btn, '✓', 'Copied', `Copied the ${what}: ${value}`)
+    : flashPill(btn, '✗', 'Copy failed', `Could not copy the ${what} to the clipboard`));
+}
+
 function stnDockHeadHtml(s) {
   const editing = !!state.stnCard.editing;
   const kind = [
@@ -10062,7 +10076,14 @@ function stnDockHeadHtml(s) {
                 >${editing ? '✓ Done' : '✏️ Edit'}</button>
       </span>
       <div class="stn-dock-id">
-        <strong id="stn-card-title">${esc(stnCardTitleText(s))}</strong>
+        <span class="stn-dock-line">
+          <strong id="stn-card-title">${esc(stnCardTitleText(s))}</strong>
+          ${stnDockCopyPill(stnCardTitleText(s), 'name and number')}
+        </span>
+        ${stationLatLonText(s) ? `<span class="stn-dock-line stn-dock-pos">
+          <span class="stn-dock-latlon">${esc(stationLatLonText(s))}</span>
+          ${stnDockCopyPill(stationLatLonText(s), 'position')}
+        </span>` : ''}
         <span class="stn-dock-kind">${kind}</span>
         <span class="stn-dock-heard small" id="stn-dock-heard">${heard}</span>
       </div>

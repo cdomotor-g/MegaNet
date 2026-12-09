@@ -11894,6 +11894,10 @@ body .map-panel.is-driving {
 .stn-dock-edit[aria-pressed="true"] { border-color: var(--accent); background: var(--subtle); font-weight: 600; }
 .stn-dock-id { grid-column: 1 / -1; display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
 .stn-dock-id > strong { font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+.stn-dock-line { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; }
+.stn-dock-line > strong { font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+.stn-dock-latlon { font-variant-numeric: tabular-nums; color: var(--muted, inherit); }
+.stn-dock-copy { font-size: .72rem; padding: .05rem .5rem; }
 .stn-dock-kind { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
 .stn-dock-kind:empty, .stn-dock-heard:empty { display: none; }
 .stn-dock-type { color: var(--muted); }
