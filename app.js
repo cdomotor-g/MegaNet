@@ -10043,13 +10043,13 @@ function stnCardTitleText(s) {
 function stnDockCopyPill(text, what) {
   return `<button type="button" class="pill stn-dock-copy" data-copy="${escAttr(text)}"
       onclick="stnDockCopy(this, '${what}')"
-      title="Copy the ${what} — ${escAttr(text)} — to the clipboard">${pillText('📋', 'Copy')}</button>`;
+      title="Copy the ${what} — ${escAttr(text)} — to the clipboard">Copy</button>`;
 }
 function stnDockCopy(btn, what) {
   const value = btn.getAttribute('data-copy') || '';
   copyToClipboard(value).then(ok => ok
-    ? flashPill(btn, '✓', 'Copied', `Copied the ${what}: ${value}`)
-    : flashPill(btn, '✗', 'Copy failed', `Could not copy the ${what} to the clipboard`));
+    ? flashPill(btn, '', 'Copied', `Copied the ${what}: ${value}`)
+    : flashPill(btn, '', 'Failed', `Could not copy the ${what} to the clipboard`));
 }
 
 function stnDockHeadHtml(s) {
