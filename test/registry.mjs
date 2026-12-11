@@ -200,28 +200,31 @@ async function runtimePhase() {
       const maps = liveMaps();
       const names = [];
       _liveMaps.forEach((get, name) => { try { if (get()) names.push(name); } catch (_) {} });
-      let calls = 0;
-      const undo = maps.map(m => {
+      // Counted per map: since 989a94a a collapse measures each map twice on
+      // purpose (on the timer, and again when the rail's slide ends), so what
+      // matters is that no live map is left out, not the total.
+      const perMap = maps.map(() => 0);
+      const undo = maps.map((m, i) => {
         const orig = m.invalidateSize.bind(m);
-        m.invalidateSize = function (...a) { calls++; return orig(...a); };
+        m.invalidateSize = function (...a) { perMap[i]++; return orig(...a); };
         return () => { delete m.invalidateSize; };
       });
       setNavCollapsed(true);
       await new Promise(r => setTimeout(r, 800));
       undo.forEach(f => f());
       setNavCollapsed(false);
-      return { maps: maps.length, calls, names };
+      return { maps: maps.length, perMap, names };
     });
     check('every live map re-measured on nav collapse',
-      nav.maps >= 1 && nav.calls === nav.maps,
-      `${nav.calls} invalidateSize() call(s) across ${nav.maps} live map(s)`);
+      nav.maps >= 1 && nav.perMap.every(n => n >= 1),
+      `invalidateSize() calls per live map: ${nav.perMap.join(', ')}`);
     // One, not three, and not the five the hardcoded list used to name. Until
     // #143 the three tabs that registered no teardown — Stations, Bit Flipper
     // and Workbench — left their maps up behind whatever tab replaced them, so
     // all three were still live here and all three were being re-measured on a
     // gesture that could not affect two of them. Now every map belongs to the
-    // tab you are looking at, which is what makes the count above meaningful:
-    // one call per live map, and nothing being re-measured in absentia. The
+    // tab you are looking at, which is what makes the check above meaningful:
+    // every live map measured, and nothing being re-measured in absentia. The
     // Stations tab has two since its minimap (map-mini.js), which is the
     // Stations map's own, built and taken down with it — three while the
     // magnifier's glass is up (map-magnify.js), which is its own too — and
