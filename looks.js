@@ -185,7 +185,7 @@ const Looks = (() => {
     renderHelp({ instant: true, remeasure: false });
     renderMain();
     updateChromeHeight();
-    invalidateMapSizes(NAV_TRANSITION_MS + 40);
+    invalidateMapsAfterNavSlide();
     const picker = document.getElementById('look-pick');
     if (picker) picker.querySelectorAll('input').forEach(r => { r.checked = r.value === id; });
     announce(`Look: ${label(id)}`);

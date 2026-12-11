@@ -2332,7 +2332,7 @@ function setNavCollapsed(collapsed) {
   // only watches the window, so a map left unmeasured renders grey tiles and
   // hands back click coordinates offset by however much the width moved.
   // (Not on a phone — there the drawer floats and the main area never moves.)
-  if (!isPhoneNav()) invalidateMapSizes(NAV_TRANSITION_MS + 40);
+  if (!isPhoneNav()) invalidateMapsAfterNavSlide();
   // Focus follows the button through the re-render, or a keyboard collapse
   // drops the user back at the top of the page. Closing the phone drawer sends
   // focus back to the hamburger that opened it — the drawer's own toggle has
@@ -2355,6 +2355,32 @@ function invalidateMapSizes(delay) {
   setTimeout(() => {
     liveMaps().forEach(m => { try { m.invalidateSize(); } catch (_) {} });
   }, delay || 0);
+}
+
+// The same, after the nav's rail has slid: measured on the timer as before,
+// and again on the slide's own transitionend, the way the side panel's slide
+// is (dockAfterSlide). The timer (NAV_TRANSITION_MS + 40) is right on an idle
+// machine and early on a busy one, where the rail is still coming in from 0 px
+// when it fires and Leaflet is left 55 px wider than its box — every click that
+// far out. A last timer catches a slide that never sends transitionend. A
+// second measure of a map whose box has not moved does nothing.
+let navSlideDone = null;
+function invalidateMapsAfterNavSlide() {
+  invalidateMapSizes(NAV_TRANSITION_MS + 40);
+  if (navSlideDone) navSlideDone();
+  const nav = document.getElementById('tab-nav');
+  if (!nav) return;
+  let timer = null;
+  const onEnd = e => { if (e.target === nav && e.propertyName === 'width') finish(true); };
+  const finish = (measure) => {
+    nav.removeEventListener('transitionend', onEnd);
+    clearTimeout(timer);
+    navSlideDone = null;
+    if (measure) liveMaps().forEach(m => { try { m.invalidateSize(); } catch (_) {} });
+  };
+  nav.addEventListener('transitionend', onEnd);
+  timer = setTimeout(() => finish(true), NAV_TRANSITION_MS + 400);
+  navSlideDone = () => finish(false);
 }
 
 // ── The side panel (#help-panel) ──────────────────────────────────────────────

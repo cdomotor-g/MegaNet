@@ -118,7 +118,7 @@
     if (state.map) MapChrome.redock(state.map);
     renderHelp();
     stationsLayoutChanged();
-    invalidateMapSizes(NAV_TRANSITION_MS + 40);
+    invalidateMapsAfterNavSlide();
   });
   // Crossing `lg` folds the Stations cards back under the map and unfolds them
   // into the side panel again — the width is the one thing that decides which

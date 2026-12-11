@@ -2930,8 +2930,12 @@ ok('…and taking no pointer: a drag that starts on it is a drag of the map',
    /maplibregl-canvas/.test(C1.under || ''), String(C1.under));
 ok('the 3-D panel says it too', /rising water is not flood\s+modelling/i.test(C1.note), C1.note.replace(/\s+/g, ' ').slice(0, 160));
 
-// ⏸ holds it where it is.
-await page.click('#map3d-water-play');
+// ⏸ holds it where it is. Pressed from the page rather than by a mouse: while
+// the water is rising the software-drawn 3-D view can keep a busy runner's
+// renderer from ever taking the mouse event, and page.click then sits out its
+// 30 s (red on 6b0211e, green on 731c500 with the same app). The press is the
+// button's own handler either way; whether it can be hit is checked above.
+await page.evaluate(() => document.getElementById('map3d-water-play').click());
 const P1 = await page.evaluate(() => Map3D._water());
 await page.waitForTimeout(500);
 const P2 = await page.evaluate(() => Map3D._water());
