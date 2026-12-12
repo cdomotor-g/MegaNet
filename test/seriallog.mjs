@@ -246,6 +246,10 @@ try {
   const rid = await page.evaluate(() => Serial.list().find(c => c.replay).id);
   await page.evaluate(id => SerialReplay.toEnd(id), rid);
   await waitFor(page, id => { const c = Serial.findConn(id); return c.radio && c.radio.decs.length === 3; }, rid, 'replayed to the end, the radio card holds all three readings');
+  // The card paints its tables on the next animation frame (serial-radio.js
+  // mark()), so a slow runner can hold the readings before the table shows
+  // them. Wait for that paint; the rows are still checked below.
+  await waitFor(page, id => document.querySelectorAll('#qs-dec-' + id + ' tr').length >= 3, rid, 'the readings table is painted');
   const rp = await page.evaluate(id => {
     const c = Serial.findConn(id), card = document.getElementById('ser-card-' + id);
     return { phase: c.phase, decT: c.radio.decs.map(d => d.t), t0: c.replay.t0, t1: c.replay.t1, rows: document.querySelectorAll('#qs-dec-' + id + ' tr').length,
