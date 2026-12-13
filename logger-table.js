@@ -285,7 +285,9 @@ const LoggerTable = (function () {
     const data = [], skipped = [];
     after.forEach(r => { (r.cells.some(isDataCell) ? data : skipped).push(r); });
     if (!data.length) return null;
-    const width = Math.max(headers ? headers.length : 0, ...data.map(r => r.cells.length));
+    // A loop, not Math.max(...rows): spreading every row overflows the stack
+    // on a long file (about 200,000 rows).
+    const width = data.reduce((w, r) => Math.max(w, r.cells.length), headers ? headers.length : 0);
     const heads = [];
     for (let i = 0; i < width; i++) heads.push(headers && headers[i] ? headers[i] : 'Column ' + (i + 1));
 
