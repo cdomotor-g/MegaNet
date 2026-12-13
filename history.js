@@ -953,9 +953,11 @@ const History = (function () {
   // loses the grouping the sheet is *made* of, and the grouping is the thing
   // somebody reading a form back is using to find anything.
 
+  // core.js csvEscape: quoted when it must be, and a cell a spreadsheet would
+  // read as a formula (a remark or station name starting with =, +, - or @)
+  // shown as text instead.
   function csvCell(v) {
-    const s = v == null ? '' : String(v);
-    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    return csvEscape(v == null ? '' : v);
   }
 
   function toCsv(rows) {

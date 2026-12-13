@@ -1373,7 +1373,8 @@ const MapBestRepeater = (function () {
 
   function csvText() {
     if (!found || !results.length) return '';
-    const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    // core.js csvEscape: a station name a spreadsheet would read as a formula is kept as text.
+    const q = v => csvEscape(v == null ? '' : v);
     const f1 = v => (v == null || !isFinite(v) ? '' : v.toFixed(1));
     const s = found.site, h = found.here;
     const rows = [
