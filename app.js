@@ -10076,9 +10076,9 @@ function stnCardTitleText(s) {
 // A small Copy pill beside a line of the card's header: one click puts the
 // line's text (carried on the button) on the clipboard.
 function stnDockCopyPill(text, what) {
-  return `<button type="button" class="pill stn-dock-copy" data-copy="${escAttr(text)}"
+  return `<button type="button" class="pill stn-dock-copy" data-copy="${esc(text)}"
       onclick="stnDockCopy(this, '${what}')"
-      title="Copy the ${what} — ${escAttr(text)} — to the clipboard">Copy</button>`;
+      title="Copy the ${what} — ${esc(text)} — to the clipboard">Copy</button>`;
 }
 function stnDockCopy(btn, what) {
   const value = btn.getAttribute('data-copy') || '';
