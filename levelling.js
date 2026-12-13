@@ -288,7 +288,11 @@ const Levelling = (function () {
   // where it stopped.
   function reduce(doc) {
     const rows = Array.isArray(doc && doc.rows) ? doc.rows : [];
-    const tol = Object.assign({}, TOL, (doc && doc.tol) || {});
+    // A limit left empty (null) or nonsense keeps its default, as the database
+    // does when it files the survey (0060), rather than failing everything.
+    const tol = Object.assign({}, TOL);
+    const given = (doc && doc.tol) || {};
+    for (const k of Object.keys(TOL)) { const v = Number(given[k]); if (given[k] != null && given[k] !== '' && Number.isFinite(v) && v > 0) tol[k] = v; }
     const problems = [];
     const say = (level, code, text, row = null) => problems.push({ level, code, text, row });
     const out = [];
