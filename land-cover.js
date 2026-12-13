@@ -100,6 +100,9 @@ const LandCover = (function () {
   const CANOPY    = 'https://tiledimageservices.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/10m_Tree_Canopy_Height/ImageServer';
   const CANOPY_ATTRIB = 'Canopy height: Esri Global Canopy Height 2020 (ETH Zürich, Lang et al., 10 m, ±5 m)';
   const LERC_URL  = 'https://cdn.jsdelivr.net/npm/lerc@3.0.0/LercDecode.min.js';
+  // The pinned file's own hash (npm lerc@3.0.0, which jsDelivr serves as is): a
+  // changed file is refused, and the class table stands in, as when offline.
+  const LERC_SRI  = 'sha384-bspVwCwx2fZ58j/fhMGHcCn/dmWHJd/gc5G/NIXp8+RlFHAZfs/d29kV1HhtgKfL';
   const CANOPY_RES0 = 0.6826666666666666;
   const CANOPY_MAX_TILES = 48;
   const canopyTiles = new Map();          // 'z/r/c' → Int16Array(65536) | null
@@ -222,6 +225,7 @@ const LandCover = (function () {
       el.src = LERC_URL;
       el.async = true;
       el.crossOrigin = 'anonymous';
+      el.integrity = LERC_SRI;
       const done = ok => { resolve(ok && typeof Lerc !== 'undefined' && !!Lerc.decode); };
       el.onload = () => done(true);
       el.onerror = () => done(false);
