@@ -364,8 +364,8 @@ begin
     $q$select meganet.save_station_lpu('{"station_id":"_check_lpu_b","new_lpu_type":{"label":"OTT netDL 1000","make":"OTT HydroMet","model":"netDL 1000","family":"other","confirm_new":true},"firmware_version":"2.10"}') ->> 'added_type'$q$);
   perform pg_temp.check_that('a type confirmed as new is added with the station that first has it', v = 'ott_hydromet_netdl_1000', v);
 
-  perform pg_temp.check_that('…on the list with its make, model, family and who added it',
-    (select make = 'OTT HydroMet' and model = 'netDL 1000' and family = 'other' and note like 'Added by lpu-editor@example.test with _check_lpu_b%'
+  perform pg_temp.check_that('…on the list with its make, model and family, and no address in its note',
+    (select make = 'OTT HydroMet' and model = 'netDL 1000' and family = 'other' and note like 'Added with _check_lpu_b%'
        from meganet.lpu_type where key = 'ott_hydromet_netdl_1000'));
 
   perform pg_temp.check_that('…and the station has it',

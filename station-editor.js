@@ -1431,7 +1431,7 @@ async function editorSave() {
   setEditorStatus({
     kind: 'ok',
     text: `${result.created ? (saved.proposed ? 'Proposed' : 'Created') : 'Saved'}${lpuSaved ? `, with ${lpuSaved},` : ''}`
-        + ` at ${new Date().toLocaleTimeString()} as ${result.updated_by || 'you'} — in the database, not just this tab.`,
+        + ` at ${new Date().toLocaleTimeString()} as you — in the database, not just this tab.`,
   });
 }
 

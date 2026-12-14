@@ -154,6 +154,8 @@ const StationHistory = (function () {
     if (by === 'import_stations_json.py') return 'the stations.json import';
     if (by === 'service_role') return 'the service key';
     if (by === 'postgres') return 'the database owner (a direct connection)';
+    // 0130: a public row names its editor by account id, not email.
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(by) || by === 'an editor') return 'an editor';
     return by;
   }
   function label(field) { return LABEL[field] || field.replace(/_/g, ' '); }

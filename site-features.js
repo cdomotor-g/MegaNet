@@ -616,7 +616,7 @@ const SiteFeatures = (function () {
       <p class="mn-sf-pop-head">${kindIcon(k)} <strong>${esc(k.label)}</strong>${f.name ? ` · ${esc(f.name)}` : ''}</p>
       ${f.note ? `<p class="small mn-sf-pop-note">${esc(f.note)}</p>` : ''}
       <p class="small txt-muted">${esc(s ? s.name : f.station_id)} · ${esc(measureText(f, s))}${far(f, s) ? ' — far from the pin' : ''}.
-        Placed ${esc(placedText(f.placed, f.accuracy_m))}${when ? `, last changed ${esc(when)}${f.updated_by ? ` by ${esc(f.updated_by)}` : ''}` : ''}.</p>
+        Placed ${esc(placedText(f.placed, f.accuracy_m))}${when ? `, last changed ${esc(when)}` : ''}.</p>
       <div class="pill-row"><button type="button" class="pill"
         onclick="SiteFeatures.start('${escAttr(f.station_id)}', { edit: '${escAttr(f.id)}' })">✏️ Edit on the map</button></div>
     </div>`;
