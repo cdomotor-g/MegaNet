@@ -2708,6 +2708,14 @@ const ArroData = (function () {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  // A daily bucket is a bare date (2026-11-15), which Date.parse reads as UTC
+  // midnight — about ten hours off the local-midnight ticks. Read it as the
+  // local day the operator means; hourly buckets are full timestamps.
+  function fieldBucketMs(bucket, res) {
+    const m = res === 'daily' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(bucket));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : Date.parse(bucket);
+  }
+
   async function fieldQueryRows(addrs, win, res) {
     const table = res === 'raw' ? 'reading' : res === 'hourly' ? 'reading_hourly' : 'reading_daily';
     const tcol  = res === 'raw' ? 'reading_ts' : 'bucket';
@@ -2717,7 +2725,7 @@ const ArroData = (function () {
     // colon and the slash are punctuation to PostgREST's list parser.
     const list = addrs.map(a => `"${String(a).replace(/["\\]/g, '')}"`).join(',');
     const base = `${table}?addr=in.(${encodeURIComponent(list).replace(/%2C/g, ',')})`
-               + `&${tcol}=gte.${encodeURIComponent(lo)}&${tcol}=lt.${encodeURIComponent(hi)}`
+               + `&${tcol}=gte.${encodeURIComponent(lo)}&${tcol}=${res === 'daily' ? 'lte' : 'lt'}.${encodeURIComponent(hi)}`
                + `&select=${AD_FIELD_SELECT[res]}&order=addr.asc,${tcol}.asc`;
 
     const rows = [];
@@ -2768,7 +2776,7 @@ const ArroData = (function () {
         const via = [r.path, ...(r.dup_paths || [])].filter(Boolean);
         paths[i] = via.length ? [...new Set(via)] : null;
       } else {
-        t[i]  = Date.parse(r.bucket);
+        t[i]  = fieldBucketMs(r.bucket, res);
         tr[i] = Date.parse(r.last_ts || r.bucket) || t[i];
         // The counter as it read at the end of the bucket. A mean would be a
         // different quantity and would make an accumulator stop accumulating.
