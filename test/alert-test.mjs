@@ -205,6 +205,10 @@ ok('a reading at the address with a value never sent is a stray; other addresses
   st.length === 1 && st[0].value === 99, J(st));
 ok('a reading within the clock allowance before the send still counts', SND.match([{ alert_id: 1, value_raw: 5, received_at: iso(t0 - 60000), path: 'b' }],
   [{ id: 1, value: 5, at: t0 }])[0] !== null);
+ok('a fixed value sent again is not confirmed by the run before: its last arrival is the floor',
+  SND.match([{ alert_id: 1, value_raw: 5, received_at: iso(t0 - 30000), path: 'b' }], [{ id: 1, value: 5, at: t0 }], t0 - 30000)[0] === null
+  && SND.match([{ alert_id: 1, value_raw: 5, received_at: iso(t0 - 30000), path: 'b' }, { alert_id: 1, value_raw: 5, received_at: iso(t0 + 9000), path: 'b' }],
+       [{ id: 1, value: 5, at: t0 }], t0 - 30000)[0].rx === t0 + 9000);
 
 console.log('\nSend from the radio: the verdict\n');
 const W = 120000;

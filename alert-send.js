@@ -165,11 +165,15 @@ const AlertSend = (function () {
 
   // Database rows → each send's arrival, or null. `sends`: [{ id, value, at }],
   // at = when the burst went out (ms), null for one that was never sent.
-  function match(rows, sends) {
+  // `floorMs`: nothing at or before it counts — the last arrival of the run
+  // before, so a fixed value sent again cannot be confirmed by what the
+  // previous run already got.
+  function match(rows, sends, floorMs) {
     return sends.map(s => {
       if (!s || s.at == null) return null;
+      const from = Math.max(s.at - SKEW_MS, Number(floorMs) > 0 ? Number(floorMs) + 1 : 0);
       const mine = (rows || []).filter(r => Number(r.alert_id) === Number(s.id) && Number(r.value_raw) === Number(s.value)
-        && when(r) >= s.at - SKEW_MS);
+        && when(r) >= from);
       if (!mine.length) return null;
       const first = mine.reduce((a, r) => (when(r) < when(a) ? r : a));
       const paths = [...new Set(mine.flatMap(r => [r.path].concat(r.dup_paths || [])).filter(Boolean))];
@@ -763,7 +767,7 @@ const AlertSend = (function () {
       if (sent.length && !run.demo && env.select) {
         try {
           const rows = await env.select(queryPath([run.id], Math.min(...sent.map(s => s.at)) - SKEW_MS, now()));
-          run.arrivals = match(rows, run.sends);
+          run.arrivals = match(rows, run.sends, run.floor);
           run.strays = strays(rows, run.sends);
           run.err = '';
         } catch (e) {
@@ -816,6 +820,7 @@ const AlertSend = (function () {
       if (prev && prev.timer) clearInterval(prev.timer);
       const run = S.runs[id] = { id: Number(id), step: step == null ? null : Number(step), radio: R.id, demo: !!R.demo, kind: fade ? 'fade' : 'plain',
         name: (P.station && P.station.name) || 'the repeater', started: now(), avoid: prev ? prev.sends.map(s => s.value) : [],
+        floor: prev ? Math.max(0, prev.floor || 0, ...(prev.arrivals || []).filter(Boolean).map(a => a.rx || 0)) : 0,
         sends: [], arrivals: [], heard: [], strays: [], heardAt: null, lastAt: null, of: 0, sending: false,
         stopped: false, halt: false, waiting: false, done: false, note: '', err: '', timer: 0,
         radioInfo: { name: R.name || '', freqMhz: R.freqMhz || '', fw: R.fw || '', battV: R.battV || null } };
