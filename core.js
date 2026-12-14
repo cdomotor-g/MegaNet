@@ -334,6 +334,8 @@ const TABS = [
     { id: 'a2firmware', label: 'Radio Simulators', icon: '💾', view: 'ERT-A2',
       find: 'firmware upgrade update upgrading updating flash flashing reflash ert-a2 erta2 a2 host bootloader boot loader radio application function image fi fi6015 fi2044 v23 wrap bin release g rel g 10366 9967 10848 reset button test button d1 d2 d3 d4 progress leds stick thumb drive flash drive fat32 format tera term teraterm putty hyperterminal realterm terminal menu unit diagnostic update device firmware show firmware version version versions repeater tx lockup simulator emulator console menus unit config communication i/o setup station address login engineer technician tx frequency tx power report format unit type accumulators settings configuration interactive demo',
       parts: [
+        { id: 'a2config', label: 'ERT-A2 Sensor Setup', icon: '🎚️', view: 'ERT-A2 sensor setup',
+          find: 'sensor setup set up configuration configure guide reference rain gauge tipping bucket tip tips 0.2mm 0.2 mm 1mm every tip every 5 tips five tips water level river level increments steps mm display scaling display units report sensitivity scaling per count digital 3 di3 analog 1 analogue 1 ai1 i/o setup show save configuration ert-a2 erta2 a2 elpro' },
         { id: 'qsim', label: 'Quansheng Path Test Simulator', icon: '📻', view: 'Quansheng path test',
           find: 'quansheng uv-k5 uvk5 uv-k1 uvk1 v3 radio handheld simulator emulator pretend demo practice path test send from the radio test burst tx transmit repeater relay heard back base station flood-net arrival fade margin power level step down low1 low5 mid high 1 w 5 w 25 w watt watts dbm attenuator attenuation link budget learn' }
       ] },
@@ -740,7 +742,8 @@ const HELP = {
            + 'your hands are on. The firmware demos re-tell ELPRO\'s Release G upgrade: the whole thing, or the '
            + '<strong>host</strong> (by RESET and TEST, or from the menu on a v1.7 host), the <strong>bootloader</strong>, the '
            + '<strong>radio</strong> or its <strong>function image</strong>. The settings demos change things from the menus: the station '
-           + 'address, the update and paralysis times, the channel and power, a repeater and its delay, ALERT2 format, the log to a stick. '
+           + 'address, the update and paralysis times, the channel and power, a repeater and its delay, ALERT2 format, the log to a stick; '
+           + 'the sensor set-ups do the configuration guide\'s three (a river in steps, rain at 0.2 mm every tip or every 5 tips — 🎚️ ERT-A2 Sensor Setup tells them). '
            + 'Pause, step, or jump to any step. <strong>Interactive</strong> hands you the console — type, or tap a menu line — with the '
            + 'board answering a load or a restart, and Reconnect when the USB link drops. Below: the kit and the four files; how to read '
            + '<strong>Show Firmware Version</strong>, with a <strong>checker</strong> that makes a walkthrough of just what a unit needs; '
@@ -758,7 +761,21 @@ const HELP = {
       + 'stay only while the tab is open; ⤓ saves the firmware steps as a text checklist.',
       'A device set to reduce motion starts every step still, on its telling moment; ▶ Play runs it.',
     ],
-    related: ['pinouts', 'swr', 'inspections', 'serial', 'qsim'],
+    related: ['pinouts', 'swr', 'inspections', 'serial', 'qsim', 'a2config'],
+  },
+  a2config: {
+    summary: 'Three ways to set up an ERT-A2\'s rain gauge and river sensor, from a field reference guide for its configuration, told a step '
+           + 'at a time: a <strong>river level</strong> sent in steps rather than millimetres (Analog 1), and <strong>rain at 0.2 mm</strong> a tip, '
+           + 'sent <strong>every tip</strong> or <strong>every 5 tips</strong> (Digital 3). Every change is made in <strong>I/O Setup</strong> and saved '
+           + 'in <strong>Show/Save Configuration</strong>. Each step shows the A2\'s console as you will see it — a picture drawn by the 💾 ERT-A2 '
+           + 'simulator, where <strong>▶ Show me</strong> plays it. A table sets the four settings side by side (Scaling (per count), Display Scaling, '
+           + 'Display Units, Report Sensitivity), and another counts ten tips under each rain set-up, with the reports each sends.',
+    watch: [
+      'Only the count goes over the radio. Display Scaling and Display Units change what the A2 shows, not what it sends — whoever reads the reports must know what a count is worth.',
+      'Save every change (Show/Save Configuration, then y): an unsaved change is lost when the console times out.',
+      'The pictures are simulated. No real unit\'s log shows the Analog 1 menu or the Display Scaling prompt, so those follow the guide and may be worded a little differently on a unit.',
+    ],
+    related: ['a2firmware', 'pinouts', 'serial'],
   },
   qsim: {
     summary: 'The 🧪 Path test\'s <strong>📡 Send from the radio</strong> panel from the Pass Ranges tab, the very same one, against a pretend '

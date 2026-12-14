@@ -32604,3 +32604,41 @@ details.tm-fold summary { cursor: pointer; }
 .suspect-ok { color: var(--map-fade-ok-text, #b26a00); }
 .suspect-bad { color: var(--map-fade-bad, #e53935); }
 .suspect-flag { color: var(--map-fade-bad, #e53935); font-weight: 600; }
+
+/* ── 🎚️ ERT-A2 Sensor Setup (kb-a2-config.js) ─────────────────────────────
+   The configuration guide's three set-ups. Each step is its words beside a
+   still of the simulator's console (A2Firmware.shot — the .fw-win drawing,
+   smaller here); stacked on a phone. */
+.a2c-page .a2c-title { margin: 0 0 var(--sp-2); }
+.a2c-page .a2c-lede { max-width: 72ch; }
+.a2c-page .a2c-toc ol { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); padding: 0; margin: var(--sp-2) 0 var(--sp-3); list-style: none; font-size: var(--fs-sm); }
+.a2c-page .a2c-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sp-4); }
+.a2c-page .a2c-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); gap: var(--sp-3); align-items: start; }
+.a2c-page .a2c-step-text h4 { margin: 0 0 var(--sp-1); }
+.a2c-page .a2c-step-text p { margin: 0 0 var(--sp-2); max-width: 60ch; }
+.a2c-page .a2c-shot { margin: 0; min-width: 0; }
+.a2c-page .a2c-shot .fw-win { min-height: 0; box-shadow: 0 3px 10px rgba(0, 0, 0, .18); }
+.a2c-page .a2c-shot .fw-term { min-height: 18rem; }
+.a2c-page .a2c-shot .fw-keys { display: none; }
+.a2c-page .a2c-shot figcaption { margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--muted); }
+.a2c-page .a2c-guide { border-left: 3px solid var(--accent); padding: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0 var(--sp-3); background: var(--panel-sub); border-radius: var(--r-sm); }
+.a2c-page .a2c-guide-list { margin: var(--sp-1) 0 var(--sp-2); }
+.a2c-page .a2c-steps-h { margin: var(--sp-3) 0 var(--sp-1); }
+.a2c-page .a2c-warn { color: var(--warn); }
+.a2c-page .a2c-four { margin: var(--sp-1) 0 var(--sp-2); }
+.a2c-page .a2c-table { border-collapse: collapse; font-size: var(--fs-sm); }
+.a2c-page .a2c-table caption { text-align: left; font-weight: 600; padding-bottom: var(--sp-1); }
+.a2c-page .a2c-table th, .a2c-page .a2c-table td { border: 1px solid var(--border); padding: .3rem .5rem; text-align: left; vertical-align: top; }
+.a2c-page .a2c-tiptable { width: 100%; }
+.a2c-page .a2c-tiptable th[scope="row"] { min-width: 11rem; }
+.a2c-page .a2c-tiptable td { text-align: center; white-space: nowrap; }
+.a2c-page .a2c-tiptable td.a2c-sent { background: color-mix(in srgb, var(--ok) 16%, transparent); font-weight: 600; }
+.a2c-page .a2c-words dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0 0; }
+.a2c-page .a2c-words dt { font-weight: 600; }
+.a2c-page .a2c-words dd { margin: 0; }
+.a2c-page .a2c-words summary h3 { display: inline; }
+@media (max-width: 760px) {
+  .a2c-page .a2c-step { grid-template-columns: minmax(0, 1fr); }
+  .a2c-page .a2c-words dl { grid-template-columns: minmax(0, 1fr); }
+  .a2c-page .a2c-words dd { margin-bottom: var(--sp-1); }
+}

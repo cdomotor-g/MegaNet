@@ -9,7 +9,11 @@
 //   ending "Press any key.." with nothing unsaved and asking with something
 //   unsaved, Exit's Unsaved Changes, the timeout discarding, the format change
 //   restarting the radio and FI:2044, a load taking the link off-line and an
-//   option no log shows saying so.
+//   option no log shows saying so. The configuration guide's sensor set-ups:
+//   Analog 1's menu, Display Units cleared with the spacebar, Display
+//   Scaling, the logs' own numbers out of the arithmetic (-5748mm, val=185),
+//   rain every tip and every 5 tips counted, the three demos saving, and the
+//   🎚️ ERT-A2 Sensor Setup page pictured by the simulator.
 //
 //   The keys: one the unit answers held, lit, on its prompt with its option
 //   lit, before the answer; a digit lit as it is typed; the keycaps; every
@@ -231,6 +235,55 @@ console.log('\nThe settings demos\n');
   ok('the repeater: Unit Type Repeater Station, its delay 400', /Unit Type => Repeater Station/.test(end('set-repeater', 's-delay')) && /Repeater Delay \(mSec\) => 400/.test(end('set-repeater', 's-delay')));
   ok('ALERT2: FI:2044, then Exit saving it, back at the login', /FI:2044/.test(end('set-format', 's-fi')) && /User Type: Menu:/.test(end('set-format', 's-exit')));
   ok('the log to USB: off-line, then reconnected, back at the Main Menu', F.frame('set-log', F.PATHS['set-log'].steps.indexOf('s-log'), 99).pc.offline && /Main Menu:/.test(end('set-log', 's-logback')));
+}
+
+console.log('\nThe sensor set-ups (the configuration guide)\n');
+{
+  const scr = e => T.screen(e, 60).map(l => l.t).join('\n');
+  const io = () => { const e = T.create({ profile: 'gauge', awake: true }); T.key(e, 'a'); T.type(e, 'x'); T.key(e, 'b'); return e; };
+  // Analog 1: the guide's items, the Digital menus' letters.
+  let e = io(); T.key(e, 'e');
+  ok('Analog 1 opens its own menu, Display Units e), Display Scaling f), Report Sensitivity g)',
+    /Analog 1 Menu:/.test(scr(e)) && /\te\)\tDisplay Units\n\tf\)\tDisplay Scaling\n\tg\)\tReport Sensitivity/.test(scr(e)) && !scr(e).includes(T.NOT_LOGGED), scr(e));
+  ok('…its table: Sens 1(50mm), Display x50mm, Value 3750mm at 8 mA', /Sens\t1\(50mm\)/.test(scr(e)) && /Display\tx50mm/.test(scr(e)) && /Value\t3750mm/.test(scr(e)));
+  T.key(e, 'e'); T.keys(e, ['Backspace', 'Backspace', 'Enter']);
+  ok('Display Units emptied keeps mm (Enter keeps a value)', e.cfg.inputs.AI1.units === 'mm' && !e.dirty, J(e.cfg.inputs.AI1));
+  T.key(e, 'e'); T.keys(e, ['Backspace', 'Backspace', ' ', 'Enter']);
+  ok('…cleared with the spacebar, as the guide says: no units, Config NOT Saved', e.cfg.inputs.AI1.units === '' && e.dirty && /Sens\t1\(50\)/.test(scr(e)), J(e.cfg.inputs.AI1));
+  T.key(e, 'f'); T.type(e, '1');
+  ok('Display Scaling 50 → 1: the river in steps, Value 75', /Value\t75\s*$/m.test(scr(e)) && /Sens\t1\s*$/m.test(scr(e)), scr(e));
+  T.key(e, 'e'); T.type(e, 'arbitrary');
+  ok('Display Units take 8 letters, as the logs\' "arbitrar"', e.cfg.inputs.AI1.units === 'arbitrar', e.cfg.inputs.AI1.units);
+  // The logs' own numbers out of the arithmetic.
+  ok('a 4–20 mA input at 0.010 mA, Scale 20000, Offset -760, S-3 reads -5748 — the 10 Aug 2026 log',
+    T.count({ mode: '4-20mA', raw: '0.010 mA', scale: '20000', offset: '-760mm', fmt: 'S-3' }) === -5748);
+  ok('…unsigned (U-2), the repeater\'s 0.010 mA reads 0', T.count({ mode: '4-20mA', raw: '0.010 mA', scale: '300', offset: '0(0mm)', fmt: 'U-2' }) === 0);
+  e = T.create({ awake: true }); T.key(e, 'a'); T.type(e, 'x'); T.test(e);
+  ok('the trace sends DI3\'s count, 924 tips × 0.2 = val=185, as the logs do', /ID=848; val=185$/m.test(e.lines.map(l => l.t).join('\n')));
+  // Rain, both ways: Scaling and Display Scaling keyed in, five tips.
+  const rain = (sc, ds) => { const r = io(); T.keys(r, ['c', 'c']); T.type(r, sc); T.key(r, 'f'); T.type(r, ds); T.takeEvents(r); T.tip(r, 5); return r; };
+  const sends = r => T.takeEvents(r).filter(x => x.k === 'tip').reduce((n, x) => n + x.sends, 0);
+  const r1 = rain('1', '0.2'), r5 = rain('0.2', '1');
+  ok('rain every tip (Scaling 1, Display Scaling 0.2): five tips, five reports, 0.2 mm a tip', sends(r1) === 5 && r1.cfg.inputs.DI3.value === '3.6mm' && r1.cfg.inputs.DI3.sens === '1(0.2mm)', J(r1.cfg.inputs.DI3));
+  ok('rain every 5 tips (Scaling 0.2, Display Scaling 1): five tips, one report', sends(r5) === 1 && r5.cfg.inputs.DI3.value === '4mm', J(r5.cfg.inputs.DI3));
+  ok('a tip is not a configuration change', !rain('1', '1').dirty);
+  // The demos: each ends saved, the change in the External Inputs table.
+  const at = (id, sid, t = 99) => { const k = F.PATHS[id].steps.indexOf(sid); return F.frame(id, k, t).pc.lines.map(l => l.t).join('\n'); };
+  ok('the river demo prints AI1 in steps before the save, and saves', /Sens\t1mm {9}1 /.test(at('cfg-river', 'c-save', F.STEPS['c-save'].still)) && /Main Menu:/.test(at('cfg-river', 'c-save')) && !/Config NOT Saved/.test(at('cfg-river', 'c-save')), at('cfg-river', 'c-save', F.STEPS['c-save'].still));
+  ok('the every-tip demo: Sens 1(0.2mm) saved, then a report a tip', /Sens\t1\(0\.2mm\)/.test(at('cfg-rain1', 'c-save', F.STEPS['c-save'].still)) && (at('cfg-rain1', 'c-tips1').match(/Sending Update/g) || []).length >= 1);
+  ok('the every-5 demo: Scale 0.2, and one report for its five tips', /Scale\t0\.2/.test(at('cfg-rain5', 'c-save', F.STEPS['c-save'].still)) && (at('cfg-rain5', 'c-tips5').match(/Sending Update/g) || []).length === 1);
+  ok('A2Firmware.shot draws a step\'s screen, marked Simulated', /fw-win--term/.test(F.shot('cfg-rain1', 'c-di3')) && /Simulated/.test(F.shot('cfg-rain1', 'c-di3')) && F.shot('nope', 'c-di3') === '');
+  // The Knowledge base page.
+  ctx.termHtml = (t, m) => (m ? `<span class="term" title="${m}">${t}</span>` : t);
+  vm.runInContext(fs.readFileSync(repo('kb-a2-config.js'), 'utf8') + '\n;globalThis.KbA2Config = KbA2Config;', ctx, { filename: 'kb-a2-config.js' });
+  const K = ctx.KbA2Config, html = K.render();
+  ok('🎚️ ERT-A2 Sensor Setup: the three set-ups, each step pictured by the simulator',
+    K.SETUPS.length === 3 && (html.match(/class="a2c-shot"/g) || []).length === 1 + K.SETUPS.reduce((n, s) => n + s.steps.length, 0) && !/did not load/.test(html));
+  ok('…every step it pictures is a step of its demo', K.SETUPS.every(s => s.steps.every(([sid]) => F.PATHS[s.path].steps.includes(sid))));
+  ok('…the guide\'s lines on it word for word', html.includes('Delete the mm value by using the spacebar.') && html.includes('Change this is from 1 to 0.2') === false && html.includes('Change this from 1 to 0.2.'));
+  const tr1 = K.tipRows('1', '0.2'), tr5 = K.tipRows('0.2', '1');
+  ok('…its ten tips: ten reports every tip, two every 5 tips', tr1.filter(r => r.sent).length === 10 && tr5.filter(r => r.sent).length === 2, J([tr1, tr5]));
+  ok('…every word it marks has a meaning, and the fold lists them all', Object.values(K.WORDS).every(([t, m]) => t && m && m.length > 20 && html.includes(`<dt>${t}</dt>`)));
 }
 
 console.log('\nThe checker, on ELPRO\'s examples\n');

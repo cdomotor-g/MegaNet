@@ -143,6 +143,14 @@ const SiteMap = (function () {
         'Work out where it stopped from D1 to D4',
       ],
     },
+    a2config: {
+      what: 'Three ERT-A2 sensor set-ups from a configuration guide, a step at a time with pictures of its console: a river level in steps, and rain at 0.2 mm sent every tip or every 5 tips.',
+      use: [
+        'Change a river sensor from millimetres to steps',
+        'Set a rain gauge to 0.2 mm a tip, sent every tip or every 5 tips',
+        'Learn what Display Scaling and Report Sensitivity do before you are at a unit',
+      ],
+    },
     qsim: {
       what: 'The Path test\'s send-from-the-radio panel against a pretend Quansheng, repeater, base and database: the burst followed leg by leg, and the fade-margin test by stepping the radio\'s power down.',
       use: [
@@ -630,6 +638,7 @@ const SiteMap = (function () {
     { text: 'Learn what EIRP and antenna gain mean',       tab: 'licensing' },
     { text: 'Upgrade an ERT-A2\'s firmware',               tab: 'a2firmware' },
     { text: 'Try out an ERT-A2\'s menus',                   tab: 'a2firmware' },
+    { text: 'Set an ERT-A2\'s rain gauge to 0.2 mm a tip',  tab: 'a2config' },
     { text: 'Practise a path test from a Quansheng radio',  tab: 'qsim' },
     { text: 'Practise reading a levelling staff',          tab: 'kbstaff' },
     { text: 'Walk through a routine river station visit',  tab: 'kbriver' },

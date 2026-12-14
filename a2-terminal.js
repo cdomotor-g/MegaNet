@@ -14,9 +14,14 @@
 // Written from PuTTY logs of real units (Nov 2025 – Oct 2026, firmware v1.7,
 // hardware Rev3.B, Rev3.C and Rev4.A, the "current" build): the words, the
 // letters, the tabs, the blank lines and the punctuation are theirs. Where the
-// logs never show an option used — Change Password, Set Date & Time, the
-// analog inputs, a Technician login that works — the option is listed and
-// says so when picked (NOT_LOGGED) rather than inventing what the unit prints.
+// logs never show an option used — Change Password, Set Date & Time, an
+// input's Report Format, a Technician login that works — the option is listed
+// and says so when picked (NOT_LOGGED) rather than inventing what the unit
+// prints. The Analog 1 and 2 menus and the Display Scaling prompt are the one
+// exception: no log shows them, but the owner's ERT-A2 configuration guide
+// (the three sensor set-ups: a river in steps, rain at 0.2 mm every tip or
+// every 5 tips) names their items, so they follow the guide and the Digital
+// menus beside them, and say so here (SHOWN, below).
 //
 // After nothing; read by a2-firmware.js at call time. Nothing runs at load.
 //
@@ -29,8 +34,9 @@
 // versions; `link` whether the USB connection is up; `events` what happened on
 // the unit itself (a load, a restart) for the drawing of the board.
 //
-// Exposes: create, key, keys, type, reconnect, reset, timeout, test, unplug,
-//          plug, note, screen, clone, takeEvents, FW, PROFILES, NOT_LOGGED.
+// Exposes: create, key, keys, type, reconnect, reset, timeout, test, tip,
+//          unplug, plug, note, screen, clone, takeEvents, count, FW,
+//          PROFILES, NOT_LOGGED.
 
 const A2Terminal = (function () {
   const T = '\t';
@@ -46,7 +52,8 @@ const A2Terminal = (function () {
   };
 
   // ── The unit's settings ────────────────────────────────────────────────────
-  const inp = (mode, raw, id, fmt, scale, offset, sens, value) => ({ mode, raw, id, fmt, scale, offset, sens, display: '', value });
+  // units and dscale are Display Units and Display Scaling (see SHOWN).
+  const inp = (mode, raw, id, fmt, scale, offset, sens, value, units = '') => ({ mode, raw, id, fmt, scale, offset, sens, display: '', value, units, dscale: '1' });
   const BASE = {
     address: 1000, updateMin: 180, paralysisSec: 10,
     logFormat: 'CSV on Change', battery: 'Built-in LiFePO4',
@@ -65,10 +72,10 @@ const A2Terminal = (function () {
     inputs: {
       DI1: inp('Incr', '0', '-', 'U-2', '1', '0', '1', '0'),
       DI2: inp('Quad', '100', '-', 'U-2', '1', '0', '1', '100'),
-      DI3: inp('Pulse', '924', '848', 'U-2', '0.2', '0mm', '1mm', '185mm'),
+      DI3: inp('Pulse', '924', '848', 'U-2', '0.2', '0mm', '1mm', '185mm', 'mm'),
       DI4: inp('Off', 'Off', '-', 'U-2', '1', '0', '1', '0'),
-      AI1: inp('4-20mA', '0.000 mA', '-', 'S-3', '5000', '0mm', '10mm', '-25%'),
-      AI2: inp('4-20mA', '0.000 mA', '-', 'S-3', '5000', '0mm', '10mm', '-25%'),
+      AI1: inp('4-20mA', '0.000 mA', '-', 'S-3', '5000', '0mm', '10mm', '-25%', 'mm'),
+      AI2: inp('4-20mA', '0.000 mA', '-', 'S-3', '5000', '0mm', '10mm', '-25%', 'mm'),
     },
     internal: {
       Battery: { id: '850', fmt: 'U-2', value: '13.8 V' },
@@ -86,6 +93,16 @@ const A2Terminal = (function () {
       address: 9999, unitType: 'Repeater Station', txPower: '1W', updateMin: 90, paralysisSec: 60, secondary: 'RS232 Reporting',
       protocol: 'ALERT2 Binary Protocol', supplyMode: 'Always On', rssiDbm: -89, analogSampleMin: 1, analogWarmSec: 5,
       heard: [[4111, -107, '00:01:37'], [4110, -109, '00:01:38'], [2444, -107, '00:03:21'], [6445, -116, '00:04:22'], [2049, -94, '00:05:47']],
+    }, inputs: {
+      DI3: { raw: '1', id: '1', value: '1mm', scale: '1' },
+      AI1: { raw: '0.010 mA', id: '2', fmt: 'U-2', scale: '300', offset: '0(0mm)', sens: '1(50mm)', value: '0mm', dscale: '50' },
+    }, internal: { Battery: { id: '3', value: '12.9 V' } } },
+    // A field station as the quick set-up leaves one with a rain gauge and a
+    // river sensor: rain 1 mm a tip, the river in 50 mm steps shown in mm —
+    // where the configuration guide's three set-ups start.
+    gauge:    { label: 'Rain and river field station', cfg: { analogSampleMin: 15 }, inputs: {
+      DI3: { raw: '13', id: '1000', fmt: 'U-2', scale: '1', offset: '0mm', sens: '1mm', display: 'mm', value: '13mm' },
+      AI1: { raw: '8.000 mA', id: '1001', fmt: 'U-2', scale: '300', offset: '0(0mm)', sens: '1(50mm)', dscale: '50', display: 'x50mm', value: '3750mm' },
     } },
     base:     { label: 'Base station receiver', cfg: {
       address: 9999, unitType: 'Base Station Rcvr', updateMin: 90, paralysisSec: 60, secondary: 'RS232 Reporting', supplyMode: 'Always On', rssiDbm: -104,
@@ -97,11 +114,8 @@ const A2Terminal = (function () {
     fill();
     const prof = PROFILES[opts.profile] || PROFILES.field;
     const cfg = JSON.parse(JSON.stringify({ ...BASE, ...prof.cfg, ...(opts.cfg || {}) }));
-    if (opts.profile === 'repeater') {
-      Object.assign(cfg.inputs.DI3, { raw: '1', id: '1', value: '1mm', scale: '1' });
-      Object.assign(cfg.inputs.AI1, { raw: '0.010 mA', id: '2', fmt: 'U-2', scale: '300', offset: '0(0mm)', sens: '1(50mm)', value: '0mm' });
-      Object.assign(cfg.internal.Battery, { id: '3', value: '12.9 V' });
-    }
+    for (const [n, v] of Object.entries(prof.inputs || {})) Object.assign(cfg.inputs[n], v);
+    for (const [n, v] of Object.entries(prof.internal || {})) Object.assign(cfg.internal[n], v);
     const fw = { host: 'new', boot: 'new', radio: 'new', fi: '6015', fsk: '2044', ...(opts.fw || {}) };
     const st = {
       lines: [], at: { k: 'asleep' }, cfg, saved: JSON.stringify(cfg), dirty: false, formatAtSave: cfg.reportFormat,
@@ -432,12 +446,16 @@ const A2Terminal = (function () {
     const t = () => (st.ms += 2);
     say(st, `${t()}:Generate ALERT2 frames:`, 'tm-dim');
     const c = st.cfg;
+    const ext = new Set(Object.values(c.inputs));
     const on = [...Object.values(c.inputs), ...Object.values(c.internal)].filter(s => s.id !== '-');
     if (on.length) {
       say(st, `${t()}:`, 'tm-dim');
       say(st, `================= GENERAL SENSOR REPORT ====================${t()}:`, 'tm-dim');
       on.forEach((s, i) => {
-        say(st, `  |==> ID=${s.id}; val=${parseInt(String(s.raw != null ? s.raw : s.value).replace(/[^\d-]/g, ''), 10) || 0}`, 'tm-dim');
+        // An input reports its count (the logs: DI3 at 924 tips × 0.2 sends
+        // val=185); an internal sensor its value in tenths (13.8 V, val=138).
+        const val = ext.has(s) ? count(s) : parseInt(String(s.value).replace(/[^\d-]/g, ''), 10) || 0;
+        say(st, `  |==> ID=${s.id}; val=${val}`, 'tm-dim');
         if (i < on.length - 1) say(st, `${t()}:`, 'tm-dim');
       });
       if (c.commMode === 'Integrated Radio Reporting') {
@@ -453,6 +471,28 @@ const A2Terminal = (function () {
   // TEST pressed on the unit: an update sent, the trace printed over whatever
   // prompt was showing (the unit does not print it again).
   function test(st) { if (st.link) trace(st); return st; }
+  // A tip of the rain gauge on DI3 (or a pulse on another Pulse input): the
+  // count goes up by Scaling (per count), and once the reported count has
+  // moved by the Report Sensitivity since the last report the unit sends —
+  // so Scaling 1 and Sensitivity 1 send every tip, Scaling 0.2 every fifth.
+  // Not a configuration change: the saved copy takes the new count too.
+  function tip(st, n = 1, name = 'DI3') {
+    const d = st.cfg.inputs[name];
+    st.sent = st.sent || {};
+    if (st.sent[name] == null) st.sent[name] = count(d);
+    let sends = 0;
+    for (let i = 0; i < n; i++) {
+      d.raw = String((parseInt(d.raw, 10) || 0) + 1);
+      redraw(d);
+      const c = count(d), moved = Math.abs(c - st.sent[name]);
+      if (d.id !== '-' && moved > 0 && moved >= lead(d.sens)) { st.sent[name] = c; sends++; if (st.link) trace(st); }
+    }
+    const saved = JSON.parse(st.saved);
+    saved.inputs[name] = { ...saved.inputs[name], raw: d.raw, value: d.value };
+    st.saved = JSON.stringify(saved);
+    st.events.push({ k: 'tip', n, sends });
+    return st;
+  }
 
   // ── Tables ─────────────────────────────────────────────────────────────────
   // A space and a tab, then 12-character columns; rows a label and a tab.
@@ -601,8 +641,8 @@ const A2Terminal = (function () {
       const f = st.fv, c = st.cfg;
       f.off = num(v, 0);
       say(st, `${T}${T}Configuring Battery Voltage ID 8`);
-      Object.assign(c.inputs.DI3, { id: '0', fmt: 'U-4', scale: '1', offset: '0mm', sens: '1mm' });
-      Object.assign(c.inputs.AI1, { id: '7', fmt: 'S-3', scale: String(f.range), offset: `${f.off}mm`, sens: `${f.sens}mm` });
+      Object.assign(c.inputs.DI3, { id: '0', fmt: 'U-4', scale: '1', offset: '0mm', sens: '1mm', units: 'mm', dscale: '1' });
+      Object.assign(c.inputs.AI1, { id: '7', fmt: 'S-3', scale: String(f.range), offset: `${f.off}mm`, sens: `${f.sens}mm`, units: 'mm', dscale: '1' });
       Object.assign(c.internal.Battery, { id: '8', fmt: 'U-1' });
       c.analogSampleMin = f.samp; c.analogWarmSec = f.warm;
       st.dirty = true;
@@ -645,9 +685,9 @@ const A2Terminal = (function () {
       if (id === null) { blank(st); askValue(st, RETRY, st.cfg.address + 2, 'qs1Batt'); return; }
       const f = st.fv, c = st.cfg;
       say(st, `${T}${T}Configuring Battery: ID ${id === '-' ? 8192 : id}. Increment 0.1  V`);
-      Object.assign(c.inputs.DI3, { id: f.rain, fmt: 'U-2', scale: '1', offset: '0mm', sens: '1mm' });
+      Object.assign(c.inputs.DI3, { id: f.rain, fmt: 'U-2', scale: '1', offset: '0mm', sens: '1mm', units: 'mm', dscale: '1' });
       if (f.river && f.river !== '-' && f.range) {
-        Object.assign(c.inputs.AI1, { id: f.river, fmt: 'U-2', scale: String(Math.round(f.range / f.inc)), offset: `${f.off}(${f.off}mm)`, sens: `1(${f.inc}mm)` });
+        Object.assign(c.inputs.AI1, { id: f.river, fmt: 'U-2', scale: String(Math.round(f.range / f.inc)), offset: `${f.off}(${f.off}mm)`, sens: `1(${f.inc}mm)`, units: 'mm', dscale: String(f.inc) });
         c.analogSampleMin = f.samp; c.analogWarmSec = f.warm;
       } else c.inputs.AI1.id = '-';
       Object.assign(c.internal.Battery, { id, fmt: 'U-2' });
@@ -664,16 +704,79 @@ const A2Terminal = (function () {
   const INTERNAL = { batt: ['Battery', 'Battery Voltage'], supply: ['Supply', 'Supply Voltage'], rssi: ['RSSI', 'RSSI'], status: ['Status', 'Status Sensor'] };
   const DIN = ['DI1 Pulse, DI2 On-Off', 'Both On-Off', 'Encoder DI1 Incr, DI2 Quad', 'Both Pulse'];
 
-  // One digital input: its mini-table, then its menu.
-  function digital(st, i) {
-    st.fv = { dig: i };
+  const ANA = ['AI1', 'AI2'];
+
+  // ── SHOWN: what an input shows ─────────────────────────────────────────────
+  // An input counts in its own steps — a tip, or a step of the river sensor —
+  // and shows them in its Display Units, each step worth its Display Scaling
+  // of them. The logs print it so: Offset "0mm" and Sens "1mm" at a Display
+  // Scaling of 1; Offset "0(0mm)" and Sens "1(50mm)" — the steps, then what
+  // they are worth — at 50 (the 28 Oct 2026 repeater, and every river the
+  // quick set-up configures). The reported count is tips × Scaling (per
+  // count), or for 4–20 mA (mA − 4) / 16 × Scale, plus the offset, and never
+  // below 0 in an unsigned format: the logs' "-5748mm" (0.010 mA, Scale 20000,
+  // Offset -760, S-3) and the repeater's "0mm" (U-2) both come out of it.
+  // Value is that count × Display Scaling, in Display Units. The Display row
+  // reads the units, as the logs' "mm" does at a scaling of 1; "x50mm" at
+  // another scaling is the simulator's guess, after the SDI channels' "x0.00".
+  const lead = s => { const m = String(s).match(/^-?\d+(\.\d+)?/); return m ? +m[0] : 0; };
+  const fmtN = n => String(+(+n).toFixed(3));
+  const shownAs = (n, d) => { const ds = +d.dscale || 1; return ds === 1 ? `${fmtN(n)}${d.units}` : `${fmtN(n)}(${fmtN(n * ds)}${d.units})`; };
+  function count(d) {
+    let c;
+    if (d.mode === '4-20mA') c = ((parseFloat(d.raw) || 0) - 4) / 16 * (parseFloat(d.scale) || 0);
+    else c = (parseFloat(d.raw) || 0) * (parseFloat(d.scale) || 0);
+    c = Math.sign(c) * Math.round(Math.abs(c)) + lead(d.offset);
+    return d.fmt[0] === 'U' ? Math.max(0, c) : c;
+  }
+  function redraw(d) {
+    const ds = +d.dscale || 1;
+    d.offset = shownAs(lead(d.offset), d);
+    d.sens = shownAs(lead(d.sens), d);
+    d.display = ds === 1 ? d.units : `x${fmtN(ds)}${d.units}`;
+    // An analog input switched off reads in % of its range, as the logs' "-25%" at 0 mA.
+    if (d.mode === '4-20mA' && d.id === '-') d.value = `${Math.round(((parseFloat(d.raw) || 0) - 4) / 16 * 100)}%`;
+    else d.value = `${fmtN(count(d) * ds)}${d.units}`;
+  }
+  // The settings that decide what it shows, for "did it really change?".
+  const shownKey = d => [d.scale, lead(d.offset), lead(d.sens), d.units, d.dscale].join('|');
+
+  // One input's mini-table, then its menu: a digital one or an analog one.
+  function inputMenu(st, n, menu) {
     clear(st);
     if (st.dirty) { say(st, `${T}Config NOT Saved`, 'tm-warn'); blank(st); }
-    const n = DIG[i], d = st.cfg.inputs[n];
+    const d = st.cfg.inputs[n];
     table(st, [n], [['Mode', () => d.mode], ['ID', () => d.id], ['Format', () => d.fmt], ['Scale', () => d.scale], ['Offset', () => d.offset],
       ['Sens', () => d.sens], ['Display', () => d.display], ['Value', () => d.value]]);
     blank(st);
-    showMenu(st, 'dig');
+    showMenu(st, menu);
+  }
+  function digital(st, i) { st.fv = { dig: i }; inputMenu(st, DIG[i], 'dig'); }
+  function analog(st, i) { st.fv = { ana: i }; inputMenu(st, ANA[i], 'ana'); }
+  const curIn = st => (st.fv.ana != null ? ANA[st.fv.ana] : DIG[st.fv.dig]);
+  const curMenu = st => (st.fv.ana != null ? 'ana' : 'dig');
+  // Zero / Offset, Display Units, Display Scaling and Report Sensitivity, the
+  // same four on both kinds. The prompts are the logs' (the SDI channels'
+  // "Zero / Offset: ", "Display Units : " and "Report Sensitivity :", up to 8
+  // letters of units, a ninth refused), but Display Scaling's, which no log
+  // shows: it follows Scaling (per count)'s.
+  const showItems = () => [
+    item('Zero / Offset', s => { blank(s); askValue(s, `${T}${T}Zero / Offset: `, fmtN(lead(s.cfg.inputs[curIn(s)].offset)), 'inOff'); }),
+    item('Display Units', s => { blank(s); askValue(s, `${T}${T}Display Units : `, s.cfg.inputs[curIn(s)].units, 'inUnits', { max: 8 }); }),
+    item('Display Scaling', s => { blank(s); askValue(s, `${T}${T}Display Scaling: `, s.cfg.inputs[curIn(s)].dscale, 'inDscale'); }),
+    item('Report Sensitivity', s => { blank(s); askValue(s, `${T}${T}Report Sensitivity :`, fmtN(lead(s.cfg.inputs[curIn(s)].sens)), 'inSens'); }),
+  ];
+  // A value for one of them: taken if it is a number (any sign for an
+  // offset, above 0 for a scaling), the strings redrawn, the flag up only if
+  // a setting really changed; back to the input's menu either way.
+  const NUM = /^-?\d+(\.\d+)?$/;
+  function shownSet(st, change) {
+    const d = st.cfg.inputs[curIn(st)];
+    const before = shownKey(d);
+    change(d);
+    redraw(d);
+    if (shownKey(d) !== before) st.dirty = true;
+    go(st, curMenu(st));
   }
   // A sensor ID: 0–8191, or '-' to switch it off.
   function idInto(st, v, obj, again, back) {
@@ -711,8 +814,7 @@ const A2Terminal = (function () {
       const c = st.cfg;
       const items = [
         ...DIG.map((n, i) => item(`Digital ${i + 1}`, s => digital(s, i))),
-        item('Analog 1', notLogged('io')),
-        item('Analog 2', notLogged('io')),
+        ...ANA.map((n, i) => item(`Analog ${i + 1}`, s => analog(s, i))),
         item('Battery Voltage', s => internal(s, 'batt')),
         item('Supply Voltage', s => internal(s, 'supply')),
         item('RSSI', s => internal(s, 'rssi')),
@@ -739,18 +841,29 @@ const A2Terminal = (function () {
       item('Sensor ID \'-\' to disable', s => { blank(s); askValue(s, `${T}${T}Sensor ID '-' to disable: `, s.cfg.inputs[DIG[s.fv.dig]].id, 'digId'); }),
       item('Report Format', notLogged('dig')),
       item('Scaling (per count)', s => { blank(s); askValue(s, `${T}${T}Scaling (per count): `, s.cfg.inputs[DIG[s.fv.dig]].scale, 'digScale'); }),
-      item('Zero / Offset', notLogged('dig')),
-      item('Display Units', notLogged('dig')),
-      item('Display Scaling', notLogged('dig')),
-      item('Report Sensitivity', notLogged('dig')),
+      ...showItems(),
     ] });
     PARENT.dig = 'io';
     DONE.digId = (st, v) => idInto(st, v, st.cfg.inputs[DIG[st.fv.dig]], 'digId', 'dig');
-    DONE.digScale = (st, v) => {
-      const d = st.cfg.inputs[DIG[st.fv.dig]];
-      if (/^\d+(\.\d+)?$/.test(v) && d.scale !== v) { d.scale = v; st.dirty = true; }
-      THEN.dig(st);
-    };
+    DONE.digScale = (st, v) => shownSet(st, d => { if (/^\d+(\.\d+)?$/.test(v) && +v > 0) d.scale = v; });
+    // The Analog menus: the guide's items, in the Digital menus' order and
+    // letters. Report Format and the analog Scaling are listed but not shown
+    // (the guide does not use them, and no log shows them).
+    THEN.ana = st => analog(st, st.fv.ana);
+    MENUS.ana = st => ({ title: `Analog ${st.fv.ana + 1} Menu`, items: [
+      item('Sensor ID \'-\' to disable', s => { blank(s); askValue(s, `${T}${T}Sensor ID '-' to disable: `, s.cfg.inputs[ANA[s.fv.ana]].id, 'anaId'); }),
+      item('Report Format', notLogged('ana')),
+      item('Scaling', notLogged('ana')),
+      ...showItems(),
+    ] });
+    PARENT.ana = 'io';
+    DONE.anaId = (st, v) => idInto(st, v, st.cfg.inputs[ANA[st.fv.ana]], 'anaId', 'ana');
+    DONE.inOff = (st, v) => shownSet(st, d => { if (NUM.test(v)) d.offset = v; });
+    DONE.inSens = (st, v) => shownSet(st, d => { if (NUM.test(v) && +v >= 0) d.sens = v; });
+    DONE.inDscale = (st, v) => shownSet(st, d => { if (NUM.test(v) && +v > 0) d.dscale = fmtN(v); });
+    // The guide clears the units with the spacebar: a blank answer (spaces)
+    // takes them away, while an empty one keeps them as Enter keeps any value.
+    DONE.inUnits = (st, v) => shownSet(st, d => { if (v !== '') d.units = v.trim(); });
     THEN.int = st => internal(st, st.fv.int);
     MENUS.int = st => ({ title: `${INTERNAL[st.fv.int][1]} Menu`, items: [
       item('Sensor ID \'-\' to disable', s => { blank(s); askValue(s, `${T}${T}Sensor ID '-' to disable : `, s.cfg.internal[INTERNAL[s.fv.int][0]].id, 'intId'); }),
@@ -1178,8 +1291,7 @@ const A2Terminal = (function () {
       const d = st.cfg.inputs[st.fv.acc];
       if (isInt(v)) {
         d.raw = String(+v);
-        const sc = parseFloat(d.scale) || 1;
-        d.value = `${Math.round(+v * sc)}${/mm/.test(d.offset) ? 'mm' : ''}`;
+        d.value = `${fmtN(count(d) * (+d.dscale || 1))}${d.units}`;
         const saved = JSON.parse(st.saved);
         saved.inputs[st.fv.acc] = { ...saved.inputs[st.fv.acc], raw: d.raw, value: d.value };
         st.saved = JSON.stringify(saved);
@@ -1200,7 +1312,7 @@ const A2Terminal = (function () {
   }
 
   return {
-    create, key, keys, type, reconnect, reset, timeout, test, unplug, plug, note, screen, clone, takeEvents,
+    create, key, keys, type, reconnect, reset, timeout, test, tip, unplug, plug, note, screen, clone, takeEvents, count,
     FW, PROFILES, NOT_LOGGED,
   };
 })();

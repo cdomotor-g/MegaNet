@@ -25,6 +25,10 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 318, date: '2026-12-14', items: [
+      '🎚️ <strong>ERT-A2 sensor setup.</strong> A new page beside the ERT-A2 simulator (Radio Simulators) walks through three set-ups from the A2’s configuration guide: a river level sent in steps rather than millimetres, and rain at 0.2 mm a tip, sent every tip or every 5 tips. '
+        + 'Each step shows the A2’s console, drawn by the simulator, with ▶ Show me to play it there. The simulator now does Analog 1, Display Units, Display Scaling and Report Sensitivity, has the three as demos, and a 🌧️ <em>Tip the rain gauge</em> button in Interactive.',
+    ] },
     { n: 317, date: '2026-12-09', items: [
       '🕵️ <strong>Which repeater could it be?</strong> A new 🕵️ <em>Suspect repeater</em> tool in the Stations map’s Tools. Mark stations bad, good, worse from a date or better from a date, and it scores every repeater and every two-hop route by how well it explains the pattern: the bad stations go through it, the good ones don’t. '
         + 'A switch ignores the pass ranges on record, to ask which repeater <em>could</em> hear them by radio. The suspects show on the map, and the top three’s hops are run through the Echoes simulation for echoes, delay spread and damaged frames; any hop opens in Radio or Echoes. '

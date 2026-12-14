@@ -47,7 +47,7 @@
 //
 // Exposes: render, init, path, mine, step, show, next, back, play, replay,
 //          seek, speed, go, key, check, example, parse, advise, exportTxt,
-//          frame, state, PATHS, STEPS, TARGET.
+//          frame, shot, liveTip, state, PATHS, STEPS, TARGET.
 
 const A2Firmware = (function () {
   const KEY = 'mn-a2-firmware';
@@ -557,6 +557,109 @@ const A2Firmware = (function () {
       do: 'Restart PuTTY\'s session (right-click its title bar, <strong>Restart Session</strong>) and press a key: the unit comes back at the Main Menu, still logged in.',
       pc: { win: 'term', title: TT, keys: [O(0.2, 'reconnect'), O(0.25, 'note', 'PuTTY: Restart Session — COM16 open again'), K(0.9, 'Enter')] },
     },
+    // The configuration guide's three sensor set-ups (kb-a2-config.js tells
+    // them, with these steps' screens as its pictures): all in I/O Setup on a
+    // field station with a rain gauge on Digital 3 and a river sensor on
+    // Analog 1, as the quick set-up leaves one (the 'gauge' unit).
+    'c-io': {
+      part: 'set', side: 'pc', dur: 2.8, still: 2.8,
+      title: 'b) I/O Setup',
+      do: `From the Main Menu press <strong>b</strong> for <strong>I/O Setup</strong>: a table of every input — what it reads now (<strong>Raw</strong>),
+        its sensor <strong>ID</strong> (<code>-</code> is off) and its <strong>Value</strong> — then the menu of inputs. Every change in the guide is made here.`,
+      pc: { win: 'term', title: TT, keys: [K(0.8, 'b')] },
+    },
+    'c-ai1': {
+      part: 'set', side: 'pc', dur: 2.8, still: 2.8,
+      title: 'e) Analog 1: the river sensor',
+      do: `<strong>e</strong> for <strong>Analog 1</strong>, the 4–20 mA river sensor. Its table: <strong>Sens</strong> <code>1(50mm)</code> is one step of the sensor,
+        worth 50 mm; <strong>Display</strong> <code>x50mm</code> says each step shows as 50 mm; <strong>Value</strong> is the level in mm.`,
+      pc: { win: 'term', title: TT, keys: [K(0.8, 'e')] },
+    },
+    'c-ai-units': {
+      part: 'set', side: 'pc', dur: 5.2, still: 4.4,
+      title: 'e) Display Units: clear the mm with the spacebar',
+      do: `<strong>e</strong> for <strong>Display Units</strong>. The prompt holds <code>mm</code>: <strong>Backspace</strong> it away, press the
+        <strong>spacebar</strong> once and <strong>Enter</strong>. The guide clears it with the spacebar — an empty answer keeps the old units, as Enter keeps any value.`,
+      pc: { win: 'term', title: TT, keys: [K(0.6, 'e'), ...N(1.6, 'Backspace', 2, 0.2), K(2.4, ' '), K(3.1, 'Enter')] },
+    },
+    'c-ai-dscale': {
+      part: 'set', side: 'pc', dur: 5, still: 4.2,
+      title: 'f) Display Scaling: 50 → 1',
+      do: `<strong>f</strong> for <strong>Display Scaling</strong>. It holds <code>50</code>, what one step was shown as: Backspace it, type <code>1</code>, Enter.
+        Now the table reads in steps — <strong>Value</strong> <code>75</code> where it said <code>3750mm</code>.`,
+      pc: { win: 'term', title: TT, keys: [K(0.6, 'f'), ...N(1.6, 'Backspace', 2, 0.2), K(2.3, '1'), K(2.9, 'Enter')] },
+    },
+    'c-ai-sens': {
+      part: 'set', side: 'pc', dur: 3.6, still: 1.6,
+      title: 'g) Report Sensitivity: make sure it is 1',
+      do: `<strong>g</strong> for <strong>Report Sensitivity</strong>: how far the reading must move before the station sends. It should hold <code>1</code> —
+        one step — so <strong>Enter</strong> keeps it. (If it holds anything else, Backspace it and type <code>1</code>.)`,
+      pc: { win: 'term', title: TT, keys: [K(0.6, 'g'), K(2.2, 'Enter')] },
+    },
+    'c-di3': {
+      part: 'set', side: 'pc', dur: 2.8, still: 2.8,
+      title: 'c) Digital 3: the rain gauge',
+      do: `<strong>c</strong> for <strong>Digital 3</strong>, the tipping-bucket rain gauge. <strong>Scale</strong> is what each tip adds to the count;
+        <strong>Sens</strong> and <strong>Value</strong> are in mm, each count shown as 1 mm.`,
+      pc: { win: 'term', title: TT, keys: [K(0.8, 'c')] },
+    },
+    'c-di-scale1': {
+      part: 'set', side: 'pc', dur: 3.6, still: 1.6,
+      title: 'c) Scaling (per count): make sure it is 1',
+      do: `<strong>c</strong> for <strong>Scaling (per count)</strong>: what one tip adds to the count the station reports. For every tip it should hold
+        <code>1</code>, so <strong>Enter</strong> keeps it.`,
+      pc: { win: 'term', title: TT, keys: [K(0.6, 'c'), K(2.2, 'Enter')] },
+    },
+    'c-di-scale02': {
+      part: 'set', side: 'pc', dur: 5, still: 4.2,
+      title: 'c) Scaling (per count): 1 → 0.2',
+      do: `<strong>c</strong> for <strong>Scaling (per count)</strong>: Backspace the <code>1</code>, type <code>0.2</code>, Enter. Each tip now adds a fifth of a
+        count, so the count — and the report — goes up by one every <strong>five</strong> tips. 5 × 0.2 mm is 1 mm, so a count stays 1 mm.`,
+      pc: { win: 'term', title: TT, keys: [K(0.6, 'c'), K(1.6, 'Backspace'), ...W(2.0, '0.2', 0.2), K(2.9, 'Enter')] },
+    },
+    'c-di-dscale02': {
+      part: 'set', side: 'pc', dur: 5, still: 4.2,
+      title: 'f) Display Scaling: 1 → 0.2',
+      do: `<strong>f</strong> for <strong>Display Scaling</strong>: Backspace the <code>1</code>, type <code>0.2</code>, Enter. One count — one tip — now shows as
+        <strong>0.2 mm</strong>, the bucket's real size: <strong>Sens</strong> reads <code>1(0.2mm)</code>.`,
+      pc: { win: 'term', title: TT, keys: [K(0.6, 'f'), K(1.6, 'Backspace'), ...W(2.0, '0.2', 0.2), K(2.9, 'Enter')] },
+    },
+    'c-di-dscale1': {
+      part: 'set', side: 'pc', dur: 3.6, still: 1.6,
+      title: 'f) Display Scaling: make sure it is 1',
+      do: `<strong>f</strong> for <strong>Display Scaling</strong>: what one count shows as. Here it stays <code>1</code> — a count is 1 mm, five tips' worth — so
+        <strong>Enter</strong> keeps it.`,
+      pc: { win: 'term', title: TT, keys: [K(0.6, 'f'), K(2.2, 'Enter')] },
+    },
+    'c-di-sens': {
+      part: 'set', side: 'pc', dur: 3.6, still: 1.6,
+      title: 'g) Report Sensitivity: make sure it is 1',
+      do: `<strong>g</strong> for <strong>Report Sensitivity</strong>: how far the count must move before the station sends. <code>1</code> — one count — so
+        <strong>Enter</strong> keeps it.`,
+      pc: { win: 'term', title: TT, keys: [K(0.6, 'g'), K(2.2, 'Enter')] },
+    },
+    'c-save': {
+      part: 'set', side: 'pc', dur: 8, still: 4.9,
+      title: 'Up to the Main Menu: g) Show/Save Configuration, then y',
+      do: `<strong>Enter</strong> twice goes up to the <strong>Main Menu</strong>. <strong>g</strong> for <strong>Show/Save Configuration</strong> prints the whole
+        set-up — the <strong>External Inputs</strong> table shows the change — and asks <strong>Save Current Config? (y/n)</strong>: <strong>y</strong>.`,
+      warn: 'Not saved, the change is lost when the console times out.',
+      pc: { win: 'term', title: TT, keys: [K(0.4, 'Enter'), K(1.2, 'Enter'), ...SAVE(2.0)] },
+    },
+    'c-tips1': {
+      part: 'set', side: 'pc', dur: 7, still: 6.6,
+      title: 'Check it: five tips, five reports',
+      do: `Watch the terminal while the bucket is tipped five times (or press <strong>TEST</strong> for one report). With Scaling 1 every tip moves the count by one, so the station
+        sends after <strong>every tip</strong> — five <strong>Sending Update...</strong> on the terminal, the value up 0.2 mm each time.`,
+      pc: { win: 'term', title: TT, keys: [0.6, 1.8, 3.0, 4.2, 5.4].flatMap((at, i) => [O(at, 'note', `Rain gauge: tip ${i + 1}`), O(at + 0.05, 'tip')]) },
+    },
+    'c-tips5': {
+      part: 'set', side: 'pc', dur: 7, still: 6.6,
+      title: 'Check it: five tips, one report',
+      do: `Watch the terminal while the bucket is tipped five times. Each tip adds 0.2 of a count; only when five have made a whole count does the station send — one
+        <strong>Sending Update...</strong> for the five tips, the value up 1 mm.`,
+      pc: { win: 'term', title: TT, keys: [0.6, 1.8, 3.0, 4.2, 5.4].flatMap((at, i) => [O(at, 'note', `Rain gauge: tip ${i + 1}`), O(at + 0.05, 'tip')]) },
+    },
   };
   const STEPS = { ...FW_STEPS, ...SET_STEPS };
   const LOGIN = ['cable', 'term'];
@@ -573,6 +676,13 @@ const A2Firmware = (function () {
       steps: [...LOGIN, 's-comm', 's-format', 's-fi', 's-exit', 'done'] },
     'set-log': { group: 'set', label: 'Copy the log to a USB stick', icon: '🗃️', about: 'Unit Diagnostic → Upload Log to USB, the LEDs, reconnect.',
       steps: [...LOGIN, 's-stick', 's-log', 's-logleds', 's-logback', 'done'] },
+    // The configuration guide's three (kb-a2-config.js), on a rain-and-river station.
+    'cfg-river': { group: 'sensor', profile: 'gauge', label: 'River level: mm → steps', icon: '🌊', about: 'I/O Setup → Analog 1: Display Units cleared, Display Scaling 50 → 1, Report Sensitivity 1, then save.',
+      steps: [...LOGIN, 'c-io', 'c-ai1', 'c-ai-units', 'c-ai-dscale', 'c-ai-sens', 'c-save', 'done'] },
+    'cfg-rain1': { group: 'sensor', profile: 'gauge', label: 'Rain: 0.2 mm, every tip', icon: '🌧️', about: 'I/O Setup → Digital 3: Scaling (per count) 1, Display Scaling 1 → 0.2, Report Sensitivity 1, then save.',
+      steps: [...LOGIN, 'c-io', 'c-di3', 'c-di-scale1', 'c-di-dscale02', 'c-di-sens', 'c-save', 'c-tips1', 'done'] },
+    'cfg-rain5': { group: 'sensor', profile: 'gauge', label: 'Rain: 0.2 mm, every 5 tips', icon: '🖐️', about: 'I/O Setup → Digital 3: Scaling (per count) 1 → 0.2, Display Scaling 1, Report Sensitivity 1, then save.',
+      steps: [...LOGIN, 'c-io', 'c-di3', 'c-di-scale02', 'c-di-dscale1', 'c-di-sens', 'c-save', 'c-tips5', 'done'] },
   };
   const PATHS = { ...FW_PATHS, ...SET_PATHS };
 
@@ -600,7 +710,7 @@ const A2Firmware = (function () {
     return PATHS[id] || PATHS.all;
   }
   const stepsOf = (id = S.path) => pathDef(id).steps;
-  const startOf = id => START[id === 'mine' ? (S.mine && S.mine.start) || 'all' : id] || (pathDef(id).group === 'set' ? START.set : START.all);
+  const startOf = id => START[id === 'mine' ? (S.mine && S.mine.start) || 'all' : id] || (['set', 'sensor'].includes(pathDef(id).group) ? START.set : START.all);
 
   // ── A frame: the unit ──────────────────────────────────────────────────────
 
@@ -685,6 +795,7 @@ const A2Firmware = (function () {
     if (x.op === 'reconnect') A2Terminal.reconnect(e);
     else if (x.op === 'reset') A2Terminal.reset(e);
     else if (x.op === 'note') A2Terminal.note(e, x.text);
+    else if (x.op === 'tip') A2Terminal.tip(e);
     else if (x.key) A2Terminal.key(e, x.key);
   }
 
@@ -795,6 +906,16 @@ const A2Firmware = (function () {
     const st = STEPS[ids[k]];
     const s0 = starts(id)[k];
     return { id: ids[k], step: st, unit: unitAt(s0.unit, st, t), pc: pcAt(s0.pc, st, t, s0), fw: s0.eng.fw };
+  }
+
+  // A still of a step's laptop screen, drawn as the walkthrough draws it —
+  // the "screenshots" kb-a2-config.js shows, made from the simulator itself
+  // so they cannot drift from it. t defaults to the step's still moment.
+  function shot(id, sid, t) {
+    const k = PATHS[id] ? PATHS[id].steps.indexOf(sid) : -1;
+    if (k < 0) return '';
+    const f = frame(id, k, t == null ? STEPS[sid].still : t);
+    return pcHtml({ ...f.pc, keys: [] });
   }
 
   // ── Drawing the unit ───────────────────────────────────────────────────────
@@ -1117,6 +1238,7 @@ const A2Firmware = (function () {
   const GROUPS = [
     ['fw', 'Firmware'],
     ['set', 'Settings, from the menus'],
+    ['sensor', 'Sensor set-ups, from the configuration guide'],
   ];
   function pathsHtml() {
     const btn = (id, p) => `<button type="button" class="fw-path${S.path === id ? ' is-on' : ''}" aria-pressed="${S.path === id}" title="${escAttr(p.about)}" onclick="A2Firmware.path('${id}')">
@@ -1253,6 +1375,7 @@ const A2Firmware = (function () {
       <button type="button" class="btn" onclick="A2Firmware.liveReset()">↺ Start over</button>
       <button type="button" class="btn" id="fw-live-stick" onclick="A2Firmware.liveStick()"></button>
       <button type="button" class="btn" id="fw-live-reset" onclick="A2Firmware.liveRestart()">Press RESET</button>
+      <button type="button" class="btn" id="fw-live-tip" onclick="A2Firmware.liveTip()" title="One tip of the rain gauge on Digital 3: the unit sends once the count has moved by its Report Sensitivity">🌧️ Tip the rain gauge</button>
       <button type="button" class="btn btn-primary" id="fw-live-recon" onclick="A2Firmware.liveReconnect()">🔌 Restart Session (reconnect)</button>
     </div>`;
   }
@@ -1281,6 +1404,8 @@ const A2Firmware = (function () {
     diag: 'Checks and maintenance: what the inputs read, the stations heard (RSSI list), a forced update, the firmware and hardware versions, the firmware loads, the log to a USB stick, and the toggles — each says what picking it would do.',
     update: 'The firmware loads. Each takes the USB link off-line while the unit reads the stick: watch D1 to D4 on the board, then reconnect and press a key.',
     accum: 'Set an accumulator — a rain gauge\'s running total, say — to a value.',
+    dig: 'One digital input — Digital 3 is the rain gauge. Scaling (per count) is what a tip adds to the count it sends; Display Scaling what a count shows as; Display Units the unit after it; Report Sensitivity how far the count must move before it sends. 🎚️ ERT-A2 Sensor Setup walks through the guide\'s set-ups.',
+    ana: 'One 4–20 mA input — Analog 1 is the river sensor. Display Scaling is what one step of it shows as (50 shows a step as 50 mm); Display Units the unit after it (cleared with the spacebar); Report Sensitivity how many steps it must move before it sends.',
   };
   function liveHelpHtml() {
     const e = LV.e;
@@ -1455,6 +1580,15 @@ const A2Firmware = (function () {
     if (!LV || LV.anim) return;
     A2Terminal.reset(LV.e);
     liveEvents();
+    paintLive();
+  }
+  // One tip of the rain gauge on DI3: a report, or not, by its settings.
+  function liveTip() {
+    if (!LV || LV.anim) return;
+    A2Terminal.note(LV.e, `Rain gauge: a tip — Digital 3 now ${LV.e.cfg.inputs.DI3.raw * 1 + 1} tips`);
+    A2Terminal.tip(LV.e);
+    const ev = A2Terminal.takeEvents(LV.e).pop();
+    announce(ev && ev.sends ? 'A tip, and the unit sent a report.' : 'A tip; not enough yet for a report.');
     paintLive();
   }
   function liveReconnect() {
@@ -2187,8 +2321,8 @@ ${box('radio', 'Radio Firmware: v1.4 [Jul 26 2024 17:27:44] (10301)', 'radio')} 
 
   return {
     render, init, path, mine, step, show, next, back, play, replay, seek, speed, go, key, tab, tick,
-    mode, send, press, tapLine, board, liveReset, liveStick, liveRestart, liveReconnect,
-    check, example, parse, advise, exportTxt, checklistText, frame, state, PATHS, STEPS, PARTS, TARGET,
+    mode, send, press, tapLine, board, liveReset, liveStick, liveRestart, liveReconnect, liveTip,
+    check, example, parse, advise, exportTxt, checklistText, frame, shot, state, PATHS, STEPS, PARTS, TARGET,
   };
 })();
 
