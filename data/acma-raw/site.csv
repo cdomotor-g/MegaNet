@@ -210,6 +210,7 @@ SITE_ID,LATITUDE,LONGITUDE,NAME,STATE,LICENSING_AREA_ID,POSTCODE,SITE_PRECISION,
 10033347,-16.467273,145.37259,Mossman Fire Station 87-89 Front Street MOSSMAN,QLD,4,,Within 10 metres,,LQ1F,saddle_mountain_aler,Saddle Mtn AL,49.794
 10033614,-26.248204,151.935226,9 Gore St MURGON,QLD,4,,Within 10 metres,,NT4D,boondooma_rptr_al,Boondooma Repeater AL,52.144
 10033632,-31.075618,150.958273,Tamworth Regional Council GPoV - Bald Hill TAMWORTH,NSW,4,,Within 10 metres,,MV3D,carroll_village_nam,Carroll Village (Nam,50.28
+10033664,-31.483367,152.917617,698 Ocean Drive PORT MACQUARIE,NSW,4,,Within 10 metres,,NV2H,port_macquarie_golf,Port Macquarie (Golf,0.184
 10034425,-35.061373,149.581559,"Mill Processor, Woodlawn Mine Site 507 Collector Road TARAGO",NSW,4,,Within 10 metres,,MW5C,bumana,Bumana,44.699
 10034905,-32.826615,151.728722,21D School Drive TOMAGO,NSW,3,,Within 10 metres,,NV4O,lookout_rd_reservoir,Lookout Rd Reservoir,12.277
 10035159,-32.787919,151.478802,"Snowy Hydro Hunter Power Communications Room, Hart Road LOXFORD",NSW,3,,Within 10 metres,,NV4N,lookout_rd_reservoir,Lookout Rd Reservoir,25.413
@@ -258,8 +259,6 @@ SITE_ID,LATITUDE,LONGITUDE,NAME,STATE,LICENSING_AREA_ID,POSTCODE,SITE_PRECISION,
 10042697,-27.1897,151.6994,BoM Kulpi Alert 49 Oakey Cooyar Rd KULPI,QLD,4,,Within 10 metres,,NT7C,toowoomba_radar,Toowoomba Radar,30.521
 10042698,-26.3642,150.2161,BoM Stillers Road Alert Greens Rd PELHAM,QLD,5,,Within 10 metres,,MT6E,clovelly_al,Clovelly AL,18.686
 10042699,-26.2514,150.7272,BoM Upper Stockyard Creek Al Kragra Barakula Rd KRAGRA,QLD,5,,Within 10 metres,,MT6G,turkey_mountain_al,Turkey Mountain AL,17.674
-10042945,-17.614435,145.800372,JHG Office via Palmerston Hwy EAST PALMERSTON,QLD,4,,Within 10 metres,,LQ4L,marco_street_al,Marco St AL,17.707
-10042946,-17.607997,145.77653,JHG Site 1 via Palmerston Hwy PALMERSTON,QLD,4,,Within 10 metres,,LQ4L,maalan_rd_al,Maalan Road AL,19.128
 10043136,-26.6555,153.216167,"Gneering Shoal Buoy, 8.1 km ENE of POINT CARTWRIGHT",QLD,4,,Unknown,,NT6I,radar_hill_al,Radar Hill AL,23.244
 10043158,-27.69642,152.812281,150 Botany Dr SOUTH RIPLEY,QLD,2,,Within 10 metres,,NT8L,loamside_al,Loamside AL,8.265
 10043928,-23.745667,148.830656,Trailer Site Blackwater Mine BLACKWATER,QLD,4,,Within 10 metres,,MS4L,blackdown_tableland_al,Blackdown Tableland AL,29.339

@@ -59,6 +59,7 @@ ANTENNA_ID,GAIN,FRONT_TO_BACK,H_BEAMWIDTH,V_BEAMWIDTH,BAND_MIN_FREQ,BAND_MIN_FRE
 13820,5.2,0,0,,,MHz,,MHz,0,Colinear Vertical-U,G21,ZCG SCALAR
 13825,5.1,0,0,,,MHz,,MHz,0,Colinear Vertical-U,B20G-N,ZCG SCALAR
 16,2.2,0,0,,,MHz,,MHz,0,"Integral antenna, unknown specifications-X",INTEGRAL,UNKNOWN
+18,0,0,0,,,MHz,,MHz,0,HF Monopole-U,MP-HF,UNKNOWN
 20003,38.4,64,1.9,,,MHz,,MHz,0.6,Parabolic-P,HSX2-180,ANDREW AUSTRALIA
 20010,3,0,0,,,MHz,,MHz,0,Colinear Vertical-U,COL 28,RF INDUSTRIES
 20019,1.6,0,0,,,MHz,,MHz,0,Ground Plane-C,236-A,POLAR
@@ -136,7 +137,6 @@ ANTENNA_ID,GAIN,FRONT_TO_BACK,H_BEAMWIDTH,V_BEAMWIDTH,BAND_MIN_FREQ,BAND_MIN_FRE
 60013,2.2,0,0,,,MHz,,MHz,0,Dipole-D,SMD2,RF INDUSTRIES
 60015,16.4,15,33,,,MHz,,MHz,0,Yagi (Horizontal Polarisation)-Y,YU11-2(H),AEA
 60021,11.7,20,40,,,MHz,,MHz,0,Yagi (Horizontal Polarisation)-Y,YV9(H),RFS
-60022,8.2,14,57,,,MHz,,MHz,0,Yagi (Horizontal Polarisation)-Y,Y303,SCALAR
 60023,13.2,20,36,,,MHz,,MHz,0,Yagi (Horizontal Polarisation)-Y,PD390D-5,CELWAVE
 60024,15.2,17,35,,,MHz,,MHz,0,Yagi (Vertical Polarisation)-Y,YU15,AEA
 60028,5.2,0,0,,,MHz,,MHz,0,Colinear Vertical-U,COL5,RF INDUSTRIES
