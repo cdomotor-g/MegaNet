@@ -12,7 +12,7 @@
 // Run:  npm run report
 
 import worker from '../worker/index.js';
-import { handleReport, isReportPath, shape, defuse, dayKey, DAY_MAX, MAX, REPORT_RATE } from '../worker/report.js';
+import { handleReport, isReportPath, shape, plainTitle, FROM_APP_TAG, defuse, dayKey, DAY_MAX, MAX, REPORT_RATE } from '../worker/report.js';
 
 const results = [];
 const check = (what, ok, detail = '') => results.push({ ok: !!ok, what, detail });
@@ -52,6 +52,7 @@ function post(body, { origin = ORIGIN, type = 'application/json', addr } = {}) {
   if (origin) headers.Origin = origin;
   return new Request(URL_, { method: 'POST', headers, body: typeof body === 'string' ? body : J(body) });
 }
+const TAGGED = '[From the app] Clicking a repeater does nothing';
 const good = { type: 'bug', title: '[Bug] Clicking a repeater does nothing', body: '**What happened**\nNothing opens.' };
 async function read(res) { return { status: res.status, body: await res.json().catch(() => null), headers: res.headers }; }
 
@@ -123,6 +124,10 @@ const ENV = () => ({ GITHUB_ISSUES_TOKEN: 'github_pat_x', PHOTOS: bucket() });
   check('a title is one line, cut at 256 — GitHub\'s own limit', s.title.length === MAX.title && !/\n/.test(s.title));
   check(`a body is cut at ${MAX.body.toLocaleString('en-AU')} characters and says so, its open code block closed`,
     s.mail.length < MAX.body + 100 && /cut at 60,000 characters/.test(s.mail) && (s.mail.match(/```/g) || []).length % 2 === 0, s.mail.slice(-80));
+  const t = shape({ type: 'bug', title: '[Standalone] [Sonnet5/Med] CI doctor: [Human] fix it', body: 'b' });
+  check('a typed [tags] and "CI doctor:" opener are removed, the fixed tag put first',
+    t.title === `${FROM_APP_TAG} fix it` && plainTitle('[x][y] CI doctor: z') === 'z', t.title);
+  check('a title that is only tags is refused', shape({ type: 'bug', title: '[Standalone] [Human]', body: 'b' }).error);
   check('an enhancement is filed under GitHub\'s enhancement label', s.label === 'enhancement');
 }
 
@@ -159,8 +164,8 @@ const ENV = () => ({ GITHUB_ISSUES_TOKEN: 'github_pat_x', PHOTOS: bucket() });
   check('… with this origin named for the dialog to read it', r.headers.get('Access-Control-Allow-Origin') === ORIGIN);
   check('… posted to cdomotor-g/MegaNet with the token, GitHub\'s API version and a User-Agent (GitHub refuses one without)',
     g && g.method === 'POST' && g.headers.authorization === 'Bearer github_pat_x' && g.headers['x-github-api-version'] === '2022-11-28' && /Flood-Net/.test(g.headers['user-agent'] || ''), J(g && g.headers));
-  check('… its title as sent, labelled bug, the mention defused and a line saying it came from the app',
-    g && g.body.title === good.title && J(g.body.labels) === '["bug"]' && g.body.body.includes('@⁠octocat') && /Sent straight from the app/.test(g.body.body), J(g && g.body));
+  check('… its title tagged [From the app] (typed [Bug] removed), labelled bug and from-app, the mention defused and a line saying it came from the app',
+    g && g.body.title === TAGGED && J(g.body.labels) === '["bug","from-app"]' && g.body.body.includes('@⁠octocat') && /Sent straight from the app/.test(g.body.body), J(g && g.body));
   check('… and the day\'s count is one', env.PHOTOS.m.get(dayKey()) === '1', J([...env.PHOTOS.m]));
   check('… keyed by the UTC day under _meganet/, which no photo path reaches', /^_meganet\/reports\/\d{4}-\d{2}-\d{2}$/.test(dayKey()));
 }
@@ -222,7 +227,7 @@ const ENV = () => ({ GITHUB_ISSUES_TOKEN: 'github_pat_x', PHOTOS: bucket() });
   check('… from Flood-Net\'s sender, to each address, with the key',
     m && m.body.from === 'Flood-Net <noreply@floodwarning.net>' && J(m.body.to) === '["team@example.com","second@example.com"]' && m.headers.authorization === 'Bearer re_key', J(m && m.body));
   check('… naming the issue it became, and the report as typed — the mail is private, so nothing defused',
-    m && m.body.text.includes(r.body.url) && m.body.text.includes('Asked @octocat.') && m.body.subject === `Flood-Net report: ${good.title}`, J(m && m.body));
+    m && m.body.text.includes(r.body.url) && m.body.text.includes('Asked @octocat.') && m.body.subject === `Flood-Net report: ${TAGGED}`, J(m && m.body));
 
   calls.length = 0;
   githubStatus = 500;

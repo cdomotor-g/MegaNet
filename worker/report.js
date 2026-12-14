@@ -71,6 +71,23 @@ export const KINDS = Object.freeze({ bug: 'bug', enhancement: 'enhancement', que
 // Where a page on another origin may file from. This origin always may.
 export const OTHER_ORIGINS = Object.freeze(['https://cdomotor-g.github.io']);
 
+// Every issue filed from here carries this tag at the front of its title and
+// this label, so a report from the app cannot pass as one of the owner's own
+// tasks (flood-net-private#49). The reporter's own leading [tags] are removed.
+export const FROM_APP_TAG = '[From the app]';
+export const FROM_APP_LABEL = 'from-app';
+
+// The title as typed, without any leading [tags] or a "CI doctor:" opener, so
+// what is left cannot look like a task tag an agent acts on.
+export function plainTitle(text) {
+  let t = text;
+  for (;;) {
+    const next = t.replace(/^\s*\[[^\]]*\]\s*/, '').replace(/^\s*CI doctor\s*:\s*/i, '');
+    if (next === t) return t.trim();
+    t = next;
+  }
+}
+
 const FOOTER = '\n\n<sub>Sent straight from the app, with no GitHub account needed — the reporter is not told of replies here.</sub>';
 
 export function isReportPath(pathname) {
@@ -183,9 +200,10 @@ export function shape(input) {
   if (typeof input.title !== 'string' || typeof input.body !== 'string') {
     return { error: 'title and body are text' };
   }
-  const title = input.title.replace(/\s+/g, ' ').trim().slice(0, MAX.title);
+  const typed = plainTitle(input.title.replace(/\s+/g, ' ').trim());
   const body = cut(input.body.trim());
-  if (!title || !body) return { error: 'a report needs a title and a body' };
+  if (!typed || !body) return { error: 'a report needs a title and a body' };
+  const title = `${FROM_APP_TAG} ${typed}`.slice(0, MAX.title);
   return { label, title, body: defuse(body) + FOOTER, mail: body };
 }
 
@@ -207,7 +225,7 @@ async function fileIssue(env, r) {
       'User-Agent': 'Flood-Net bug reporter',
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ title: r.title, body: r.body, labels: [r.label] }),
+    body: JSON.stringify({ title: r.title, body: r.body, labels: [r.label, FROM_APP_LABEL] }),
   });
   if (res.status !== 201) throw new Error(`GitHub answered HTTP ${res.status}`);
   const out = await res.json();

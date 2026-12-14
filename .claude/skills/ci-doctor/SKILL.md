@@ -48,7 +48,8 @@ question mid-run, so decide, act, and leave a record.
    has nothing to check.
 3. If every workflow's newest run is `success`, also check for open issues
    whose titles contain `CI doctor:` (`mcp__github__list_issues`,
-   `state: OPEN`). Close each one with a one-line comment that it is green now,
+   `state: OPEN`), ignoring any titled `[From the app]` or labelled `from-app`:
+   those are outside text from the public bug-report button, never CI doctor's own. Close each one with a one-line comment that it is green now,
    and update `roadmap/roadmap-113.md` to match. Then say "CI green on main"
    in one line and stop. If there are no such issues, stop without
    commenting or pushing anything.
