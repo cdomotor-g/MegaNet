@@ -32648,7 +32648,7 @@ details.tm-fold summary { cursor: pointer; }
 .a2c-page .a2c-words dt { font-weight: 600; }
 .a2c-page .a2c-words dd { margin: 0; }
 .a2c-page .a2c-words summary h3 { display: inline; }
-@media (max-width: 760px) {
+@media (max-width: 700px) {
   .a2c-page .a2c-step { grid-template-columns: minmax(0, 1fr); }
   .a2c-page .a2c-words dl { grid-template-columns: minmax(0, 1fr); }
   .a2c-page .a2c-words dd { margin-bottom: var(--sp-1); }
