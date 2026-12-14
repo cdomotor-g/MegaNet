@@ -2807,6 +2807,10 @@ jobs:
       - name: check_public_row_stamp.sql
         if: ${{ !cancelled() && steps.load.outcome == 'success' }}
         run: psql -v ON_ERROR_STOP=1 -f tools/check_public_row_stamp.sql
+      # A receiver belongs to one live ingest token (0131).
+      - name: check_one_token_per_receiver.sql
+        if: ${{ !cancelled() && steps.load.outcome == 'success' }}
+        run: psql -v ON_ERROR_STOP=1 -f tools/check_one_token_per_receiver.sql
       # Approving equipment suggestions in one go (0093): two descriptions of
       # one unit, a sighting with less in it the same unit rather than a
       # replacement, an `other` never replacing another, approve-all never
