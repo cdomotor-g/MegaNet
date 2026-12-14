@@ -986,6 +986,12 @@ const Alert2 = (function () {
 
   // ── capture-level parse ───────────────────────────────────────────────────────
 
+  // A loop, not Math.max(...xs): spreading a per-row array of more than about
+  // 125,000 items overflows the stack (a few months of logger table). Same
+  // answers, empty included (-Infinity / Infinity).
+  function maxOf(xs) { let m = -Infinity; for (let i = 0; i < xs.length; i++) m = Math.max(m, xs[i]); return m; }
+  function minOf(xs) { let m = Infinity; for (let i = 0; i < xs.length; i++) m = Math.min(m, xs[i]); return m; }
+
   function median(xs) {
     if (!xs.length) return null;
     const s = [...xs].sort((a, b) => a - b);
@@ -1039,10 +1045,10 @@ const Alert2 = (function () {
         decoders:  [...new Set(good.map(f => f.hdr.decoder))],
         sources:   [...new Set(good.map(f => f.hdr.source))],
         agencies:  [...new Set(good.map(f => f.hdr.agency))],
-        firstMs:   clocks.length ? Math.min(...clocks) : null,
-        lastMs:    clocks.length ? Math.max(...clocks) : null,
+        firstMs:   clocks.length ? minOf(clocks) : null,
+        lastMs:    clocks.length ? maxOf(clocks) : null,
         skew, skewN: skews.length,
-        skewSpread: skews.length ? Math.max(...skews) - Math.min(...skews) : null,
+        skewSpread: skews.length ? maxOf(skews) - minOf(skews) : null,
         bases,
       },
     };
@@ -1156,8 +1162,8 @@ const Alert2 = (function () {
         decoders: [], agencies: [],
         receivers: [...new Set(good.map(f => f.rx.point))],
         sources: [...new Set(good.map(f => f.hdr.source).filter(x => x != null))],
-        firstMs: clocks.length ? Math.min(...clocks) : null,
-        lastMs: clocks.length ? Math.max(...clocks) : null,
+        firstMs: clocks.length ? minOf(clocks) : null,
+        lastMs: clocks.length ? maxOf(clocks) : null,
         skew: null, skewN: 0, skewSpread: null, bases,
       },
     };
@@ -1284,10 +1290,10 @@ const Alert2 = (function () {
         banners: 0, junk: [], ingest: ingest.filter(Boolean), mismatched, rebuilt, copies,
         decoders: [], agencies: [],
         sources: [...new Set(frames.map(f => f.hdr.source).filter(x => x != null))],
-        firstMs: clocks.length ? Math.min(...clocks) : null,
-        lastMs: clocks.length ? Math.max(...clocks) : null,
+        firstMs: clocks.length ? minOf(clocks) : null,
+        lastMs: clocks.length ? maxOf(clocks) : null,
         skew, skewN: skews.length,
-        skewSpread: skews.length ? Math.max(...skews) - Math.min(...skews) : null,
+        skewSpread: skews.length ? maxOf(skews) - minOf(skews) : null,
         bases,
       },
     };
@@ -1726,8 +1732,8 @@ const Alert2 = (function () {
       const st = info && info.chosen ? info.chosen.station : null;
       return Object.assign(e, { info, st, key: selKey(st, e.aid),
                                 kind: info ? info.kind : null, eng: engValue(info ? info.kind : null, e.lastVal, st),
-                                rssiMed: median(e.rssi), rssiBest: e.rssi.length ? Math.max(...e.rssi) : null,
-                                rssiWorst: e.rssi.length ? Math.min(...e.rssi) : null });
+                                rssiMed: median(e.rssi), rssiBest: e.rssi.length ? maxOf(e.rssi) : null,
+                                rssiWorst: e.rssi.length ? minOf(e.rssi) : null });
     }).sort((x, y) => (typeof x.aid === 'number' ? 0 : 1) - (typeof y.aid === 'number' ? 0 : 1)
                     || (typeof x.aid === 'number' ? x.aid - y.aid : String(x.aid).localeCompare(String(y.aid), undefined, { numeric: true })));
   }
@@ -2292,7 +2298,7 @@ const Alert2 = (function () {
     if (s.errors) ingest.push(s.errors + ' frame' + (s.errors === 1 ? '' : 's') + ' could not be decoded');
 
     const rssiNote = rssis.length
-      ? '<div class="spec">RSSI ranges ' + Math.min(...rssis) + ' to ' + Math.max(...rssis)
+      ? '<div class="spec">RSSI ranges ' + minOf(rssis) + ' to ' + maxOf(rssis)
         + ' dBm across ' + rssis.length + ' frame' + (rssis.length === 1 ? '' : 's') + '.</div>'
       : (s.mode === 'bin' || s.mode === 'rx' || s.mode === 'table' ? '' : '<div class="spec">This format carries no signal level. To get RSSI against each packet, '
         + 'capture the USB port instead and paste the hex — see the protocol reference above.</div>');
@@ -2456,7 +2462,7 @@ const Alert2 = (function () {
       else groups.push({ top: e.rssiMed, low: e.rssiMed, members: [e] });
     });
     groups.forEach(g => {
-      const steady = g.members.every(e => e.rssi.length > 1 && Math.max(...e.rssi) - Math.min(...e.rssi) <= 2);
+      const steady = g.members.every(e => e.rssi.length > 1 && maxOf(e.rssi) - minOf(e.rssi) <= 2);
       g.sure = g.members.length >= 3 || (g.members.length === 2 && steady) ? 'likely' : 'possible';
       g.readings = g.members.reduce((a, e) => a + e.rssi.length, 0);
     });
@@ -2492,7 +2498,7 @@ const Alert2 = (function () {
       if (t) ts.push(t);
     });
     if (!ts.length) return { start: null, stop: null, secs: null };
-    const start = Math.min(...ts), stop = Math.max(...ts);
+    const start = minOf(ts), stop = maxOf(ts);
     return { start, stop, secs: (stop - start) / 1000, byClock: p.frames.some(f => f.hdr.clockMs) };
   }
   // A length of time the way a person says it: "42 minutes", "3 hours 5
@@ -3143,8 +3149,8 @@ const Alert2 = (function () {
     });
     return [...by.values()].map(e => Object.assign(e, {
       rssiMed:   median(e.rssi),
-      rssiBest:  e.rssi.length ? Math.max(...e.rssi) : null,
-      rssiWorst: e.rssi.length ? Math.min(...e.rssi) : null,
+      rssiBest:  e.rssi.length ? maxOf(e.rssi) : null,
+      rssiWorst: e.rssi.length ? minOf(e.rssi) : null,
     }));
   }
 
@@ -4213,7 +4219,7 @@ const Alert2 = (function () {
                  errors: p.stats.errors,
                  clock_skew_seconds: p.stats.skew, stamp_bases: p.stats.bases,
                  rssi_dbm: rssis.length
-                   ? { n: rssis.length, median: median(rssis), best: Math.max(...rssis), worst: Math.min(...rssis) }
+                   ? { n: rssis.length, median: median(rssis), best: maxOf(rssis), worst: minOf(rssis) }
                    : null },
       readings: exportRows(),
     }, null, 2));
@@ -4258,7 +4264,7 @@ const Alert2 = (function () {
   // w by h points, with a margin.
   function pdfMapView(pts, w, h) {
     const lats = pts.map(e => e.st.lat), lons = pts.map(e => e.st.lon);
-    const N = Math.max(...lats), S = Math.min(...lats), W = Math.min(...lons), E = Math.max(...lons);
+    const N = maxOf(lats), S = minOf(lats), W = minOf(lons), E = maxOf(lons);
     const wpx = w * PDF_PX, hpx = h * PDF_PX;
     let z = 13, a, b;
     for (; z > 3; z--) {
@@ -4345,7 +4351,7 @@ const Alert2 = (function () {
       });
     });
     const stations = [...by.values()].map(e => Object.assign(e, {
-      rssiMed: median(e.rssi), rssiBest: e.rssi.length ? Math.max(...e.rssi) : null, rssiWorst: e.rssi.length ? Math.min(...e.rssi) : null,
+      rssiMed: median(e.rssi), rssiBest: e.rssi.length ? maxOf(e.rssi) : null, rssiWorst: e.rssi.length ? minOf(e.rssi) : null,
       fmMeasured: e.rssi.length ? median(e.rssi) - A2_SENS_DBM : null,
     })).sort((a, b) => b.n - a.n || String(a.st.name).localeCompare(String(b.st.name)));
     return { stations, loose: [...loose.values()].sort((a, b) => b.n - a.n) };
@@ -4392,7 +4398,7 @@ const Alert2 = (function () {
       const xs = [], ws = []; let x = M;
       cols.forEach(c => { xs.push(x); ws.push(IW * c.w / total); x += IW * c.w / total; });
       const heads = cols.map((c, i) => PdfDoc.wrap(c.h, ws[i] - 6, size, true));
-      const headH = Math.max(...heads.map(l => l.length)) * lh + 2 * pad + 1;
+      const headH = maxOf(heads.map(l => l.length)) * lh + 2 * pad + 1;
       const head = () => {
         doc.rect(M, y, IW, headH, { fill: HEAD });
         heads.forEach((ls, i) => ls.forEach((l, k) => doc.text(xs[i] + 3, y + pad + size + k * lh, l, { size, bold: true, color: BAND })));
@@ -4424,7 +4430,7 @@ const Alert2 = (function () {
           const v = plain(c.get(r)), col = c.color ? c.color(r) : null, dot = !!(col && c.dot);
           return { col, dot, lines: PdfDoc.wrap(v, ws[i] - 6 - (dot ? 8 : 0), size, c.bold) };
         });
-        const h = Math.max(...cells.map(cl => cl.lines.length)) * lh + 2 * pad;
+        const h = maxOf(cells.map(cl => cl.lines.length)) * lh + 2 * pad;
         if (y + h > FOOT) carryOn();
         if (n++ % 2) doc.rect(M, y, IW, h, { fill: [247, 249, 251] });
         cells.forEach((cl, i) => {
@@ -4497,7 +4503,7 @@ const Alert2 = (function () {
       [summary.stations.length, 'stations heard'], [roll.length, 'sensors heard'],
       [s.records + (s.sensors || 0), 'readings'], [s.frames - s.errors, 'frames decoded'],
       rssis.length ? [median(rssis) + ' dBm', 'median RSSI'] : null,
-      rssis.length ? [Math.max(...rssis) + ' / ' + Math.min(...rssis), 'best / worst dBm'] : null,
+      rssis.length ? [maxOf(rssis) + ' / ' + minOf(rssis), 'best / worst dBm'] : null,
       [res.unknown, 'unmatched addresses'], [res.ambiguous, 'need a choice'],
       heavy ? [heavy, 'look misheard'] : null, s.copies ? [s.copies, 'repeat copies'] : null,
       [s.errors + s.badRecords, 'errors'],
@@ -4599,7 +4605,7 @@ const Alert2 = (function () {
       // the busiest stations choose first, and a name with no free side takes
       // the right and lets the pins sit on it. On the photograph, white on a
       // dark ground; on the plain grid, dark on white.
-      const maxN = Math.max(...pts.map(e => e.n));
+      const maxN = maxOf(pts.map(e => e.n));
       const sorted = [...pts].sort((a, b) => b.n - a.n);
       const pinR = e => 3.5 + 5 * Math.sqrt(e.n / maxN);
       const pins = sorted.map(e => ({ x: X(e.st.lon), y: Yp(e.st.lat), r: pinR(e) }));

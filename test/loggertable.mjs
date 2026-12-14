@@ -195,6 +195,21 @@ check('and the xref still points at every object', ioffs.every((x, i) => itxt.sl
 check('text width follows the font', Math.abs(PdfDoc.width('Hello', 10) - 22.78) < 0.01, String(PdfDoc.width('Hello', 10)));
 check('fit cuts with an ellipsis', PdfDoc.fit('A long station name here', 40, 8).endsWith('…'));
 
+// ── a long file: a few months of rows (flood-net-private#56) ──────────────────
+// Spreading a 200,000-row array into Math.max/min overflows the stack; the file
+// must still read, decode and export.
+{
+  const big = ['Address,Value,When,Signal (dBm),Bytes,Source,Stamp,Rec,Of'];
+  for (let i = 0; i < 200000; i++) {
+    const sec = i % 60, min = Math.floor(i / 60) % 60, hr = Math.floor(i / 3600) % 24, day = 1 + Math.floor(i / 86400);
+    big.push(`4086,0,${String(day).padStart(2, '0')}/11/2026 ${String(hr).padStart(2, '0')}:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')},-100,F6 0F 00 00,1000,${i % 60000},1,1`);
+  }
+  let bigErr = null, bp = null;
+  try { bp = Alert2.parse(big.join('\n'), 'auto'); } catch (e) { bigErr = e; }
+  check('a 200,000-row logger table reads without overflowing the stack',
+        !bigErr && bp && bp.mode === 'table' && bp.records.length === 200000, bigErr ? String(bigErr) : bp && bp.records.length + ' ' + bp.mode);
+}
+
 const failed = results.filter(r => !r.pass);
 console.log(`loggertable: ${results.length - failed.length}/${results.length} passed`);
 process.exit(failed.length ? 1 : 0);
