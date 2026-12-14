@@ -366,6 +366,13 @@ const HFEM = (function () {
       } else if (/^[A-Z]+_/.test(name)) {
         const s = decodeSensor(name, value, msg.notes);
         if (s.error) return fail(s.error);
+        // Two names that normalise to one channel (R_1-0 and R_01-0, or R_1-0 and
+        // R_1-10) would store two readings for one channel at one time; encode()
+        // refuses the same pair.
+        const channel = `${s.sensor.cls}_${s.sensor.instance}`;
+        if (msg.sensors.some((o) => `${o.cls}_${o.instance}` === channel)) {
+          return fail(`${name}: sensor ${channel} is already in this message`);
+        }
         msg.sensors.push(s.sensor);
       } else {
         return fail(`"${part}": unknown parameter "${name}"`);

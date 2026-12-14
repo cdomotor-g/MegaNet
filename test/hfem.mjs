@@ -148,6 +148,8 @@ rejects(':HS=1|I1=123456|NN|R_1-0=1055|NN:', 'NN before the end');
 rejects(':XY=1|I1=123456|R_1-0=1055|NN:', 'unsupported message type "XY"');
 rejects(':HS=2|I1=123456|R_1-0=1055|NN:', 'version 2');
 rejects(':HS=1|I1=123456|FOO|R_1-0=1|NN:', 'not a name-value pair');
+rejects(':HS=1|I1=123456|R_1-0=1|R_01-0=2|NN:', 'R_01-0: sensor R_1 is already in this message');
+rejects(':HS=1|I1=123456|R_1-0=1|R_1-10=2|NN:', 'sensor R_1 is already in this message');
 rejects(':HS=1|I1=123456|I1=123456|R_1-0=1|NN:', 'duplicate parameter "I1"');
 rejects(':HS=1|I1=123456|R_1-0=1|R_1-0=2|NN:', 'duplicate parameter "R_1-0"');
 rejects(':HS=1|I1=123456|I2=BOM002-12345678|R_1-0=1|NN:', 'two site identifiers');
