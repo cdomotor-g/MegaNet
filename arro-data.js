@@ -461,7 +461,7 @@ const ArroData = (function () {
     const n0 = lines.length - h - 1;
     const t = new Float64Array(n0), tr = new Float64Array(n0);
     const v = new Float64Array(n0), raw = new Float64Array(n0);
-    const q = new Uint8Array(n0);
+    const q = new Uint16Array(n0);   // a code's index: past 255 labels a byte would wrap
     const qcodes = [], qmap = new Map();
     const units = new Map();
     let n = 0, skipped = 0, ragged = 0;
@@ -533,7 +533,7 @@ const ArroData = (function () {
     const desc = n > 1 && t[ord[0]] !== t[0];
 
     const T = new Float64Array(n), TR = new Float64Array(n);
-    const V = new Float64Array(n), RAW = new Float64Array(n), Q = new Uint8Array(n);
+    const V = new Float64Array(n), RAW = new Float64Array(n), Q = new Uint16Array(n);
     for (let i = 0; i < n; i++) {
       const j = ord[i];
       T[i] = t[j]; TR[i] = tr[j]; V[i] = v[j]; RAW[i] = raw[j]; Q[i] = q[j];
@@ -2739,7 +2739,7 @@ const ArroData = (function () {
     const n = rows.length;
     const t = new Float64Array(n), tr = new Float64Array(n);
     const v = new Float64Array(n), raw = new Float64Array(n);
-    const q = new Uint8Array(n);
+    const q = new Uint16Array(n);
     const qcodes = [], qidx = new Map();
     const dup = new Int32Array(n), cnt = new Int32Array(n);
     const lo = new Float64Array(n), hi = new Float64Array(n);
