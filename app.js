@@ -7591,6 +7591,9 @@ function initMap() {
   // 🔑 under AHD: the key — what the symbols, lines and colours on the map
   // mean, for what is in view and switched on (map-key.js).
   MapKey.attach(state.map);
+  // ◯ under 🔑: the white spotlight ring round the pointer, on or off — only
+  // there while the paths are drawn as tails (map-tails.js).
+  MapTails.attachSwitch(state.map);
   MapPhotos.attach(state.map);
   MapCameras.attach(state.map);
   MapRain.attach(state.map);

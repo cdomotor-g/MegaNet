@@ -109,7 +109,7 @@
 // so — and puts the 2-D lines back to their tails strength through
 // MapViews.restyle().
 //
-// Exposes: attach, detach, sync, isLit, rebuildIndex, schedule, active,
+// Exposes: attach, attachSwitch, detach, sync, isLit, rebuildIndex, schedule, active,
 // legendHtml, WORDS, _spotAt, _state.
 const MapTails = (function () {
   const PANE = 'mnTails', PANE_Z = 399;
@@ -766,6 +766,7 @@ const MapTails = (function () {
     S.cfg = readCfg();
     S.colours = null;
     if (!S.map) return;
+    paintSwitch();
     const changed = JSON.stringify(S.cfg) !== before;
     bindPointer();
     if (!chosen()) {
@@ -832,6 +833,51 @@ const MapTails = (function () {
         `${term('Backbone tails', 'Backbone paths')} as tails too, in black`));
     }
     return rows.join('');
+  }
+
+  // ── The ring's switch ──────────────────────────────────────────────────────
+
+  // A small round button under 🔑 on the map's right: the white ring round the
+  // pointer on, or off. It is the same setting as "Spotlight follows the
+  // pointer" in Views (MapViews.set), so the two always agree. It shows only
+  // while the paths are drawn as tails, the one way of drawing with a ring.
+  function paintSwitch() {
+    const m = S.map, b = m && m._mnSpotBtn;
+    if (!b) return;
+    const shown = chosen(), on = shown && !!cfg().follow;
+    b.hidden = !shown;
+    b.classList.toggle('is-on', on);
+    b.classList.toggle('is-off', !on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const touch = !hoverCapable();
+    b.title = on
+      ? 'White ring is on — it lights the paths of the stations inside it. Press to switch it off.'
+      : 'White ring is off — only the station you point at, or whose card is open, has its paths drawn whole. Press to switch the ring on.'
+        + (touch ? ' On a touch screen it sits where you last tapped.' : '');
+  }
+
+  function attachSwitch(map) {
+    if (!map || typeof L === 'undefined') return;
+    if (map._mnSpotBtn) { paintSwitch(); return; }
+    const ctl = L.control({ position: 'topright' });
+    ctl.onAdd = () => {
+      const b = L.DomUtil.create('button', 'mn-map-tips mn-map-ring');
+      b.type = 'button';
+      b.innerHTML = '<span aria-hidden="true">◯</span>';
+      b.setAttribute('aria-label', 'White ring round the pointer, on or off');
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, 'click', L.DomEvent.stop);
+      L.DomEvent.on(b, 'click', () => {
+        if (typeof MapViews === 'undefined' || !MapViews.set) return;
+        MapViews.set({ tails: { follow: !cfg().follow } });
+        paintSwitch();
+      });
+      L.DomEvent.on(b, 'dblclick', L.DomEvent.stop);
+      map._mnSpotBtn = b;
+      return b;
+    };
+    ctl.addTo(map);
+    paintSwitch();
   }
 
   // ── attach / detach ────────────────────────────────────────────────────────
@@ -901,6 +947,6 @@ const MapTails = (function () {
     };
   }
 
-  return { attach, detach, sync, isLit, rebuildIndex, schedule, active, legendHtml, WORDS, _spotAt, _state };
+  return { attach, attachSwitch, detach, sync, isLit, rebuildIndex, schedule, active, legendHtml, WORDS, _spotAt, _state };
 })();
 if (typeof window !== 'undefined') window.MapTails = MapTails;

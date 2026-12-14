@@ -362,7 +362,7 @@ try {
       // 💬, the hover-notes switch (map-tip-stack.js), is a small control of its
       // own under the bar, by design — it is counted apart.
       controls: document.querySelectorAll('.leaflet-top.leaflet-right > .leaflet-control:not(.mn-map-tips)').length,
-      tips: document.querySelectorAll('.leaflet-top.leaflet-right > .mn-map-tips:not(.mn-map-height):not(.mn-map-key)').length,
+      tips: document.querySelectorAll('.leaflet-top.leaflet-right > .mn-map-tips:not(.mn-map-height):not(.mn-map-key):not(.mn-map-ring)').length,
       // …and AHD, the ground height switch (map-height.js), under it in its dress.
       height: document.querySelectorAll('.leaflet-top.leaflet-right > .mn-map-tips.mn-map-height').length,
       // …and 🔑, the map key (map-key.js), under AHD in the same dress.

@@ -5436,6 +5436,17 @@ html[data-lat-anim][data-look="signs"] #help-panel.rail-names .dock-tab[data-doc
 .mn-height-tip > strong { font-size: var(--fs-sm); }
 .mn-height-tip > span { color: var(--muted); }
 
+/* ◯ under 🔑: the spotlight ring's switch (map-tails.js), in 💬's dress. It is
+   hidden unless the paths are drawn as tails. On, it wears the accent, as AHD
+   does; off, the ring is dimmed and struck through like 💬. */
+.mn-map-tips.mn-map-ring[hidden] { display: none; }
+.mn-map-tips.mn-map-ring.is-on {
+  background: var(--accent, #0b5cab);
+  color: #fff;
+  opacity: 1;
+}
+.mn-map-tips.mn-map-ring > span { font-size: 1rem; font-weight: 700; }
+
 /* 🔑 under AHD: the map key (map-key.js) — a button in 💬's dress, and the
    card it opens, top-right over the map, just left of the corner's column.
    On, the button wears the accent, as AHD does. The card scrolls inside
