@@ -126,12 +126,14 @@
 // (wrangler.toml's [triggers]), sends the administrators' notifications —
 // worker/push.js, db/migrations/0066_push_notifications.sql — and every
 // fifteenth minute the notify list's confirmations and notices
-// (worker/notify.js). Nothing a request carries reaches it.
+// (worker/notify.js), and every fifth minute starts the station health
+// workflow when GitHub's schedule has let its snapshot go stale
+// (worker/health-snapshot.js keepFresh). Nothing a request carries reaches it.
 
 import { isApiPath, handleApi } from './api.js';
 import { isPhotoPath, handlePhotos } from './photos.js';
 import { isArchivePath, handleArchive } from './archive.js';
-import { isHealthSnapshotPath, handleHealthSnapshot } from './health-snapshot.js';
+import { isHealthSnapshotPath, handleHealthSnapshot, keepFreshDue, keepFresh } from './health-snapshot.js';
 import { isBriefingPath, handleBriefing } from './briefing.js';
 import { isReportPath, handleReport } from './report.js';
 import { isCameraPath, handleCameras } from './cameras.js';
@@ -717,6 +719,11 @@ export default {
     ctx.waitUntil(runPush(env).then(out => {
       if (out.error || out.due) console.log(`[push] ${JSON.stringify(out)}`);
     }, err => console.log(`[push] ${(err && err.message) || err}`)));
+    if (keepFreshDue(controller && controller.scheduledTime)) {
+      ctx.waitUntil(keepFresh(env).then(out => {
+        if (out.asked || out.refused || out.unreachable) console.log(`[health] ${JSON.stringify(out)}`);
+      }, err => console.log(`[health] ${(err && err.message) || err}`)));
+    }
     if (notifyDue(controller && controller.scheduledTime)) {
       ctx.waitUntil(runNotify(env).then(out => {
         if (out.error || out.confirmations || out.notices || out.failed || out.purged) console.log(`[notify] ${JSON.stringify(out)}`);

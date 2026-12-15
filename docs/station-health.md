@@ -1229,6 +1229,14 @@ unpack it, or Refresh when the server cannot renew it.
    **Variables and Secrets** → **Add** → type **Secret**, name
    `GITHUB_DISPATCH_TOKEN`, value the token → **Deploy**.
 
+The same secret keeps the snapshot going when GitHub does not. GitHub starts
+scheduled workflows late or not at all when it is busy (in December 2026 the
+fifteen-minute schedule ran once or twice a day), so every fifth minute the
+Worker's own cron looks at the newest snapshot, and when it is over 20 minutes
+old it starts the workflow itself (`keepFresh` in `worker/health-snapshot.js`).
+It asks at most once in 20 minutes while it waits for a snapshot to land, and
+does nothing at all without the secret.
+
 Until it is there, Refresh reads the database for whoever pressed it, as before;
 the snapshot itself needs nothing new (it is written with the
 `SUPABASE_SECRET_KEY` the workflow already has). `npm run healthsnapshot` holds

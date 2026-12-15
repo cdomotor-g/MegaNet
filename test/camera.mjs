@@ -781,6 +781,15 @@ try {
   // Frames that stop with no word at all: the stall clock, which runs only
   // while the picture is in view. The <video> drawn afresh with its frames
   // unseen stands in for a picture gone black.
+  // The stall is only measured on a stream the page has seen a frame of (a
+  // browser that has never said it drew one is not a stopped camera), and
+  // camBack can return before the first frame of the stream started above is
+  // reported. So wait for one first: the page's own frame callback is always
+  // waiting, and runs on the same frame as this one, before it.
+  await page.evaluate(() => new Promise(res => {
+    document.getElementById('cam-video').requestVideoFrameCallback(() => res());
+    setTimeout(res, 5_000);
+  }));
   const below = await page.evaluate(() => {
     const real = HTMLVideoElement.prototype.requestVideoFrameCallback;
     HTMLVideoElement.prototype.requestVideoFrameCallback = function () { return 0; };
@@ -797,7 +806,8 @@ try {
   await page.evaluate(() => document.getElementById('cam-stage').scrollIntoView({ block: 'center' }));
   await page.waitForFunction(g => window.__gum > g, gum0, { timeout: 10_000 }).catch(() => {});
   await camBack();
-  check('…in view, no new frame for four seconds: asked for again', (await gumN()) === gum0 + 1);
+  check('…in view, no new frame for four seconds: asked for again', (await gumN()) === gum0 + 1,
+    J({ asked: (await gumN()) - gum0, revives: (await dbg(page)).revives }));
 
   // A camera that keeps stopping is asked for twice, then the tab says so.
   await page.evaluate(() => {

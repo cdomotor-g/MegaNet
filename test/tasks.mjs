@@ -64,6 +64,10 @@ const ok = (name, cond, detail = '') => {
   console.log(`  FAIL ${name}${detail ? `\n         ${detail}` : ''}`);
 };
 const J = x => JSON.stringify(x);
+// k2 is the task that is in progress and NOT overdue, so its due date has to stay ahead of
+// the day the test runs: a fixed date (it was 2026-12-15) turns it overdue on its own and
+// fails the map's pin check. A year from today, as a Brisbane date (the page's time zone).
+const AHEAD = new Date(Date.now() + 365 * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Australia/Brisbane' });
 
 // ── The store, stood in for ──────────────────────────────────────────────────
 // People, teams and tasks, and the rules 0095 keeps: who sees a task, who
@@ -102,7 +106,7 @@ function freshStore() {
         created_at: '2026-10-10T00:00:00Z', thread: [{ kind: 'created', to: 'Brisbane Hub', by: 'u-own', at: '2026-10-10T00:00:00Z' },
                                                      { kind: 'note', body: 'Gate key is at the depot.', by: 'u-mem', at: '2026-10-11T00:00:00Z' }] },
       { id: 'k2', station_id: 'fifteen_mile_al', title: 'Replace the battery', details: '', team_id: 't-bris', status: 'in_progress',
-        due_on: '2026-12-15', source: 'floodnet', created_by: 'u-sort', created_at: '2026-10-12T00:00:00Z', thread: [] },
+        due_on: AHEAD, source: 'floodnet', created_by: 'u-sort', created_at: '2026-10-12T00:00:00Z', thread: [] },
       { id: 'k3', station_id: 'abbieglassie_al', title: 'Licence transfer', details: '', team_id: 't-radio', status: 'waiting',
         due_on: null, source: 'floodnet', created_by: 'u-sort', created_at: '2026-10-13T00:00:00Z', thread: [] },
       { id: 'k4', station_id: 'loudoun_br_al', title: 'Old job, finished', details: '', team_id: 't-bris', status: 'done',

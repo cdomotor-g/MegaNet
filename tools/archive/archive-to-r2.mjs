@@ -88,7 +88,17 @@ function client(fetch, { url, key, archive }) {
   return { rpc, put, get };
 }
 
-export async function archive({ env = {}, fetch = globalThis.fetch, log = () => {}, now = () => Date.now() } = {}) {
+// A list of days that hits the database's statement timeout (57014) is asked
+// for again after a pause, twice. archive_due('reading_raw') counts the days not
+// yet archived row by row, and on a disk Supabase is throttling (0087) one
+// night in four or five that took past the 8 s limit — 2026-11-29, -30, 12-04,
+// -09 and -15 — failing the run, though the same call took well under that on
+// the nights either side. The first try has read those days' pages in, so the
+// next starts warm; a timeout that persists is still a failure, as before.
+export const LIST_RETRY_MS = [20_000, 60_000];
+
+export async function archive({ env = {}, fetch = globalThis.fetch, log = () => {}, now = () => Date.now(),
+                                sleep = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
   if (!env.SUPABASE_SECRET_KEY) throw Object.assign(new Error('SUPABASE_SECRET_KEY is not set'), { code: 'nokey' });
   const db = client(fetch, {
     url: (env.SUPABASE_URL || '').trim() || DEFAULT_SUPABASE_URL,
@@ -104,7 +114,16 @@ export async function archive({ env = {}, fetch = globalThis.fetch, log = () => 
   for (const table of tables) {
     let due;
     try {
-      due = await db.rpc('archive_due', { p_table: table, p_limit: 1000 });
+      for (let attempt = 0; ; attempt += 1) {
+        try {
+          due = await db.rpc('archive_due', { p_table: table, p_limit: 1000 });
+          break;
+        } catch (err) {
+          if (err.code !== '57014' || attempt >= LIST_RETRY_MS.length) throw err;
+          log(`  ${table}: listing the days due timed out — asking again in ${LIST_RETRY_MS[attempt] / 1000} s`);
+          await sleep(LIST_RETRY_MS[attempt]);
+        }
+      }
     } catch (err) {
       // A table whose days cannot be listed (a statement timeout, as on
       // 2026-10-28) is a failure, but not the other tables'.

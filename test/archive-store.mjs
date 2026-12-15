@@ -223,10 +223,40 @@ function fakeDb() {
     if (b.p_table === 'reading_raw') throw Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' });
     return due(b);
   };
-  const r6 = await archive({ env: ENV, fetch: project(env2, db2) });
+  const waits6 = [];
+  const r6 = await archive({ env: ENV, fetch: project(env2, db2), sleep: async ms => { waits6.push(ms); } });
   check('a table whose days cannot be listed is a failure, and the other tables are still archived',
     r6.failed === 1 && r6.archived === 2 && /timeout/.test(r6.tables.reading_raw.error)
       && db2.manifest.length === 2 && db2.manifest.every(m => m.table_name !== 'reading_raw'), JSON.stringify(r6));
+  check('… after asking for that list again, twice, with a pause before each',
+    waits6.length === 2 && waits6[0] > 0 && waits6[1] > waits6[0], JSON.stringify(waits6));
+
+  // A list that times out once and then answers, as a cold disk does on the
+  // first ask (2026-12-15): archived on the second ask, and not a failure.
+  const env3 = { ARCHIVE: bucket() };
+  const db3 = fakeDb();
+  const due3 = db3.archive_due;
+  let cold = 1;
+  db3.archive_due = (b) => {
+    if (b.p_table === 'reading_raw' && cold > 0) { cold -= 1; throw Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' }); }
+    return due3(b);
+  };
+  const waits7 = [];
+  const r7 = await archive({ env: ENV, fetch: project(env3, db3), sleep: async ms => { waits7.push(ms); } });
+  check('a list that times out once and answers when asked again: every table archived, nothing failed',
+    r7.failed === 0 && r7.archived === 3 && waits7.length === 1 && db3.manifest.length === 3, JSON.stringify({ r7, waits7 }));
+  // Any other error listing the days is not asked again.
+  const env4 = { ARCHIVE: bucket() };
+  const db4 = fakeDb();
+  const due4 = db4.archive_due;
+  db4.archive_due = (b) => {
+    if (b.p_table === 'reading_raw') throw Object.assign(new Error('relation does not exist'), { code: '42P01' });
+    return due4(b);
+  };
+  const waits8 = [];
+  const r8 = await archive({ env: ENV, fetch: project(env4, db4), sleep: async ms => { waits8.push(ms); } });
+  check('… but any other error listing the days fails at once, without asking again',
+    r8.failed === 1 && waits8.length === 0, JSON.stringify({ r8, waits8 }));
 }
 
 // ── Report ────────────────────────────────────────────────────────────────────

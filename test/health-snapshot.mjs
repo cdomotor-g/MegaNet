@@ -15,7 +15,7 @@
 // Run:  npm run healthsnapshot
 
 import { gunzipSync } from 'node:zlib';
-import { handleHealthSnapshot, DISPATCH_URL, FRESH_MS } from '../worker/health-snapshot.js';
+import { handleHealthSnapshot, DISPATCH_URL, FRESH_MS, STALE_MS, keepFresh, keepFreshDue } from '../worker/health-snapshot.js';
 import { snapshotBody, SNAPSHOT_COLS } from '../tools/health/report.mjs';
 import { startServer } from './lib/server.mjs';
 import { launchBrowser } from './lib/browser.mjs';
@@ -128,6 +128,38 @@ const rows = [
   const r7 = await call(env, '/refresh', { method: 'POST' }, { fetchImpl: no2, now: T + 7200000 + 30000 });
   ok('…and a press after a refusal waits out the gap too: GitHub not asked again', r7.status === 202 && asks === 0, `${r7.status} ${asks}`);
   ok('GET on refresh is refused', (await call(env, '/refresh')).status === 405);
+}
+
+// ── The Worker's cron keeps it running when GitHub's schedule slips ───────────
+{
+  const env = { PHOTOS: bucket() };
+  const gz = snapshotBody(rows, { at: T, t1: T, days: 7 });
+  await call(env, '/7', { method: 'PUT', body: gz,
+    headers: { Authorization: `Bearer ${SECRET}`, 'Content-Length': String(gz.length), 'X-Snapshot-At': new Date(T).toISOString(), 'X-Snapshot-Readings': '2' } });
+  const sent = [];
+  const gh = async (url, init) => { sent.push({ url, init }); return new Response(null, { status: 204 }); };
+  const looks = [...Array(60).keys()].filter(m => keepFreshDue(T + m * 60000));
+  ok('the cron looks every fifth minute, not every minute', looks.length === 12 && looks.every((m, i) => i === 0 || m - looks[i - 1] === 5), JSON.stringify(looks));
+  const k0 = await keepFresh(env, { fetchImpl: gh, now: T + 3600000 });
+  ok('without the GitHub token it does nothing', k0.skipped === 'unconfigured' && sent.length === 0, JSON.stringify(k0));
+  env.GITHUB_DISPATCH_TOKEN = 'github_pat_test';
+  const k1 = await keepFresh(env, { fetchImpl: gh, now: T + STALE_MS - 60000 });
+  ok('a snapshot younger than the stale mark: GitHub\'s schedule is keeping time, nothing started', k1.fresh === true && sent.length === 0, JSON.stringify(k1));
+  const k2 = await keepFresh(env, { fetchImpl: gh, now: T + STALE_MS + 60000 });
+  ok('older than that: the station health workflow is started on main, as Refresh starts it',
+    k2.asked === true && sent.length === 1 && sent[0].url === DISPATCH_URL && JSON.parse(sent[0].init.body).ref === 'main', JSON.stringify(k2));
+  const k3 = await keepFresh(env, { fetchImpl: gh, now: T + STALE_MS + 6 * 60000 });
+  ok('…and the run it started is waited on, not asked for again five minutes later', k3.waiting === true && sent.length === 1, JSON.stringify(k3));
+  const k4 = await keepFresh(env, { fetchImpl: gh, now: T + 2 * STALE_MS + 2 * 60000 });
+  ok('…but a run that never landed is asked for again once the gap has gone', k4.asked === true && sent.length === 2, JSON.stringify(k4));
+  const gz2 = snapshotBody(rows, { at: T + 2 * STALE_MS + 4 * 60000, t1: T, days: 7 });
+  await call(env, '/7', { method: 'PUT', body: gz2,
+    headers: { Authorization: `Bearer ${SECRET}`, 'Content-Length': String(gz2.length), 'X-Snapshot-At': new Date(T + 2 * STALE_MS + 4 * 60000).toISOString(), 'X-Snapshot-Readings': '2' } });
+  const k5 = await keepFresh(env, { fetchImpl: gh, now: T + 2 * STALE_MS + 7 * 60000 });
+  ok('once it lands, nothing more is started', k5.fresh === true && sent.length === 2, JSON.stringify(k5));
+  const no = async () => new Response('{"message":"Bad credentials"}', { status: 401 });
+  const k6 = await keepFresh(env, { fetchImpl: no, now: T + 5 * STALE_MS });
+  ok('GitHub refusing is said, for the Worker\'s log', k6.refused === 401, JSON.stringify(k6));
 }
 
 // ── the tab ──────────────────────────────────────────────────────────────────

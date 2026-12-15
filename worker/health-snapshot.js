@@ -33,6 +33,18 @@
 // Without it, POST answers 503 {unconfigured: true} and the tab reads the
 // database itself for whoever pressed, as it always did.
 //
+// ── Keeping it running when GitHub's clock does not ──────────────────────────
+// The workflow is scheduled every fifteen minutes, but GitHub starts a
+// schedule when it can, not when it is due: from 1 December 2026 it started
+// this one once or twice a day, so Station Health and its findings sat ten or
+// twenty hours old. The Worker's own cron, every minute, is on time. So every
+// fifth minute keepFresh() looks at the newest snapshot, and when it is older
+// than STALE_MS — the schedule has slipped, not a run in progress — starts the
+// workflow itself, through the same dispatch as Refresh and with the same
+// token; at most once in STALE_MS, so a run that is slow to land is waited on.
+// When GitHub's schedule does keep time the snapshot is never that old and
+// this does nothing. Without the token it does nothing either.
+//
 // Stored in the PHOTOS bucket beside Flood-Net's other working files
 // (_meganet/…), overwritten each time: it is a copy, the database and the
 // data archive are the record.
@@ -47,6 +59,8 @@ const ASKED_KEY = '_meganet/health-snapshot/asked.json';
 export const MAX_BYTES = 60 * 1048576;
 export const FRESH_MS = 5 * 60000;     // a snapshot this young is not renewed
 export const ASK_GAP_MS = 5 * 60000;   // one renewal asked in this long
+export const STALE_MS = 20 * 60000;    // older than this, the schedule has slipped: the Worker starts a run
+export const BACKSTOP_EVERY_MIN = 5;   // how often the Worker's cron looks
 const REPO = 'cdomotor-g/MegaNet';
 const WORKFLOW = 'station-health.yml';
 export const DISPATCH_URL = `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`;
@@ -137,8 +151,16 @@ async function refresh(env, fetchImpl, now) {
     return json({ asked: new Date(asked).toISOString(), already: true }, 202);
   }
   if (!env.GITHUB_DISPATCH_TOKEN) return json({ error: 'renewing the snapshot is not set up on this server', unconfigured: true }, 503);
-  // Claimed before GitHub is asked, and kept whatever it answers: one ask in
-  // ASK_GAP_MS, not one per press while GitHub is refusing or unreachable.
+  const out = await dispatch(env, fetchImpl, now);
+  if (out.unreachable) return json({ error: 'GitHub could not be reached to start the renewal' }, 502);
+  if (out.refused) return json({ error: `GitHub refused to start the renewal (HTTP ${out.refused})` }, 502);
+  return json({ asked: new Date(now).toISOString() }, 202);
+}
+
+// Start the workflow on main. Claimed before GitHub is asked, and kept
+// whatever it answers: one ask in the gap, not one per press (or per cron
+// tick) while GitHub is refusing or unreachable.
+async function dispatch(env, fetchImpl, now) {
   await env.PHOTOS.put(ASKED_KEY, JSON.stringify({ at: new Date(now).toISOString() }), { httpMetadata: { contentType: 'application/json' } });
   let res;
   try {
@@ -154,10 +176,29 @@ async function refresh(env, fetchImpl, now) {
       body: JSON.stringify({ ref: 'main' }),
     });
   } catch (err) {
-    return json({ error: 'GitHub could not be reached to start the renewal' }, 502);
+    return { unreachable: true };
   }
-  if (res.status !== 204 && !res.ok) return json({ error: `GitHub refused to start the renewal (HTTP ${res.status})` }, 502);
-  return json({ asked: new Date(now).toISOString() }, 202);
+  if (res.status !== 204 && !res.ok) return { refused: res.status };
+  return { asked: true };
+}
+
+// The Worker's cron (worker/index.js scheduled()) calls this every minute;
+// it looks on every BACKSTOP_EVERY_MIN-th.
+export function keepFreshDue(scheduledTime) {
+  const t = Number.isFinite(scheduledTime) ? scheduledTime : Date.now();
+  return Math.floor(t / 60000) % BACKSTOP_EVERY_MIN === 2;
+}
+
+// Start the workflow when the newest snapshot is older than STALE_MS and no
+// run was asked for in that long. Answers what it did, for the cron's log.
+export async function keepFresh(env, { fetchImpl = fetch, now = Date.now() } = {}) {
+  if (!env || !env.PHOTOS || !env.GITHUB_DISPATCH_TOKEN) return { skipped: 'unconfigured' };
+  const latestAt = atOf(await env.PHOTOS.head(KEY(SNAPSHOT_DAYS[0])));
+  if (latestAt != null && now - latestAt < STALE_MS) return { fresh: true };
+  const asked = await readAsked(env);
+  if (asked != null && now - asked < STALE_MS && (latestAt == null || latestAt < asked)) return { waiting: true };
+  const out = await dispatch(env, fetchImpl, now);
+  return Object.assign({ stale: latestAt == null ? null : new Date(latestAt).toISOString() }, out);
 }
 
 export async function handleHealthSnapshot(request, env, { fetchImpl = fetch, now = Date.now() } = {}) {
