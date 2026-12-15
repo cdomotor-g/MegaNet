@@ -360,14 +360,14 @@ begin
   select * into g from meganet.station_gauge_survey where station_id = '_check_lvl_stn' and valid_from = '2026-07-12';
   perform pg_temp.check_that('the new gauge zero opens on the survey''s date, its AMTD and catchment carried forward',
     g.gauge_zero_m = 26.8 and g.datum = 'AHD' and g.valid_to is null and g.amtd_km = 12.3 and g.catchment_area_km2 = 456
-    and g.updated_by = 'lvl-admin@example.test', pg_catalog.format('%s %s %s %s', g.gauge_zero_m, g.datum, g.amtd_km, g.updated_by));
+    and g.updated_by = '00000000-0000-4000-8000-0000000e6003', pg_catalog.format('%s %s %s %s', g.gauge_zero_m, g.datum, g.amtd_km, g.updated_by));
   perform pg_temp.check_that('…and the one before it closes the day before',
     (select valid_to = '2026-07-11' from meganet.station_gauge_survey where station_id = '_check_lvl_stn' and valid_from = '2018-01-01'));
   perform pg_temp.check_that('…the station document says so',
     (select doc -> 'gauge_survey' @> '[{"valid_from":"2026-07-12","gauge_zero_m":26.8,"datum":"AHD"}]'::jsonb
        from meganet.station_json where id = '_check_lvl_stn'));
   perform pg_temp.check_that('…and the station''s stamp moved, so an editor who had it open reloads first',
-    (select updated_at > stamp or updated_by = 'lvl-admin@example.test' from meganet.station where id = '_check_lvl_stn'));
+    (select updated_at > stamp or updated_by = '00000000-0000-4000-8000-0000000e6003' from meganet.station where id = '_check_lvl_stn'));
   perform pg_temp.check_that('the benchmark and the CTR are the station''s now, the benchmark primary',
     (select count(*) = 2 from meganet.station_level_point where station_id = '_check_lvl_stn' and superseded_at is null)
     and (select is_primary and rl = 31.25 and survey_id = '5b1e7c2a-0000-4000-8000-000000000001'

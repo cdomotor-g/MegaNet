@@ -261,7 +261,7 @@ begin
   perform pg_temp.editor_saves('_check_hist_a');
   perform pg_temp.check_that('an editor''s save that changes nothing writes nothing — though it restamps the station',
     pg_temp.n_changes('_check_hist_a') = n
-      and (select updated_by from meganet.station where id = '_check_hist_a') = 'history-editor@example.test');
+      and (select updated_by from meganet.station where id = '_check_hist_a') = '00000000-0000-4000-8000-0000000c5601');
 
   r := pg_temp.editor_saves('_check_hist_a', '{"name": "Check History Creek Renamed", "notes": "moved upstream"}');
   c := pg_temp.last_change('_check_hist_a');

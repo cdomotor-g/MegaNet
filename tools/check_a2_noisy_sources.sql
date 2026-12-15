@@ -61,7 +61,10 @@ begin
   perform pg_temp.check_that('33300 is held, with a reason',
     (select length(reason) > 20 from meganet.a2_source_hold where a2_source = 33300));
   perform pg_temp.check_that('anyone may read the held sources',
-    has_table_privilege('anon', 'meganet.a2_source_hold', 'select')
+    has_column_privilege('anon', 'meganet.a2_source_hold', 'a2_source', 'select')
+      and has_column_privilege('anon', 'meganet.a2_source_hold', 'reason', 'select')
+      and has_column_privilege('anon', 'meganet.a2_source_hold', 'held_at', 'select')
+      and not has_column_privilege('anon', 'meganet.a2_source_hold', 'held_by', 'select')
       and not has_table_privilege('anon', 'meganet.a2_source_hold', 'insert')
       and not has_table_privilege('authenticated', 'meganet.a2_source_hold', 'delete'));
   perform pg_temp.check_that('only the service key may take readings out',
