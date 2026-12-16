@@ -147,6 +147,7 @@ const BaseStations = (function () {
     'send-now': 'send what is queued', 'stations.refresh': 'download the station register again',
     'agent.restart': 'restart its software', reboot: 'reboot', 'update.check': 'check for updates',
     'update.install': 'install the latest release', 'update.auto': 'automatic updates', 'access.sync': 'fetch its SSH keys again',
+    'terminal.open': 'open a terminal',
   };
 
   function isAdmin() {
@@ -549,6 +550,135 @@ const BaseStations = (function () {
       ${canAsk(s) && pol.meganetKeys ? `<div class="button-group adm-actions">${askBtn('access.sync', {}, null, 'Fetch its keys again')}</div>` : ''}`;
   }
 
+
+  // ── a terminal (RPi ALERT 0.26, worker/terminal.js) ─────────────────────
+  // Only where the station's owner turned it on at the station itself, which
+  // Flood-Net cannot do; what opens is the Pi's own login prompt, so an
+  // account on it and that account's password are still needed. The station
+  // writes every session down. docs/base-stations.md ("A terminal").
+  const TERM_WORDS = {
+    terminal: 'A text window into the station\'s own computer, as if a keyboard were plugged into it. It asks for an account on the station and that account\'s password, like any login.',
+    off: 'The station\'s owner has not allowed a terminal from Flood-Net. They turn it on at the station: its dashboard\'s Terminal tab, "Who may open one", or remote_terminal = yes on its SD card. Flood-Net cannot turn it on.',
+  };
+  const XTERM = {
+    js: ['https://unpkg.com/@xterm/xterm@6.0.0/lib/xterm.js', 'sha384-f/1U6Z9wM4D71a5eRXEZnyOTMOvjqxr2XLwh+Go1OvIl3L3tOcvUrzudnhbECwl4'],
+    css: ['https://unpkg.com/@xterm/xterm@6.0.0/css/xterm.css', 'sha384-n2n7twoohnW+d3myBKaUgl7DSiwidw6MkQy9oesGzkPpMjejKRR3XlnD+5yCdtBD'],
+    fit: ['https://unpkg.com/@xterm/addon-fit@0.11.0/lib/addon-fit.js', 'sha384-txoiwu4RR2GD3qySbaj+BbzibkLbSJRcfqGYMu6z1EqHil4A2dyBiBW5dlacG6OR'],
+  };
+  let term = null;   // { station, label, sid, key, ws, t, fit, ended, el, retry }
+
+  function terminalHtml(s) {
+    const r = (s.status || {}).remote;
+    if (!r || r.terminal === undefined) return '';
+    const on = r.terminal && r.terminal_ok !== false;
+    return `<h3>${termHtml('Terminal', TERM_WORDS.terminal)}</h3>
+      ${on ? `<p class="small">Allowed by its owner. You log in with an account on the station and its password; the station keeps a record of every session.</p>
+        ${canAsk(s) ? `<div class="button-group adm-actions"><button class="exp-btn-sm" onclick="BaseStations.termOpen()">Open a terminal…</button></div>` : ''}`
+      : `<p class="small">${termHtml('Off', TERM_WORDS.off)}${r.terminal && r.terminal_ok === false ? ' — it is allowed, but the station has no Flood-Net web address to reach the terminal through.' : ': its owner turns it on at the station.'}</p>`}
+      <details class="small"><summary>What the words here mean</summary><dl class="adm-dl"><dt>Terminal</dt><dd>${esc(TERM_WORDS.terminal)}</dd><dt>Off</dt><dd>${esc(TERM_WORDS.off)}</dd></dl></details>`;
+  }
+
+  function loadTag(kind, [src, sri]) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`[data-xterm="${src}"]`)) return resolve();
+      const el = document.createElement(kind === 'css' ? 'link' : 'script');
+      if (kind === 'css') { el.rel = 'stylesheet'; el.href = src; } else { el.src = src; }
+      el.integrity = sri; el.crossOrigin = 'anonymous'; el.dataset.xterm = src;
+      el.onload = resolve; el.onerror = () => reject(new Error('could not load the terminal window (' + src.split('/').slice(3, 5).join('/') + ')'));
+      document.head.appendChild(el);
+    });
+  }
+  async function loadXterm() {
+    if (window.Terminal && window.FitAddon) return;
+    await Promise.all([loadTag('css', XTERM.css), loadTag('js', XTERM.js)]);
+    await loadTag('js', XTERM.fit);
+  }
+
+  function termSay(text, cls) {
+    const m = term && term.el && term.el.querySelector('.bs-term-msg');
+    if (m) { m.textContent = text; m.className = 'bs-term-msg small ' + (cls || ''); }
+  }
+
+  async function termOpen() {
+    const s = stationOf();
+    if (!s || term) return;
+    if (!(await confirmDialog({ title: 'Open a terminal on ' + s.label + '?',
+      message: 'Flood-Net asks the station at its next check-in, usually within a minute. You then log in with an account on the station and its password. The station keeps a record of the session.',
+      confirm: 'Open a terminal' }))) return;
+    term = { station: s.id, label: s.label, ended: false, retry: 0 };
+    term.el = document.createElement('div');
+    term.el.className = 'bs-term';
+    term.el.setAttribute('role', 'dialog');
+    term.el.setAttribute('aria-label', 'Terminal on ' + s.label);
+    term.el.innerHTML = `<div class="bs-term-head"><strong>Terminal on ${esc(s.label)}</strong>
+      <span class="bs-term-msg small">Asking the station…</span>
+      <button class="exp-btn-sm" onclick="BaseStations.termClose()">Close</button></div><div class="bs-term-screen"></div>`;
+    document.body.appendChild(term.el);
+    try {
+      await loadXterm();
+      const tok = typeof Auth !== 'undefined' && Auth.accessToken ? Auth.accessToken() : null;
+      const res = await fetch('/api/term/open', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}),
+        body: JSON.stringify({ station: s.id }) });
+      let b = null; try { b = await res.json(); } catch (_) { /* below */ }
+      if (!res.ok || !b || !b.sid) throw new Error((b && b.error) || 'Flood-Net did not answer (' + res.status + ').');
+      if (!term) return;
+      term.sid = b.sid; term.key = b.key;
+      term.t = new window.Terminal({ cursorBlink: true, fontSize: 14, scrollback: 3000, convertEol: false,
+        theme: { background: '#0b0f14' } });
+      term.fit = new window.FitAddon.FitAddon();
+      term.t.loadAddon(term.fit);
+      term.t.open(term.el.querySelector('.bs-term-screen'));
+      term.fit.fit();
+      term.t.onData(d => termSend({ t: 'd', d: btoa(unescape(encodeURIComponent(d))) }));
+      term.t.onBinary(d => termSend({ t: 'd', d: btoa(d) }));
+      term.t.onResize(({ rows, cols }) => termSend({ t: 'r', rows, cols }));
+      term.onWin = () => { try { term.fit.fit(); } catch (_) {} };
+      window.addEventListener('resize', term.onWin);
+      termConnect();
+      announce('Asked ' + s.label + ' to open a terminal.');
+    } catch (err) {
+      termSay('Not opened: ' + err.message, 'txt-bad');
+      if (term) term.ended = true;
+    }
+  }
+
+  function termConnect() {
+    if (!term || term.ended) return;
+    const ws = new WebSocket(`${location.protocol === 'http:' ? 'ws' : 'wss'}://${location.host}/api/term/view?sid=${term.sid}&key=${encodeURIComponent(term.key)}`);
+    ws.binaryType = 'arraybuffer';
+    term.ws = ws;
+    ws.onopen = () => { term.retry = 0; termSend({ t: 'r', rows: term.t.rows, cols: term.t.cols }); };
+    ws.onmessage = (ev) => {
+      if (!term) return;
+      if (typeof ev.data !== 'string') { term.t.write(new Uint8Array(ev.data)); return; }
+      let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
+      if (m.t === 'state') termSay(m.attached ? 'Connected — log in with an account on the station.' : 'Waiting for the station to pick it up (it asks Flood-Net every few seconds once asked)…', m.attached ? 'txt-ok' : '');
+      else if (m.t === 'end') { term.ended = true; termSay('Ended: ' + m.why, 'txt-warn'); term.t.options.disableStdin = true; }
+    };
+    ws.onclose = () => {
+      if (!term || term.ended || term.ws !== ws) return;
+      if (++term.retry > 5) { term.ended = true; termSay('Lost the connection to Flood-Net.', 'txt-bad'); return; }
+      termSay('Reconnecting…', 'txt-warn');
+      setTimeout(termConnect, 1500 * term.retry);
+    };
+  }
+
+  function termSend(ev) {
+    if (term && term.ws && term.ws.readyState === 1 && !term.ended) term.ws.send(JSON.stringify(ev));
+  }
+
+  function termClose() {
+    if (!term) return;
+    const t = term;
+    term = null;
+    if (t.ws && t.ws.readyState === 1 && !t.ended) { try { t.ws.send(JSON.stringify({ t: 'close' })); } catch (_) {} }
+    if (t.ws) { t.ws.onclose = null; setTimeout(() => { try { t.ws.close(); } catch (_) {} }, 300); }
+    if (t.onWin) window.removeEventListener('resize', t.onWin);
+    try { t.t && t.t.dispose(); } catch (_) {}
+    t.el.remove();
+  }
+
   // ── the settings form ────────────────────────────────────────────────────
   // What a station may be told to change from here: its name, whether it
   // sends, its RTL-SDR channel (shared, and each stick's own), sound, screen
@@ -875,7 +1005,7 @@ const BaseStations = (function () {
       : sub === 'log' ? `<div id="bs-log">${logHtml(s) || '<p class="small">This station cannot be asked for its log.</p>'}</div>`
       : `${s.managed ? `<div class="bs-cols"><div>${healthHtml(s)}</div><div>${uplinkHtml(s)}${softwareHtml(s)}</div></div>` : ''}
       ${receiversHtml(s)}
-      ${s.managed ? accessHtml(s) : ''}
+      ${s.managed ? accessHtml(s) + terminalHtml(s) : ''}
       <div id="bs-settings">${settingsHtml(s)}</div>`;
     return `<section class="panel bs-detail" aria-labelledby="bs-detail-h">
       ${headHtml(s)}
@@ -3136,10 +3266,10 @@ const BaseStations = (function () {
   }
 
   return { render, init, load, open, close, ask, askFrom, cancel, field, stick, resetForm, saveSettings,
-           keyField, addKey, removeKey, mailSet, authChanged, wfWindow, chWindow, stWindow, stSave, inWindow, inSave, inGroup, inFor, inAll, inBreakSave, inOpen, inOpenAll, inOpenSave, inStation, inSortBy, sub, fold,
+           keyField, addKey, removeKey, mailSet, authChanged, termOpen, termClose, wfWindow, chWindow, stWindow, stSave, inWindow, inSave, inGroup, inFor, inAll, inBreakSave, inOpen, inOpenAll, inOpenSave, inStation, inSortBy, sub, fold,
            // Pure, for test/basestations.mjs.
            _liveness: liveness, _flags: flags, _recoverHtml: recoverHtml, _lostHtml: lostHtml, _patchFrom: patchFrom, _formFrom: formFrom, _stickNowHtml: stickNowHtml, _parseChans: parseChans, _checksHtml: checksHtml, _decodersFor: decodersFor, _cmpVersion: cmpVersion, _lastInstall: lastInstall, _wfLoad: loadWf,
-           _chRows: chRows, _chVerdict: chVerdict, _inRead: inRead };
+           _chRows: chRows, _chVerdict: chVerdict, _inRead: inRead, _terminalHtml: terminalHtml };
 })();
 
 if (typeof window !== 'undefined') window.BaseStations = BaseStations;

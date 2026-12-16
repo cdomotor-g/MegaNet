@@ -2299,6 +2299,15 @@ jobs:
         working-directory: test
         run: npm run briefing
 
+      # And /api/term/* (worker/terminal.js): a terminal on a base station.
+      # Only a signed-in administrator opens one, by the database's word; the
+      # Pi and the page each need their own key; keys reach the Pi in the shape
+      # RPi ALERT 0.26 reads, and its screen and its end reach the page.
+      - name: A terminal on a base station — administrators only, a key each side
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run termrelay
+
       # The notifications' sender (worker/push.js, 0066) and sw.js's half: a
       # phone never told turns nothing red anywhere, so the encryption is held
       # to RFC 8291's own worked example byte for byte, the VAPID token to the

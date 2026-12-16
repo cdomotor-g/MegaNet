@@ -122,6 +122,14 @@
 // decides what each key may see and change. worker/maint.js,
 // db/migrations/0129, docs/agent-api.md ("The maintainer API").
 //
+// An eighteenth: /api/term/*, a terminal on a base station from the Base
+// Stations tab — an administrator's Supabase session asks for one, the
+// database queues terminal.open for the Pi (admin_base_station_command, 0132),
+// and one Durable Object per session carries keys to the Pi and its screen back
+// to the page. Works only where the Pi's owner turned remote.terminal on at the
+// Pi; what opens is the Pi's own login. worker/terminal.js,
+// docs/base-stations.md ("A terminal").
+//
 // And one that is not a door at all: scheduled() below, every minute
 // (wrangler.toml's [triggers]), sends the administrators' notifications —
 // worker/push.js, db/migrations/0066_push_notifications.sql — and every
@@ -146,9 +154,11 @@ import { isGroundPath, handleGround } from './ground.js';
 import { isQldGaugesPath, handleQldGauges } from './qld-gauges.js';
 import { isUploadPath, handleUpload } from './upload.js';
 import { isMaintPath, handleMaint } from './maint.js';
+import { isTermPath, handleTerminal } from './terminal.js';
 import { runPush } from './push.js';
 
 export { BriefingLedger } from './briefing.js';
+export { TerminalRelay } from './terminal.js';
 
 // Already public in core.js — the project ref is in the committed client config,
 // so keeping it here costs nothing and saves a binding the operator would have
@@ -622,6 +632,10 @@ export default {
     // briefing's one request shape, a ceiling on the day. Not part of the agent
     // API above, which it shares nothing with but two public constants.
     if (isBriefingPath(url.pathname)) return handleBriefing(request, env, ctx, accessIdentity);
+
+    // A terminal on a base station (worker/terminal.js): an administrator's
+    // session opens one; the Pi and the page then hold a key each.
+    if (isTermPath(url.pathname)) return handleTerminal(request, env, ctx, accessIdentity);
 
     // The bug reporter's Send (worker/report.js): anybody, from this origin or
     // the github.io copy, a few a minute and DAY_MAX a day.

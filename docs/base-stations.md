@@ -59,8 +59,10 @@ the reference agent does.
 | `update.check`, `update.install` | — | check for, and install, the latest release |
 | `update.auto` | `on` true/false | install new releases by itself, or not |
 | `access.sync` | — | fetch its SSH key lists again |
+| `terminal.open` | `sid`, `key`, `by` | open a terminal (below) — only where its owner allowed one |
 
-**Never a shell, a file, a key, or a secret.** `config.set` may not touch the
+**Never a shell, a file, a key, or a secret** — the one way to a shell is the
+station's own login prompt, through a terminal its owner turned on (below). `config.set` may not touch the
 station's ingest token or where its readings go (of `meganet.*`, only `enabled`
 and `receptions`), its web page's password or port (`web.*`), or how much it
 lets Flood-Net do (`remote.*`) — the database refuses such a patch, and so does the
@@ -521,6 +523,48 @@ Making a key, if you have none: `ssh-keygen -t ed25519` (Windows 10 and later
 have it too, in PowerShell). The public half is `~/.ssh/id_ed25519.pub` — that
 one line is what goes in the box.
 
+## A terminal
+
+From RPi ALERT 0.26 an administrator can open a terminal on a base station from its
+panel (*Terminal → Open a terminal…*) — **only where the station's owner allowed it,
+at the station itself**: the station's dashboard, *Terminal → Who may open one*, or
+`remote_terminal = yes` on its SD card. It is off as it comes, and Flood-Net cannot
+turn it on (`config.set` may not touch `remote.*`). Where it is off the panel says
+*Off* and how its owner turns it on.
+
+What opens is **the station's own login prompt**: whoever opens it still needs an
+account on the station and that account's password, as at its keyboard. The station
+writes every session down (who asked, when, how long, and what its screen showed),
+allows two at once, and ends one after 15 minutes without a key and after 4 hours in
+all.
+
+```
+ the page ──WebSocket /api/term/view──▶ Flood-Net's Worker ◀──HTTPS /api/term/pi/in, /out── base station
+           (the page's key)            (one Durable Object       (the station's key, long-polled:
+                                        per session)              nothing listens on it)
+```
+
+1. **Open** — `POST /api/term/open {station}` with the administrator's own session.
+   The Worker asks the database who this is (`whoami`) and, where Cloudflare Access
+   let the request in, that it is the same person; makes a session number and two
+   keys, one for the page and one for the station; and queues `terminal.open
+   {sid, key, by}` with `admin_base_station_command()`, **as that administrator** —
+   so the database decides, as for every request (0132 adds the verb).
+2. **The station picks it up** at its next check-in and calls the Worker itself,
+   over HTTPS, with its key: it waits up to 25 s for keys typed on the page, and
+   posts what its screen shows. It never accepts a connection.
+3. **The page** holds a WebSocket with its own key; a page that reconnects within a
+   minute gets the last screenful again.
+4. **It ends** when either side closes it, when the station's session ends, when
+   the station has not picked it up within ten minutes, when the page has been gone
+   a minute, or after four hours. The Worker keeps nothing of what passed through
+   but that last screenful while the session lasts; the station's record is the
+   record.
+
+Each side's key works only for its own side: the page's cannot post a screen or
+read the keys, the station's cannot type. A wrong key, an unknown session and an
+ended one get 404 / 403 / 410, which the station reads as *over*.
+
 ## For whoever writes a base station's software
 
 Any software holding an ingest token can be a base station here; nothing in the
@@ -604,7 +648,9 @@ sending nothing else on it.
 ## Security, in one place
 
 - Nothing listens on a base station for Flood-Net, and nothing Flood-Net sends is
-  run as a command: requests are one of a fixed list, checked twice.
+  run as a command: requests are one of a fixed list, checked twice. A terminal is
+  the station's own login prompt, only where its owner turned it on at the
+  station, and the station records every session (*A terminal*).
 - The ingest token authenticates the station to Flood-Net, as for its readings;
   TLS authenticates Flood-Net to the station. Only an administrator can ask
   (`meganet.admin_require()`, first thing in every function the tab calls), and
@@ -612,7 +658,7 @@ sending nothing else on it.
 - Someone who got into Flood-Net as an administrator could do what administrators
   can: the requests above, of stations set to `manage`. They could not read a
   station's token or passwords, redirect its readings, set its web page's
-  password, add a key to it, turn its management back on, or run a command; and
+  password, turn on its terminal, add a key to it, turn its management back on, or run a command (a terminal its owner allowed still asks for an account on the station and its password); and
   team keys work only from a private network unless the station says otherwise.
   `report` or `off`, on the station, takes even that away.
 - What the tables hold is reachable only through the functions above: row level

@@ -72,6 +72,17 @@ class_name = "BriefingLedger"
 tag = "v1"
 new_sqlite_classes = ["BriefingLedger"]
 
+# A terminal on a base station (worker/terminal.js, /api/term/*): one Durable
+# Object per session passes keys to the Pi and its screen to the page, and keeps
+# nothing but the last screenful. Created by the deploy, like the ledger.
+[[durable_objects.bindings]]
+name = "TERMINAL_RELAY"
+class_name = "TerminalRelay"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["TerminalRelay"]
+
 # The read-only agent API (/api/v1/*, /api/mcp — worker/api.js,
 # docs/agent-api.md) is throttled by Cloudflare's rate limiting binding: three
 # rules, keyed on a hash of the caller's address plus the name it gives in
