@@ -591,7 +591,7 @@ const SitingReport = (function () {
     } catch (e) {
       const msg = `The siting report could not be made: ${(e && e.message) || e}.`;
       say(msg);
-      if (typeof alert === 'function') alert(msg);
+      if (typeof Toast !== 'undefined') Toast.failed(msg);
       return null;
     } finally {
       if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = label; }
