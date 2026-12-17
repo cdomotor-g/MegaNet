@@ -967,7 +967,13 @@ function prepareSearch(text) {
   const raw = String(text || '');
   if (_searchPrep.text !== raw) {
     const terms = [], ranges = [];
-    for (const t of parseSearchTerms(raw)) {
+    // A leading zero is not part of any station number or ALERT address — they
+    // are 4004, not 04004 — so "04004" reads as 4004 (a lone "0" stays).
+    const seen = new Set();
+    for (const t0 of parseSearchTerms(raw)) {
+      const t = /^\d+$/.test(t0) ? t0.replace(/^0+(?=\d)/, '') : t0;
+      if (seen.has(t)) continue;
+      seen.add(t);
       const range = parseIdRange(t);
       if (range) ranges.push(range);
       else       terms.push(t);

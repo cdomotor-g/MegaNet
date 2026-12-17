@@ -85,6 +85,7 @@ const Palette = (() => {
   // keystrokes that leave the ranks alone.
   function rankStation(s, q) {
     const name = norm(s.name);
+    if (/^\d+$/.test(q)) q = q.replace(/^0+(?=\d)/, '');   // 04004 is 4004
     if (norm(s.station_number) === q || (/^\d+$/.test(q) && stationAlertIds(s).some(id => String(id) === q))) return 0;
     if (name.startsWith(q)) return 1;
     if (name.split(/[^a-z0-9]+/).some(w => w && w.startsWith(q))) return 2;
