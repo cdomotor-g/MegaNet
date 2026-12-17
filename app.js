@@ -8560,8 +8560,13 @@ function stationActionGroups(s, { editor = false } = {}) {
     { label: 'Imagery and terrain', pills: stationImageryPills(s) },
     // The paperwork. ARRO admin is not here: on the station card it leads the
     // Data section (stnCardDataHtml), beside the plots it is the admin side
-    // of, and the editor has its own in its ARRO section.
-    { label: 'Records', pills: docSearchPills(s) },
+    // of, and the editor has its own in its ARRO section. 📐 Siting report
+    // (siting-report.js) leads it: a flood siting screen of the station's
+    // position as a PDF, for a station with one.
+    { label: 'Records', pills: [
+      typeof SitingReport !== 'undefined' && !(editor && !s.id) ? SitingReport.pillHtml(s) : '',
+      ...docSearchPills(s),
+    ] },
   ].map(g => ({ label: g.label, pills: g.pills.filter(Boolean) }))
    .filter(g => g.pills.length);
 }

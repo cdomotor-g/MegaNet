@@ -2399,6 +2399,14 @@ jobs:
         working-directory: test
         run: npm run agentdocs
 
+      # The flood station siting screen (worker/siting.js, against a stand-in
+      # for the State's services, never the network) and the PDF the station
+      # card's Siting report pill writes from it (siting-report.js).
+      - name: The siting screen and its PDF say screening only
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run siting
+
       # The inspection archive's derived-artefact checks (#123's survey, #124's
       # extract, #125's crosswalk, #127's mined events) used to run here. The
       # workbook and its staging rows carry site access codes, so they moved to

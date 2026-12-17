@@ -83,6 +83,7 @@ import {
   registerSource, siteOut, summaryLines as acmaSummaryLines,
 } from './acma.js';
 import { CHANGELOG_PATH, readChangelog, resetChangelog } from './changelog.js';
+import { sitingAt, inQueensland as sitingInQld } from './siting.js';
 import {
   BACKBONE_KM, MAX_REPEATERS, FADE_MODEL, FADE_SAMPLES, FADE_SETTINGS, buildTopology, stationNode, carriersOf, walkRoutes,
   hopDetail, hopBrief, routeStats, compareRoutes, routeOut, summaryLines as radioSummaryLines, modelWords,
@@ -1871,6 +1872,83 @@ async function acmaSection(rc, st, relayP) {
     ...body,
     link: `${rc.origin}${API_PREFIX}/stations/${encodeURIComponent(st.id)}/acma`,
     source: `${ACMA_FILE_WORDS}; meganet.station_json; meganet.pass_range / repeater / station_frequency`,
+  };
+}
+
+// ── A flood station siting screen ────────────────────────────────────────────
+// worker/siting.js asks the State's FloodCheck services (the regional 1% AEP
+// depth band and the flood study catalogue), its stream gauge list and Elvis
+// what they say at one point, by GETs of fixed addresses with only the point
+// in them, held to Queensland. This is the one part of the API that reads
+// outside the database and the site's own files: public, keyless,
+// read-only services, and nothing of the caller's but the point goes to them.
+// The station's own flood levels come from the register as flood-levels does.
+
+const SITING_CAUTION = 'Screening only. The depth band is a regional, basin-scale model read on its own grid; it is not a depth at the pin, a design level or a survey. '
+  + 'Gauge heights are heights on that gauge, never depths or levels at the pin. Keep this for a field inspection, not for installation approval.';
+
+function floodPeaksOf(doc) {
+  const rows = Array.isArray(doc.flood_peaks) ? doc.flood_peaks : [];
+  if (!rows.length) return { status: 'not recorded', detail: 'No flood peaks are recorded against this station\'s gauge.' };
+  return {
+    status: 'ok',
+    unit: 'm on the gauge (the series it was read on)',
+    caution: 'Heights on the gauge as it then stood. They are not flood depths, and not water levels in AHD at the pin; level_m_ahd is given only where the gauge zero on the day was in AHD.',
+    peaks: rows.map(p => stripNulls({ date: p.date ? String(p.date).slice(0, 10) : null, height_m: num(p.height_m), level_m_ahd: num(p.level_m_ahd) })),
+    ...(doc.flood_peaks_gauge ? { from_gauge: String(doc.flood_peaks_gauge) } : {}),
+    source: 'The Bureau\'s HDB, the five largest floods on record (station doc flood_peaks)',
+  };
+}
+
+async function stationSitingEndpoint(rc, rawId) {
+  const st = await loadStationDoc(rc, rawId);
+  const lat = num(st.doc.lat), lon = num(st.doc.lon);
+  if (lat == null || lon == null) {
+    throw new ApiError(422, 'no position', `Flood-Net holds no position for "${st.id}", so there is no point to screen. Use ${API_PREFIX}/siting?near=lat,lon.`);
+  }
+  const [sls, v, site] = await Promise.all([settle(slsRowsFor(rc, st.id)), floodVocab(rc), sitingAt(lat, lon)]);
+  const fl = buildFloodLevels(st.doc, sls.ok ? sls.value : [], v);
+  return {
+    id: st.id,
+    ...(st.resolved_from ? { resolved_from: st.resolved_from } : {}),
+    name: st.doc.name || null,
+    station_number: st.doc.station_number || null,
+    proposed: st.doc.proposed === true,
+    position: stripNulls({ lat, lon, elevation_ahd_m: num(st.doc.elevation_ahd), elevation_source: st.doc.elevation_source || null,
+      stream: st.doc.stream || null, basin: st.doc.basin || null, lga: st.doc.lga || null,
+      note: 'Flood-Net\'s register position for the station. Check it on site: a pin a few metres out can be in a different depth class.' }),
+    caution: SITING_CAUTION,
+    ...site,
+    station_flood_levels: {
+      gauge_zero: fl.gauge_zero,
+      flood_classes: fl.flood_classes,
+      aep_levels: fl.aep_levels,
+      ladder_m_ahd: fl.ladder_m_ahd,
+      flood_peaks: floodPeaksOf(st.doc),
+      caution: 'Flood classes and peaks are heights on the gauge, not design levels and not depths at the pin.',
+    },
+    links: { ...stationLinks(rc, st.id), siting: `${rc.origin}${API_PREFIX}/stations/${encodeURIComponent(st.id)}/siting` },
+    disclaimer: DISCLAIMER,
+    generated_at: new Date().toISOString(),
+  };
+}
+
+async function sitingNearEndpoint(rc, params) {
+  if (params.near === undefined) {
+    throw bad(`"near" is needed: GET ${API_PREFIX}/siting?near=lat,lon in decimal degrees, in Queensland. For a station, GET ${API_PREFIX}/stations/{id}/siting.`);
+  }
+  const near = parsePoint(params.near, 'near');
+  if (!sitingInQld(near.lat, near.lon)) {
+    throw bad('"near" is outside Queensland: the State\'s flood services this screen reads cover Queensland only.');
+  }
+  const site = await sitingAt(near.lat, near.lon);
+  return {
+    near,
+    caution: SITING_CAUTION,
+    ...site,
+    links: { stations_near: `${rc.origin}${API_PREFIX}/stations?near=${near.lat},${near.lon}&radius_km=10` },
+    disclaimer: DISCLAIMER,
+    generated_at: new Date().toISOString(),
   };
 }
 
@@ -4244,6 +4322,8 @@ export const ENDPOINTS = Object.freeze([
   { path: '/api/v1/stations/{id}/acma', op: 'getStationAcmaLicences', summary: 'The ACMA licences Flood-Net records for a station, and the ACMA register\'s licences at sites within radius_m of it.' },
   { path: '/api/v1/stations/{id}/receptions', op: 'getStationReceptions', summary: 'Every copy the base stations heard of a station\'s addresses — or a repeater\'s, and what it passes — each with its time, base station, frequency, level, SNR and carrier offset, and the station or repeater Flood-Net puts it down to.' },
   { path: '/api/v1/acma', op: 'getAcmaLicencesNear', summary: 'The ACMA register\'s licences at sites within radius_m of a point — for a site not built yet, or a move.' },
+  { path: '/api/v1/stations/{id}/siting', op: 'getStationSiting', summary: 'A flood station siting screen at a station: FloodCheck\'s regional 1% AEP depth band at the pin and 40 m round it, the State\'s flood studies whose footprint holds or nears it, the nearest State stream gauges, the ground height, and the station\'s own flood levels. Screening only.' },
+  { path: '/api/v1/siting', op: 'getSitingNear', summary: 'The same siting screen at any point in Queensland — for a site not built yet, or a move. Screening only.' },
   { path: '/api/v1/stations/{id}/radio-path', op: 'getStationRadioPath', summary: 'How a station\'s readings reach a base station: its repeaters, the backbone on, and the fade margin Flood-Net saved for each hop, stale or not.' },
   { path: '/api/v1/readings/latest', op: 'getLatestReadings', summary: 'Every station\'s newest reading on each channel, in one call: by network, basin, kind or bounding box.' },
   { path: '/api/v1/readings/heard', op: 'getReceiverReadings', summary: 'Every reading one receiver (a base station\'s Pi) took in since a time, in arrival order — the ones another receiver posted first included. For polling.' },
@@ -4404,6 +4484,13 @@ export function openApiDocument(origin = PUBLIC_ORIGIN) {
           q('freq_mhz', `Frequencies in MHz, comma-separated (up to ${LIMITS.acmaFreqsMax}), to flag the licences on — e.g. 151.525. A match is within ${MATCH_KHZ} kHz.`, { type: 'string', maxLength: 100 }),
           acmaAllParam,
         ], ok('The register\'s licences around the point.')),
+      '/api/v1/stations/{id}/siting': op('getStationSiting', 'Get a flood station siting screen',
+        'At the station: FloodCheck\'s regional 1% AEP depth class at and round the pin, the State\'s flood studies near it, the nearest State gauges, ground height (m AHD), and the station\'s flood levels and peaks. Screening only: not a depth at the pin.',
+        [idParam], ok('The siting screen.')),
+      '/api/v1/siting': op('getSitingNear', 'Get a flood station siting screen at a point',
+        'The same screen as /stations/{id}/siting at any point in Queensland, without a station\'s own flood levels — for a site not built yet, or a move. Screening only.',
+        [{ ...q('near', 'The point, "lat,lon" in decimal degrees, in Queensland.', { type: 'string', pattern: '^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?$' }), required: true }],
+        ok('The siting screen at the point.')),
       '/api/v1/stations/{id}/radio-path': op('getStationRadioPath', 'Get a station\'s radio path to base',
         'How a station\'s readings reach a base station: the repeaters that pass its ALERT addresses, the routes on along the backbone, each hop\'s saved fade margin and whether it is stale, the best path and its weakest hop, and its measured path margins.',
         [idParam], ok('The routes to a base station, hop by hop, with the saved figures.')),
@@ -4540,12 +4627,14 @@ async function routeRest(rc, sub, params) {
         case 'service-level': none(); return serviceLevelEndpoint(rc, parts[1]);
         case 'acma': return acmaEndpoint(rc, parts[1], allowParams(params, ACMA_PARAMS));
         case 'radio-path': none(); return radioPathEndpoint(rc, parts[1]);
+        case 'siting': none(); return stationSitingEndpoint(rc, parts[1]);
         case 'receptions': return receptionsEndpoint(rc, parts[1], allowParams(params, RECEPTION_PARAMS));
         default: break;
       }
     }
   }
   if (parts[0] === 'acma' && parts.length === 1) return acmaNearEndpoint(rc, allowParams(params, ACMA_NEAR_PARAMS));
+  if (parts[0] === 'siting' && parts.length === 1) return sitingNearEndpoint(rc, allowParams(params, ['near']));
   if (parts[0] === 'readings' && parts.length === 2 && parts[1] === 'latest') {
     return latestReadingsEndpoint(rc, allowParams(params, LATEST_PARAMS));
   }
@@ -4923,6 +5012,17 @@ export const MCP_TOOLS = Object.freeze([
     description: 'Everything an assessment report needs about one station in one call: identity, location and elevation, networks and radio, sensors and health, recent daily telemetry, the SLS entry, the Bureau\'s flood classes, crossings and gauge zero, AEP levels, inspection numbers and the five nearest stations — each section with its source and a status of ok, not recorded or unavailable.',
     inputSchema: { type: 'object', properties: { id: idArg }, required: ['id'], additionalProperties: false },
     route: a => [`/stations/${enc(a.id)}/dossier`, {}],
+  },
+  {
+    name: 'get_siting_report',
+    title: 'Get a flood station siting screen',
+    description: 'A flood station siting screen, at a station (id) or at any point in Queensland (lat and lon): FloodCheck\'s regional 1% AEP depth class at the pin and 40 m round it, the State\'s flood studies whose footprint holds or nears it (ranked, with published documents), the nearest State stream gauges, the ground height in m AHD, and for a station its flood classes, gauge zero, AEP levels and flood peaks. SCREENING ONLY: the depth band is a regional model on its own grid, never a depth at the pin; a gauge height is never a depth. The station card\'s Siting report PDF is built from this.',
+    inputSchema: { type: 'object', properties: {
+      id: idArg,
+      lat: { type: 'number', minimum: -90, maximum: 90, description: 'Latitude, decimal degrees (negative south), with lon instead of id.' },
+      lon: { type: 'number', minimum: -180, maximum: 180, description: 'Longitude, decimal degrees, with lat instead of id.' },
+    }, additionalProperties: false },
+    route: a => (a.id !== undefined ? [`/stations/${enc(a.id)}/siting`, {}] : ['/siting', { near: `${a.lat},${a.lon}` }]),
   },
   {
     name: 'get_readings',

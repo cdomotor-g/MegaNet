@@ -430,6 +430,27 @@
           </td>
         </tr>
         <tr>
+          <td><code>GET /api/v1/stations/{id}/siting</code></td>
+          <td><code>get_siting_report</code></td>
+          <td>
+            A flood station siting screen: FloodCheck's regional 1% AEP depth
+            class at and round the pin, the State's flood studies near it with
+            their documents, the nearest State gauges, the ground height and
+            the station's own flood levels. <strong>Screening only</strong>:
+            never a depth at the pin. Queensland only.
+            <a href="/api/v1/stations/bilwon_al/siting">Example</a>
+          </td>
+        </tr>
+        <tr>
+          <td><code>GET /api/v1/siting</code></td>
+          <td><code>get_siting_report</code></td>
+          <td>
+            The same screen at a point, <code>near=lat,lon</code> — a site not
+            built yet, or a move.
+            <a href="/api/v1/siting?near=-16.8419,145.4433">Example</a>
+          </td>
+        </tr>
+        <tr>
           <td><code>GET /api/v1/stations/{id}/radio-path</code></td>
           <td><code>get_radio_path</code></td>
           <td>

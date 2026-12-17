@@ -100,6 +100,12 @@ Full documentation: [`docs/agent-api.md`](docs/agent-api.md).
     relay it with their licences.
   - `acma_licences_near` — `GET /api/v1/acma?near=lat,lon&radius_m=&freq_mhz=&all=`:
     the register's licences around a point — a site not built yet, or a move.
+  - `get_siting_report` — `GET /api/v1/stations/{id}/siting` or
+    `GET /api/v1/siting?near=lat,lon`: a flood station siting screen —
+    FloodCheck's regional 1% AEP depth class at and round the pin, the State's
+    flood studies near it with their documents, the nearest State gauges, the
+    ground height (m AHD) and a station's own flood levels and peaks. Screening
+    only: never quote the band as a depth at the pin, or a gauge height as a depth.
   - `get_radio_path` — `GET /api/v1/stations/{id}/radio-path`: how a station's
     readings reach a base station — the repeaters that pass its ALERT addresses,
     the routes on along the backbone (the Stations map's rules), and every hop's
@@ -202,7 +208,10 @@ Full documentation: [`docs/agent-api.md`](docs/agent-api.md).
   makes only GETs to PostgREST with the publishable key, for relations in
   `READABLE_RELATIONS`, and reads public files the site already serves (the
   ACMA register extract) through the Worker's `ASSETS` binding; nothing from
-  the caller's request is forwarded. No RPCs. Every MCP tool is an adapter over
+  the caller's request is forwarded. No RPCs. The one exception is the siting
+  screen (`worker/siting.js`): GETs of fixed addresses of the State's public,
+  keyless FloodCheck, flood study and gauge services and Elvis, with only a
+  Queensland point in them. Every MCP tool is an adapter over
   a `/api/v1` route: add the route and the tool together, and document both in
   `docs/agent-api.md` and here. Its limits are quoted in the agent files, which
   `npm run agentdocs` holds to the code.

@@ -247,6 +247,7 @@ says what to change; an unknown tool or malformed request is a JSON-RPC error.
 | `get_service_level` | The station's Service Level Specification entry | `GET /api/v1/stations/{id}/service-level` |
 | `get_acma_licences` | The ACMA licences Flood-Net records for a station, each looked up in the register; the register's licences around it (licensee, frequencies, power, distance, whether on the station's frequency); the repeaters that relay it | `GET /api/v1/stations/{id}/acma` |
 | `acma_licences_near` | The register's licences around a point — for a site not built yet, or a move | `GET /api/v1/acma?near=` |
+| `get_siting_report` | A flood station siting screen at a station (`id`) or a point (`lat`, `lon`): FloodCheck's regional 1% AEP depth class at and round the pin, the State's flood studies near it with their documents, the nearest State gauges, ground height, and a station's own flood levels. Screening only | `GET /api/v1/stations/{id}/siting`, `GET /api/v1/siting?near=` |
 | `get_radio_path` | How a station's readings reach a base station: the repeaters that pass its addresses, the routes on along the backbone, each hop's saved fade margin and whether it is stale, the best path and its weakest hop, and the path margins measured at site visits | `GET /api/v1/stations/{id}/radio-path` |
 | `list_catchments` | The 77 Queensland drainage basins | `GET /api/v1/catchments` |
 | `get_catchment` | One basin and a page of its stations | `GET /api/v1/catchments/{id}` |
@@ -1116,6 +1117,50 @@ curl -s 'https://floodwarning.net/api/v1/acma?near=-27.3166,152.749&radius_m=300
   "The 26 licences listed are held by Seqwater (State Government), Bureau of Meteorology (Other Commonwealth Agency), Philcomm Pty Ltd (Company), …",
   "The register extract is 100 days old; anything licensed or changed since 23 July 2026 is not in it."
 ]
+```
+
+### `GET /api/v1/stations/{id}/siting`
+
+A **flood station siting screen** at the station's position: what a siting
+assessment starts from, gathered in one call. The station card's **Siting
+report** button makes its PDF from this answer.
+
+**Screening only.** The depth band is a regional, basin-scale model read on its
+own grid (40 m for most basins): it is not a depth at the pin, a design level or
+a survey, and it does not set a mount height. A gauge height is a height on that
+gauge, never a depth or a level at the pin. Keep it for a field inspection, not
+for installation approval.
+
+| Part | What it holds | Where it comes from |
+|---|---|---|
+| `flood_depth_band` | The 1% AEP depth class at the pin (1 of 5: 0.0–0.5, 0.5–0.8, 0.8–1.0, 1.0–2.0, over 2.0 m), whether the pin is inside the modelled extent, the classes at 8 points 40 m round it, and the model's event, basin and grid size | FloodCheck's regional 1% AEP model (State of Queensland) |
+| `flood_studies` | The State's flood studies whose footprint holds the pin, then those within 5 km, ranked (inside first, then those with design-event outputs, then the newest), each with its level, dates, outputs and, for those the pin is inside, its published documents | FloodCheck's flood study catalogue |
+| `state_gauges` | The nearest 3 open State stream gauges within 25 km, with distance and direction | The State's water monitoring gauges |
+| `ground` | The ground height at the pin, m AHD, with the elevation model's resolution | Elvis (Geoscience Australia / ICSM) |
+| `station_flood_levels` | The station's gauge zero, flood classes, AEP levels and AHD ladder (as `flood-levels`), and its recorded flood peaks as heights on the gauge | Flood-Net's register |
+| `not_searched` | What the screen does not search: councils' own studies, the Australian Flood Risk Information Portal, other states, consultants' models | |
+
+Each part has its own `status`: `ok`, `not applicable` (outside Queensland),
+`not recorded`, or `unavailable` when a service did not answer in time (ask
+again later). Flood-Net asks those services only for the point, and asks
+nothing of yours. Document links are the catalogue's own paths read against the
+FloodCheck app; Flood-Net has not opened them.
+
+```sh
+curl -s 'https://floodwarning.net/api/v1/stations/bilwon_al/siting' | jq '.flood_depth_band.summary, .flood_studies.summary'
+```
+
+### `GET /api/v1/siting`
+
+The same screen at any **point** in Queensland — a site not built yet, or a
+move. No station, so no `station_flood_levels`.
+
+| Parameter | Meaning |
+|---|---|
+| `near` | the point, `lat,lon` in decimal degrees, in Queensland — required |
+
+```sh
+curl -s 'https://floodwarning.net/api/v1/siting?near=-16.8419,145.4433' | jq '.flood_depth_band.at_pin'
 ```
 
 ### `GET /api/v1/stations/{id}/radio-path`
@@ -2113,6 +2158,15 @@ at [`GET /api/v1/changelog`](#get-apiv1changelog), newest first — both from
 in the same push. A change with nothing to notice (a fix inside, a faster
 answer) is not listed.
 
+- **17 December 2026 — A flood station siting screen.** Two new routes,
+  `GET /api/v1/stations/{id}/siting` and `GET /api/v1/siting?near=lat,lon`, and
+  the MCP tool `get_siting_report`, gather what a flood station siting
+  assessment starts from: FloodCheck's regional 1% AEP depth class at and round
+  the pin, the State's flood studies whose footprint holds or nears it (ranked,
+  with their published documents), the nearest State stream gauges, the ground
+  height in m AHD and, for a station, its own flood levels and flood peaks.
+  Screening only: the depth band is a regional model, never a depth at the pin.
+  Queensland only. See [`GET /api/v1/stations/{id}/siting`](#get-apiv1stationsidsiting).
 - **2 December 2026 — The maintainer API: your own stations' records, with a
   key.** A new door outside the read-only API, `/api/maint/v1` (REST) and
   `/api/maint/mcp` (MCP), lets a contractor's scripts or AI agent read the

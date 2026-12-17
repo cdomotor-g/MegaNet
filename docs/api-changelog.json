@@ -2,6 +2,19 @@
   "about": "Every change to Flood-Net's agent API (https://floodwarning.net/api/v1 and https://floodwarning.net/api/mcp) that someone using it would notice — a route, a field, a limit, a tool — newest first. Each entry is emailed once to everyone on the API notify list (sign up at https://floodwarning.net/api#notify). Served as JSON at https://floodwarning.net/api/v1/changelog and written up in docs/agent-api.md, under Changes. Add an entry in the same push as the change: it is what tells people.",
   "entries": [
     {
+      "id": "2026-12-17-siting",
+      "date": "2026-12-17",
+      "title": "A flood station siting screen",
+      "summary": "Two new routes, GET /api/v1/stations/{id}/siting and GET /api/v1/siting?near=lat,lon, and the MCP tool get_siting_report, gather what a flood station siting assessment starts from: FloodCheck's regional 1% AEP depth class at the pin and 40 m round it, the State's flood studies whose footprint holds or comes near it (ranked, with their published documents), the nearest State stream gauges, the ground height in m AHD and, for a station, its own flood classes, gauge zero and flood peaks. Screening only: the depth band is a regional model on its own grid, never a depth at the pin. Queensland only. The station card's new Siting report button makes a PDF from the same answer.",
+      "breaking": false,
+      "links": [
+        {
+          "text": "The siting screen",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidsiting"
+        }
+      ]
+    },
+    {
       "id": "2026-12-02-maintainer-api",
       "date": "2026-12-02",
       "title": "The maintainer API: your own stations' records, with a key",
@@ -42,7 +55,10 @@
       "summary": "Station records — GET /api/v1/stations search rows and the dossier's identity — gain decommissioned and decommissioned_year (a station taken out of service, with its readings and record kept; false and null on a station in service) and antenna_height_m (the antenna's own height above the ground in metres, where somebody has recorded one, such as an antenna up a tower; null otherwise). The dossier's summary says when a station is decommissioned. Radio paths (get_radio_path) leave decommissioned repeaters and base stations out, and use a recorded antenna height in place of the radio system's, so a route through a station that was taken out disappears. Nothing was removed or renamed.",
       "breaking": false,
       "links": [
-        { "text": "What a station record says", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md" }
+        {
+          "text": "What a station record says",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md"
+        }
       ]
     },
     {
@@ -52,7 +68,10 @@
       "summary": "A new route, GET /api/v1/stations/{id}/receptions (the get_receptions tool), lists every copy Flood-Net's fixed base stations heard of one station's addresses in the last 3 days — and, for a repeater, of every address it passes. Each copy has its time, base station, frequency, level, SNR and carrier offset (cfo_hz), whether it decoded and whether it was a copy, and sent_by: the station itself, or the repeater that relayed it (an ALERT2 message by its path, a legacy burst by its carrier), ambiguous, unexplained or not measured. summary.relayed_by_this_station lists the addresses a repeater was heard passing, to confirm one after a site visit without opening the web app. A call reads up to 6 hours (since, until), or one reading's copies (at). Receivers on a drive or a site survey are never listed, and nothing says where a receiver is. Nothing else changed.",
       "breaking": false,
       "links": [
-        { "text": "The receptions route", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidreceptions" }
+        {
+          "text": "The receptions route",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidreceptions"
+        }
       ]
     },
     {
@@ -62,7 +81,10 @@
       "summary": "A reading now says which base station took it in by the name people call it: base_station, for example \"18 Bateson\", beside path on GET /api/v1/readings/heard, on a station's raw readings and on /readings/latest. /readings/heard takes that name too — receiver=18 Bateson lists what every receiver the base station has had took in — and copy_base_stations names the base stations a reading's later copies came by. A new route, GET /api/v1/base-stations (the list_base_stations tool), lists the base stations by name with their receivers' codes. A receiver's code (rpi-…) still works wherever it did, a receiver nobody has named simply has no base_station, and no field was removed or renamed.",
       "breaking": false,
       "links": [
-        { "text": "The base stations route", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1base-stations" }
+        {
+          "text": "The base stations route",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1base-stations"
+        }
       ]
     },
     {
@@ -72,7 +94,10 @@
       "summary": "GET /api/v1/readings/heard?receiver= (the get_receiver_readings tool) lists every reading one receiver took in since a time, in the order it arrived. A receiver is a base station's Raspberry Pi, named as a reading's path names it without the stick and frequency: the path serial-monitor/rpi-6dfef7f4-sdr1-152.400 is receiver rpi-6dfef7f4. Each reading says whether this receiver's copy was the one stored (heard \"first\") or another receiver posted it first and this one's copy was counted on it (heard \"copy\") — the readings /readings/latest never showed as yours. To follow a base station, poll with since set to the last answer's next_since instead of pulling a whole region: 500 readings a call by default, up to 2,000; since may start at most 7 days back. A reading can come a second time, with the same addr, t and value_raw, when your copy landed after it was first listed. Raw rows from /stations/{id}/readings also gain copy_paths, the paths of a reading's later copies. Nothing was removed or renamed.",
       "breaking": false,
       "links": [
-        { "text": "The route, its fields and how to poll it", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1readingsheard" }
+        {
+          "text": "The route, its fields and how to poll it",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1readingsheard"
+        }
       ]
     },
     {
@@ -82,7 +107,10 @@
       "summary": "GET /api/v1/stations/{id}/radio-path (the get_radio_path tool, and the dossier's radio_path) now takes a hop on toward a base station only where the next repeater or base station listens on a channel the station before it transmits on — its repeater pair or any of its recorded frequencies. Until now the channels were not checked, so a route could pass through two repeaters that cannot hear each other. A hop is still taken where either end has no channel on record. A field station's own first hop is not checked, since its channel is never recorded. Some routes, routes_found counts and bases_reachable lists are therefore shorter, and a repeater whose only ways on were off-channel now says no base is within reach. No field, route or tool was added or removed; the first of the answer's notes says the new rule.",
       "breaking": false,
       "links": [
-        { "text": "The radio path rules", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidradio-path" }
+        {
+          "text": "The radio path rules",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidradio-path"
+        }
       ]
     },
     {
@@ -92,7 +120,10 @@
       "summary": "Every fade margin into or out of a repeater or base station is now worked out with its antenna 4 m above the ground, the height its radio system gives, as Radio Mobile runs have it. Until now Flood-Net raised every repeater and base to an assumed 10 m mast. Most of those margins are lower than before: by about 5 dB on average, and by much more where a repeater stands on a summit whose edge a 4 m antenna does not clear. A field station's own end is unchanged, and so is the 12 dB field allowance. In GET /api/v1/stations/{id}/radio-path, model.current_words now says 4 m; a saved hop margin worked out at 10 m is given as stale, its stale_reasons saying the antenna was modelled at 10 m then and would be at 4 m now, until the nightly re-sweep saves it again. No route, field or tool changed.",
       "breaking": false,
       "links": [
-        { "text": "Repeater and base masts", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/network-review.md#repeater-and-base-masts-4-m-since-5-november-2026" }
+        {
+          "text": "Repeater and base masts",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/network-review.md#repeater-and-base-masts-4-m-since-5-november-2026"
+        }
       ]
     },
     {
@@ -102,7 +133,10 @@
       "summary": "Flood-Net's field station receiver threshold — the weakest signal a station's burst is taken as decoded at, which every fade margin is measured from — is now −110 dBm, the figure Radio Mobile runs use. It was −117 dBm. So every fade margin reads 7 dB less than it did for the same path. The rm_systems presets in the stations document now give rx_threshold_dbm −110. The saved hop margins in GET /api/v1/stations/{id}/radio-path were worked out again and saved at the new figure the same day, so they are about 7 dB lower than before, and a hop may have dropped a band (good is 15 dB or more, ok 6 dB or more). No route, field or tool changed.",
       "breaking": false,
       "links": [
-        { "text": "The receiver threshold", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/network-review.md#the-receiver-threshold-110-dbm-since-5-november-2026" }
+        {
+          "text": "The receiver threshold",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/network-review.md#the-receiver-threshold-110-dbm-since-5-november-2026"
+        }
       ]
     },
     {
@@ -112,7 +146,10 @@
       "summary": "Station Health no longer takes stray readings for a station that no Flood-Net receiver could hear. Decoder noise and corrupted copies land on most ALERT addresses in a week, and a station more than 400 km from where every receiver hears was sometimes counted as heard on them: Saddle Mtn AL, near Cairns, showed as heard by a Pi in Brisbane. Now an address shared by two stations goes only to one within range, or to nobody, and where a receiver hears is worked out from how often each address is heard, not just whether it was. Such a station's card (GET /api/v1/stations/{id}/health, get_station_health) now says not heard instead of irregular, with no heard_by. The \"N stations not heard at all\" finding (GET /api/v1/health/findings) lists only stations within range of a receiver; its evidence gains outOfRange, how many on the same repeaters were left out as out of range. No route or kind has changed.",
       "breaking": false,
       "links": [
-        { "text": "Out of range is not heard", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/station-health.md#how-the-readings-are-read" }
+        {
+          "text": "Out of range is not heard",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/station-health.md#how-the-readings-are-read"
+        }
       ]
     },
     {
@@ -135,7 +172,10 @@
       "summary": "A missed check is no longer read as the station unheard when its other reports were heard around it. When a station's rain tip or level change arrived within half an hour of a check Flood-Net missed (half its interval, if that is shorter), the station was on the air and the route to Flood-Net was up, and only the check was lost — on the air, or at the logger. Such a miss still counts as a missed check, but it now ends a spell, so a station tipping rain all night while its checks went missing no longer gets \"Not heard for 7 h, then heard again\"; and the details of \"Missed checks rising\" and \"Misses N% of its checks\" (GET /api/v1/stations/{id}/health, get_station_health) say how many of the misses had other reports heard around them. \"Not heard\" (GET /api/v1/health/silent) always meant nothing of any kind and is unchanged. No route, field or kind has changed.",
       "breaking": false,
       "links": [
-        { "text": "How a check is scored", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/station-health.md#how-the-readings-are-read" }
+        {
+          "text": "How a check is scored",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/station-health.md#how-the-readings-are-read"
+        }
       ]
     },
     {
@@ -145,8 +185,14 @@
       "summary": "A station Flood-Net calls silent is one its own receivers have not heard — not one that has stopped reporting. The stations report to the Bureau through its own base stations, and Flood-Net often hears a station one way where the Bureau has several: on 3 November eight Gold Coast stations behind Tallai were silent here overnight and complete in the Bureau's ARRO. So the words now say what is known. The findings' titles read \"Not heard — missed its last N checks\", \"Not heard for 15 h\", \"Not heard for 15 h, then heard again\" and \"N stations behind X went unheard together\" (they read \"Silent —\", \"Quiet for\", \"Went silent … then came back\" and \"went quiet together\"); details say Flood-Net heard nothing; and each silence's action starts by looking in ARRO, where the station's arro_site (GET /api/v1/stations/{id}) names its site. GET /api/v1/health/silent and get_silent_stations say the same in their notes and descriptions. The route, the tool, the kinds (silent, silent-spell, repeater-down, area-silence, shared-spell) and every field are as they were — match on kind, not on a title's words. Findings already open take the new words at the server's next run, within fifteen minutes.",
       "breaking": false,
       "links": [
-        { "text": "The silent-stations route", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1healthsilent" },
-        { "text": "What ARRO is for, on Station Health", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/station-health.md#a-station" }
+        {
+          "text": "The silent-stations route",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1healthsilent"
+        },
+        {
+          "text": "What ARRO is for, on Station Health",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/station-health.md#a-station"
+        }
       ]
     },
     {
@@ -156,8 +202,14 @@
       "summary": "A legacy ALERT frame carries no time of its own, so each receiver stamps it when it heard it. When one burst arrived several ways — direct, through a repeater, through an ALERT2 concentrator — the copies were a second or so apart and were stored as separate readings: about 6% of ALERT readings were a copy of another. From today, a reading on an ALERT address with the same value as one stored within 8 seconds either side is that reading heard again: it is counted in dup_count instead of being a row of its own. So the raw readings of a legacy ALERT station (GET /api/v1/stations/{id}/readings) have fewer near-identical rows and more dup_count; ALERT2 self-reports and satellite or cellular stations, which carry the station's own time, are as they were. Readings stored before today keep their twins. No field, route or limit has changed.",
       "breaking": false,
       "links": [
-        { "text": "The readings route", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidreadings" },
-        { "text": "Why (issue #232)", "url": "https://github.com/cdomotor-g/MegaNet/issues/232" }
+        {
+          "text": "The readings route",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidreadings"
+        },
+        {
+          "text": "Why (issue #232)",
+          "url": "https://github.com/cdomotor-g/MegaNet/issues/232"
+        }
       ]
     },
     {
@@ -167,8 +219,14 @@
       "summary": "New: GET /api/v1/stations/{id}/radio-path (MCP tool get_radio_path) follows a station's readings to a base station. It lists the repeaters whose pass ranges carry the station's ALERT addresses (the nearest 5 within 150 km), each one's routes on along the backbone to a base station (100 km a hop, at most 4 repeaters — the Stations map's own rules), and every hop's fade margin as Flood-Net saved it: both ways, its band against the saved thresholds, frequency, distance, line of sight, model and date, and whether it is stale, with the reasons in words. It names the best path and its weakest hop, says plainly where a hop has not been modelled, and gives the station's attenuator tests from site visits. Please note: every saved figure is stale today — worked out in September 2026 with an older model that reads much too low — and each answer says so. The station dossier gains a radio_path section and its links a radio_path link. Nothing that was there before has changed.",
       "breaking": false,
       "links": [
-        { "text": "How to use it", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidradio-path" },
-        { "text": "An example answer", "url": "https://floodwarning.net/api/v1/stations/fifteen_mile_al/radio-path" }
+        {
+          "text": "How to use it",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidradio-path"
+        },
+        {
+          "text": "An example answer",
+          "url": "https://floodwarning.net/api/v1/stations/fifteen_mile_al/radio-path"
+        }
       ]
     },
     {
@@ -178,8 +236,14 @@
       "summary": "New: GET /api/v1/changelog lists every change to the API that someone using it would notice — routes, fields, limits, tools — newest first, and the API's index (GET /api/v1/) links to it as changelog. To be told by email, put your address in the form at https://floodwarning.net/api#notify: you are sent a link to confirm it, nothing else until you do, and every email after that has a link to stop them. Nothing about the station data has changed.",
       "breaking": false,
       "links": [
-        { "text": "The list of changes, as JSON", "url": "https://floodwarning.net/api/v1/changelog" },
-        { "text": "Sign up for the emails", "url": "https://floodwarning.net/api#notify" }
+        {
+          "text": "The list of changes, as JSON",
+          "url": "https://floodwarning.net/api/v1/changelog"
+        },
+        {
+          "text": "Sign up for the emails",
+          "url": "https://floodwarning.net/api#notify"
+        }
       ]
     },
     {
@@ -189,8 +253,14 @@
       "summary": "New: GET /api/v1/stations/{id}/acma (MCP tool get_acma_licences) gives the ACMA licence numbers Flood-Net records for a station, each looked up in the ACMA's Register of Radiocommunications Licences, and the register's licences at sites within radius_m of it (500 m by default, 5 km at most) — licensee, frequencies, power, emission, authorised date, distance, the site's stated precision, and whether each is on the station's channel — with the repeaters that relay a field station. GET /api/v1/acma?near=lat,lon (MCP tool acma_licences_near) does the same for a point, for a site not built yet. The station dossier gains an acma section and its links an acma link. The register is a weekly extract; every answer gives its date. Nothing that was there before has changed.",
       "breaking": false,
       "links": [
-        { "text": "How to use it", "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidacma" },
-        { "text": "An example answer", "url": "https://floodwarning.net/api/v1/stations/mt_glorious_al_rptr/acma" }
+        {
+          "text": "How to use it",
+          "url": "https://github.com/cdomotor-g/MegaNet/blob/main/docs/agent-api.md#get-apiv1stationsidacma"
+        },
+        {
+          "text": "An example answer",
+          "url": "https://floodwarning.net/api/v1/stations/mt_glorious_al_rptr/acma"
+        }
       ]
     }
   ]

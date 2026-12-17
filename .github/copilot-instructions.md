@@ -45,6 +45,10 @@ See [`docs/agent-api.md`](../docs/agent-api.md).
   Flood-Net records for a station and the ACMA register's licences around it;
   `acma_licences_near` (`/api/v1/acma?near=lat,lon`) the same for a point. The
   register is a weekly extract — quote its `source_date`.
+- `get_siting_report` (`/api/v1/stations/{id}/siting`, or `/api/v1/siting?near=lat,lon`)
+  is a flood station siting screen: FloodCheck's regional 1% AEP depth class,
+  the State's flood studies near the pin, the nearest State gauges, the ground
+  height. Screening only — never quote it as a depth at the pin.
 - `get_radio_path` (`/api/v1/stations/{id}/radio-path`) follows a station's
   readings to a base station: its repeaters, the backbone on, each hop's saved
   fade margin and whether it is stale, the best path and its weakest hop, and

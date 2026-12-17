@@ -36,6 +36,8 @@ import worker, { dbProxyTarget } from '../worker/index.js';
 import * as api from '../worker/api.js';
 import { metresBetween, licensee as acmaLicensee } from '../worker/acma.js';
 import * as rp from '../worker/radio-path.js';
+import * as siting from '../worker/siting.js';
+import { sitingFixture } from './lib/siting-fixture.mjs';
 import vm from 'node:vm';
 import { CARD_WINDOWS } from '../tools/health/cards.mjs';
 
@@ -363,6 +365,10 @@ T.reading_latest = latestOf(T.reading);
 
 const stub = new PostgrestStub({ base: api.SUPABASE_REST_URL, columns: COLUMNS, tables: T });
 globalThis.fetch = (input, init) => stub.fetch(input, init);
+// The siting screen reads the State's services and Elvis, never the database:
+// it gets a stand-in of its own, so the database stub sees none of it.
+const SITE = sitingFixture();
+siting.useFetch(SITE.fetch);
 
 // The static-assets binding, serving the repository's files as the deploy
 // does, and recording every read.
@@ -2165,6 +2171,39 @@ section('Catchments and networks');
   check('an endpoint without parameters refuses one', extra.status === 400);
 }
 
+// ── The siting screen ────────────────────────────────────────────────────────
+section('Siting');
+
+{
+  SITE.requests.length = 0;
+  api.resetApiState();
+  const at = await get('/api/v1/siting?near=-16.8419,145.4433');
+  const j = at.json || {};
+  check('the siting screen at a point is 200 and screening only', at.status === 200 && j.screening_only === true && /screening only/i.test(j.caution || ''));
+  check('…with the depth band at the pin and round it', j.flood_depth_band && j.flood_depth_band.status === 'ok' && j.flood_depth_band.at_pin.class === 5
+    && j.flood_depth_band.neighbourhood.points_read === 8 && j.flood_depth_band.model.grid_m === 40, JSON.stringify(j.flood_depth_band && j.flood_depth_band.at_pin));
+  check('…the Bilwon study first, inside its footprint, with its published documents only',
+    j.flood_studies && j.flood_studies.studies[0].study_id === 701 && j.flood_studies.studies[0].pin_inside_footprint === true
+    && j.flood_studies.studies[0].documents.length === 2 && j.flood_studies.studies[0].documents.every(d => /^https:\/\/floodcheck\.information\.qld\.gov\.au\//.test(d.url)));
+  check('…and no contact details from the catalogue', !/not-to-be-copied|NOT TO BE COPIED|contact/i.test(JSON.stringify(j)));
+  check('…the nearest State gauge and the ground', j.state_gauges.gauges[0].id === '110003A' && j.ground.height_m_ahd === 411.94);
+  check('…and says what it did not search', Array.isArray(j.not_searched) && j.not_searched.length >= 3);
+  const hosts = new Set(['spatial-img.information.qld.gov.au', 'spatial-gis.information.qld.gov.au', 'api-elevation.fsdf.org.au']);
+  check('every siting request is a GET to the State or Elvis, with nothing of the caller in it',
+    SITE.requests.length > 10 && SITE.requests.every(q => q.method === 'GET' && hosts.has(new URL(q.url).hostname)
+      && !q.headers.Authorization && !q.headers.Cookie), `${SITE.requests.length} requests`);
+  const st = await get(`/api/v1/stations/${RICH.id}/siting`);
+  check('a station\'s siting screen carries its own flood levels, with gauge heights never called depths',
+    st.status === 200 && st.json.id === RICH.id && st.json.station_flood_levels && /not depths at the pin/.test(st.json.station_flood_levels.caution)
+    && st.json.station_flood_levels.flood_classes);
+  const none = await get('/api/v1/siting');
+  check('a siting screen with no point is 400', none.status === 400);
+  const far = await get('/api/v1/siting?near=-33.86,151.2');
+  check('a point outside Queensland is 400', far.status === 400 && /Queensland/.test(JSON.stringify(far.json)));
+  const extra = await get('/api/v1/siting?near=-16.8,145.4&x=1');
+  check('the siting screen refuses a parameter it does not know', extra.status === 400);
+}
+
 // ── Read-only by construction ────────────────────────────────────────────────
 section('Read-only');
 
@@ -2193,7 +2232,8 @@ for (const p of ['/api/v1/', '/api/v1/stations?q=river&type=river', `/api/v1/sta
   `/api/v1/catchments/${RICH.catchment_ids[0]}`, '/api/v1/networks', `/api/v1/stations/${RICH.station_number}/readings`,
   '/api/v1/readings/latest', `/api/v1/readings/latest?type=river&network=${NETWORKED.radio_network_ids[0]}&basin=river&format=geojson`,
   `/api/v1/readings/latest?bbox=${RICH.lon - 1},${RICH.lat - 1},${RICH.lon + 1},${RICH.lat + 1}`, '/api/v1/stations?q=tide&format=geojson',
-  `/api/v1/stations/${RICH.id}/acma?all=true`, `/api/v1/acma?near=${RICH.lat},${RICH.lon}&radius_m=5000`, '/api/v1/changelog']) {
+  `/api/v1/stations/${RICH.id}/acma?all=true`, `/api/v1/acma?near=${RICH.lat},${RICH.lon}&radius_m=5000`, '/api/v1/changelog',
+  `/api/v1/stations/${RICH.id}/siting`, '/api/v1/siting?near=-16.8419,145.4433']) {
   api.resetApiState();
   await get(p);
 }
@@ -2214,6 +2254,7 @@ function toolArgs(name) {
     case 'list_catchments': case 'list_networks': case 'list_base_stations': return {};
     case 'get_catchment': return { id: RICH.catchment_ids[0], limit: 3 };
     case 'acma_licences_near': return { lat: RICH.lat, lon: RICH.lon, radius_m: 2000 };
+    case 'get_siting_report': return { lat: -16.8419, lon: 145.4433 };
     default: return { id: RICH.id };
   }
 }
@@ -2373,7 +2414,7 @@ section('MCP');
 
   const list = await rpc('tools/list', {}, { headers: { 'MCP-Protocol-Version': '2025-06-18' } });
   const tools = list.json.result.tools;
-  const expected = ['search_stations', 'get_station', 'get_station_dossier', 'stations_near', 'get_readings', 'get_latest_readings', 'get_receiver_readings', 'get_silent_stations',
+  const expected = ['search_stations', 'get_station', 'get_station_dossier', 'get_siting_report', 'stations_near', 'get_readings', 'get_latest_readings', 'get_receiver_readings', 'get_silent_stations',
     'get_station_health', 'get_health_findings', 'list_catchments', 'get_catchment', 'get_flood_levels', 'get_benchmarks', 'get_service_level',
     'get_acma_licences', 'acma_licences_near', 'get_receptions', 'get_radio_path', 'list_networks', 'list_base_stations'];
   check('tools/list has every tool', expected.every(n => tools.some(t => t.name === n)) && tools.length === expected.length, tools.map(t => t.name).join(', '));
