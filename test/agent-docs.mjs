@@ -32,6 +32,7 @@ import { NOTIFY_RATE } from '../worker/notify.js';
 import { SORT_RATE, SORT_AUTH_FAIL } from '../worker/sort.js';
 import { UPLOAD_RATE, UPLOAD_AUTH_FAIL } from '../worker/upload.js';
 import { MAINT_RATE, MAINT_AUTH_FAIL } from '../worker/maint.js';
+import { VISITOR_LIMIT } from '../worker/lightning.js';
 import { parseChangelog } from '../worker/changelog.js';
 
 const VERBOSE = process.argv.includes('-v') || process.argv.includes('--verbose');
@@ -209,8 +210,14 @@ for (const rule of [MAINT_RATE, MAINT_AUTH_FAIL]) {
   check(`wrangler.toml declares ${rule.binding} as ${rule.limit} / ${rule.period} s`,
     b && b.limit === rule.limit && b.period === rule.period, b ? `${b.limit} / ${b.period}` : 'not declared');
 }
+// …and the lightning route's one (worker/lightning.js): asks per address a minute.
+{
+  const b = blocks.find(x => x.name === 'LIGHTNING_IP_LIMIT');
+  check(`wrangler.toml declares LIGHTNING_IP_LIMIT as ${VISITOR_LIMIT} / 60 s`,
+    b && b.limit === VISITOR_LIMIT && b.period === 60, b ? `${b.limit} / ${b.period}` : 'not declared');
+}
 check('wrangler.toml declares no rate limit the code does not read',
-  blocks.every(b => b.name === REPORT_RATE.binding || b.name === DRIVE_RATE.binding || b.name === NOTIFY_RATE.binding
+  blocks.every(b => b.name === 'LIGHTNING_IP_LIMIT' || b.name === REPORT_RATE.binding || b.name === DRIVE_RATE.binding || b.name === NOTIFY_RATE.binding
     || b.name === SORT_RATE.binding || b.name === SORT_AUTH_FAIL.binding
     || b.name === UPLOAD_RATE.binding || b.name === UPLOAD_AUTH_FAIL.binding
     || b.name === MAINT_RATE.binding || b.name === MAINT_AUTH_FAIL.binding

@@ -836,6 +836,8 @@ const Capabilities = (function () {
         what: 'The AI briefing on Station Health, and the Network Bulletins written each morning Tuesday to Friday and each Monday for the week.' },
       { key: 'elevenlabs', name: 'ElevenLabs', url: 'https://elevenlabs.io', how: 'runs', match: ['ElevenLabs'],
         what: 'The voices of the bulletins and of the videos.' },
+      { key: 'xweather', name: 'Xweather (Vaisala)', url: 'https://www.xweather.com', how: 'live', match: ['Xweather'],
+        what: 'Lightning strikes near the middle of the map, for the Lightning layer. Asked through the site\'s own server, a few hundred times a day at most.' },
       { key: 'supabase', name: 'Supabase', url: 'https://supabase.com', how: 'runs',
         what: 'The database every record below is kept in, and sign-in.' },
       { key: 'cloudflare', name: 'Cloudflare', url: 'https://www.cloudflare.com', how: 'runs',
