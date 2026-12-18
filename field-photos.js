@@ -2257,6 +2257,8 @@ const FieldPhotos = (function () {
         <button type="button" onclick="FieldPhotos.openOriginal('${escAttr(r.id)}')">Open the original ↗</button>
         ${placed ? `<button type="button" onclick="FieldPhotos.showOnMap('${escAttr(r.id)}')">🗺️ On the map</button>` : ''}
         ${st && located(st) && typeof DigitalTwin !== 'undefined' ? `<button type="button" onclick="FieldPhotos.showInTwin('${escAttr(r.id)}')">🧊 In the twin</button>` : ''}
+        ${st && located(st) && placed && typeof DigitalTwin !== 'undefined' && DigitalTwin.matchPhoto ? `<button type="button" onclick="FieldPhotos.lineUpInTwin('${escAttr(r.id)}')"
+             title="Lay this photo over the twin from where it was taken, see-through, and line the two up — to check proposed works against the real site">🖼 Line up in the twin</button>` : ''}
         ${may ? `<button type="button" onclick="FieldPhotos.editPlace('${escAttr(r.id)}')" aria-expanded="${v && v.editing ? 'true' : 'false'}" aria-controls="fp-v-place">${placed ? 'Move…' : 'Place it…'}</button>` : ''}
         ${may && typeof PhotoReview !== 'undefined' ? `<button type="button" onclick="FieldPhotos.readLabels('${escAttr(r.id)}')"
              title="Read the makes, models and serial numbers on the equipment in this photo, and suggest them for its station's register">🔎 Read equipment labels</button>` : ''}
@@ -2902,6 +2904,15 @@ const FieldPhotos = (function () {
     DigitalTwin.openStation(r.station_id);
   }
 
+  // The photo laid over the twin from where it was taken (twin-site.js).
+  function lineUpInTwin(id) {
+    const r = S().byId[id];
+    if (!r || !r.station_id || typeof DigitalTwin === 'undefined' || !DigitalTwin.matchPhoto) return;
+    close();
+    DigitalTwin.matchPhoto(id);
+    DigitalTwin.openStation(r.station_id);
+  }
+
   // ── The doors the rest of the app opens ────────────────────────────────────
 
   function openFromLib(id) {
@@ -2987,7 +2998,7 @@ const FieldPhotos = (function () {
     queuePick, queuePickAll, bulkFind, bulkAtStation,
     dragOver, dragLeave, drop,
     view, close, isOpen, go, goTo, rotate, zoom, openFromLib, openOne, openSpot, openStation, pillHtml,
-    setCaption, editPlace, moveTo, moveTyped, moveWith, fileUnder, removePhoto, openOriginal, showOnMap, showInTwin,
+    setCaption, editPlace, moveTo, moveTyped, moveWith, fileUnder, removePhoto, openOriginal, showOnMap, showInTwin, lineUpInTwin,
     compassClick, compassKey, readAccuracy,
     inBox, spots, sign, thumbOf, urlFor, paintThumbs, row: id => S().byId[id] || null,
     authChanged, changed, signedIn,

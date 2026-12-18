@@ -1017,6 +1017,55 @@ camera, looking the way it looked. The photos are asked for by the patch's
 box, only for a signed-in editor; signed out, the line says to sign in and
 nothing is drawn. None of it goes in the `.glb`.
 
+## Site features, camera views and a photo lined up
+
+`twin-site.js` (TwinSite) draws three things into the twin, through one seam
+handed over at build time as the cadastre's is (`loadSite()` in
+`digital-twin.js`). All of it is for **signed-in editors**, as the features
+are on the map; signed out nothing is asked and nothing is drawn. None of it
+goes in the `.glb`.
+
+**The site features** (`docs/site-features.md`) of the station at the centre
+*and every station in the patch* — a proposed station beside a gauge carries
+its own orifice and cameras — read through `SiteFeatures.rowsFor()`, the same
+two-minute cache the station card reads. A point (outlet, pit, benchmark,
+board) is a slim post with the map's own glyph on top, facing the eye; a run
+(orifice run, cable run, access track) is a flat band in the kind's colour
+over a dark casing, laid on the drawn ground a metre at a time and dashed
+where the map dashes it. The line under the stage lists them by kind, with
+how far and which way each is from the station.
+
+**A camera view** (kind `camera_view`, 0133) is a line from a camera's pole
+to the middle of what it should see. The twin stands a pole on the first
+point — a footing, a hinged pole, a small cabinet and panel, the camera and
+its infrared lamp — and aims the camera at the drawn ground over the last
+point. The pole's height and the lens's width are read from the feature's
+note where it says them (*8 m pole*, *90° lens*) and are **a 6 m pole and a
+70° lens (16:9)** where it does not; the line under the stage marks an
+assumed one. What the camera can see is lit on the ground and the water in
+the camera's colour: a spotlight at the lens with a 16:9 mask and shadows on,
+so hills, banks and bridge decks shade what the lens cannot see (the ground
+casts shadows only while a camera view is up). Four lines run from the lens
+to the corners of the picture on the ground. *Hide what the cameras see* on
+the line turns the lighting and the lines off; **👁 Look through** puts the eye
+on the pole with the camera's own lens and draws the picture's 16:9 edge on
+the stage — fixed, as the camera is, until Esc or ← Back gives the orbit back
+where it was. It answers the siting question for camera gauging (STIV and
+its cousins): how much of the water a pole there sees, at low flow and in a
+flood — step the flood water while looking through it.
+
+**A photo lined up.** *🖼 Line up in the twin* in the field photo viewer
+(placed photos) opens the station's twin and stands the camera where the
+photo was taken, 1.5 m over the ground, facing its heading, tilted by its
+pitch, with its lens — and lays the photo over the stage at its own shape,
+see-through. A phone's position is good to a few metres and its compass to a
+few degrees, so the two rarely agree at once: the panel (and a drag, the
+wheel and the arrow keys; Shift with an arrow steps) turns, tilts, widens,
+raises and steps the camera until the banks and the skyline sit on each
+other, and says how far it was nudged. The nudge is kept for the session and
+saved nowhere. With the camera views and the station's tower drawn, this is
+an indicative photomontage of the proposed works, in the app.
+
 ## Flood water
 
 The station's flood levels, stood on the ground as water. It rises from 0 m

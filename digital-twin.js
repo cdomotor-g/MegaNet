@@ -220,6 +220,7 @@ const DigitalTwin = (function () {
   const HAZE_DENSITY = 2.9e-5;
   const SKY_R        = 100000;
   const CAMERA_FAR   = 250000;
+  const CAMERA_FOV = 50;      // degrees top to bottom: the orbit's and the POV's lens (twin-site.js lends it out)
 
   // ── module state ──
   // `tw.s` is the remembered settings (localStorage); the rest is the live scene
@@ -1227,6 +1228,7 @@ const DigitalTwin = (function () {
     removeSharp();
     removeMarks();
     if (typeof TwinCadastre !== 'undefined') TwinCadastre.remove();
+    if (typeof TwinSite !== 'undefined') TwinSite.remove();
     tw.photoNear = -1;
     sc.pole = null; sc.band = null; sc.doors = []; sc.towerStaff = null;
     remoteClear();
@@ -1262,7 +1264,7 @@ const DigitalTwin = (function () {
     sc.scene = new THREE.Scene();
     // The far plane holds the sky dome and the horizon's corners (85 km);
     // it is the near plane, not this, that sets the depth buffer's grain.
-    sc.camera = new THREE.PerspectiveCamera(50, 1, 0.2, CAMERA_FAR);
+    sc.camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.2, CAMERA_FAR);
     rig.target = new THREE.Vector3(0, 1, 0);
 
     sc.hemi = new THREE.HemisphereLight(0xdfeeff, 0x6b5a3a, 1.1);
@@ -4345,6 +4347,28 @@ void main() {
     });
   }
 
+  // ── the site features, the camera views and a photo lined up ──────────────
+  // twin-site.js draws the station's site features (0061) on this ground —
+  // and the camera views (0133) with what each camera can see — and lays a
+  // field photo over the view from where it was taken. Like the cadastre it
+  // is handed the scene and the ground, and the ways back into the lines over
+  // the stage; three doors stay open for it here: placeCamera() asks it first
+  // whether a view holds the camera, and the pointer, the wheel and the keys
+  // are offered to it first while one does.
+  function loadSite(seq) {
+    if (typeof TwinSite === 'undefined' || !sc.scene || !tw.ground || !tw.origin) return;
+    const o = { ...tw.origin };
+    TwinSite.load({
+      THREE, scene: sc.scene, camera: sc.camera, canvas: sc.canvas, stage: sc.stage, terrain: sc.terrain,
+      toXZ: (lat, lon) => localXZ(lat, lon, o.lat, o.lon),
+      yAt, onPatch: (x, z) => onPatch(x, z, 0),
+      stationIds: () => [tw.stationId, ...((tw.neighbours && tw.neighbours.list) || []).map(n => n.id)].filter(Boolean),
+      current: () => seq === tw.seq && !!sc.scene,
+      requestFrame,
+      refresh: () => { refreshSiteLine(); syncCanvasName(); },
+    });
+  }
+
   // ── the trees and buildings ────────────────────────────────────────────────
   // What stands round the station (#280; the ⛰️ 3-D view's #278, brought
   // here): the trees ground-cover.js finds in Meta and WRI's canopy heights,
@@ -4643,6 +4667,9 @@ void main() {
     // First, the ground the station stands on: whose lot, or whose road.
     const cad = typeof TwinCadastre !== 'undefined' ? TwinCadastre.lineHtml() : '';
     if (cad) parts.push(cad);
+    // The station's site features and camera views (twin-site.js).
+    const site = typeof TwinSite !== 'undefined' ? TwinSite.lineHtml() : '';
+    if (site) parts.push(site);
     const N_ = tw.neighbours;
     if (N_ && N_.list.length) {
       const btns = N_.list.slice(0, 12).map(n => `<button type="button" class="link-btn twin-site-stn" onclick="DigitalTwin.followPath('${escAttr(n.id)}')"
@@ -6975,6 +7002,12 @@ void main() {
   function placeCamera() {
     const cam = sc.camera;
     if (!cam) return;
+    // Looking through a camera view, or a photo lined up (twin-site.js): it
+    // holds the camera, and the rig waits where it was for the way back.
+    if (typeof TwinSite !== 'undefined') {
+      if (TwinSite.placeCamera(cam)) { syncCompass(); syncCameraButtons(); return; }
+      TwinSite.released(cam, CAMERA_FOV);
+    }
     if (rig.mode === 'walk') {
       // Feet on the ground, or on a rung, or on the grating.
       const m = tw.model;
@@ -7269,6 +7302,7 @@ void main() {
       // tilt waits until both fingers have moved a few pixels the same way
       // since it last acted — the events come a finger at a time, and a pinch
       // or a twist moves them opposite ways, which is not a tilt.
+      if (rig.pointers.size === 2 && rig.pinch && typeof TwinSite !== 'undefined' && TwinSite.viewing()) return;
       if (rig.pointers.size === 2 && rig.pinch) {
         const [a, b] = [...rig.pointers.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
@@ -7293,7 +7327,9 @@ void main() {
         return;
       }
       // One pointer: the map's buttons (map-3d.js) — a drag moves the ground
-      // under it, a right-drag or a Ctrl-drag turns and tilts the view.
+      // under it, a right-drag or a Ctrl-drag turns and tilts the view. While
+      // a photo is lined up it turns that photo's camera instead (twin-site.js).
+      if (typeof TwinSite !== 'undefined' && TwinSite.drag(dx, dy)) { requestFrame(); return; }
       if (rig.mode === 'walk') {
         rig.yaw   += dx * 0.004;
         rig.pitch  = Math.max(-1.2, Math.min(1.2, rig.pitch - dy * 0.003));
@@ -7394,6 +7430,7 @@ void main() {
 
     on(cv, 'wheel', e => {
       e.preventDefault();
+      if (typeof TwinSite !== 'undefined' && TwinSite.wheel(e.deltaY)) { requestFrame(); return; }
       if (rig.mode === 'walk') walkStep(-e.deltaY * 0.01, 0);
       else {
         // Embedded in the Stations map, a wheel-out past the widest the
@@ -7414,6 +7451,7 @@ void main() {
     const keyName = k => (k.length === 1 ? k.toLowerCase() : k);
     on(cv, 'keydown', e => {
       if (e.altKey || e.metaKey || e.ctrlKey) return;
+      if (typeof TwinSite !== 'undefined' && TwinSite.key(e)) { requestFrame(); return; }
       const k = keyName(e.key);
       if (rig.mode === 'walk') {
         if (k === 'Escape') { e.preventDefault(); leaveWalk(); return; }
@@ -8722,6 +8760,7 @@ void main() {
     updateLocalLaser();
     scalePhotoBadges();
     scaleMarks();
+    if (typeof TwinSite !== 'undefined') TwinSite.frame();
     sc.scene.background = skyColour();
     if (sc.scene.fog) sc.scene.fog.color.copy(sc.scene.background);
     syncSky();
@@ -9014,6 +9053,7 @@ void main() {
       loadBridges(st, seq, notes, askP);
       loadCadastre(seq);
       loadCover(seq);
+      loadSite(seq);
       notes.push(...buildFlood(st));
       refreshVelocity(true);
       buildMarks();
@@ -10582,6 +10622,9 @@ void main() {
     // Stand the orbit camera behind a photo's camera, once its marker is up —
     // now if it already is, after the next build otherwise.
     focusPhoto(id) { tw.focusPhotoId = id || null; applyPhotoFocus(); },
+    // From the viewer's "Line up in the twin": the photo laid over the view
+    // from where it was taken, once the twin it is in is built (twin-site.js).
+    matchPhoto(id) { if (typeof TwinSite !== 'undefined') TwinSite.queuePhoto(id); },
     _photoAt: (x, y) => photoAt(x, y),
     // The flood water: shown or hidden, rising or held — each remembered.
     setFlood(on) {

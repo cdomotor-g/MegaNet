@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 320, date: '2026-12-18', items: [
+      '🎥 <strong>Site features and camera views in the digital twin.</strong> A station’s orifice outlets, pits, benchmarks, boards, orifice and cable runs and access tracks now stand on the twin’s ground (signed in). '
+        + 'A new site feature, <em>Camera view</em>, is a line from a camera’s pole to what it should see: the twin stands the pole, lights what the camera can see in its colour — banks and hills shade the rest — and <em>👁 Look through</em> shows its picture. Write “8 m pole” or “90° lens” in its note; otherwise 6 m and 70°.',
+      '🖼 <strong>Line up a photo in the twin.</strong> A placed field photo’s viewer has <em>Line up in the twin</em>: the photo is laid over the twin, see-through, from where it was taken, and the panel turns, tilts and steps the camera until the two agree — a quick photomontage of proposed works.',
+    ] },
     { n: 319, date: '2026-12-18', items: [
       '🧪 <strong>Path Test has its own tab.</strong> The <em>Path test planner</em> and <em>Send from the radio</em> under it have moved off ALERT IDs onto a tab of their own, '
         + '<em>Path Test</em>, under Stations & networks beside ALERT IDs. Everything works as before, and a test you had under way is still there. '

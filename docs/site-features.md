@@ -32,6 +32,7 @@ internet, the same call `0060` made for the levels.
 | Orifice run | line | blue, in a dark casing |
 | Cable run | line | orange, dashed |
 | Access track | line | green — the way in, ending at the station (`0067`) |
+| Camera view | line | magenta, dotted — from a camera's pole to the middle of what it should see; the digital twin stands the pole, aims the camera and lights what it sees (0133). Write *8 m pole* or *90° lens* in the note to change the 6 m and 70° the twin assumes |
 | Other line | line | white, dotted — **needs a name** |
 
 The list is `meganet.station_feature_kind`: a new kind is an insert there, and
@@ -188,8 +189,9 @@ other.
 
 ## Not yet
 
-- The features are drawn on the flat map and in ⛰️ 3-D, not in the digital
-  twin; and they are mapped on the flat map only.
+- The features are mapped on the flat map only. They are drawn on it, in ⛰️
+  3-D and, since December 2026, in the digital twin (`twin-site.js`; *Site
+  features, camera views and a photo lined up* in `docs/digital-twin.md`).
 - Mapping needs a signal to save: a feature drawn with none stays on screen
   until Save goes through, but is not kept on the device the way a level survey
   is.

@@ -1600,6 +1600,74 @@ try {
   await page.waitForFunction(() => DigitalTwin.debug().presence.status === 'joined', null, { timeout: 5000 }).catch(() => {});
   ok('switched on, it joins again', (await dbg()).presence.status === 'joined' && room.sockets.length === socketsBefore + 1, `${room.sockets.length - socketsBefore} new socket(s)`);
 
+  // ── 5e. Site features, camera views and a photo lined up (twin-site.js) ───
+  // The features are editors-only and come through SiteFeatures' cache; here a
+  // signed-in session and two features are stood in for that, and the twin is
+  // rebuilt to draw them: an orifice run and a camera view 30 m long.
+  console.log('\nSite features, camera views and a photo lined up\n');
+  const siteRes = await page.evaluate(async () => {
+    const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const was = { can: window.dbCanWrite, rows: SiteFeatures.rowsFor, row: FieldPhotos.row, sign: FieldPhotos.sign };
+    const st = state.data.stations.find(x => x.id === DigitalTwin.debug().stationId);
+    const lat = +st.lat, lon = +st.lon, dLat = m => m / 110574, dLon = m => m / (111320 * Math.cos(lat * Math.PI / 180));
+    window.dbCanWrite = () => true;
+    SiteFeatures.rowsFor = () => Promise.resolve({ error: '', rows: [
+      { id: 'f1', station_id: st.id, kind: 'orifice_run', name: '', note: '', pts: [[lat, lon], [lat + dLat(12), lon + dLon(6)]] },
+      { id: 'f2', station_id: st.id, kind: 'camera_view', name: 'Option 1', note: '8 m tilt pole, 90° lens',
+        pts: [[lat - dLat(20), lon], [lat + dLat(10), lon]] },
+    ] });
+    FieldPhotos.row = id => (id === 'p1' ? { id: 'p1', lat: lat - dLat(15), lon: lon + dLon(3), heading_deg: 0, pitch_deg: -5, fov_deg: 65, width: 4032, height: 3024, storage_path: '' } : null);
+    FieldPhotos.sign = () => Promise.resolve([null]);
+    DigitalTwin.rebuild();
+    for (let i = 0; i < 300 && !(DigitalTwin.debug().built && TwinSite._state().status === 'ok'); i++) await new Promise(r => setTimeout(r, 50));
+    await frame();
+    const s0 = TwinSite._state();
+    const line = document.getElementById('twin-site').textContent;
+    const parse = [TwinSite._parseCam('8 m tilt pole, 90° lens'), TwinSite._parseCam('pole 4.5 m'), TwinSite._parseCam('')];
+    const box = TwinSite._fitBox(1600, 900, 4 / 3);
+    const cam = DigitalTwin.debug().camera;
+    TwinSite.viewCamera(0);
+    await frame();
+    const through = { view: TwinSite._state().view, cam: DigitalTwin.debug().camera, frame: !!document.querySelector('.twin-cam-frame') };
+    const cv = document.getElementById('twin-canvas');
+    cv.focus();
+    cv.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await frame();
+    const back = { view: TwinSite._state().view, cam: DigitalTwin.debug().camera, frame: !!document.querySelector('.twin-cam-frame') };
+    DigitalTwin.matchPhoto('p1');
+    await frame();
+    const photo = { view: TwinSite._state().view, img: !!document.querySelector('.twin-match-img'), panel: !!document.querySelector('.twin-match-panel'), cam: DigitalTwin.debug().camera };
+    cv.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await frame();
+    const msg = (document.querySelector('.twin-match-msg') || {}).textContent || '';
+    TwinSite.leaveView();
+    await frame();
+    const after = { view: TwinSite._state().view, img: !!document.querySelector('.twin-match-img') };
+    window.dbCanWrite = was.can; SiteFeatures.rowsFor = was.rows; FieldPhotos.row = was.row; FieldPhotos.sign = was.sign;
+    DigitalTwin.rebuild();
+    return { s0, line, parse, box, cam, through, back, photo, msg, after, h0: DigitalTwin.debug().h0 };
+  });
+  ok('the features are drawn, and the camera view is a camera: 8 m pole, 90° lens, looking north, down at the ground',
+    siteRes.s0.status === 'ok' && siteRes.s0.feats === 2 && siteRes.s0.cams.length === 1 && siteRes.s0.cams[0].h === 8 && siteRes.s0.cams[0].fov === 90
+      && (siteRes.s0.cams[0].brg < 1 || siteRes.s0.cams[0].brg > 359) && siteRes.s0.cams[0].tilt > 0, JSON.stringify(siteRes.s0));
+  ok('the line under the stage lists them, with a way to look through the camera',
+    /Site features \(2\)/.test(siteRes.line) && /Orifice run/.test(siteRes.line) && /Option 1/.test(siteRes.line) && /Look through/.test(siteRes.line), siteRes.line);
+  ok('a note\'s pole and lens are read, and a 6 m pole and a 70° lens are assumed where it says nothing',
+    siteRes.parse[0].h === 8 && siteRes.parse[0].fov === 90 && siteRes.parse[1].h === 4.5 && siteRes.parse[1].fov === 70
+      && siteRes.parse[2].h === 6 && !siteRes.parse[2].said.h, JSON.stringify(siteRes.parse));
+  ok('a 4:3 photo on a 16:9 stage is fitted to its height, centred', JSON.stringify(siteRes.box) === JSON.stringify([200, 0, 1200, 900]), JSON.stringify(siteRes.box));
+  ok('looking through the camera puts the eye on the pole, 8 m over the ground, with the picture\'s edge drawn',
+    siteRes.through.view === 'camera' && siteRes.through.frame && near(siteRes.through.cam.z, 20, 1.5)
+      && siteRes.through.cam.y - (atBilinear(siteRes.through.cam.x, siteRes.through.cam.z) - siteRes.h0) > 7, JSON.stringify(siteRes.through));
+  ok('Escape gives the orbit back where it was', siteRes.back.view === null && !siteRes.back.frame && near(siteRes.back.cam.x, siteRes.cam.x, 0.01)
+    && near(siteRes.back.cam.z, siteRes.cam.z, 0.01), JSON.stringify(siteRes.back));
+  ok('a photo is laid over the view from where it was taken, 1.5 m up, and the arrow keys nudge it',
+    siteRes.photo.view === 'photo' && siteRes.photo.img && siteRes.photo.panel && near(siteRes.photo.cam.z, 15, 1)
+      && /turned \+0\.5°/.test(siteRes.msg), JSON.stringify({ photo: siteRes.photo, msg: siteRes.msg }));
+  ok('Done takes the photo away', siteRes.after.view === null && !siteRes.after.img, JSON.stringify(siteRes.after));
+  await page.waitForFunction(() => DigitalTwin.debug().built, null, { timeout: BUILD_TIMEOUT });
+  await settled();
+
   // ── 6. The teardown, and the return ───────────────────────────────────────
   console.log('\nThe teardown\n');
   const before = (await dbg()).frames;

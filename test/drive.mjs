@@ -333,7 +333,8 @@ function tripBody(from, to, short = 0) {
 // ════════════════════════════════════════════════════════════════════════════
 
 const KINDS = [...seedRows(fs.readFileSync(repo('db', 'migrations', '0061_station_features.sql'), 'utf8'), 'station_feature_kind'),
-               ...seedRows(fs.readFileSync(repo('db', 'migrations', '0067_access_tracks.sql'), 'utf8'), 'station_feature_kind')];
+               ...seedRows(fs.readFileSync(repo('db', 'migrations', '0067_access_tracks.sql'), 'utf8'), 'station_feature_kind'),
+               ...seedRows(fs.readFileSync(repo('db', 'migrations', '0133_camera_view_kind.sql'), 'utf8'), 'station_feature_kind')];
 const BRIS = 'loudoun_br_al';       // a Brisbane-hub station, no track
 const TRACKED = 'gatton_al';        // a Brisbane-hub station given a track below
 const NORTH = 'abergowrie_br_al';   // a Cairns-hub station

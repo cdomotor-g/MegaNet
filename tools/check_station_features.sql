@@ -193,6 +193,9 @@ begin
   perform pg_temp.check_that('…and the access track (0067) is a line, after the cable run and before any other line',
     exists (select 1 from meganet.station_feature_kind
              where key = 'access_track' and geometry = 'LineString' and ord > 120 and ord < 190));
+  perform pg_temp.check_that('…and the camera view (0133) is a line, after the access track and before any other line',
+    exists (select 1 from meganet.station_feature_kind
+             where key = 'camera_view' and geometry = 'LineString' and ord > 130 and ord < 190));
 end
 $$;
 

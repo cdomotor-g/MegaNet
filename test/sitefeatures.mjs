@@ -70,7 +70,8 @@ const OTHER = 'abbieglassie_al';    // another, far away
 // 0061's kinds and the access track 0067 adds, in the vocabulary's order.
 const SQL = fs.readFileSync(repo('db', 'migrations', '0061_station_features.sql'), 'utf8');
 const KINDS = [...seedRows(SQL, 'station_feature_kind'),
-               ...seedRows(fs.readFileSync(repo('db', 'migrations', '0067_access_tracks.sql'), 'utf8'), 'station_feature_kind')]
+               ...seedRows(fs.readFileSync(repo('db', 'migrations', '0067_access_tracks.sql'), 'utf8'), 'station_feature_kind'),
+               ...seedRows(fs.readFileSync(repo('db', 'migrations', '0133_camera_view_kind.sql'), 'utf8'), 'station_feature_kind')]
   .sort((a, b) => a.ord - b.ord);
 
 const decimals = n => (String(n).split('.')[1] || '').length;

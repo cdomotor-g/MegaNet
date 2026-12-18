@@ -128,6 +128,11 @@ const SITE_FEATURE_KINDS = [
   { key: 'access_track', label: 'Access track', geometry: 'LineString', needs_name: false, ord: 130,
     note: 'The way in to the site — the road or track driven to it, ending at the station.',
     colour: '#76ff03', dash: null },
+  // 0133's: a fixed camera, from its pole to what it looks at — the digital
+  // twin stands the pole and lights what the camera sees (twin-site.js).
+  { key: 'camera_view', label: 'Camera view', geometry: 'LineString', needs_name: false, ord: 140,
+    note: 'A fixed camera, drawn from its pole to the middle of what it should see — the twin aims it there.',
+    colour: '#e040fb', dash: '2,5' },
   { key: 'other_line', label: 'Other line', geometry: 'LineString', needs_name: true, ord: 190,
     note: 'Any other run worth finding again — an access track, a fence, a drain — named.',
     colour: '#f5f5f5', dash: '2,7' },
@@ -1949,6 +1954,28 @@ const SiteFeatures = (function () {
         return { rows, error: (c && c.error) || '' };
       });
     },
+    // For the digital twin (twin-site.js): every live feature of these
+    // stations, as the card reads them — the same cache, the same two minutes —
+    // each with its points latitude first. Resolves, never rejects:
+    // { rows: [{ id, station_id, kind, name, note, pts }], error }. Signed out,
+    // no rows and nothing asked.
+    rowsFor(ids) {
+      const list = [...new Set((ids || []).filter(Boolean))];
+      return load(list).then(() => {
+        const rows = [], errs = [];
+        for (const id of list) {
+          const c = cache[id];
+          if (c && c.error) errs.push(c.error);
+          for (const r of (c && c.rows) || []) {
+            const pts = ptsOf(r);
+            if (pts.length) rows.push({ id: r.id, station_id: r.station_id, kind: r.kind, name: r.name || '', note: r.note || '', pts });
+          }
+        }
+        return { rows, error: errs[0] || '' };
+      });
+    },
+    // A kind's label, colour and shape, as the map draws it.
+    kindLook(key) { const k = kindOf(key); return { key: k.key, label: k.label, geometry: k.geometry, colour: safeColour(k.colour), dash: k.dash || null, glyph: k.glyph || 'dot' }; },
     noteHtml,
     legendHtml,
 
