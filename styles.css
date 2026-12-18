@@ -22382,22 +22382,19 @@ body.has-sort-bridge .signin-nudge { display: none; }
   font-weight: 600;
 }
 .twin-cam-back { position: absolute; right: var(--sp-2); bottom: calc(var(--sp-2) + var(--twin-caveat-h, 0px)); pointer-events: auto; }
-.twin-match-panel { max-width: min(20rem, calc(100% - 4rem)); }
+.twin-match-panel { top: calc(var(--sp-2) + 2.6rem); max-width: min(22rem, calc(100% - 4rem)); max-height: calc(100% - 3.4rem - var(--twin-caveat-h, 0px)); overflow-y: auto; }
 .twin-match-head { margin: 0 0 var(--sp-1); }
 .twin-match-row { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-1); }
 .twin-match-row input { flex: 1 1 auto; min-width: 0; }
 .twin-match-grid {
   display: grid;
-  grid-template-columns: auto 1fr 1fr;
+  grid-template-columns: auto 1fr 1fr auto 1fr 1fr;
   align-items: center;
   gap: var(--sp-1);
   margin-bottom: var(--sp-1);
 }
-.twin-match-grid button { min-height: 2.25rem; }
+.twin-match-grid button { min-height: 1.9rem; padding-inline: .3rem; }
 .twin-match-msg { margin: var(--sp-1) 0; }
-@media (max-width: 700px) {
-  .twin-match-panel .twin-match-grid { grid-template-columns: auto 1fr 1fr auto 1fr 1fr; }
-}
 .twin-stage canvas.is-over-photo { cursor: pointer; }
 
 /* The move-pin mode in the twin (digital-twin.js, "the pin being moved"): the
