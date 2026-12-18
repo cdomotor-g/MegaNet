@@ -199,6 +199,14 @@ const SiteMap = (function () {
         'Find orphans — stations no repeater covers',
       ],
     },
+    pathtest: {
+      what: 'Addresses to send from the field to test the radio path to one repeater, and whether they reached a base station.',
+      use: [
+        'Pick a repeater and get addresses only it passes on',
+        'Measure a path\'s fade margin with stepped addresses through an attenuator',
+        'Check Flood-Net for what arrived, or have a Quansheng radio send and check for you',
+      ],
+    },
     repeaters: {
       what: 'Every repeater: a map of the links between them, and a table of each one\'s pass ranges beside what it is heard relaying, its carrier and the stations it passes on.',
       use: [
@@ -630,6 +638,7 @@ const SiteMap = (function () {
     { text: 'Print a map for a field trip',                tab: 'mapgen' },
     { text: 'Review a radio network\'s design',            tab: 'review' },
     { text: 'Plan a channel\'s TDMA slots',                tab: 'tdma' },
+    { text: 'Test the radio path to a repeater from the field', tab: 'pathtest' },
     { text: 'Learn how radio gets a reading home',         tab: 'propagation' },
     { text: 'Learn why bits go wrong, and how to tell the causes apart', tab: 'biterrors' },
     { text: 'Make sense of an SWR meter\'s readings',      tab: 'swr' },

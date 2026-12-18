@@ -290,7 +290,7 @@ const Alert2Ids = (function () {
   // The page drawn: its wheel and grid painted once they are on screen.
   function init() { if (typeof Alert2Space !== 'undefined') Alert2Space.init(); }
 
-  return { WORDS, pageHtml, init, onFilter, onFrom, exportCsv, repaint, current, setFilter,
+  return { WORDS, pageHtml, init, ask, onFilter, onFrom, exportCsv, repaint, current, setFilter,
            getFilter: () => filter, getFrom: () => from,
            // Pure, for the tests.
            rows, matches, free, blocks };

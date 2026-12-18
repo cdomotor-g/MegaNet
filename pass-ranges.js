@@ -114,6 +114,16 @@ function passRangeProtoHtml(p) {
 function setPassRangeProto(p) {
   state.prProto = p === 'alert2' ? 'alert2' : 'alert';
   try { localStorage.setItem('mn-pr-proto', state.prProto); } catch (_) {}
+  // The 🧪 Path Test tab carries the same switch (AlertTest.pageHtml).
+  const pt = document.querySelector('.pt-page');
+  if (pt && pt.parentElement && typeof AlertTest !== 'undefined') {
+    const host = pt.parentElement;
+    host.innerHTML = AlertTest.pageHtml();
+    AlertTest.pageInit();
+    const b = host.querySelector('.pr-proto .pr-proto-btn.active');
+    if (b) b.focus();
+    return;
+  }
   const page = document.querySelector('.as-page');
   const host = page && page.parentElement;
   if (!host) return;
@@ -127,7 +137,7 @@ if (typeof window !== 'undefined') window.setPassRangeProto = setPassRangeProto;
 
 function renderPassRangesHtml() {
   if (passRangeProto() === 'alert2' && typeof Alert2Ids !== 'undefined') {
-    return `<div class="page as-page">${passRangeProtoHtml('alert2')}${typeof AlertTest !== 'undefined' ? AlertTest.cardHtml() : ''}${Alert2Ids.pageHtml()}</div>`;
+    return `<div class="page as-page">${passRangeProtoHtml('alert2')}${typeof AlertTest !== 'undefined' ? AlertTest.pointerHtml() : ''}${Alert2Ids.pageHtml()}</div>`;
   }
   const all       = state.data.stations;
   const repeaters = all.filter(s => s.roles.includes('repeater') && s.repeater);
@@ -138,7 +148,7 @@ function renderPassRangesHtml() {
   return `
     <div class="page as-page">
       ${passRangeProtoHtml('alert')}
-      ${typeof AlertTest !== 'undefined' ? AlertTest.cardHtml() : ''}
+      ${typeof AlertTest !== 'undefined' ? AlertTest.pointerHtml() : ''}
       <div class="panel">
         <div class="panel-header"><h2>ALERT IDs</h2></div>
         <div class="stats stats-row">

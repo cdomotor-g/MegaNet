@@ -1,7 +1,7 @@
 // MegaNet — quansheng-sim.js
 //
 // QuanshengSim — the 📻 Quansheng Path Test Simulator tab, beside the 💾
-// ERT-A2 Simulator. It is the 📡 Send from the radio panel of the Pass Ranges
+// ERT-A2 Simulator. It is the 📡 Send from the radio panel of the Path Test
 // tab's 🧪 Path test (alert-send.js) — the very same panel, built by
 // AlertSend.make — wired to a pretend UV-K5 V3, a pretend repeater, a pretend
 // base station and a pretend database instead of the Serial Monitor's radio
@@ -125,7 +125,7 @@ const QuanshengSim = (function () {
     plan: () => PLAN,
     repaint: () => repaint(),
     otherHtml: () => `<p class="small ats-other">Ready for the real thing? <button type="button" class="link-btn" data-tour="to-live"
-        onclick="typeof switchTab === 'function' && switchTab('passranges')">🧪 Open the live Path test on Pass Ranges</button> — pick the repeater,
+        onclick="typeof switchTab === 'function' && switchTab('pathtest')">🧪 Open the live Path Test tab</button> — pick the repeater,
         connect the radio on the Serial Monitor, and this panel sends for real.</p>`,
     });
     return built;
@@ -164,7 +164,7 @@ const QuanshengSim = (function () {
     return `<div class="page qsim-page" id="qsim-page" style="--page-max:1100px">
       <h2 class="qsim-title"><span aria-hidden="true">📻</span> The Quansheng path test simulator</h2>
       <p class="qsim-lede">A UV-K5 V3 on the bench, and a pretend repeater (${esc(PLAN.station.name)}), base station and database. Below is the
-        <strong>same 📡 Send from the radio panel</strong> as the 🧪 Path test on the Pass Ranges tab: send a test address and watch the strip
+        <strong>same 📡 Send from the radio panel</strong> as the 🧪 Path Test tab: send a test address and watch the strip
         follow it from the radio to the repeater, back, and on to a base and Flood-Net — or run the <strong>⚡ fade-margin test</strong>, which
         steps the radio's power down. Pick a scenario to break one part of the path and see how the panel shows it. Nothing goes on air.</p>
       <p class="small">Also on the bench: <button type="button" class="link-btn" onclick="typeof switchTab === 'function' && switchTab('a2firmware')">💾 the ERT-A2 Simulator</button>.</p>

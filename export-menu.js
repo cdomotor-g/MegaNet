@@ -306,6 +306,7 @@ const ExportMenu = (function () {
   const EXEMPT = {
     home:        'The front page: a way into the other tabs and a count of how the stations are — Station Health saves the findings behind the count.',
     sitemap:     'The guide to every other tab — it holds nothing of its own to save.',
+    pathtest:    'A test planned and run from this page — its fade-margin report is saved as a PDF by the 📄 button in Send from the radio, and every reading it looks for is in the Message Log\'s CSV.',
     investigations: 'A list of write-ups, each a page of its own — open one, then print it or save it as a PDF from the browser.',
     methodology: 'An explanation of how the network is judged — text to read, with nothing of its own to save; print it from the browser.',
     offline:     'This device\'s setup for working with no signal — nothing on it is a record to keep as a file.',

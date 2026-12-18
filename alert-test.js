@@ -1,7 +1,10 @@
 // MegaNet — alert-test.js
 //
-// AlertTest — the 🧪 Path test planner, a card at the head of the Pass Ranges
-// tab. Somebody going out to test a radio path to one repeater (X) needs
+// AlertTest — the 🧪 Path test planner, the 🧪 Path Test tab (pageHtml,
+// pageInit). It was a card at the head of the ALERT IDs (Pass Ranges) tab
+// until 18 Dec 2026; that tab now has a button to this one (pointerHtml), and
+// the ALERT / ALERT2 switch is the same one, so both tabs show one network's
+// addresses. Somebody going out to test a radio path to one repeater (X) needs
 // ALERT addresses to transmit that nobody else will answer to, and then to
 // know whether what they sent came in. Two modes:
 //
@@ -75,7 +78,7 @@ const AlertTest = (function () {
     band: 'Good is the fade margin the map\'s colouring calls good (15 dB by default); Fair is above the floor but short of good; Poor is under the floor (6 dB by default). Both numbers are set on the map\'s fade-margin card.',
     direct: 'A base station that can hear the repeater\'s own transmissions, as the register has it: the right channel and in range. With the test address passed on by one repeater only, a base must hear that repeater directly for anything to arrive.',
     hub: 'The Bureau\'s regional grouping of stations. An ALERT address belongs to one station inside a hub, but the same number is reused in other hubs.',
-    setaside: 'An address someone has reserved on the Pass Ranges tab for a station not yet installed.',
+    setaside: 'An address someone has reserved on the ALERT IDs tab for a station not yet installed.',
     clock: 'The time you pressed "I\'ve started sending". Only messages Flood-Net received after it are counted, so an old message cannot pass for yours.',
     a2: 'An ALERT2 address (1–65,534): a different space from legacy ALERT addresses. Flood-Net holds no pass list for ALERT2 repeaters, so it can say nobody uses an ID but not who relays it.',
   };
@@ -295,12 +298,33 @@ const AlertTest = (function () {
     return out;
   }
 
-  // ── 3. the card ────────────────────────────────────────────────────────────
+  // ── 3. the card, and the tab it stands on ─────────────────────────────────
   function cardHtml() {
     load();
-    return `<details class="panel atp" id="atp-card"${S.x || S.locked ? ' open' : ''}>
-      <summary><h2 class="atp-h">🧪 Path test planner</h2> <span class="small txt-muted">addresses to send to test the path to one repeater, and whether they arrived</span></summary>
-      <div id="atp-root" class="stack">${bodyHtml()}</div></details>`;
+    return `<section class="panel atp" id="atp-card" aria-labelledby="atp-h">
+      <div class="atp-head"><h2 class="atp-h" id="atp-h">🧪 Path test planner</h2> <span class="small txt-muted">addresses to send to test the path to one repeater, and whether they arrived</span></div>
+      <div id="atp-root" class="stack">${bodyHtml()}</div></section>`;
+  }
+  // The 🧪 Path Test tab: the ALERT / ALERT2 switch (pass-ranges.js, the same
+  // one as on ALERT IDs) over the card.
+  function pageHtml() {
+    const sw = typeof passRangeProtoHtml === 'function' ? passRangeProtoHtml(proto()) : '';
+    return `<div class="page pt-page">${sw}${cardHtml()}</div>`;
+  }
+  // What the card reads that another tab used to fetch for it: the addresses
+  // set aside (AddressSpace) for ALERT, the ALERT2 IDs heard (Alert2Ids) for
+  // ALERT2. Drawn first with what is to hand, again once they are in.
+  function pageInit() {
+    const again = () => repaint();
+    let p = null;
+    if (proto() === 'alert2') { if (typeof Alert2Ids !== 'undefined' && Alert2Ids.ask) p = Alert2Ids.ask(); }
+    else if (typeof AddressSpace !== 'undefined' && AddressSpace.ensureAlloc) p = AddressSpace.ensureAlloc();
+    if (p && p.then) p.then(again, again);
+  }
+  // On ALERT IDs, where the card used to be: a button to the tab.
+  function pointerHtml() {
+    return `<p class="small atp-pointer">🧪 The <strong>Path test planner</strong> (addresses to send to test the path to one repeater, and a radio that sends them) has its own tab:
+      <button type="button" class="link-btn" onclick="typeof switchTab === 'function' && switchTab('pathtest')">🧪 Path Test</button></p>`;
   }
 
   function bodyHtml() {
@@ -474,7 +498,7 @@ const AlertTest = (function () {
   }
   function stopFollow() { if (S.timer) { clearInterval(S.timer); S.timer = 0; } }
 
-  return { WORDS, cardHtml, set, lock, restart, check, setFollow, repaint, current, planFor, repeaters,
+  return { WORDS, cardHtml, pageHtml, pageInit, pointerHtml, set, lock, restart, check, setFollow, repaint, current, planFor, repeaters,
            // Pure, for the tests.
            steps, runs, choose, candidates, infer, arrivals, queryPath };
 })();

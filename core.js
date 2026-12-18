@@ -174,6 +174,12 @@ const TABS = [
       find: 'sites list map filters networks repeaters draw measure terrain elevation profile photos editor digital twin 3d lidar blender glb site features ancillary pits outlets geojson relocate relocation move station new site best repeater which repeater better path rain gauge exposure canopy trees buildings shed latency data age stale freshness message animation pulse flash landing live snr signal strength noise signal bars' },
     { id: 'passranges', label: 'ALERT IDs', icon: '🔗',
       find: 'pass ranges pass range alert id ids alertids hop chain orphans gaps alertid address window coverage base allocate allocation reserve set aside spare unused free addresses fullness full blocks address space grid new id' },
+    // 🧪 Path Test: the Path test planner and its Send from the radio panel
+    // (alert-test.js, alert-send.js). It sat as a card at the head of ALERT
+    // IDs until 18 Dec 2026, when the owner asked for a tab of its own; ALERT
+    // IDs keeps a button to it, and its find words keep the planner's name.
+    { id: 'pathtest', label: 'Path Test', icon: '🧪',
+      find: 'path test planner test path repeater test addresses test address one id stepped ids fade margin attenuator attenuation send from the radio quansheng uv-k5 uv-k1 test burst transmit did it arrive check flood-net field test safe address' },
     { id: 'repeaters', label: 'Repeaters', icon: '🔁', view: 'Repeaters',
       find: 'repeater repeaters by repeater relay relays relaying really heard on air links between neighbours neighbors which stations carries carried passes on station number stn sort expand',
       parts: [
@@ -1736,7 +1742,7 @@ const HELP = {
              + 'Two distant sites sharing one window is normal and is why the Stations map caps '
              + 'how long a drawn link may be.',
     },
-    related: ['stations', 'repeaters', 'bitflipper', 'export', 'repdelays'],
+    related: ['stations', 'repeaters', 'bitflipper', 'export', 'repdelays', 'pathtest'],
   },
 
   rf: {
@@ -3139,6 +3145,24 @@ const HELP = {
     links: [{ label: 'Network review and the design principles', href: 'docs/network-review.md' },
             { label: 'The ELPRO 115E-2 as a base-station gateway', href: 'docs/elpro115e_mqtt.md' }],
     related: ['review', 'alert2', 'basestations'],
+  },
+  pathtest: {
+    summary: 'The <strong>Path test planner</strong> picks ALERT addresses to send from the field to test the radio path to one '
+      + 'repeater: addresses only that repeater passes on, so no real station\'s readings are touched. <strong>One ID</strong> asks '
+      + 'whether the repeater heard you and the reading reached a base; <strong>Stepped IDs</strong> sends several through more and more '
+      + 'attenuation, so which arrive says how much fade margin the path has. <strong>Check Flood-Net</strong> looks for them in what the '
+      + 'base stations received. Under it, <strong>Send from the radio</strong> has a Quansheng UV-K5 V3 or UV-K1 on the Serial Monitor '
+      + 'send the addresses itself and check each one arrived. The <strong>ALERT / ALERT2</strong> switch at the top is the same one as '
+      + 'on ALERT IDs.',
+    watch: [
+      '<strong>A miss does not say which hop failed.</strong> With an address only the repeater passes on, a base has to hear the repeater '
+      + 'itself; nothing arriving cannot tell "the repeater did not hear you" from "no base hears the repeater". The card names the bases on file as hearing it.',
+      '<strong>Safe means nobody else answers.</strong> An address is safe when only this repeater\'s pass ranges cover it and no station or '
+      + 'set-aside allocation holds it. Where there is none, the card lists the addresses fewest others carry and says so.',
+      '<strong>Only messages after you start count.</strong> <em>I\'ve started sending</em> keeps the addresses and starts the clock, so an '
+      + 'older reading on the same address cannot pass for yours.',
+    ],
+    related: ['passranges', 'serial', 'qsim', 'repeaters'],
   },
   tdma: {
     summary: 'The <strong>TDMA Planner</strong> works out an ALERT2 time-slot plan for one radio channel: a valid frame length, '

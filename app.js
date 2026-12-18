@@ -4510,6 +4510,7 @@ function renderMain() {
     case 'home':       el.innerHTML = Home.render();          Home.init();         break;
     case 'maps':       el.innerHTML = Maps.render();          Maps.init();         break;
     case 'passranges': el.innerHTML = renderPassRangesHtml(); if (passRangeProto() === 'alert') AddressSpace.init(); else if (typeof Alert2Ids !== 'undefined') Alert2Ids.init(); break;
+    case 'pathtest':   el.innerHTML = AlertTest.pageHtml();   AlertTest.pageInit(); break;
     case 'repeaters':  el.innerHTML = Repeaters.render();     Repeaters.init();    break;
     case 'repdelays':  el.innerHTML = RepeaterDelays.render(); RepeaterDelays.init(); break;
     case 'rf':         el.innerHTML = renderRfHtml();        initRf();    break;

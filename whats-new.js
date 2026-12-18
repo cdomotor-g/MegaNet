@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 319, date: '2026-12-18', items: [
+      '🧪 <strong>Path Test has its own tab.</strong> The <em>Path test planner</em> and <em>Send from the radio</em> under it have moved off ALERT IDs onto a tab of their own, '
+        + '<em>Path Test</em>, under Stations & networks beside ALERT IDs. Everything works as before, and a test you had under way is still there. '
+        + 'ALERT IDs has a button to it, and the Serial Monitor and the Quansheng path test simulator now open it.',
+    ] },
     { n: 318, date: '2026-12-14', items: [
       '🎚️ <strong>ERT-A2 sensor setup.</strong> A new page beside the ERT-A2 simulator (Radio Simulators) walks through three set-ups from the A2’s configuration guide: a river level sent in steps rather than millimetres, and rain at 0.2 mm a tip, sent every tip or every 5 tips. '
         + 'Each step shows the A2’s console, drawn by the simulator, with ▶ Show me to play it there. The simulator now does Analog 1, Display Units, Display Scaling and Report Sensitivity, has the three as demos, and a 🌧️ <em>Tip the rain gauge</em> button in Interactive.',

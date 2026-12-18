@@ -1866,9 +1866,21 @@ const AddressSpace = (() => {
     else if (S.alloc.phase !== 'ready' && S.alloc.phase !== 'loading') load();
   }
 
+  // For the 🧪 Path Test tab (AlertTest.pageInit): the allocations read once,
+  // without the wheel, grid and map this tab draws. Resolves when they are in.
+  function ensureAlloc() {
+    if (!signedIn()) { S.alloc = { phase: 'signedout', rows: [], err: '' }; return Promise.resolve(); }
+    if (S.alloc.phase === 'ready') return Promise.resolve();
+    if (S.alloc.phase !== 'loading' || !S.allocP) S.allocP = load();
+    return S.allocP;
+  }
+
   function authChanged() {
     S.alloc = { phase: 'idle', rows: [], err: '' };
     S.msg = null;
+    if (typeof state !== 'undefined' && state.activeTab === 'pathtest' && typeof AlertTest !== 'undefined') {
+      ensureAlloc().then(() => AlertTest.repaint(), () => AlertTest.repaint());
+    }
     if (typeof state !== 'undefined' && state.activeTab === 'passranges') {
       if (signedIn()) load();
       else { S.alloc = { phase: 'signedout', rows: [], err: '' }; refreshCard(); }
@@ -1933,7 +1945,7 @@ const AddressSpace = (() => {
   }
 
   return {
-    allocHtml, panelHtml, init, onFilter, authChanged, load,
+    allocHtml, panelHtml, init, onFilter, authChanged, load, ensureAlloc,
     setView, setSort, more, showAll, showRep, setScope, setMapCount, setHubLines, scrollTo,
     gridHover, gridClick, lookup, wheelHover, wheelClick, wheelPick, wheelKey, stripPick, toGrid,
     allocToggle, formChanged, useRun, allocateIn, allocate, release,

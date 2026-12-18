@@ -162,6 +162,17 @@ ctx.__proto = 'alert2'; T.set('x', 'x'); T.set('mode', 'one');
 html = T.cardHtml();
 ok('ALERT2: IDs from the free finder, and it says it cannot promise who relays', html.includes('60000') && /nobody uses/.test(html) && /cannot say that only/.test(html), html.replace(/<[^>]+>/g, ' ').slice(0, 400));
 
+console.log('\nIts own tab\n');
+html = T.pageHtml();
+ok('the Path Test tab is the card in a page, headed by an h2', html.includes('class="page pt-page"') && html.includes('id="atp-root"') && /<h2 class="atp-h"[^>]*>🧪 Path test planner<\/h2>/.test(html));
+ok('the tab opens on the card, not a fold', !/<details class="panel atp"/.test(html));
+ok('ALERT IDs points to the tab', T.pointerHtml().includes("switchTab('pathtest')"));
+let allocAsked = 0;
+ctx.__proto = 'alert'; ctx.AddressSpace.ensureAlloc = () => { allocAsked++; return Promise.resolve(); };
+T.pageInit();
+ok('opening the tab reads the addresses set aside, as ALERT IDs used to for it', allocAsked === 1);
+ctx.__proto = 'alert2';
+
 console.log('\nThe words\n');
 ok('every word has a meaning of its own, a sentence long', Object.values(T.WORDS).every(m => typeof m === 'string' && m.length > 40 && /\.$/.test(m)));
 ok('every meaning is in the key', Object.keys(T.WORDS).every(k => html.includes(T.WORDS[k].slice(0, 30)) || /^(attn|margin|band|direct|hub|setaside|clock|a2|safe|pass|others)$/.test(k)));
@@ -429,7 +440,7 @@ ok('a 1 W burst is heard with 12 dB of margin, LOW3 (6 dB down) too, LOW2 (9 dB 
   QS.hears(30, 12, 0) && QS.hears(24, 12, 0) && QS.hears(21, 12, 0) && !QS.hears(13, 12, 0));
 ok('a fade of a dB or two can tip a level at the edge', !QS.hears(21, 8, 0) && QS.hears(21, 9, 0) && !QS.hears(21, 9, -0.5));
 ok('the simulator builds the same panel, licence box already ticked, linking back to the live test',
-  QS.send && QS.send.state.ack === true && /Open the live Path test/.test(QS.send.panelHtml({ proto: 'alert', mode: 'one', station: { name: 'Mt Pretend' }, ids: [5093] })));
+  QS.send && QS.send.state.ack === true && (h => /Open the live Path Test tab/.test(h) && h.includes("switchTab('pathtest')"))(QS.send.panelHtml({ proto: 'alert', mode: 'one', station: { name: 'Mt Pretend' }, ids: [5093] })));
 ok('every scenario has words, and the simulator\'s own words are sentences',
   Object.keys(QS.SCENARIOS).length === 6 && Object.values(QS.WORDS).every(w => w.length > 40 && /\.$/.test(w)));
 ok('the live panel links to the simulator', /switchTab\('qsim'\)/.test(SND.panelHtml(T.current())));

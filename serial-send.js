@@ -149,7 +149,7 @@ const SerialSend = (function () {
       stopNote: 'Stopped. Sends already made can still arrive; the Message Log tab shows every reading Flood-Net receives.',
       noRadioHtml: () => '<p class="small">Connect the radio above (or start the demo radio) to send from it.</p>',
       otherHtml: () => `<p class="small ats-other">To see how the test addresses are chosen, open the
-        <button type="button" class="link-btn" onclick="typeof switchTab === 'function' && switchTab('passranges')">🧪 Path test planner on Pass Ranges</button>;
+        <button type="button" class="link-btn" onclick="typeof switchTab === 'function' && switchTab('pathtest')">🧪 Path test planner on the Path Test tab</button>;
         to try it with nothing on air, the <button type="button" class="link-btn" onclick="typeof switchTab === 'function' && switchTab('qsim')">📻 Quansheng path test simulator</button>.</p>`,
     }));
     return e;

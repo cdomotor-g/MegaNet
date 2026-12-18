@@ -3001,6 +3001,16 @@ first tap) and from GPS course otherwise. Leaving the Stations tab stops the wat
   or a pasted list of them; the address cards and the orphans follow it
 - Every orphan row links through to that station on the Stations tab
 - The *By Repeater* table that was here is the 🔁 Repeaters tab now (below)
+- The 🧪 Path test planner that was a card at the top of this tab is the
+  🧪 Path Test tab now (December 2026; `alert-test.js`, with 📡 Send from the
+  radio from `alert-send.js`); this tab keeps a button to it
+
+#### 🧪 Path Test
+Addresses only one repeater passes on, to send from the field and test the path
+to it — one ID, or stepped IDs through an attenuator for the fade margin — and
+whether they reached a base (`alert-test.js`). Under it, 📡 Send from the radio
+has a Quansheng UV-K5 V3 / UV-K1 on the Serial Monitor send them itself
+(`alert-send.js`). The ALERT / ALERT2 switch is the one ALERT IDs has.
 
 #### 🔁 Repeaters
 
@@ -3675,7 +3685,7 @@ on a narrow window.
 | Group | Tabs (views of a tab in brackets) |
 | --- | --- |
 | **Start here** | Home · Guide (Site Map, Capabilities, Videos) |
-| **Stations & networks** | Stations · ALERT IDs · Repeaters (Repeaters, Delays) |
+| **Stations & networks** | Stations · ALERT IDs · Path Test · Repeaters (Repeaters, Delays) |
 | **Maps & files** | Radio Path Maps · Map Generator · Radio Mobile Files |
 | **Radio & signals** | Nearby Transmitters (RF Environment, RF Changes) · Interference Workbench · Signal Sources (Reception Map, Signal Routes, Bit-Flip Sources) · Bit Flipper (Bit Flipper, Ghosting Graph) · Decoder (ALERT Packets, ALERT2 / ERT-A2, HFEM Messages) · Serial Monitor |
 | **Data** | Charts (ARRO export, Flood-Net readings, Open in ARRO) · Message Log · Base Station Traffic |
