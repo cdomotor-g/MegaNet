@@ -4363,6 +4363,7 @@ void main() {
       toXZ: (lat, lon) => localXZ(lat, lon, o.lat, o.lon),
       yAt, onPatch: (x, z) => onPatch(x, z, 0),
       stationIds: () => [tw.stationId, ...((tw.neighbours && tw.neighbours.list) || []).map(n => n.id)].filter(Boolean),
+      centre: () => tw.stationId,
       current: () => seq === tw.seq && !!sc.scene,
       requestFrame,
       refresh: () => { refreshSiteLine(); syncCanvasName(); },

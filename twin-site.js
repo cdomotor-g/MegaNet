@@ -69,8 +69,11 @@ const TwinSite = (function () {
   const LINE_W = 0.35;        // metres: a run on the ground, and its casing
   const CASE_W = 0.7;
   const LIFT = 0.06;          // metres over the drawn ground a run lies
-  const SPOT_I = 34;          // the coverage light's strength in this scene's units
-  const LABEL_PX = 14;        // metres from the eye past which a label grows with distance
+  const SPOT_I = 18;          // the coverage light's strength in this scene's units
+  const LABEL_PX = 24;        // metres from the eye past which a label grows with distance
+  // A camera view each in its own colour, the kind's first, so two poles a
+  // few metres apart are told apart by what they light.
+  const CAM_COLOURS = [null, '#00e5ff', '#ffd600', '#76ff03', '#ff6e40'];
 
   let seam = null;            // digital-twin.js's, for this build
   let group = null;           // everything drawn here
@@ -265,8 +268,8 @@ const TwinSite = (function () {
     tex.colorSpace = THREE.SRGBColorSpace;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
     sp.renderOrder = 10;
-    sp.scale.set(2.4, 0.45, 1);
-    sp.userData.base = 2.4; sp.userData.aspect = H / W;
+    sp.scale.set(1.6, 1.6 * H / W, 1);
+    sp.userData.base = 1.6; sp.userData.aspect = H / W;
     labels.push(sp);
     return sp;
   }
@@ -284,8 +287,8 @@ const TwinSite = (function () {
     const dir = target.clone().sub(head).normalize();
     const brg = (Math.atan2(dir.x, -dir.z) * 180 / Math.PI + 360) % 360;
     const tilt = -Math.asin(Math.max(-1, Math.min(1, dir.y))) * 180 / Math.PI;
-    const colour = new THREE.Color(f.look.colour);
     const k = cams.length;
+    const colour = new THREE.Color(CAM_COLOURS[k % CAM_COLOURS.length] || f.look.colour);
     const cam = { id: f.id, k, name: f.name || `Camera ${k + 1}`, station_id: f.station_id, pole, aim, cfg, head, dir, brg, tilt, colour, f };
 
     // The pole: a footing, a hinged pole, a small cabinet and panel, the
@@ -389,7 +392,10 @@ const TwinSite = (function () {
   // is standing. If it already is, now.
   function queuePhoto(id) {
     pendingPhoto = id || null;
-    startPending();
+    // A twin already standing on the photo's station is not rebuilt by the
+    // openStation() that follows, so start now; any other waits for load().
+    const r = pendingPhoto && typeof FieldPhotos !== 'undefined' && FieldPhotos.row ? FieldPhotos.row(pendingPhoto) : null;
+    if (r && seam && seam.current() && seam.centre && seam.centre() === r.station_id) startPending();
   }
   function startPending() {
     if (!pendingPhoto || !seam || !seam.current()) return;
@@ -625,7 +631,7 @@ const TwinSite = (function () {
       sp.getWorldPosition(p);
       const s = Math.max(1, seam.camera.position.distanceTo(p) / LABEL_PX);
       const b = sp.userData.base;
-      sp.scale.set(b * s, (sp.userData.aspect ? b * sp.userData.aspect * 4.5 : b) * s, 1);
+      sp.scale.set(b * s, (sp.userData.aspect ? b * sp.userData.aspect : b) * s, 1);
     }
   }
 

@@ -1616,7 +1616,7 @@ try {
       { id: 'f2', station_id: st.id, kind: 'camera_view', name: 'Option 1', note: '8 m tilt pole, 90° lens',
         pts: [[lat - dLat(20), lon], [lat + dLat(10), lon]] },
     ] });
-    FieldPhotos.row = id => (id === 'p1' ? { id: 'p1', lat: lat - dLat(15), lon: lon + dLon(3), heading_deg: 0, pitch_deg: -5, fov_deg: 65, width: 4032, height: 3024, storage_path: '' } : null);
+    FieldPhotos.row = id => (id === 'p1' ? { id: 'p1', station_id: st.id, lat: lat - dLat(15), lon: lon + dLon(3), heading_deg: 0, pitch_deg: -5, fov_deg: 65, width: 4032, height: 3024, storage_path: '' } : null);
     FieldPhotos.sign = () => Promise.resolve([null]);
     DigitalTwin.rebuild();
     for (let i = 0; i < 300 && !(DigitalTwin.debug().built && TwinSite._state().status === 'ok'); i++) await new Promise(r => setTimeout(r, 50));

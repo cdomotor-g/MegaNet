@@ -22381,7 +22381,7 @@ body.has-sort-bridge .signin-nudge { display: none; }
   color: var(--photo-ink);
   font-weight: 600;
 }
-.twin-cam-back { position: absolute; top: var(--sp-2); right: var(--sp-2); pointer-events: auto; }
+.twin-cam-back { position: absolute; right: var(--sp-2); bottom: calc(var(--sp-2) + var(--twin-caveat-h, 0px)); pointer-events: auto; }
 .twin-match-panel { max-width: min(20rem, calc(100% - 4rem)); }
 .twin-match-head { margin: 0 0 var(--sp-1); }
 .twin-match-row { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-1); }
