@@ -125,6 +125,18 @@ namespace_id = "1103"
 # REPORT_RATE in worker/report.js holds the same numbers, and
 # test/agent-docs.mjs checks the two agree.
 
+# The lightning route (worker/lightning.js, /api/lightning): asks from one
+# address a minute, so a script cannot spend the day's Xweather allowance.
+# VISITOR_LIMIT in worker/lightning.js holds the same number.
+
+[[ratelimits]]
+name = "LIGHTNING_IP_LIMIT"
+namespace_id = "1113"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
 [[ratelimits]]
 name = "REPORT_RATE_LIMIT"
 namespace_id = "1104"

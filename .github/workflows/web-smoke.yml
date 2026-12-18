@@ -2343,6 +2343,14 @@ jobs:
         working-directory: test
         run: npm run apinotify
 
+      # And /api/lightning (worker/lightning.js): the lightning layer's feed is
+      # the owner's free Xweather plan. Offline: the feed, the edge cache, R2
+      # and the rate limit are stand-ins.
+      - name: The lightning route — cached answers free, a daily cap, 20 a minute an address
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run lightning
+
       # And /api/sort/v1 (worker/sort.js): SoRT's forum sessions, a file store
       # behind one shared passphrase. What it must not do fails in silence — a
       # file read or written without the passphrase, a path outside index.json

@@ -68,6 +68,7 @@ const MapLightning = (function () {
   let feed = null;                 // GET /api/lightning: { configured, source }
   let seen = new Map();            // id → { id, lat, lon, t, type, ka }
   let demo = false, demoAt = null, demoLast = 0;
+  let capped = null;               // the day's asks are used: when they start again
   let askedAt = null, askedMs = 0, stale = null;
   let note = { kind: 'off' };
 
@@ -161,8 +162,11 @@ const MapLightning = (function () {
         if (!r.ok || !body || !Array.isArray(body.strikes)) throw new Error((body && body.error) || `HTTP ${r.status}`);
         for (const s of body.strikes) seen.set(s.id, s);
         askedAt = { lat: body.at[0], lon: body.at[1], radiusKm: body.radius_km, centre: [c.lat, c.lng] };
-        askedMs = Date.parse(body.fetched) || now;
-        stale = body.stale || null;
+        askedMs = Date.parse(body.fetched) || askedMs || now;
+        // Flood-Net asks the feed at most so many times a day; once that is
+        // used, the worker answers with what it already holds, or nothing.
+        capped = body.capped ? (Date.parse(body.resets) || true) : null;
+        stale = body.capped ? null : (body.stale || null);
         if (map.attributionControl && body.source) map.attributionControl.addAttribution(body.source.credit);
       }
       prune(now);
@@ -281,6 +285,13 @@ const MapLightning = (function () {
     return `<br><b>Strikes near stations, last ${NEAR_MS / MIN} minutes:</b> ${rows.join('; ')}${more}.`;
   }
 
+  function cappedHtml() {
+    if (!capped) return '';
+    const at = typeof capped === 'number'
+      ? new Date(capped).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'midnight';
+    return `<b>Today's lightning allowance is used up</b>, so no new strikes are shown until ${esc(at)} (midnight in Brisbane). `;
+  }
+
   function noteHtml() {
     const now = Date.now();
     switch (note.kind) {
@@ -299,8 +310,8 @@ const MapLightning = (function () {
         const c = counts(now);
         const when = askedMs ? new Date(askedMs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
         return `${c.cg} cloud-to-ground strikes and ${c.ic} in-cloud flashes seen since the layer was turned on (the last hour at most), `
-          + `within 100 km of the middle of the map (the dashed circle). Asked at ${esc(when)}${stale ? ', an older answer: ' + esc(stale) : ''}. `
-          + `${esc(feed && feed.source ? feed.source.credit : '')}. Not a warning: for thunderstorm warnings go to the Bureau of Meteorology.${nearHtml(now)}`;
+          + `within 100 km of the middle of the map (the dashed circle). ${when ? `Asked at ${esc(when)}${stale ? ', an older answer: ' + esc(stale) : ''}. ` : ''}`
+          + `${cappedHtml()}${esc(feed && feed.source ? feed.source.credit : '')}. Not a warning: for thunderstorm warnings go to the Bureau of Meteorology.${nearHtml(now)}`;
       }
       default: return '';
     }

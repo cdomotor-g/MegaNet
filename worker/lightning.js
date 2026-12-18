@@ -42,9 +42,56 @@ export const LIMIT = 1000;
 // Half a degree, about 55 km: views whose middles are this close share one
 // answer. The 100 km circle still covers the middle of the screen either way.
 export const GRID = 0.5;
-export const FRESH_S = 60;
+// Xweather's standard plan answers with the last five minutes, so asking every
+// four loses no strike (the minute of overlap covers a slow clock) and costs a
+// quarter of asking every minute. Strikes show up to four minutes late.
+export const FRESH_S = 240;
 export const KEEP_S = 15 * 60;
 export const TIMEOUT_MS = 10000;
+// ── The allowance guard ─────────────────────────────────────────────────────
+// The free plan is 15,000 calls a month, about 480 a day. DAILY_CAP calls to
+// Xweather a day (a Brisbane day, midnight to midnight; LIGHTNING_DAILY_CAP
+// overrides it), counted in R2 so every Cloudflare location shares one count.
+// Past it, the route serves what it last held and says the allowance is used,
+// and asks Xweather again from midnight. Cached answers cost nothing and are
+// never counted. A visitor may ask VISITOR_LIMIT times a minute
+// (LIGHTNING_IP_LIMIT in wrangler.toml), so one script cannot run the day out.
+export const DAILY_CAP = 450;
+export const VISITOR_LIMIT = 20;
+export const BUDGET_PREFIX = '_meganet/lightning/asks-';
+const BNE_MS = 10 * 3600 * 1000;   // Brisbane is UTC+10 all year
+export function brisbaneDay(ms) { return new Date(ms + BNE_MS).toISOString().slice(0, 10); }
+export function nextMidnightMs(ms) { return (Math.floor((ms + BNE_MS) / 86400000) + 1) * 86400000 - BNE_MS; }
+export function dailyCap(env) {
+  const n = env && Number(env.LIGHTNING_DAILY_CAP);
+  return Number.isInteger(n) && n >= 0 ? n : DAILY_CAP;
+}
+const spentMemo = { day: null, full: false };
+async function readSpent(bucket, day) {
+  try { const o = await bucket.get(BUDGET_PREFIX + day + '.json'); if (!o) return 0; const j = await o.json(); return Number(j.calls) || 0; }
+  catch (_) { return 0; }
+}
+// True when a call to Xweather may go ahead now; counts it if so.
+export async function spend(env, ctx, now) {
+  const bucket = env && env.PHOTOS;
+  if (!bucket || typeof bucket.get !== 'function') return true;   // no bucket (tests, local): no guard
+  const day = brisbaneDay(now), cap = dailyCap(env);
+  if (spentMemo.day === day && spentMemo.full) return false;
+  const n = await readSpent(bucket, day);
+  if (n >= cap) { spentMemo.day = day; spentMemo.full = true; return false; }
+  spentMemo.day = day; spentMemo.full = false;
+  const put = bucket.put(BUDGET_PREFIX + day + '.json', JSON.stringify({ day, calls: n + 1, cap }),
+    { httpMetadata: { contentType: 'application/json' } }).catch(() => {});
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(put); else await put;
+  return true;
+}
+async function visitorOk(request, env) {
+  const rl = env && env.LIGHTNING_IP_LIMIT;
+  if (!rl || typeof rl.limit !== 'function') return true;
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  try { const r = await rl.limit({ key: `ltg:${ip}` }); return !!(r && r.success); } catch (_) { return true; }
+}
+
 export const AU = Object.freeze({ s: -44.5, n: -9, w: 112, e: 154.5 });
 
 export const SOURCE = Object.freeze({
@@ -157,12 +204,13 @@ function once(key, job) {
   return p;
 }
 
-function send(request, at, got, stale, d) {
+function send(request, at, got, stale, d, resets) {
   const age = Math.max(0, Math.floor((d.now() - got.fetchedMs) / 1000));
   const res = json({
     configured: true, source: SOURCE, at: [at.lat, at.lon], radius_km: RADIUS_KM,
     fetched: new Date(got.fetchedMs).toISOString(), stale: stale ? String(stale).slice(0, 200) : null,
     strikes: got.strikes,
+    ...(resets ? { capped: true, resets } : {}),
   }, 200, { 'Cache-Control': stale ? 'no-store' : `public, max-age=${Math.max(0, FRESH_S - age)}` });
   return request.method === 'HEAD' ? new Response(null, { status: 200, headers: res.headers }) : res;
 }
@@ -181,11 +229,15 @@ export async function handleLightning(request, env, ctx, deps = {}) {
   if (q == null || !cred) {
     return json({
       configured: !!cred, source: SOURCE, radius_km: RADIUS_KM, grid: GRID, fresh_s: FRESH_S, area: AU,
+      daily_cap: dailyCap(env), visitor_limit_per_min: VISITOR_LIMIT,
       ask: `${PREFIX}?at=lat,lon (snapped to ${GRID}°)`,
     }, 200, { 'Cache-Control': 'public, max-age=300' });
   }
   const at = parseAt(q);
   if (at.error) return json({ error: at.error }, 400);
+  if (!(await visitorOk(request, env))) {
+    return json({ error: `too many asks: at most ${VISITOR_LIMIT} a minute`, configured: true, source: SOURCE }, 429, { 'Retry-After': '60' });
+  }
   const key = `${url.origin}${PREFIX}?at=${at.lat.toFixed(2)},${at.lon.toFixed(2)}`;
 
   let hit = null;
@@ -195,6 +247,12 @@ export async function handleLightning(request, env, ctx, deps = {}) {
   if (hit && isFinite(heldMs) && (d.now() - heldMs) / 1000 < FRESH_S) {
     const h = await held();
     if (h) return send(request, at, h, null, d);
+  }
+  if (!(await spend(env, ctx, d.now()))) {
+    const resets = new Date(nextMidnightMs(d.now())).toISOString();
+    const h = hit && isFinite(heldMs) ? await held() : null;
+    if (h) return send(request, at, h, 'allowance', d, resets);
+    return json({ configured: true, capped: true, resets, source: SOURCE, at: [at.lat, at.lon], radius_km: RADIUS_KM, strikes: [] }, 200);
   }
   try {
     const got = await once(key, async () => {
@@ -215,4 +273,4 @@ export async function handleLightning(request, env, ctx, deps = {}) {
   }
 }
 
-export const _test = { inflight };
+export const _test = { inflight, spentMemo };
