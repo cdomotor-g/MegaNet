@@ -138,7 +138,7 @@ async function ask(at, cred, deps) {
   const timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : null;
   let res;
   try {
-    res = await deps.fetch(upstreamUrl(at, cred), { headers: { Accept: 'application/json' }, signal: ctl ? ctl.signal : undefined });
+    res = await deps.fetch(upstreamUrl(at, cred), { headers: { Accept: 'application/json', Referer: 'https://floodwarning.net/' }, signal: ctl ? ctl.signal : undefined });
   } catch (err) {
     throw new Error(err && err.name === 'AbortError' ? `Xweather did not answer inside ${TIMEOUT_MS / 1000} s` : 'Xweather could not be reached');
   } finally {
