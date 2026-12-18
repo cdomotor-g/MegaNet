@@ -6179,6 +6179,9 @@ function mapDisplayControlsHtml() {
          rivers because it is the other half of the same question: what fell,
          and where it is going. -->
     ${MapRain.controlsHtml()}
+    <!-- Lightning strikes, live (map-lightning.js): beside the rain, because a
+         storm is the same question asked an hour earlier. -->
+    ${MapLightning.controlsHtml()}
     <!-- Ground height as colour (#186). It was a base map until then, one radio
          beside OSM-Topo — and picked as a base it took the localities, the
          roads and the watercourses with it. It is over the base now, with the
@@ -6733,6 +6736,7 @@ function mapLegendOffLayersHtml() {
     !state.mapSurvey          && 'Survey marks',
     !state.mapRiverLines      && 'Rivers and creeks',
     !state.mapRain            && 'Rainfall heat map',
+    !state.mapLightning       && 'Lightning',
     !state.mapRivers          && 'River highlighting',
     !state.mapContours        && 'LiDAR contours',
     !state.mapPeaks           && 'Highest ground in view',
@@ -6989,6 +6993,7 @@ function mapLegendHtml(view) {
     MapRiverLines.active() ? MapRiverLines.legendHtml() : '',
     RiverCatchments.active() ? RiverCatchments.legendHtml() : '',
     MapRain.active() ? MapRain.legendHtml() : '',
+    MapLightning.active() ? MapLightning.legendHtml() : '',
     MapRivers.active() ? `
     <span class="legend-item">
       <span class="legend-line legend-line-river"></span>
@@ -7282,6 +7287,7 @@ function stopStationsMap() {
   MapPhotos.detach();
   MapCameras.detach();
   MapRain.detach();
+  MapLightning.detach();
   MapWind.detach();
   MapMini.detach();
   // Not a detach — MapLos holds no layer — but the same duty: the queue is
@@ -7603,6 +7609,7 @@ function initMap() {
   MapPhotos.attach(state.map);
   MapCameras.attach(state.map);
   MapRain.attach(state.map);
+  MapLightning.attach(state.map);
   MapWind.attach(state.map);
   // The minimap, bottom right: a second map further out, with this one's view
   // outlined on it (map-mini.js). Before the first refresh, which re-fits this
