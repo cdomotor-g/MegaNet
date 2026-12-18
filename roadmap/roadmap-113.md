@@ -2,7 +2,7 @@ This is a living tracking issue, not a task to complete. It's the single point o
 
 **Maintenance:** kept up to date whenever any issue in this repo is opened, closed, or edited — see `CLAUDE.md`'s Git workflow section. If this looks stale, that's a bug in that process — flag it. **Since revision 29 the roadmap lives at `roadmap/roadmap-113.md` in the repo; `.github/workflows/roadmap-sync.yml` publishes an excerpt of it into this issue on every push that touches it — edit the file, not this box, or the next sync overwrites the edit.** The issue box holds the allocation, priority and sequencing views; the rest of the roadmap, including the full revision history, is in the file.
 
-Snapshot taken: **2026-12-02** (revision 266 — see "What changed" at the bottom of [the file](https://github.com/cdomotor-g/MegaNet/blob/main/roadmap/roadmap-113.md)).
+Snapshot taken: **2026-12-18** (revision 267 — see "What changed" at the bottom of [the file](https://github.com/cdomotor-g/MegaNet/blob/main/roadmap/roadmap-113.md)).
 
 ---
 
@@ -456,6 +456,7 @@ Two new Leaflet overlay layers for the Stations map, both from QLD Globe/QSpatia
 > ~~**⚠️** These were originally listed as "independent — no sequencing dependency." They are logically independent but **mechanically serialised**~~ — **resolved the easy way: one agent did both in sequence**, #121 read #120's pane comment instead of picking a z-index blind, and the `MemMeter` third of the table had already been obsoleted by #144 (layers are counted generically off `liveMaps()`).
 
 ## Standalone issues
+- **#305** `[Standalone]` `[Human]` — **OPEN, opened revision 267** — ⚡ lightning on the map. A test layer is built on branch `claude/project-thread-0vvgwc` (not on the live site): strikes near the map centre coloured by age over the last hour, a 100 km ring, stations with a strike within 10 km in 15 minutes, demo strikes when no feed is set; a new `/api/lightning` Worker route asks Xweather (Vaisala GLD360) with keys as secrets and edge-caches a minute. Feed comparison on the issue: Xweather picked (free test plan, self-serve, allows a credit); Blitzortung forbids commercial use and embedding; Bureau GPATS can't be republished. The owner signs up, sets `XWEATHER_CLIENT_ID` / `XWEATHER_CLIENT_SECRET`, OKs the new outside service and says yes to merge. **Unblocks:** an agent merging it (Sonnet5/Low): rebase, stamp, browser check, docs note.
 - **#302** `[Standalone]` `[Opus5/High]` — **OPEN, opened revision 264** — hold a reading that arrives by a route its station is never heard on (legacy direct on a channel, or inside ALERT2 from source *N*), learned per station from 30 days, until another copy, a known route or a person backs it up; a station with no known routes is flagged, not held, so a real one coming back in a flood is never lost. Catches a good concentrator's occasional bad copy (Bohle River's 2722 = 1517 via 11762, 26 Nov), which `0126` does not. Weighs distance, value plausibility, sensors arriving together and all-ones bit patterns too. A replay of a week of live readings before it is turned on. Depends on nothing; better with #269's sites (distance).
 - **#301** `[Standalone]` `[Sonnet5/Med]` — **OPEN, opened revision 264** — a daily Station Health finding `concentrator-noisy` for an ALERT2 source that relays noise: 500+ reports a day, under 80 % on the register (random gives 63 %, real 95–98 %), over 1,000 addresses; a warning if not held, a note if it is. Worked out in the daily reception roll-up, not a new scan. Holding stays a person's call. Builds on `0126`; *pickable now*.
 - **#300** `[Standalone]` `[Human]` — **OPEN, opened revision 264** — tell the Bureau that ALERT2 concentrator **33300** (Dumbleton Rocks, 033300, by its number) relays noise from its legacy receiver: 173,077 reports on 5,700 addresses in two days, 55.8 % on the register. Flood-Net holds it back since `0126`; the site still needs fixing. Click-by-click on the issue. **Unblocks:** an agent lifting the hold (`release_a2_source(33300)`) once the receptions look clean.
@@ -900,6 +901,10 @@ Two new Leaflet overlay layers for the Stations map, both from QLD Globe/QSpatia
 ---
 
 ## What changed
+
+### Revision 267 — 2026-12-18: ⚡ lightning test layer — #305 opened
+
+- **#305** opened `[Standalone]` `[Human]`: the lightning layer waits on a branch for a feed and the owner's yes. Nothing depends on it, and it touches `app.js` only at the map-layer registration points (next to the rain layer).
 
 ### Revision 266 — 2026-12-02: ⭕ ACMA says 30 km is a hard limit — #286 closed
 
