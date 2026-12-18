@@ -148,6 +148,7 @@ import { isCameraPath, handleCameras } from './cameras.js';
 import { isDrivePath, handleDrive } from './drive.js';
 import { isNotifyPath, handleNotify, notifyDue, runNotify } from './notify.js';
 import { isRainAheadPath, handleRainAhead } from './rain-ahead.js';
+import { isLightningPath, handleLightning } from './lightning.js';
 import { isSortPath, handleSort } from './sort.js';
 import { isCanopyPath, handleCanopy } from './canopy.js';
 import { isGroundPath, handleGround } from './ground.js';
@@ -659,6 +660,12 @@ export default {
     // (worker/rain-ahead.js): anybody, squares inside Australia only, the model
     // asked at most once every three hours per answer whoever is looking.
     if (isRainAheadPath(url.pathname)) return handleRainAhead(request, env, ctx);
+
+    // Lightning strikes near a point for the ⚡ Lightning map layer
+    // (worker/lightning.js): anybody, inside Australia only, Xweather asked at
+    // most once a minute per half-degree square, and not at all until its two
+    // secrets are set.
+    if (isLightningPath(url.pathname)) return handleLightning(request, env, ctx);
 
     // SoRT's forum sessions (worker/sort.js): whoever has the forum passphrase,
     // a few files of JSON, each save conditional on the version last read.

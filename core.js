@@ -4637,6 +4637,8 @@ const state = {
   // map stayed silent about which regions the network crosses until somebody
   // went looking for a checkbox. An operator who turns it off means it.
   mapWind:        mapLayerStored('mn-wind'),
+  // Lightning strikes (see MapLightning): off until ticked, and remembered.
+  mapLightning:   mapLayerStored('mn-lightning'),
   // Road parcels from the Queensland cadastre (see MapRoads, #176). On by
   // default and remembered, on MapSurvey's terms — and for MapSurvey's exact
   // reason, which is that MIN_ZOOM does the work the default-off was doing.
