@@ -289,7 +289,10 @@ export function docUrl(path) {
   const s = String(path || '').trim();
   if (!s) return null;
   if (/^https:\/\//i.test(s)) return s;
-  try { return new URL(s.replace(/\\/g, '/'), `${FLOODCHECK_APP}app/`).href; } catch (_) { return null; }
+  try {
+    const u = new URL(s.replace(/\\/g, '/'), `${FLOODCHECK_APP}app/`);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;   // never javascript: or data:
+  } catch (_) { return null; }
 }
 
 function designOutputs(a) {
