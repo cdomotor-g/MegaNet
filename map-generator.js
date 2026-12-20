@@ -1024,7 +1024,7 @@ function flatSvg(art, forFile) {
     const { levels, lineSets, interval } = art.contours;
     const majorEvery = Math.max(1, s.contour.majorEvery | 0);
     for (const lv of levels) {
-      const major = Math.round(lv / interval) % majorEvery === 0;
+      const major = Math.round((lv - (+mg.s.contour.datum || 0)) / interval) % majorEvery === 0;
       const d = lineSets.get(lv).map(l => pathD(l.pts, l.closed)).join(' ');
       if (!d) continue;
       out.push(`<path d="${d}" fill="none" stroke="${major ? colors.contourMajor : colors.contour}"` +
