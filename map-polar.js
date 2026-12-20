@@ -574,8 +574,8 @@ const MapPolar = (function () {
     const R1 = plot.rings + 1;
     const rows = [
       `# Flood-Net polar radio coverage`,
-      `# centre,${plot.cName},${plot.centre[0].toFixed(6)},${plot.centre[1].toFixed(6)},${plot.cAgl} m AGL`,
-      `# mobile,${plot.mName},${plot.mAgl} m AGL`,
+      `# centre,${csvEscape(plot.cName)},${plot.centre[0].toFixed(6)},${plot.centre[1].toFixed(6)},${plot.cAgl} m AGL`,
+      `# mobile,${csvEscape(plot.mName)},${plot.mAgl} m AGL`,
       `# frequency_mhz,${plot.fMhz.toFixed(3)}`,
       `# radial_km,${plot.rMinKm.toFixed(3)},${plot.rMaxKm}`,
       `# azimuth_deg,${plot.az.min},${plot.az.span},${plot.az.step.toFixed(3)}`,

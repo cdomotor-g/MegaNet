@@ -1849,7 +1849,7 @@ const MapRelocate = (function () {
 
   function csvText() {
     if (!found || !results.length) return '';
-    const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const q = csvEscape;  // quotes, and keeps a cell that starts like a formula as text
     const f1 = v => (v == null || !isFinite(v) ? '' : v.toFixed(1));
     const w = weights();
     const rank = new Map(results.map(r => [r.c, r.rank]));
