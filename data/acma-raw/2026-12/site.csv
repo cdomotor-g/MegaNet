@@ -278,6 +278,67 @@ SITE_ID,LATITUDE,LONGITUDE,NAME,STATE,LICENSING_AREA_ID,POSTCODE,SITE_PRECISION,
 10046112,-26.864144,152.968539,Beerwah Fire Station 14 Creek Crescent BEERWAH,QLD,2,,Within 10 metres,,NT5P,hume_lane_alert,Hume Lane AL,7.675
 10046174,-33.888346,151.171124,2-6 Bridge Road STANMORE,NSW,2,,Within 10 metres,,NV7M,kincumber,Kincumber,53.26
 10046483,-33.750471,151.233153,"Rooftop, 105 Frenchs Forest Road WEST FRENCHS FOREST",NSW,2,,Within 10 metres,,NV7M,kincumber,Kincumber,36.933
+10046696,-27.149294,153.02579,"Sewer Treatment Plant, 601 Uhlmann Road BURPENGARY",QLD,2,,Within 10 metres,,NT9A,round_mt_res_al,Round Mt Res AL,15.8
+10046697,-27.154144,152.972463,"Sewer Pump Station, 162 Station Road BURPENGARY",QLD,2,,Within 10 metres,,NT8D,round_mt_res_al,Round Mt Res AL,14.01
+10046698,-27.123563,152.999988,"Sewer Pump Station, Corner of Barrow Street BURPENGARY",QLD,2,,Within 10 metres,,NT8D,round_mt_res_al,Round Mt Res AL,12.001
+10046700,-27.118159,153.037703,"Reservoir, 688 Beachmere Road BEACHMERE",QLD,2,,Within 10 metres,,NT9A,round_mt_res_al,Round Mt Res AL,13.952
+10046701,-27.130793,153.052724,"Sewer Pump Station, Adj to Clayton Park, 28 Biggs Avenue BEACHMERE",QLD,2,,Within 10 metres,,NT9A,round_mt_res_al,Round Mt Res AL,15.997
+10046702,-26.997917,152.809502,"Reservoir, 38 McLeod Lane BRACALBA",QLD,2,,Within 10 metres,,NT5P,round_mt_res_al,Round Mt Res AL,12.97
+10046703,-27.31313,152.969134,"Sewer Pump Station, 56 Robertson Street BRENDALE",QLD,2,,Within 10 metres,,NT8H,eildon_hill_al,EILDON HILL AL,14.375
+10046704,-27.073028,152.949214,"Water Pump Station, Opposite 100 Beerburrum Road CABOOLTURE",QLD,2,,Within 10 metres,,NT8D,round_mt_res_al,Round Mt Res AL,4.709
+10046706,-26.567218,153.0808,"Sewer Pump Station, Service Road Adj 14 Fairway Close MOUNT COOLUM",QLD,4,,Within 10 metres,,NT6I,radar_hill_al,Radar Hill AL,10.047
+10046707,-26.566266,153.092926,"Sewer Pump Station, 60 Saltwater Way MOUNT COOLUM",QLD,4,,Within 10 metres,,NT6I,radar_hill_al,Radar Hill AL,11.192
+10046708,-26.341999,152.820516,"Reservoir, 8 Coles Creek Road COORAN",QLD,4,,Within 10 metres,,NT5H,black_mt_al,Black Mt. AL,8.399
+10046709,-26.406356,152.923528,"Reservoir, 7 Pine Tree Drive West COOROY",QLD,4,,Within 10 metres,,NT5H,black_mt_al,Black Mt. AL,6.079
+10046710,-26.391476,152.930118,"Sewer Pump Station, 306 Lake Macdonald Drive COOROY",QLD,4,,Within 10 metres,,NT5H,black_mt_al,Black Mt. AL,6.966
+10046712,-27.30487,152.935869,"Reservoir, Warra Lane CASHMERE",QLD,2,,Within 10 metres,,NT8H,eildon_hill_al,EILDON HILL AL,16.686
+10046714,-27.179059,153.014474,"Sewer Pump Station, 73 Old Bay Road DECEPTION BAY",QLD,2,,Within 10 metres,,NT9A,round_mt_res_al,Round Mt Res AL,18.092
+10046715,-27.201755,153.017073,"Sewer Pump Station, 100 Parsons Boulevard DECEPTION BAY",QLD,2,,Within 10 metres,,NT9A,round_mt_res_al,Round Mt Res AL,20.492
+10046716,-27.021174,152.790008,"Reservoir, Adjacent to 114 Dwane Road DELANEYS CREEK",QLD,2,,Within 10 metres,,NT8D,round_mt_res_al,Round Mt Res AL,14.365
+10046718,-26.479182,152.947411,"Reservoir, 54 William Road EUMUNDI",QLD,4,,Within 10 metres,,NT5H,ball_lkt_al,Ball Lkt AL,2.717
+10046720,-27.281522,152.942711,"Water Pump Station, 64 Gordons Crossing Road East JOYNER",QLD,2,,Within 10 metres,,NT8H,eildon_hill_al,EILDON HILL AL,18.647
+10046721,-27.404442,152.943074,"Sewer Pump Station, 109 Kylie Avenue KEDRON",QLD,2,,Within 10 metres,,NT8H,the_summit_alert,The Summit Alert,6.591
+10046722,-26.593719,152.722872,"Reservoir, 5 Alexandra Street KENILWORTH",QLD,4,,Within 10 metres,,NT5K,coolabine_ck_aler,Coolabine Ck AL,4.42
+10046723,-26.649037,153.004201,"Water Pump Station, Adjacent to 4 Bellwood Court KIELS MOUNTAIN",QLD,4,,Within 10 metres,,NT6I,radar_hill_al,Radar Hill AL,5.09
+10046724,-27.255019,152.980471,"Water Pump Station, 1A Narangba Road KALLANGUR",QLD,2,,Within 10 metres,,NT8H,eildon_hill_al,EILDON HILL AL,20.235
+10046725,-27.231809,152.981314,"Water Pump Station, 96 Whitehorse Road KALLANGUR",QLD,2,,Within 10 metres,,NT8D,round_mt_res_al,Round Mt Res AL,22.612
+10046726,-26.693285,153.003592,"Sewer Pump Station, North Corner of 521 Chevallum Road KUNDA PARK",QLD,4,,Within 10 metres,,NT6I,radar_hill_al,Radar Hill AL,9.89
+10046727,-26.817882,153.075717,"Sewer Pump Station, 431 Bells Creek Arterial Road BARINGA",QLD,4,,Within 10 metres,,NT6M,bald_knob_al,Bald Knob AL,16.501
+10046728,-26.829868,153.06134,"Sewer Pump Station, Opposite School, Jose Way GAGALBA",QLD,4,,Within 10 metres,,NT6M,bald_knob_al,Bald Knob AL,15.563
+10046730,-27.251453,153.012725,"Sewer Pump Station, 20 Brays Road MURRUMBA DOWNS",QLD,2,,Within 10 metres,,NT9E,eildon_hill_al,EILDON HILL AL,20.197
+10046731,-27.279198,153.017618,"Sewer Pump Station, 8 Drysdale Court MURRUMBA DOWNS",QLD,2,,Within 10 metres,,NT9E,eildon_hill_al,EILDON HILL AL,17.092
+10046732,-27.265635,153.023028,"Sewer Pump Station, Service Road, Corner of Goodrich Road East and Champion Crescent MURRUMBA DOWNS",QLD,2,,Within 10 metres,,NT9E,eildon_hill_al,EILDON HILL AL,18.588
+10046733,-27.296825,152.984303,"Sewer Pump Station, Behind 88 Sovereign Avenue STRATHPINE",QLD,2,,Within 10 metres,,NT8H,eildon_hill_al,EILDON HILL AL,15.625
+10046734,-27.271985,153.026312,"Sewer Pump Station, 903 Dohles Rocks Road MURRUMBA DOWNS",QLD,2,,Within 10 metres,,NT9E,eildon_hill_al,EILDON HILL AL,17.883
+10046735,-27.246212,153.043321,"Sewer Pump Station, Lot 2 Daniel Road MURRUMBA DOWNS",QLD,2,,Within 10 metres,,NT9A,eildon_hill_al,EILDON HILL AL,20.833
+10046736,-27.234679,153.026053,"Sewer Pump Station, Lot 731 Memorial Drive MANGO HILL",QLD,2,,Within 10 metres,,NT9A,eildon_hill_al,EILDON HILL AL,22.031
+10046737,-27.097931,152.970199,"Sewer Treatment Plant, 600 Market Drive CABOOLTURE SOUTH",QLD,2,,Within 10 metres,,NT8D,round_mt_res_al,Round Mt Res AL,8.063
+10046738,-26.455604,153.097081,"Sewer Pump Station, 13A Mahogany Drive MARCUS BEACH",QLD,4,,Within 10 metres,,NT6E,ball_lkt_al,Ball Lkt AL,14.006
+10046739,-26.6369,152.963258,"Reservoir, Off Panorama Drive, Nambour NAMBOUR",QLD,4,,Within 10 metres,,NT5L,radar_hill_al,Radar Hill AL,4.359
+10046740,-26.625281,152.941807,"Reservoir, 26 Albatross Avenue HIGHWORTH",QLD,4,,Within 10 metres,,NT5L,radar_hill_al,Radar Hill AL,5.207
+10046741,-26.651387,152.940578,"Water Pump Station, 211 Coes Creek Road COES CREEK NAMBOUR",QLD,4,,Within 10 metres,,NT5L,radar_hill_al,Radar Hill AL,7.044
+10046742,-26.618687,152.930615,"Reservoir, 4 Casuarina Court HIGHWORTH",QLD,4,,Within 10 metres,,NT5L,radar_hill_al,Radar Hill AL,6.009
+10046743,-26.597763,152.967467,"Sewer Pump Station, Adjacent to 29 Jacaranda Drive PARKLANDS",QLD,4,,Within 10 metres,,NT5L,radar_hill_al,Radar Hill AL,2.314
+10046744,-27.195305,152.95104,"Water Pump Station, 1184 Oakey Flat Road NARANGBA",QLD,2,,Within 10 metres,,NT8D,round_mt_res_al,Round Mt Res AL,18.147
+10046745,-27.214187,152.968763,"Reservoir, 589 Burpengary Road NARANGBA",QLD,2,,Within 10 metres,,NT8D,round_mt_res_al,Round Mt Res AL,20.456
+10046747,-27.081296,153.12901,"Sewer Pump Station, 8 Praeger Place STANDSTONE POINT",QLD,2,,Within 10 metres,,NT9A,round_mt_res_al,Round Mt Res AL,20.008
+10046748,-27.065016,153.090496,"Sewer Pump Station, 30 Regina Avenue STANDSTONE POINT",QLD,2,,Within 10 metres,,NT9A,round_mt_res_al,Round Mt Res AL,15.865
+10046749,-26.40765,153.05609,"Sewer Pump Station, Adjacent to Shorehaven Park, Shorehaven Drive NOOSA VILLE",QLD,4,,Within 10 metres,,NT6E,ball_lkt_al,Ball Lkt AL,11.296
+10046750,-26.687362,152.951558,"Sewer Pump Station, 11 Primrose Court PALMWOODS",QLD,4,,Within 10 metres,,NT5L,baroon_dam_rptr,Baroon Dam Repeater,8.447
+10046751,-26.697984,152.964166,"Sewer Pump Station, 19 Dray Place PALMWOODS",QLD,4,,Within 10 metres,,NT5L,baroon_dam_rptr,Baroon Dam Repeater,9.33
+10046753,-26.354291,152.86194,"Sewer Pump Station, Clay Street POMONA",QLD,4,,Within 10 metres,,NT5H,black_mt_al,Black Mt. AL,5.917
+10046754,-27.265268,152.968293,"Water Pump Station, 5 Woonara Drive PETRIE",QLD,2,,Within 10 metres,,NT8H,eildon_hill_al,EILDON HILL AL,19.43
+10046755,-26.742679,153.082606,"Sewer Pump Station, Service Road at E end of College Drive PALM VIEW",QLD,4,,Within 10 metres,,NT6I,bald_knob_al,Bald Knob AL,17.092
+10046756,-27.241536,153.08144,"Sewer Treatment Plant, 259 Duffield Road REDCLIFFE",QLD,2,,Within 10 metres,,NT9A,eildon_hill_al,EILDON HILL AL,22.006
+10046758,-27.212072,153.058413,"Reservoir, Cnr Morris Road and Callistomen Court REDCLIFFE",QLD,2,,Within 10 metres,,NT9A,round_mt_res_al,Round Mt Res AL,23.409
+10046759,-27.209545,153.116398,"Sewer Pump Station, 79 Flinders Parade REDCLIFFE",QLD,2,,Within 10 metres,,NT9A,eildon_hill_al,EILDON HILL AL,26.443
+10046760,-26.62366,152.988298,"Water Pump Station, Adjacent to 1-9 Paynters Creek Road ROSEMOUNT",QLD,4,,Within 10 metres,,NT5L,radar_hill_al,Radar Hill AL,2.046
+10046761,-26.425436,153.106094,"Sewer Pump Station, Service Road 160m S of Beach Access 38, David Low Way SUNRISE BEACH",QLD,4,,Within 10 metres,,NT6E,ball_lkt_al,Ball Lkt AL,15.29
+10046762,-26.71441,153.044057,"Reservoir, Lot 16 Forest Oak Court TANAWHA",QLD,4,,Within 10 metres,,NT6I,radar_hill_al,Radar Hill AL,13.304
+10046763,-26.381931,153.029493,"Sewer Pump Station, Adj 37 George Street TEWANTIN",QLD,4,,Within 10 metres,,NT6E,ball_lkt_al,Ball Lkt AL,11.002
+10046764,-26.386444,153.009502,"Sewer Pump Station, 95 Golf Course Drive TEWANTIN",QLD,4,,Within 10 metres,,NT6E,ball_lkt_al,Ball Lkt AL,9.38
+10046765,-26.356194,153.01335,"Sewer Pump Station, Adj to Boat Ramp, Lakeway Drive TEWANTIN",QLD,4,,Within 10 metres,,NT6E,ball_lkt_al,Ball Lkt AL,12.475
+10046766,-26.559447,152.948595,"Reservoir, 49 Old Gympie Road YANDINA",QLD,4,,Within 10 metres,,NT5L,radar_hill_al,Radar Hill AL,6.5
 100618,-35.735517,150.16988,Indara 30m Lattice Tower Round Hill off Princes Hwy BATEMANS BAY,NSW,4,2536,Within 100 metres,141,MW6I,budawang,Budawang,32.474
 100755,-25.913141,153.005043,Fire Station 25 Bream St TIN CAN BAY,QLD,4,4580,Within 100 metres,,NT3M,mt_wolvi_al,Mt Wolvi AL,32.368
 10076,-33.42358,150.734961,Bush Camp Comleroy Rd COLO,NSW,2,2758,Unknown,,MV9G,somersby,Somersby,52.115
@@ -1052,6 +1113,7 @@ SITE_ID,LATITUDE,LONGITUDE,NAME,STATE,LICENSING_AREA_ID,POSTCODE,SITE_PRECISION,
 206010,-35.920134,150.134795,Moruya South Head Reservoir Top of Hazel Road MORUYA HEADS,NSW,4,2537,Unknown,63,MW6M,budawang,Budawang,50.516
 206016,-33.27925,151.567555,639 Maitland St NORAH HEAD,NSW,2,2263,Unknown,,NV7G,kincumber,Kincumber,24.367
 20606,-17.994685,146.071728,AVCG Site Luff St HULL HEADS,QLD,4,4854,Within 100 metres,0,LQ5M,south_mission_beach,South Mission Beach AL,5.132
+206110,-27.254599,152.980766,Hutchison Site Water Tower Kallangur South cnr Narangba Rd & Anzac Ave KALLANGUR,QLD,2,4503,Unknown,25,NT8H,eildon_hill_al,EILDON HILL AL,20.274
 206137,-35.395682,149.630946,Telstra Customer Lot 89 Hoskington Rd BOMBAY,NSW,4,2622,Unknown,754,MW5G,budawang,Budawang,34.352
 20617,-17.9463,145.975197,Common Site 5.6 km ESE of Tully MT MACKAY,QLD,4,4854,Within 100 metres,682,LQ4P,euramo_al,Euramo AL,6.165
 20624,-18.149859,145.479696,Met Bureau Flood Warning Station MURRAY SPRINGS,QLD,4,4872,Within 100 metres,,LQ7B,murray_springs_al,Murray Springs AL,0.082
@@ -1337,11 +1399,13 @@ SITE_ID,LATITUDE,LONGITUDE,NAME,STATE,LICENSING_AREA_ID,POSTCODE,SITE_PRECISION,
 401562,-28.07081,153.3764,Robina Hospital 2 Bayberry Lane ROBINA,QLD,2,4226,Within 10 metres,6,NU3B,tallai_al,Tallai AL,6.207
 401573,-25.03715,152.220691,Fire Tower No 5 ELLIOTT RIVER,QLD,4,4660,Within 100 metres,74,NT2A,walla_al_b,Walla AL-B,26.203
 401698,-26.297963,151.442692,Telstra Site THREE STONE,QLD,4,4613,Unknown,383,NT4F,boondooma_rptr_al,Boondooma Repeater AL,22.658
+401758,-26.577121,152.959231,Shire Council Pump Stn STP168 off Cordwell Rd (at south end) YANDINA,QLD,4,4560,Within 10 metres,,NT5L,radar_hill_al,Radar Hill AL,4.32
 401760,-26.460871,152.676531,Fire Station Yabba Rd IMBIL,QLD,4,4570,Unknown,,NT5G,moy_pocket_al,Moy Pocket AL,9.877
 401761,-28.415826,151.082803,Fire Station Regent St INGLEWOOD,QLD,4,4387,Unknown,,NU1E,warahgai_al,Warahgai AL,44.986
 401767,-33.484583,151.159312,NSWTA 30m Lattice Tower Mt White 2766 Hawkesbury River BAR POINT,NSW,2,2083,Within 10 metres,76,NV7E,somersby,Somersby,15.887
 40179,-33.247164,151.449046,Railway Station WARNERVALE,NSW,2,2259,Unknown,,NV7B,somersby,Somersby,22.022
 401848,-27.446797,153.028788,RBH/Hutchison Paging Site Block 40 Rooftop Royal Brisbane Hospital HERSTON,QLD,2,4029,Within 10 metres,18,NT9E,eildon_hill_al,EILDON HILL AL,1.621
+401861,-26.673284,152.973467,Optus Site Reservoir Woombye Montville Rd WOOMBYE,QLD,4,4560,Within 10 metres,47,NT5L,radar_hill_al,Radar Hill AL,7.721
 401897,-23.379645,150.494521,Optus/Medical Block Hospital Canning St ROCKHAMPTON,QLD,4,4700,Within 10 metres,5,MS6F,mt_hopeful_al,Mt Hopeful AL,39.161
 401931,-27.369651,152.636159,Splityard Creek Hydro Dam WIVENHOE,QLD,2,4306,Unknown,197,NT8G,mt_glorious_al_rptr,Mt Glorious AL RPTR,12.577
 401932,-26.80308,152.273414,Met Site via LINVILLE,QLD,4,4306,Unknown,132,NT5N,pohlmans_range_al,Pohlmans Range AL,26.225
@@ -1779,7 +1843,7 @@ SITE_ID,LATITUDE,LONGITUDE,NAME,STATE,LICENSING_AREA_ID,POSTCODE,SITE_PRECISION,
 7685,-31.430443,152.903763,Butler Street PORT MACQUARIE,NSW,4,2444,Unknown,,NV2H,port_macquarie_golf,Port Macquarie (Golf,6.113
 7718,-31.465305,152.918778,"Port Macquarie Hasting Council Monopole Transit Hill, 25 Orr St PORT MACQUARIE",NSW,4,2444,Unknown,118,NV2H,port_macquarie_golf,Port Macquarie (Golf,2.138
 7722,-31.430292,152.920735,South End of Town Beach PORT MACQUARIE,NSW,4,2444,Unknown,,NV2H,port_macquarie_golf,Port Macquarie (Golf,6.033
-7725,-31.431434,152.914368,Telstra Exchange cnr Church & Grant Sts PORT MACQUARIE,NSW,4,2444,Within 10 metres,4,NV2H,port_macquarie_golf,Port Macquarie (Golf,5.892
+7725,-31.43149,152.91457,Telstra Exchange Port Macqarie  PORT MACQUARIE,NSW,4,2444,Within 10 metres,20,NV2H,port_macquarie_golf,Port Macquarie (Golf,5.885
 7728,-31.579137,152.799094,Translator Tower Camp Ridge Road  19 km SSW of Port Macquarie JOLLY NOSE HILL,NSW,4,2446,Within 10 metres,242,NV2L,port_macquarie_golf,Port Macquarie (Golf,15.295
 7747,-31.341013,152.682993,RMS 15m Lattice Tower Mt Cairncross Tower Trail Rd CAIRNCROSS,NSW,4,2446,Within 100 metres,495,NV2G,port_macquarie_golf,Port Macquarie (Golf,27.268
 7752,-31.462581,152.688472,Commsite ROSEWOOD,NSW,4,2446,Unknown,,NV2G,port_macquarie_golf,Port Macquarie (Golf,21.723
