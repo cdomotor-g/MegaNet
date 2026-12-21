@@ -17004,6 +17004,36 @@ tr.rx-sel th, tr.rx-sel td { background: color-mix(in srgb, var(--accent) 10%, t
 .qs-fw-key dd { margin: 0; }
 .ser-toolbar .qs-fw-link { padding: .3rem .65rem; font-size: .85rem; }
 .qs-dash:has(.qs-fw-need) .qs-fw-link { border-color: var(--warn); }
+.ser-toolbar .qs-fw-site { padding: .3rem .65rem; font-size: .85rem; }
+.qs-fw-say .primary { margin-left: .5rem; padding: .15rem .6rem; font-size: .85rem; }
+
+/* The firmware updater (quansheng-flash.js): four numbered steps, the one to
+   do now marked, the done ones dimmed. */
+.qsflash-host:empty { display: none; }
+.qsf .qsf-steps { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .6rem; }
+.qsf-step { display: grid; grid-template-columns: 2rem 1fr; gap: .6rem; padding: .6rem .7rem; border: 1px solid var(--border); border-radius: 8px; }
+.qsf-step h3 { margin: .1rem 0 .35rem; font-size: 1rem; }
+.qsf-step p, .qsf-step ol { margin: .3rem 0; }
+.qsf-n { width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; border: 2px solid var(--border); color: var(--muted); }
+.qsf-step.now { border-color: var(--accent); }
+.qsf-step.now .qsf-n { border-color: var(--accent); color: var(--accent); }
+.qsf-step.done .qsf-n { border-color: var(--ok); background: var(--ok); color: #fff; }
+.qsf-step.done .qsf-n::before { content: '✓'; }
+.qsf-step.done .qsf-n { font-size: 0; }
+.qsf-step.done .qsf-n::before { font-size: 1rem; }
+.qsf-step.later { opacity: .65; }
+.qsf-how { padding-left: 1.2rem; }
+.qsf-say { padding: .35rem .55rem; border-left: 3px solid var(--border); }
+.qsf-say.busy { border-left-color: var(--accent); }
+.qsf-say.ok { border-left-color: var(--ok); }
+.qsf-say.warn { border-left-color: var(--warn); }
+.qsf-say.bad { border-left-color: var(--bad); color: var(--bad); }
+.qsf-bar { height: .5rem; border-radius: 4px; background: var(--border); overflow: hidden; margin: .4rem 0; }
+.qsf-bar span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.qsf-key, .qsf-log { margin-top: .6rem; }
+.qsf-key dt { font-weight: 600; margin-top: .3rem; }
+.qsf-key dd { margin: 0 0 0 .8rem; }
+.qsf-log pre { max-height: 14rem; overflow: auto; font-size: .8rem; white-space: pre-wrap; }
 .qs-meter { display: block; height: 4px; margin-top: 2px; border-radius: 2px; background: var(--border); overflow: hidden; min-width: 48px; }
 .qs-meter i { display: block; height: 100%; width: var(--w, 0%); background: var(--m, var(--accent)); }
 .m-strong { --m: var(--rssi-strong); } .m-good { --m: var(--rssi-good); } .m-fair { --m: var(--rssi-fair); }

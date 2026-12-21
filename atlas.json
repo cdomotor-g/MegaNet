@@ -873,6 +873,33 @@
       "on_change": "Bring quansheng.js (and serial-radio.js / sdr-pi.js where a rule is shared) into line with the changed sections; run cd test && npm run quansheng && npm run sdrpi; bump the version stamp."
     },
     {
+      "id": "quansheng-installer-code",
+      "from": "quansheng-all",
+      "provider": "setup-site",
+      "into": "decoders",
+      "what": "The setup site's installer code (docs/js/k5protocol.js and k5radio.js), copied byte for byte into vendor/quansheng/, which the Serial Monitor's firmware updater (quansheng-flash.js) uses to back up and flash a UV-K5 V3 / UV-K1 the same way the setup site does.",
+      "how": "vendored",
+      "watch": [
+        "docs/js/k5protocol.js",
+        "docs/js/k5radio.js"
+      ],
+      "since": {
+        "file": "vendor/quansheng/SOURCE",
+        "pattern": "commit:\\s+([0-9a-f]{40})"
+      },
+      "on_change": "Run tools/vendor/sync-quansheng.sh: it copies both files, moves the commit in vendor/quansheng/SOURCE and runs npm run qsflash; bump the version stamp."
+    },
+    {
+      "id": "quansheng-firmware-builds",
+      "from": "quansheng-all",
+      "provider": "firmware-builds",
+      "into": "decoders",
+      "what": "docs/firmware/manifest.json and the V3 ALERT build it lists, read at run time: the Serial Monitor's Firmware chip compares a radio's commit with it (quansheng-firmware.js), and the updater downloads that build and checks its sha256 before installing it.",
+      "how": "live",
+      "url": "https://cdomotor-g.github.io/quansheng_alert_ALL/docs/firmware/manifest.json",
+      "on_change": "Nothing while the manifest keeps its shape (builds[].id v3-alert, file, sha256, built, source.commit); if that changes, bring QsFirmware.latest() in quansheng-firmware.js into line and run npm run quansheng && npm run qsflash."
+    },
+    {
       "id": "inspection-archive",
       "from": "flood-net-private",
       "provider": "inspection-archive",

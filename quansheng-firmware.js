@@ -108,7 +108,7 @@ const QsFirmware = (function () {
   // The link itself. `text` is what it says; `extra` an aria-label's end.
   function linkHtml(text, cls) {
     return '<a class="' + (cls || 'btn-link') + '" href="' + installerUrl('v3') + '" target="_blank" rel="noopener"'
-      + ' aria-label="' + (text || 'Flash or update firmware') + ' on the Quansheng setup site, in a new tab">'
+      + ' aria-label="' + (text || 'Flash or update firmware') + ': the Quansheng setup site\'s installer, in a new tab">'
       + (text || 'Flash or update firmware') + ' ↗</a>';
   }
 

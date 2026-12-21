@@ -469,6 +469,11 @@ jobs:
         working-directory: test
         run: npm run quansheng
 
+      - name: Quansheng firmware updater — a pretend radio, through the setup site's installer code
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run qsflash
+
       - name: RTL-SDR driver — a simulated V2, V3 and V4
         if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
         working-directory: test

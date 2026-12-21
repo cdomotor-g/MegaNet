@@ -1673,9 +1673,12 @@ const Serial = (function () {
   function firmwareHelp() {
     if (typeof QsFirmware === 'undefined') return '';
     return '<p class="ser-empty-follow"><strong>Quansheng radio not on the ALERT firmware yet, or due an update?</strong> '
-      + 'The setup site puts it on from this browser in a few minutes, over the radio\'s USB-C cable. '
-      + 'Connect the radio here afterwards and its card says whether it is up to date.</p>'
-      + '<div class="button-group">' + QsFirmware.linkHtml('Flash or update firmware') + '</div>';
+      + 'A UV-K5 V3 or UV-K1 takes it from here in a few minutes, over its own USB-C cable. '
+      + 'Connect the radio here afterwards and its card says whether it is up to date. '
+      + 'The older UV-K5, with a programming cable, goes through the setup site.</p>'
+      + '<div class="button-group">'
+      + (typeof QsFlash !== 'undefined' ? '<button class="primary" onclick="QsFlash.open()">⬆ Update firmware here</button>' : '')
+      + QsFirmware.linkHtml('Setup site') + '</div>';
   }
 
   function render() {
@@ -1718,6 +1721,7 @@ const Serial = (function () {
       + '</div>'
       + banner
       + '<div id="serial-conns"></div>'
+      + '<div id="qsflash-panel" class="qsflash-host"></div>'
       + '<div id="slog-panel" class="slog-host"></div>'
       + '</div>';
   }
@@ -1739,6 +1743,7 @@ const Serial = (function () {
     registerTabTeardown('Serial', stopDocDrops);
     renderList();
     SerialLog.init();
+    if (typeof QsFlash !== 'undefined') QsFlash.init();
     // Fill in the "Previously allowed" ports once the browser answers; keeps the
     // first paint instant and non-blocking.
     refreshKnownPorts().then(renderList);

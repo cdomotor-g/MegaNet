@@ -222,6 +222,15 @@ const ACCEPTED = {
          + 'never runs it. Constrains nothing below it.',
     },
   ],
+  'quansheng-flash.js': [
+    {
+      match: "if (typeof module !== 'undefined' && module.exports) module.exports = QsFlash;",
+      why: 'The firmware updater\'s CommonJS registration: test/quansheng-flash.mjs requires this '
+         + 'same file and runs its steps against a pretend radio built on the vendored installer. '
+         + 'Guarded so the browser, where `module` is undefined, never runs it. '
+         + 'Constrains nothing below it.',
+    },
+  ],
   'quansheng.js': [
     {
       match: "if (typeof module !== 'undefined' && module.exports) module.exports = Quansheng;",

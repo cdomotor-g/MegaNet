@@ -116,7 +116,7 @@ const SerialRadio = (function () {
       mark(c, 'status');
       note(c, 'The radio has not answered the console (' + e.message + '). Records still show as they arrive; '
         + 'check the radio is on and running the ALERT receiver firmware, then press Refresh. To put that firmware on it, '
-        + 'use Flash or update firmware above.', 'warn');
+        + 'use Update firmware above.', 'warn');
       sayHello(c);
     }
   }
@@ -186,7 +186,7 @@ const SerialRadio = (function () {
     out.lines.forEach(l => onLine(c, l));
     if (r.reader.bootloader && !r.bootloader) {
       r.bootloader = true;
-      note(c, 'The radio is in DFU (bootloader) mode — it is waiting to be flashed, not receiving. Finish flashing with Flash or update firmware above, or power-cycle it to return to its firmware.', 'bad');
+      note(c, 'The radio is in DFU (bootloader) mode — it is waiting to be flashed, not receiving. Finish with Update firmware above, or power-cycle it to return to its firmware.', 'bad');
     }
   }
 
@@ -855,7 +855,9 @@ const SerialRadio = (function () {
       + (fw.latest && fw.latest.built ? ' (built ' + esc(fw.latest.built) + ')' : '') + '.'
       : fw.key === 'stock' ? 'This radio is not running the ALERT receiver firmware yet.'
       : fw.key === 'dfu' ? 'The radio is waiting to be flashed.' : '';
-    const html = (need ? '<p class="qs-fw-say txt-warn">' + say + '</p>' : '')
+    const here = typeof QsFlash !== 'undefined' && !c.demo
+      ? ' <button type="button" class="primary" onclick="QsFlash.open(\'' + c.id + '\')">Update it here</button>' : '';
+    const html = (need ? '<p class="qs-fw-say txt-warn">' + say + here + '</p>' : '')
       + '<details class="qs-fw-key"><summary>What the firmware words mean</summary><dl>'
       + Object.keys(QsFirmware.LABEL).filter(k => k !== 'waiting')
         .map(k => '<dt>' + esc(QsFirmware.LABEL[k]) + '</dt><dd>' + esc(QsFirmware.WORDS[k]) + '</dd>').join('')
@@ -1209,7 +1211,9 @@ const SerialRadio = (function () {
     if (c.phase === 'open' || c.demo) tb += btn('Sync clock', 'syncClock(\'' + id + '\')') + btn('Refresh', 'refresh(\'' + id + '\')');
     if (following) tb += btn('Copy clock command', 'copyClock(\'' + id + '\')');
     tb += Serial.toolbarButtons(c);
-    tb += QsFirmware.linkHtml('Flash or update firmware', 'btn-link qs-fw-link');
+    if (typeof QsFlash !== 'undefined' && !c.demo && !following)
+      tb += '<button type="button" class="ghost qs-fw-link" onclick="QsFlash.open(\'' + id + '\')">⬆ Update firmware</button>';
+    tb += QsFirmware.linkHtml('Setup site', 'btn-link qs-fw-site');
     tb += '</div>' + Serial.followHtml(c);
     const spans = SPANS.map(([m, l]) => '<option value="' + m + '"' + (c.radio && c.radio.span === m ? ' selected' : '') + '>' + l + '</option>').join('');
     return '<div class="qs-dash" id="qs-dash-' + id + '">'
