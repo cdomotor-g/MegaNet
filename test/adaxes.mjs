@@ -8,8 +8,8 @@
 // them up by hand, without the chart pretending its figures still read true.
 // So this checks the things that would quietly stop being so:
 //
-//   · the default chart opens with its sliders showing, one axis a side, its
-//     labels still 6 px off the strip, and a ▾ under each axis to fold it;
+//   · the default chart opens with its sliders showing and each trace on a left
+//     axis of its own (Left, Left 2), a ▾ under each to fold it;
 //   · the axis picker offers "new" axes and putting traces on them draws one
 //     column of figures each, in the trace's colour, moving the plot in to hold
 //     them — and unfolding the strips widens each column, folding them undoes it;
@@ -95,17 +95,17 @@ try {
   // ── the default chart ──
   let r = await read();
   const leftTicks = r.texts.filter(t => t.anchor === 'end' && /^[\d.,]+$/.test(t.s));
-  ok('both traces start on the one left axis, and its figures sit where they always did (6 px off the plot at 64)',
-    leftTicks.length > 2 && leftTicks.every(t => t.x === 58), JSON.stringify(leftTicks.slice(0, 3)));
-  ok('the sliders are on by default: one fold button, open, with a strip and a ◆ a trace',
-    r.folds.length === 1 && r.folds[0] === 'true' && r.strips === 1 && r.dias === 2, JSON.stringify(r));
+  ok('each trace starts on a left axis of its own: two columns of figures, 140 and 58 px in',
+    JSON.stringify([...new Set(leftTicks.map(t => t.x))].sort((a, b) => a - b)) === '[58,140]', JSON.stringify(leftTicks.slice(0, 3)));
+  ok('the sliders are on by default: a fold button, open, a strip and a ◆ for each axis',
+    r.folds.length === 2 && r.folds.every(f => f === 'true') && r.strips === 2 && r.dias === 2, JSON.stringify(r));
+  ok('the traces are on Left and Left 2', JSON.stringify(r.axis) === '["left","left2"]', JSON.stringify(r.axis));
 
   // ── the picker, and a second axis on each side ──
   const choices = await page.evaluate(k => [...document.querySelectorAll(`select[aria-label^="Vertical axis for"]`)]
     .map(s => [...s.options].map(o => o.textContent.trim())), kL);
-  ok('the axis picker offers Left, Left 2 (new), Right and Right 2 (new)',
-    choices[0].join('|') === 'Left|Left 2 (new)|Right (new)|Right 2 (new)'.replace('|Right 2 (new)', '|Right 2 (new)')
-    || (choices[0].includes('Left 2 (new)') && choices[0].some(c => c.startsWith('Right'))), JSON.stringify(choices));
+  ok('the axis picker offers each axis in use, and a new one on each side',
+    ['Left', 'Left 2', 'Left 3 (new)', 'Right (new)'].every(c => choices[0].includes(c)), JSON.stringify(choices));
 
   await page.evaluate(k => ArroData.setAxis(k, 'right'), kR);
   await page.waitForTimeout(100);

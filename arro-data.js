@@ -1214,6 +1214,19 @@ const ArroData = (function () {
     return out;
   }
 
+  // The first left axis no trace is on yet: a new trace starts on its own scale
+  // rather than sharing one, which is what a second trace in different units
+  // needs and costs nothing when it is in the same — the axis picker moves it.
+  // Past AX_MAX it joins the last.
+  function nextLeftAxis() {
+    const used = new Set(ad.series.map(axId));
+    for (let n = 1; n <= AX_MAX; n++) {
+      const id = 'left' + (n > 1 ? n : '');
+      if (!used.has(id)) return id;
+    }
+    return 'left' + AX_MAX;
+  }
+
   // The axes that are drawn, innermost first on each side. `idx` is the place
   // in that stack; `list` the visible series on it.
   function axisLayout() {
@@ -2245,7 +2258,7 @@ const ArroData = (function () {
       // the operator's to set and all three default to the rule that was here
       // before: the dash from the slot, the axis on the left.
       dash:     'auto',        // auto | solid | dash | dot | dashdot | long
-      axis:     'left',        // left | right | left2 | right2 …
+      axis:     nextLeftAxis(), // left | right | left2 | right2 … — a new trace gets a left axis of its own
       // How far the trace is slid up the chart by hand, in its own unit, to line
       // it up against another. The readings are untouched; only where they are
       // drawn moves, and every place that says so says so.
