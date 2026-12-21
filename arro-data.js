@@ -3784,11 +3784,15 @@ const ArroData = (function () {
               : 'The filename did not contain a sensor id')}">not linked</span>`;
       const arro = s.station && arroSensorUrl(arroSiteId(s.station), s.sensor?.device_id);
       return `
-        <div class="ad-series${ad.series.length > 1 && cfgSeries(ad) === s ? ' ad-series--sel' : ''}">
+        <div class="ad-series${ad.series.length > 1 && cfgSeries(ad) === s ? ' ad-series--sel' : ''}${s.visible ? '' : ' ad-series--hidden'}">
           <div class="ad-series-top">
-            <input type="checkbox" ${s.visible ? 'checked' : ''} title="Show on the chart"
-                   aria-label="Show ${escAttr(s.label)} on the chart"
-                   onchange="ArroData.toggle('${s.key}')">
+            <!-- An eye, pressed while the trace is on the chart. Hiding keeps the
+                 trace's axis, shift and settings; an axis with nothing visible
+                 on it is simply not drawn until a trace comes back. -->
+            <button type="button" class="ad-eye" aria-pressed="${!!s.visible}"
+                    aria-label="Show ${escAttr(s.label)} on the chart"
+                    title="${s.visible ? 'Hide this trace — its axis, shift and settings are kept' : 'Show this trace on the chart'}"
+                    onclick="ArroData.toggle('${s.key}')">${s.visible ? '👁' : '🚫'}</button>
             <!-- Two ways to the same value (#191): the grid for "make it red",
                  the native picker for "match this exact colour". The grid is a
                  <details> rather than a popover so it needs no positioning, no

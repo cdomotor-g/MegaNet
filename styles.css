@@ -18510,6 +18510,17 @@ body.has-sort-bridge .signin-nudge { display: none; }
 .ad-series:first-of-type { border-top: 0; }
 .ad-series--sel { background: var(--subtle); }
 .ad-series-top { display: flex; align-items: center; gap: .35rem; }
+.ad-eye {
+  flex: none; width: 1.7rem; height: 1.7rem; padding: 0;
+  font-size: .95rem; line-height: 1; cursor: pointer;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: 7px;
+}
+.ad-eye[aria-pressed="true"] { border-color: var(--accent); }
+.ad-eye[aria-pressed="false"] { color: var(--muted); }
+.ad-eye:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ad-series--hidden .ad-series-name,
+.ad-series--hidden .ad-series-meta { opacity: .55; }
 .ad-series-name {
   flex: 1; min-width: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

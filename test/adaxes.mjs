@@ -222,6 +222,22 @@ try {
   await page.click('#ad-axctl .ad-axt-fold[data-ax="right"]');
   await page.waitForTimeout(100);
 
+  // ── the eye on each trace's card ──
+  await page.evaluate(k => ArroData.setShift(k, '2'), kR);
+  const eye = await box(`.ad-series:nth-of-type(2) .ad-eye`);
+  ok('each trace card has an eye button, pressed while the trace is shown', !!eye
+    && await page.evaluate(() => [...document.querySelectorAll('.ad-eye')].every(b => b.getAttribute('aria-pressed') === 'true')));
+  await page.mouse.click(eye.x, eye.y);
+  await page.waitForTimeout(120);
+  r = await read();
+  ok('hiding a trace takes its axis away (one fold button left) but keeps its axis and shift',
+    r.folds.length === 1 && r.axis[1] === 'right' && r.off[1] === 2, JSON.stringify(r));
+  await page.mouse.click(eye.x, eye.y);
+  await page.waitForTimeout(120);
+  r = await read();
+  ok('showing it again brings the axis back as it was', r.folds.length === 2 && r.off[1] === 2, JSON.stringify(r));
+  await page.evaluate(k => ArroData.setShift(k, 0), kR);
+
   // ── the keyboard ──
   await page.focus(`#ad-axctl .ad-axt-dia[data-key="${kL}"]`);
   await page.keyboard.press('ArrowUp');
