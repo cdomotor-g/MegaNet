@@ -317,9 +317,9 @@ const ArroData = (function () {
       // The first left axis keeps its fixed range in yMode/yMin/yMax above, so
       // the toolbar's Fixed boxes, the vertical navigator and every zoom gesture
       // still speak to the same figures. `axDefault` is what an axis never
-      // opened or closed by hand does.
+      // opened or closed by hand does — open, so the sliders are there to find.
       axes:      {},
-      axDefault: false,
+      axDefault: true,
       axDrag:    null,
       // One switch per mark shape (AD_MARKS), where there used to be three —
       // "removed" governing five shapes at once, "repeats" and "rollovers". A

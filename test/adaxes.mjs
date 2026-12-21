@@ -8,8 +8,8 @@
 // them up by hand, without the chart pretending its figures still read true.
 // So this checks the things that would quietly stop being so:
 //
-//   · the default chart is what it was: one axis a side, its labels where they
-//     always sat, and nothing but a small ▸ added under each axis;
+//   · the default chart opens with its sliders showing, one axis a side, its
+//     labels still 6 px off the strip, and a ▾ under each axis to fold it;
 //   · the axis picker offers "new" axes and putting traces on them draws one
 //     column of figures each, in the trace's colour, moving the plot in to hold
 //     them — and unfolding the strips widens each column, folding them undoes it;
@@ -97,8 +97,8 @@ try {
   const leftTicks = r.texts.filter(t => t.anchor === 'end' && /^[\d.,]+$/.test(t.s));
   ok('both traces start on the one left axis, and its figures sit where they always did (6 px off the plot at 64)',
     leftTicks.length > 2 && leftTicks.every(t => t.x === 58), JSON.stringify(leftTicks.slice(0, 3)));
-  ok('the only thing added is one fold button under it, shut', r.folds.length === 1 && r.folds[0] === 'false' && r.strips === 0 && r.dias === 0,
-    JSON.stringify(r));
+  ok('the sliders are on by default: one fold button, open, with a strip and a ◆ a trace',
+    r.folds.length === 1 && r.folds[0] === 'true' && r.strips === 1 && r.dias === 2, JSON.stringify(r));
 
   // ── the picker, and a second axis on each side ──
   const choices = await page.evaluate(k => [...document.querySelectorAll(`select[aria-label^="Vertical axis for"]`)]
@@ -111,7 +111,7 @@ try {
   await page.waitForTimeout(100);
   r = await read();
   ok('sending the rain right draws a second column of figures in its colour, and a second fold button',
-    r.spines.length === 2 && r.folds.length === 2
+    r.spines.length === 2 && r.folds.length === 2 && r.folds.every(f => f === 'true')
     && r.texts.some(t => t.anchor === 'start' && /^[\d.,]+$/.test(t.s) && /^#|^rgb|^var/.test(t.fill || '')),
     JSON.stringify({ sp: r.spines, f: r.folds }));
 
@@ -119,20 +119,25 @@ try {
   await page.waitForTimeout(100);
   r = await read();
   const lt2 = r.texts.filter(t => t.anchor === 'end' && /^[\d.,]+$/.test(t.s));
-  ok('rain on Left 2 stacks a second column outward (the plot moves in 58 px)',
-    r.spines.length === 2 && new Set(lt2.map(t => t.x)).size === 2 && Math.max(...lt2.map(t => t.x)) === 116 && Math.min(...lt2.map(t => t.x)) === 58,
+  ok('rain on Left 2 stacks a second column outward (82 px each with the strips open)',
+    r.spines.length === 2 && new Set(lt2.map(t => t.x)).size === 2 && Math.max(...lt2.map(t => t.x)) === 140 && Math.min(...lt2.map(t => t.x)) === 58,
     JSON.stringify([...new Set(lt2.map(t => t.x))]));
   await page.evaluate(k => ArroData.setAxis(k, 'right'), kR);
   await page.waitForTimeout(100);
 
-  // ── unfold the strips ──
+  // ── fold the strips, and unfold them ──
   await page.evaluate(() => ArroData.toggleAxCtl());
   await page.waitForTimeout(120);
   r = await read();
-  ok('Sliders in the toolbar opens every strip: a track and box per axis and a ◆ per trace',
+  const narrow = r.spines.slice();
+  ok('Sliders in the toolbar folds every strip away: columns back to 58 px, spines at 64',
+    r.strips === 0 && r.dias === 0 && r.folds.every(f => f === 'false') && narrow.includes(64), JSON.stringify(r.folds) + r.strips + narrow);
+  await page.evaluate(() => ArroData.toggleAxCtl());
+  await page.waitForTimeout(120);
+  r = await read();
+  ok('and again unfolds them: a track and box per axis and a ◆ per trace',
     r.strips === 2 && r.dias === 2 && r.folds.every(f => f === 'true'), JSON.stringify(r.folds) + r.strips + r.dias);
-  const wide = r.spines.slice();
-  ok('opening them widens each column (24 px) — the left spine moved in', Math.min(...wide) > 64 || wide.some(x => x > 64), JSON.stringify(wide));
+  ok('unfolded, each column is 24 px wider — the left spine moved in', r.spines.some(x => x > 64), JSON.stringify(r.spines));
 
   // ── slide the rain with its ◆ ──
   const dRain = await box(`#ad-axctl .ad-axt-dia[data-key="${kR}"]`);
@@ -209,17 +214,15 @@ try {
   ok('Reset axes puts every range, and every slid trace, back',
     r.yMode === 'auto' && !r.off.some(Boolean) && !Object.values(r.axes).some(a => a.fix), JSON.stringify(r));
 
-  // ── fold them away: the chart is as it was ──
-  await page.evaluate(() => ArroData.toggleAxCtl());
+  // ── fold one axis by its own button: the others stay ──
+  await page.click('#ad-axctl .ad-axt-fold[data-ax="right"]');
   await page.waitForTimeout(100);
   r = await read();
-  const lt = r.texts.filter(t => t.anchor === 'end' && /^[\d.,]+$/.test(t.s));
-  ok('folding the strips takes the columns back to their width and the strips away',
-    r.strips === 0 && r.dias === 0 && lt.every(t => t.x === 58), JSON.stringify({ s: r.strips, x: lt.slice(0, 2) }));
+  ok('a fold button closes just its own axis', r.strips === 1 && r.folds.join() === 'true,false', JSON.stringify(r.folds) + r.strips);
+  await page.click('#ad-axctl .ad-axt-fold[data-ax="right"]');
+  await page.waitForTimeout(100);
 
   // ── the keyboard ──
-  await page.evaluate(() => ArroData.toggleAxCtl());
-  await page.waitForTimeout(100);
   await page.focus(`#ad-axctl .ad-axt-dia[data-key="${kL}"]`);
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
