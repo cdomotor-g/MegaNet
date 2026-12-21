@@ -858,8 +858,8 @@ try {
       .filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent.trim()).join('+');
     const paths = () => document.querySelectorAll('#ad-svg g[clip-path] path[stroke-linejoin="round"]').length;
     const out = {};
-    A.setChart('line'); await tick();
-    if (ad.points) { A.setChart('dots'); await tick(); }
+    // The chart opens as Line + Points; this walks from plain Line.
+    if (on() === 'Line+Points') { A.setChart('dots'); await tick(); }
     out.line = on();
     A.setChart('dots'); await tick();
     out.linePts = on(); out.linePtsPaths = paths() > 0;

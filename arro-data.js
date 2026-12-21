@@ -308,7 +308,7 @@ const ArroData = (function () {
       chartType: 'line',
       // Marks on every reading as well as the line or step. chartType 'dots'
       // is points with nothing joined; this is points *and* a join.
-      points:    false,
+      points:    true,
       yMode:     'auto',         // auto | zero | manual
       yMin:      '', yMax: '',
       // One entry per vertical axis the operator has touched, keyed by the
