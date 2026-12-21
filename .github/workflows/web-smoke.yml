@@ -1972,6 +1972,16 @@ jobs:
         working-directory: test
         run: npm run adnav
 
+      # The Arrow chart's vertical axes: as many as the traces need, stacked
+      # outward, each with a strip of sliders (maximum, minimum, a datum that
+      # moves the range) and a ◆ a trace that slides just that trace — which the
+      # chart, the trace's card and the comparison panes all say, and Undo and
+      # "Reset axes" take back. Real presses on the drawn handles.
+      - name: Arrow axes — stacked axes, their sliders and the trace shift
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run adaxes
+
       # The calendar on the Plots and Field Data time axis: the day under every
       # date, and a heavier line where each week, month and year starts. Both
       # are only worth having on the right instant, and the axis counted its

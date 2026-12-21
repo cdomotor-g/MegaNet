@@ -18836,6 +18836,56 @@ body.has-sort-bridge .signin-nudge { display: none; }
 .ad-stage-btn:hover,
 .ad-stage-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 
+/* Each vertical axis's fold button and strip of sliders (min, max, datum, and a
+   ◆ a trace). A layer over the margins either side of the plot: it takes no
+   presses itself, so the chart under it keeps every one it always had, and only
+   the controls it holds answer. --tone is the trace's colour when the axis
+   carries one, the accent when it carries several. */
+.ad-axctl { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ad-axt-fold {
+  position: absolute; left: var(--x); top: var(--y); width: 18px; height: 18px; padding: 0;
+  font-size: .72rem; line-height: 1;
+  color: var(--tone, var(--muted)); background: var(--panel);
+  border: 1px solid var(--tone, var(--border)); border-radius: 5px;
+  cursor: pointer; pointer-events: auto;
+}
+.ad-axt-fold:hover { background: var(--subtle); }
+.ad-axt {
+  position: absolute; left: var(--x); top: var(--y); width: 10px; height: var(--h);
+  border-radius: 4px; pointer-events: none;
+  background: color-mix(in srgb, var(--tone, var(--accent)) 14%, var(--border));
+}
+.ad-axt-box {
+  position: absolute; left: -2px; right: -2px; top: var(--top); height: var(--h); min-height: 10px;
+  background: color-mix(in srgb, var(--tone, var(--accent)) 30%, transparent);
+  border: 1.5px solid var(--tone, var(--accent)); border-radius: 4px;
+  cursor: grab; pointer-events: auto; touch-action: none;
+}
+.ad-axt-box:active { cursor: grabbing; }
+.ad-axt-g {
+  position: absolute; left: -6px; top: var(--top); width: 22px; height: 16px; margin-top: -8px;
+  cursor: ns-resize; pointer-events: auto; touch-action: none;
+}
+.ad-axt-g::before {
+  content: ""; position: absolute; left: 3px; right: 3px; top: 5px; height: 6px;
+  background: var(--panel); border: 1.5px solid var(--tone, var(--accent)); border-radius: 3px;
+}
+.ad-axt-dia {
+  position: absolute; left: var(--x); top: var(--y); width: 20px; height: 20px; margin: -10px 0 0 -10px; padding: 0;
+  font-size: 16px; line-height: 20px; color: var(--tone, var(--accent));
+  background: transparent; border: 0; cursor: ns-resize;
+  text-shadow: 0 0 2px var(--panel), 0 0 3px var(--panel);
+  pointer-events: auto; touch-action: none;
+}
+.ad-axt-box:focus-visible, .ad-axt-g:focus-visible, .ad-axt-dia:focus-visible,
+.ad-axt-fold:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ad-shift { width: 5.2rem; }
+.ad-shifted { color: var(--warn); }
+.ad-linkbtn {
+  background: none; border: 0; padding: 0; font: inherit;
+  color: var(--accent); text-decoration: underline; cursor: pointer;
+}
+
 /* The overview reads as three grips and the cursor names each before it is
    pressed: pointer on the open strip (press brings the window there), grab on
    the window itself (drag moves it), ew-resize on the invisible zones drawn

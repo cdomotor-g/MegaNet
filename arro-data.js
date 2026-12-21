@@ -311,6 +311,16 @@ const ArroData = (function () {
       points:    false,
       yMode:     'auto',         // auto | zero | manual
       yMin:      '', yMax: '',
+      // One entry per vertical axis the operator has touched, keyed by the
+      // axis id ('left', 'right', 'left2', 'right2' …): `open` shows that axis's
+      // slider strip, and `fix`, `min`, `max` hold a range set by sliding it.
+      // The first left axis keeps its fixed range in yMode/yMin/yMax above, so
+      // the toolbar's Fixed boxes, the vertical navigator and every zoom gesture
+      // still speak to the same figures. `axDefault` is what an axis never
+      // opened or closed by hand does.
+      axes:      {},
+      axDefault: false,
+      axDrag:    null,
       // One switch per mark shape (AD_MARKS), where there used to be three —
       // "removed" governing five shapes at once, "repeats" and "rollovers". A
       // chart with 20,000 quality-code rejections on it could not be asked to
@@ -1115,8 +1125,9 @@ const ArroData = (function () {
     let lo = Infinity, hi = -Infinity;
     for (const s of shown()) {
       const track = tracks(s)[ad.mode === 'raw' ? 'raw' : 'filt'];
+      const off = offOf(s);
       for (let k = 0; k < track.n; k++) {
-        const y = track.y[k];
+        const y = track.y[k] + off;
         if (y < lo) lo = y;
         if (y > hi) hi = y;
       }
@@ -1158,36 +1169,111 @@ const ArroData = (function () {
     return [{ track: tr.raw, kind: 'raw' }, { track: tr.filt, kind: 'filt' }];
   }
 
-  // ── Two vertical axes (#191) ────────────────────────────────────────────────
-  // A series is drawn against the left axis unless it has been put on the
-  // right, and `axisOf` is the only place that question is asked. The right
-  // axis exists for the case this tab hits constantly and had no answer for:
-  // a rain accumulator in millimetres and a water level in metres, over the
-  // same storm, on the same chart. Sharing one scale, either the rainfall is a
-  // flat line at the bottom or the level is — and the operator's actual
-  // question is about their *shapes* against each other.
+  // ── Vertical axes (#191, then as many as the operator wants) ────────────────
+  // A series is drawn against the axis named in its `axis` — 'left' and 'right'
+  // as they always were, then 'left2', 'right2' and so on outward — and
+  // `axId` is the only place that question is asked. The second axis exists for
+  // the case this tab hits constantly: a rain accumulator in millimetres and a
+  // water level in metres, over the same storm, on the same chart. Sharing one
+  // scale, either the rainfall is a flat line at the bottom or the level is —
+  // and the operator's actual question is about their *shapes* against each
+  // other. More than two exist so that a third trace, or a fourth, can have a
+  // scale of its own to be slid and stretched against.
   //
-  // A right-hand series with nothing on it is not a right axis: `sideOf`
-  // reports what is actually drawn, so a chart where every visible series has
-  // been sent right simply draws them on the left and keeps its one axis,
-  // rather than leaving an empty scale in the left margin.
-  const axisOf = s => (s.axis === 'right' ? 'right' : 'left');
-  function axisSides() {
-    const vis = shown();
-    const right = vis.filter(s => axisOf(s) === 'right');
-    // Everything on the right and nothing on the left: draw it on the left.
-    if (right.length && right.length === vis.length) return { left: vis, right: [] };
-    return { left: vis.filter(s => axisOf(s) === 'left'), right };
+  // An axis with nothing on it is not an axis: `axisLayout` reports what is
+  // actually drawn, so a chart where every visible series has been sent right
+  // simply draws them on the left and keeps its one side, rather than leaving
+  // an empty scale in the left margin.
+  const AX_RE = /^(left|right)(\d*)$/;
+  const AX_MAX = 6;                       // per side — a seventh is a chart nobody can read
+  const axNum  = id => (+AX_RE.exec(id)[2] || 1);
+  const axId   = s => {
+    const m = AX_RE.exec((s && s.axis) || '');
+    if (!m) return 'left';
+    const n = Math.min(AX_MAX, +m[2] || 1);
+    return m[1] + (n > 1 ? n : '');
+  };
+  const axName = id => `${id.startsWith('right') ? 'Right' : 'Left'} ${axNum(id)}`;
+  // The side a series is on, and nothing finer — what the pre-multi-axis callers asked.
+  const axisOf = s => (axId(s).startsWith('right') ? 'right' : 'left');
+
+  // What a trace's axis picker offers: every axis any trace is on, and one more
+  // each side to start — Left, Left 2 and so on, up to AX_MAX.
+  function axisChoices(cur) {
+    const used = { left: 1, right: 1 };
+    for (const s of ad.series) { const id = axId(s); used[axisOf(s)] = Math.max(used[axisOf(s)], axNum(id)); }
+    const out = [];
+    for (const side of ['left', 'right']) {
+      const top = Math.min(AX_MAX, used[side] + 1);
+      for (let n = 1; n <= top; n++) {
+        const id = side + (n > 1 ? n : '');
+        const taken = ad.series.some(s => axId(s) === id && s !== cur);
+        out.push([id, `${side === 'left' ? 'Left' : 'Right'}${n > 1 ? ' ' + n : ''}${!taken && axId(cur) !== id ? ' (new)' : ''}`]);
+      }
+    }
+    return out;
   }
 
-  // `side` is 'left', 'right', or omitted for every visible series at once —
-  // which is what everything reading a single range still wants: the overview
-  // strip, the vertical navigator, the comparison panes and the stats line are
-  // all describing the record rather than one of its axes.
-  function yRange(v, side) {
-    const list = side ? axisSides()[side] : shown();
+  // The axes that are drawn, innermost first on each side. `idx` is the place
+  // in that stack; `list` the visible series on it.
+  function axisLayout() {
+    const by = new Map();
+    for (const s of shown()) {
+      const id = axId(s);
+      if (!by.has(id)) by.set(id, []);
+      by.get(id).push(s);
+    }
+    const mk = side => [...by].filter(([id]) => id.startsWith(side))
+      .sort((a, b) => axNum(a[0]) - axNum(b[0]))
+      .map(([id, list]) => ({ id, side, list, idx: 0 }));
+    let left = mk('left'), right = mk('right');
+    // Everything on the right and nothing on the left: draw it on the left.
+    if (!left.length && right.length) { left = right.map(a => ({ ...a, side: 'left' })); right = []; }
+    left.forEach((a, i) => { a.idx = i; });
+    right.forEach((a, i) => { a.idx = i; });
+    return { left, right };
+  }
+  function axisSides() {
+    const l = axisLayout();
+    return { left: l.left.flatMap(a => a.list), right: l.right.flatMap(a => a.list) };
+  }
+  // An axis by entry, by id, or by the word for a side (its innermost axis).
+  function axisEntry(ref) {
+    if (!ref) return null;
+    if (typeof ref === 'object') return ref;
+    const lay = axisLayout();
+    if (ref === 'left' || ref === 'right') return lay[ref][0] || null;
+    return lay.left.concat(lay.right).find(a => a.id === ref) || null;
+  }
+  // The axis the toolbar's Fixed boxes, the vertical navigator and the zoom
+  // gestures steer: the innermost on the left.
+  const axisAnyOpen = () => { const l = axisLayout(); return l.left.concat(l.right).some(a => axOpen(a.id)); };
+  const axPrimary = ax => !!ax && ax.side === 'left' && ax.idx === 0;
+  const axOpen = id => {
+    const a = ad.axes[id];
+    return a && typeof a.open === 'boolean' ? a.open : !!ad.axDefault;
+  };
+  // A range somebody slid an axis to, other than the primary left one.
+  function axFixed(ax) {
+    if (!ax || axPrimary(ax)) return null;
+    const a = ad.axes[ax.id];
+    if (!a || !a.fix) return null;
+    const lo = parseFloat(a.min), hi = parseFloat(a.max);
+    return !isNaN(lo) && !isNaN(hi) && hi > lo ? { lo, hi } : null;
+  }
+  const offOf = s => (s && isFinite(s.off) ? +s.off : 0);
+
+  // `ref` is an axis entry, an axis id, 'left', 'right', or omitted for every
+  // visible series at once — which is what everything reading a single range
+  // still wants: the overview strip, the vertical navigator, the comparison
+  // panes and the stats line are all describing the record rather than one of
+  // its axes.
+  function yRange(v, ref) {
+    const ax = axisEntry(ref);
+    const list = ax ? ax.list : shown();
     let lo = Infinity, hi = -Infinity;
     for (const s of list) {
+      const off = offOf(s);
       // "Kept" scales to the surviving readings alone. A single corrupt packet
       // reading 2014 mm against a gauge sitting at 300 flattens the real trace
       // into the bottom eighth of the chart, and the removals are still drawn —
@@ -1197,7 +1283,7 @@ const ArroData = (function () {
         const i0 = Math.max(0, lower(track.t, track.n, v.t0) - 1);
         const i1 = Math.min(track.n, lower(track.t, track.n, v.t1) + 1);
         for (let k = i0; k < i1; k++) {
-          const y = track.y[k];
+          const y = track.y[k] + off;
           if (y < lo) lo = y;
           if (y > hi) hi = y;
         }
@@ -1208,16 +1294,17 @@ const ArroData = (function () {
     const fit = floodFit(list);
     if (fit) { if (fit.lo < lo) lo = fit.lo; if (fit.hi > hi) hi = fit.hi; }
     if (!isFinite(lo)) return { lo: 0, hi: 1 };
-    // Fixed, and the vertical navigator that speaks through it, govern the
-    // **left** axis only. Two typed ranges and two navigators would be a second
-    // set of controls for a second axis that exists to be glanced at beside the
-    // first; the right axis auto-fits its own series, and the toolbar says so
-    // when there is one. Everything else — Auto, Kept, Zero — applies to both,
-    // because those are rules rather than figures and both axes can obey them.
-    if (ad.yMode === 'manual' && side !== 'right') {
+    // Fixed — typed, or slid to on an axis's own strip — governs the axis it
+    // was set on. The toolbar's pair of boxes and the vertical navigator speak
+    // for the innermost left axis; every other axis keeps its own in ad.axes.
+    // Everything else — Auto, Kept, Zero — applies to every axis, because those
+    // are rules rather than figures and all of them can obey them.
+    if (ad.yMode === 'manual' && (!ax || axPrimary(ax))) {
       const a = parseFloat(ad.yMin), b = parseFloat(ad.yMax);
       if (!isNaN(a) && !isNaN(b) && b > a) return { lo: a, hi: b };
     }
+    const own = axFixed(ax);
+    if (own) return own;
     if (ad.yMode === 'zero' && lo > 0) lo = 0;
     if (hi === lo) { hi = lo + 1; lo -= 1; }
     const pad = (hi - lo) * 0.06;
@@ -1411,7 +1498,11 @@ const ArroData = (function () {
     for (const s of list) {
       if (!s.flood || !s.flood.fit) continue;
       const st = floodState(s);
-      for (const l of (st.res ? st.res.lines : [])) { if (l.value < lo) lo = l.value; if (l.value > hi) hi = l.value; }
+      const off = offOf(s);
+      for (const l of (st.res ? st.res.lines : [])) {
+        if (l.value + off < lo) lo = l.value + off;
+        if (l.value + off > hi) hi = l.value + off;
+      }
     }
     return isFinite(lo) ? { lo, hi } : null;
   }
@@ -2154,7 +2245,11 @@ const ArroData = (function () {
       // the operator's to set and all three default to the rule that was here
       // before: the dash from the slot, the axis on the left.
       dash:     'auto',        // auto | solid | dash | dot | dashdot | long
-      axis:     'left',        // left | right
+      axis:     'left',        // left | right | left2 | right2 …
+      // How far the trace is slid up the chart by hand, in its own unit, to line
+      // it up against another. The readings are untouched; only where they are
+      // drawn moves, and every place that says so says so.
+      off:      0,
       // The station's flood classes and AEP levels across this series (#226),
       // off until ticked so a chart nobody has touched draws what it always
       // did; `datum` is what the readings are measured from — 'auto' takes it
@@ -3780,12 +3875,19 @@ const ArroData = (function () {
                 ${AD_DASH_CHOICES.map(([v, label]) =>
                   `<option value="${v}" ${(s.dash || 'auto') === v ? 'selected' : ''}>${esc(label)}</option>`).join('')}
               </select></label>
-            <label title="Which vertical scale this series is drawn against. Put a series in different units — rainfall in mm beside a level in metres — on the right and both keep their own shape instead of one flattening the other.">axis
+            <label title="Which vertical scale this series is drawn against. Put a series in different units — rainfall in mm beside a level in metres — on its own axis and both keep their own shape instead of one flattening the other. Axes stack outward from the chart on each side; 'new' starts another.">axis
               <select aria-label="Vertical axis for ${escAttr(s.label)}"
                       onchange="ArroData.setAxis('${s.key}', this.value)">
-                <option value="left"  ${axisOf(s) === 'left'  ? 'selected' : ''}>Left</option>
-                <option value="right" ${axisOf(s) === 'right' ? 'selected' : ''}>Right</option>
+                ${axisChoices(s).map(([id, label]) =>
+                  `<option value="${id}" ${axId(s) === id ? 'selected' : ''}>${esc(label)}</option>`).join('')}
               </select></label>
+            <label title="Slide this trace up or down by hand, in its own unit, to line it up against another. Only where it is drawn moves — the readings, the table and the exports keep their true values. You can also drag the ◆ on its axis (open the axis's sliders with the ▸ under it).">shift
+              <input type="number" step="any" class="ad-num ad-shift" value="${offOf(s) || ''}" placeholder="0"
+                     aria-label="Shift for ${escAttr(s.label)}, in ${escAttr(s.unit || 'its unit')}"
+                     onchange="ArroData.setShift('${s.key}', this.value)"> ${esc(s.unit || '')}</label>
+            ${offOf(s) ? `<span class="small ad-shifted" title="This trace is drawn ${offOf(s) > 0 ? 'above' : 'below'} where its readings are, so read its values off the readout, not the axis."><b>shifted</b>
+              <button type="button" class="ad-linkbtn" onclick="ArroData.setShift('${s.key}', 0)"
+                      aria-label="Put ${escAttr(s.label)} back where its readings are">put back</button></span>` : ''}
           </div>
           <!-- The station's flood classes and AEP levels across this series
                (#226): beside the line and axis because, like them, they are a
@@ -4440,6 +4542,11 @@ const ArroData = (function () {
         <div class="ad-stage${ad.dragMode === 'draw' || ad.dragMode === 'ruler' ? ' ad-stage--pen' : ''}" id="ad-stage" tabindex="0"
              aria-label="Chart window — left and right arrow keys to step across, up and down to move the vertical range, + and − to zoom, Shift+scroll to pan sideways, 0 to reset both axes, Escape to unpin">
           <svg id="ad-svg" role="img" aria-label="${escAttr(chartName())}"></svg>
+          <!-- Each vertical axis's strip of controls and its fold button, over
+               the margins either side of the plot. A layer of its own rather
+               than more SVG so that the chart's pointer handlers, which read
+               every press on the picture as a pan or a zoom, never see them. -->
+          <div class="ad-axctl" id="ad-axctl"></div>
           <div class="ad-tip" id="ad-tip" hidden></div>
         </div>
         <svg id="ad-vov" class="ad-vov" role="img"
@@ -5191,7 +5298,13 @@ const ArroData = (function () {
                 <input type="number" class="ad-num" value="${esc(ad.yMax)}" placeholder="max"
                        aria-label="Vertical axis maximum"
                        onchange="ArroData.setYRange('max', this.value)">
-              </span>` : ''))}
+              </span>` : '') + `
+              <span class="ad-tool-grp">
+                <button type="button" onclick="ArroData.toggleAxCtl()" aria-pressed="${axisAnyOpen()}"
+                        title="Show or hide every axis's sliders: its minimum, maximum and datum, and a ◆ for each trace so it can be slid up or down to line it up against another. Each axis also has its own ▸ under it.">⇅ Sliders</button>
+                <button type="button" onclick="ArroData.resetAxes()"
+                        title="Put every axis back to its setting and every slid trace back where its readings are.">Reset axes</button>
+              </span>`)}
         </div>
         <!-- Row two is the window on the record and what happens over it:
              which slice is on screen, what gets marked on it, what dragging on
@@ -5938,19 +6051,35 @@ const ArroData = (function () {
   // track has to start exactly where the plot does; ↺ and ⛶ share it, so they
   // no longer sit on the data. PADB is the same for ▼, beside the time labels,
   // which are two lines deep: the date or time, and under it the day.
-  const PADL = 64, PADR = 18, PADT = 36, PADB = 38;
-  // The right margin when a second axis is drawn in it — wide enough for a
-  // column of tick labels, which PADR at 18 px is not (#191).
-  const PADR2 = 58;
+  //
+  // PADL is a `let`, and PADR is only the margin when no axis is drawn on the
+  // right: every vertical axis takes a column of its own (AX_COL px of tick
+  // labels, plus AX_TRK more while its slider strip is open), stacked outward,
+  // so the plot's edges move with the axes and layoutPads() is where they are
+  // worked out. With one axis a side and the strips shut it comes to 64 and 58,
+  // which is what these were when they were constants.
+  const PADL0 = 64, PADR = 18, PADT = 36, PADB = 38;
+  let PADL = PADL0;
+  // A column of tick labels — which PADR at 18 px is not wide enough for (#191) —
+  // and the slider strip that joins it while that axis's controls are open.
+  const AX_COL = 58, AX_TRK = 24;
+  let padRCur = PADR;
+  function layoutPads() {
+    const lay = axisLayout();
+    const wide = a => AX_COL + (axOpen(a.id) ? AX_TRK : 0);
+    PADL = lay.left.length ? 6 + lay.left.reduce((n, a) => n + wide(a), 0) : PADL0;
+    padRCur = lay.right.length ? lay.right.reduce((n, a) => n + wide(a), 0) : PADR;
+    return { lay, wide };
+  }
   // The overview strip's own height and the vertical navigator's own width, so
   // the two drawing functions and the two hit-tests quote one figure each.
   const AD_OV_H = 56, AD_VOV_W = 46;
-  // The plot's right margin as it is right now — PADR2 while a second vertical
-  // axis is drawn in it, PADR otherwise. The overview strip under the chart has
+  // The plot's right margin as it is right now — a column per axis drawn in it,
+  // PADR when there is none. The overview strip under the chart has
   // to quote the same figure or its window box stops lining up with the window
   // it is describing, which is the one thing that navigator must never do.
-  const padRNow = () => (axisSides().right.length ? PADR2 : PADR);
-  const ovClampX  = px => Math.max(PADL, Math.min(ad.w - padRNow(), px));
+  const padRNow = () => { layoutPads(); return padRCur; };
+  const ovClampX  = px => { const r = padRNow(); return Math.max(PADL, Math.min(ad.w - r, px)); };
   const vovClampY = py => Math.max(PADT, Math.min(ad.h - PADB, py));
   // How near an edge of either navigator's window a press has to land to mean
   // "resize that edge", in viewBox px either side of it. It lives up here
@@ -6170,28 +6299,46 @@ const ArroData = (function () {
     const v = view();
     if (!v) return null;
     const w = ad.w, h = ad.h;
-    const sides = axisSides();
-    // The right margin grows to hold a second column of tick labels, and only
-    // then: a chart with one axis is drawn exactly as it always was.
-    const padR = sides.right.length ? PADR2 : PADR;
+    // Every vertical axis in its own column, innermost first, and the margins
+    // that holds. Only an axis with a visible series on it takes room: a chart
+    // with one axis is drawn exactly as it always was.
+    const { lay, wide } = layoutPads();
+    const padR = padRCur;
     const pw = w - PADL - padR, ph = h - PADT - PADB;
-    const yr  = yRange(v, 'left');
-    const yrR = sides.right.length ? yRange(v, 'right') : null;
-    const x = t => PADL + (t - v.t0) / (v.t1 - v.t0) * pw;
     const scale = r => val => PADT + (1 - (val - r.lo) / (r.hi - r.lo)) * ph;
-    const y  = scale(yr);
-    const yR = yrR ? scale(yrR) : y;
-    // Which scale a given series is drawn against. Everything that plots a
-    // point goes through this rather than through `y` directly, so a series
-    // sent to the right axis cannot be drawn against the left one by a caller
-    // that forgot to ask.
-    const yOf = s => (yrR && axisOf(s) === 'right' ? yR : y);
+    const axes = [];
+    let xl = PADL;
+    for (const a of lay.left) {
+      a.r = yRange(v, a); a.f = scale(a.r); a.open = axOpen(a.id);
+      a.x1 = xl; a.x0 = xl - wide(a); xl = a.x0; axes.push(a);
+    }
+    let xr = w - padR;
+    for (const a of lay.right) {
+      a.r = yRange(v, a); a.f = scale(a.r); a.open = axOpen(a.id);
+      a.x0 = xr; a.x1 = xr + wide(a); xr = a.x1; axes.push(a);
+    }
+    const prim = lay.left[0], primR = lay.right[0];
+    const yr  = prim ? prim.r : yRange(v);
+    const yrR = primR ? primR.r : null;
+    const x = t => PADL + (t - v.t0) / (v.t1 - v.t0) * pw;
+    const y  = prim ? prim.f : scale(yr);
+    const yR = primR ? primR.f : y;
+    const by = new Map(axes.map(a => [a.id, a]));
+    // Which scale a given series is drawn against, and where it has been slid
+    // to. Everything that plots a point goes through this rather than through
+    // `y` directly, so a series sent to another axis cannot be drawn against
+    // the left one by a caller that forgot to ask — nor drawn unshifted.
+    const yOf = s => {
+      const a = by.get(axId(s));
+      const f = a ? a.f : y, o = offOf(s);
+      return o ? val => f(val + o) : f;
+    };
     const tOf = px => v.t0 + (px - PADL) / pw * (v.t1 - v.t0);
     // The vertical gestures — the Alt drag, the box zoom's vertical half, and
-    // the navigator down the right — all commit through the *left* axis, for
-    // the reason given on yRange().
+    // the navigator down the right — all commit through the *innermost left*
+    // axis, for the reason given on yRange().
     const valOf = py => yr.hi - (py - PADT) / ph * (yr.hi - yr.lo);
-    return { v, w, h, pw, ph, padR, yr, yrR, sides, x, y, yR, yOf, tOf, valOf };
+    return { v, w, h, pw, ph, padR, yr, yrR, sides: axisSides(), axes, by, x, y, yR, yOf, tOf, valOf };
   }
 
   function draw() {
@@ -6226,20 +6373,24 @@ const ArroData = (function () {
                  width="${g.pw}" height="${g.ph}"/></clipPath>${flood.defs}</defs>
                <rect x="0" y="0" width="${g.w}" height="${g.h}" fill="${c.panel}"/>`;
 
-    // The gridlines belong to the left axis; the right axis gets tick labels
-    // and no lines of its own. Two sets of gridlines at two spacings over one
-    // rectangle is a moiré, not a scale — and the reason for a second axis is
-    // to compare two *shapes*, which needs one grid to read them against.
+    // The gridlines belong to the innermost left axis; every other axis gets
+    // tick labels and no lines of its own. Two sets of gridlines at two spacings
+    // over one rectangle is a moiré, not a scale — and the reason for a second
+    // axis is to compare two *shapes*, which needs one grid to read them against.
+    // An axis with one trace on it, or with its slider strip open, is tinted
+    // that trace's colour so the scale and the line it belongs to are plainly
+    // the same thing; the rest stay the page's grey.
+    const tint = a => (a.list.length === 1 && (a.idx > 0 || a.open || a.side === 'right')
+                       ? a.list[0].color : c.muted);
     out += yt.map(val => `
       <line x1="${PADL}" y1="${g.y(val).toFixed(1)}" x2="${g.w - g.padR}" y2="${g.y(val).toFixed(1)}"
-            stroke="${c.border}" stroke-width="1"/>
-      <text x="${PADL - 6}" y="${(g.y(val) + 3.5).toFixed(1)}" font-size="10" text-anchor="end"
-            fill="${c.muted}">${esc(fmtVal(val))}</text>`).join('');
-
-    if (g.yrR) {
-      out += niceTicks(g.yrR.lo, g.yrR.hi, Math.max(2, Math.round(g.ph / 46))).map(val => `
-        <text x="${g.w - g.padR + 6}" y="${(g.yR(val) + 3.5).toFixed(1)}" font-size="10"
-              fill="${c.muted}">${esc(fmtVal(val))}</text>`).join('');
+            stroke="${c.border}" stroke-width="1"/>`).join('');
+    for (const a of g.axes) {
+      const col = escAttr(a === g.axes[0] && !a.open && a.idx === 0 && a.side === 'left' ? c.muted : tint(a));
+      const lx = a.side === 'left' ? a.x1 - (a.open ? AX_TRK : 0) - 6 : a.x0 + (a.open ? AX_TRK : 0) + 6;
+      out += niceTicks(a.r.lo, a.r.hi, Math.max(2, Math.round(g.ph / 46))).map(val => `
+        <text x="${lx}" y="${(a.f(val) + 3.5).toFixed(1)}" font-size="10"
+              ${a.side === 'left' ? 'text-anchor="end"' : ''} fill="${col}">${esc(fmtVal(val))}</text>`).join('');
     }
 
     out += ticks.map(t => `
@@ -6395,25 +6546,31 @@ const ArroData = (function () {
     }
 
     out += `<line x1="${PADL}" y1="${g.h - PADB}" x2="${g.w - g.padR}" y2="${g.h - PADB}"
-                  stroke="${c.muted}" stroke-width="1"/>
-            <line x1="${PADL}" y1="${PADT}" x2="${PADL}" y2="${g.h - PADB}"
-                  stroke="${c.muted}" stroke-width="1"/>
-            ${g.yrR ? `<line x1="${g.w - g.padR}" y1="${PADT}" x2="${g.w - g.padR}" y2="${g.h - PADB}"
-                  stroke="${c.muted}" stroke-width="1"/>` : ''}`;
-
+                  stroke="${c.muted}" stroke-width="1"/>`;
+    // Each axis's spine, at the edge of its column nearest the plot, and its
+    // unit at the top of the column. The first left axis's is the line the
+    // chart always had; the others are tinted with the trace they belong to.
     const suffix = u => (ad.transform === 'value' ? u
                        : ad.transform === 'increment' ? `${u}/reading` : `${u}/h`);
-    const leftLabel = suffix(axisUnit(g.sides.left) || shown()[0]?.unit || '');
-    if (leftLabel) {
-      out += `<text x="6" y="${PADT + 8}" font-size="10" fill="${c.muted}">${esc(leftLabel)}</text>`;
-    }
-    if (g.yrR) {
-      const rightLabel = suffix(axisUnit(g.sides.right));
-      if (rightLabel) {
-        out += `<text x="${g.w - 4}" y="${PADT + 8}" font-size="10" text-anchor="end"
-                      fill="${c.muted}">${esc(rightLabel)}</text>`;
+    for (const a of g.axes) {
+      const sx = a.side === 'left' ? a.x1 : a.x0;
+      const first = a.side === 'left' && a.idx === 0;
+      const col = first && !a.open ? c.muted : tint(a);
+      out += `<line class="ad-spine" data-ax="${a.id}" x1="${sx}" y1="${PADT}" x2="${sx}" y2="${g.h - PADB}"
+                    stroke="${escAttr(col)}" stroke-width="${first && !a.open ? 1 : 1.6}"/>`;
+      const lab = suffix(axisUnit(a.list) || (first ? shown()[0]?.unit || '' : ''));
+      if (lab) {
+        out += a.side === 'left'
+          ? `<text x="${a.x0 + (first ? 0 : 4)}" y="${PADT + 8}" font-size="10" fill="${escAttr(col)}">${esc(lab)}</text>`
+          : `<text x="${a.x1 - 4}" y="${PADT + 8}" font-size="10" text-anchor="end" fill="${escAttr(col)}">${esc(lab)}</text>`;
       }
     }
+    // A trace slid by hand does not read true off its axis, so the chart —
+    // and anything exported from it — says so, once per trace, in its colour.
+    const slid = shown().filter(s => offOf(s));
+    out += slid.map((s, i) => `
+      <text x="${PADL + 6}" y="${g.h - PADB - 6 - i * 13}" font-size="10" font-weight="600"
+            fill="${escAttr(s.color)}">${esc(s.label)} shifted ${offOf(s) > 0 ? '+' : '−'}${esc(fmtVal(Math.abs(offOf(s))))} ${esc(s.unit || '')}</text>`).join('');
     // Which shapes ran out, by name: "marks capped" on its own sent people
     // zooming to find more of a shape that had in fact all been drawn.
     if (capped.size) {
@@ -6422,6 +6579,7 @@ const ArroData = (function () {
                     fill="${c.muted}">${esc(names)} marks capped at ${MARK_CAP.toLocaleString()} each — zoom in for the rest</text>`;
     }
     svg.innerHTML = out;
+    axCtl(g);
   }
 
   // The overview is the whole record at a glance, with the visible window over
@@ -6681,9 +6839,9 @@ const ArroData = (function () {
     const w = Math.max(240, Math.round(a.parentElement.getBoundingClientRect().width));
     const h = Math.round(Math.max(160, Math.min(300, w * 0.62)));
     const sig = [v.t0, v.t1, w, h, ad.transform, ad.chartType, ad.points, markKinds().map(k => (ad.marks[k] ? 1 : 0)).join(''),
-                 ad.yMode, ad.yMin, ad.yMax,
+                 ad.yMode, ad.yMin, ad.yMax, JSON.stringify(ad.axes),
                  ad.series.map(s => cfgKey(s.cfg, 'cmp')).join(';'),
-                 vis.map(s => `${s.key}${s.color}${s.kind}${s.axis}${s.dash}`).join(',')].join('|');
+                 vis.map(s => `${s.key}${s.color}${s.kind}${s.axis}${s.dash}${offOf(s)}`).join(',')].join('|');
     // The childNodes test matters: re-rendering the main column hands back a
     // pair of empty <svg>s whose inputs have not changed, and a signature check
     // on its own would leave them empty.
@@ -6707,16 +6865,25 @@ const ArroData = (function () {
     // broken it is a rainfall trace in millimetres pulling a level in metres
     // flat in *both* panes, which is the very thing the right axis exists to
     // stop and would have come straight back here.
-    const paneRange = list => {
+    const paneRange = ax => {
+      const list = ax.list;
       let lo = Infinity, hi = -Infinity;
       for (const s of list) {
+        const off = offOf(s);
         const tr = tracks(s);
         for (const track of ad.yMode === 'kept' ? [tr.filt] : [tr.raw, tr.filt]) {
           const i0 = Math.max(0, lower(track.t, track.n, v.t0) - 1);
           const i1 = Math.min(track.n, lower(track.t, track.n, v.t1) + 1);
-          for (let k = i0; k < i1; k++) { const y = track.y[k]; if (y < lo) lo = y; if (y > hi) hi = y; }
+          for (let k = i0; k < i1; k++) { const y = track.y[k] + off; if (y < lo) lo = y; if (y > hi) hi = y; }
         }
       }
+      // A range slid or typed in is the main chart's, so the panes keep to it.
+      if (ad.yMode === 'manual' && axPrimary(ax)) {
+        const a = parseFloat(ad.yMin), b = parseFloat(ad.yMax);
+        if (!isNaN(a) && !isNaN(b) && b > a) return { lo: a, hi: b };
+      }
+      const own = axFixed(ax);
+      if (own) return own;
       if (!isFinite(lo)) { lo = 0; hi = 1; }
       if (ad.yMode === 'zero' && lo > 0) lo = 0;
       if (hi === lo) { hi = lo + 1; lo -= 1; }
@@ -6724,26 +6891,28 @@ const ArroData = (function () {
       return { lo: lo - pad, hi: hi + pad };
     };
 
-    const sides = axisSides();
-    let yr = paneRange(sides.left.length ? sides.left : vis);
-    // Fixed governs the left axis here for the reason it does on the main chart
-    // — see yRange().
-    if (ad.yMode === 'manual') {
-      const a = parseFloat(ad.yMin), b = parseFloat(ad.yMax);
-      if (!isNaN(a) && !isNaN(b) && b > a) yr = { lo: a, hi: b };
-    }
-    const yrR = sides.right.length ? paneRange(sides.right) : null;
+    // One scale per axis, as on the main chart, and the same ones in both panes.
+    const lay = axisLayout();
+    const axes = lay.left.concat(lay.right);
+    for (const a of axes) a.r = paneRange(a);
 
     const c = theme();
     for (const [svg, kind] of [[a, 'raw'], [b, 'filt']]) {
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       svg.setAttribute('width', w);
       svg.setAttribute('height', h);
-      svg.innerHTML = cmpPane(kind, w, h, v, yr, c, yrR);
+      svg.innerHTML = cmpPane(kind, w, h, v, axes, c);
     }
   }
 
-  function cmpPane(kind, w, h, v, yr, c, yrR) {
+  function cmpPane(kind, w, h, v, axes, c) {
+    // The innermost axis each side gets its tick labels; any more are drawn
+    // against their own scales without labels — these panes are 240–420 px wide
+    // and a column of figures a side is all the room they have. The main chart
+    // above carries every scale.
+    const first = side => axes.find(a => a.side === side && a.idx === 0);
+    const prim = first('left'), primR = first('right');
+    const yr = prim ? prim.r : { lo: 0, hi: 1 }, yrR = primR ? primR.r : null;
     const padR = yrR ? CMP_PADR2 : CMP_PADR;
     const pw = w - CMP_PADL - padR, ph = h - CMP_PADT - CMP_PADB;
     const x = t => CMP_PADL + (t - v.t0) / (v.t1 - v.t0) * pw;
@@ -6751,8 +6920,12 @@ const ArroData = (function () {
     const y  = scale(yr);
     const yR = yrR ? scale(yrR) : y;
     // Same rule as the main chart: the left axis keeps the gridlines and a
-    // series is drawn against whichever scale it belongs to.
-    const yOf = s => (yrR && axisOf(s) === 'right' ? yR : y);
+    // series is drawn against whichever scale it belongs to, slid as it is there.
+    const scales = new Map(axes.map(a => [a.id, scale(a.r)]));
+    const yOf = s => {
+      const f = scales.get(axId(s)) || y, o = offOf(s);
+      return o ? val => f(val + o) : f;
+    };
     const { ticks, step } = timeTicks(v.t0, v.t1, Math.max(2, Math.round(pw / 120)));
     const yt = niceTicks(yr.lo, yr.hi, Math.max(2, Math.round(ph / 44)));
     const clip = `ad-cmp-clip-${kind}`;
@@ -6984,6 +7157,310 @@ const ArroData = (function () {
     return true;
   }
 
+  // ── Each axis's strip of controls (min, max, datum, and one marker a trace) ──
+  // Beside every vertical axis there is a fold button, and — once it is opened —
+  // a strip with three things on it, all in the colour of the trace when the
+  // axis carries just the one:
+  //   · a track standing for the whole range the axis's traces cover, with a box
+  //     on it showing the window the chart is drawing. Drag the box and the
+  //     window moves without changing size — the *datum*, where the axis sits;
+  //     drag its top edge for the maximum, its bottom edge for the minimum.
+  //   · a ◆ for each trace, sitting on the axis at the height that trace is
+  //     drawn at. Drag it and just that trace slides, which is how two traces
+  //     plotting at wildly different heights are lined up by hand.
+  // The first press on any of them takes the axis off Auto and holds the range
+  // it had, as the zoom gestures do, so the chart does not rescale under the
+  // hand; double-click puts the axis (or the trace) back, and "Reset axes" in
+  // the toolbar does it for all of them. They are a layer of HTML over the
+  // chart's margins, not more SVG, so the chart's own pointer handlers never
+  // see a press meant for them.
+  const trackExt = new WeakMap();
+  function seriesExt(s) {
+    const tr = tracks(s)[ad.mode === 'raw' ? 'raw' : 'filt'];
+    let e = trackExt.get(tr);
+    if (!e) {
+      let lo = Infinity, hi = -Infinity;
+      for (let k = 0; k < tr.n; k++) { const y = tr.y[k]; if (y < lo) lo = y; if (y > hi) hi = y; }
+      e = { lo, hi };
+      trackExt.set(tr, e);
+    }
+    return e;
+  }
+  // What the track stands for: every reading on the axis (slid as they are
+  // drawn), the window itself, and a fifth more either side so the window can be
+  // pushed past the data and a trace pulled clear of it.
+  function axExtent(a) {
+    let lo = a.r.lo, hi = a.r.hi;
+    for (const s of a.list) {
+      const e = seriesExt(s), off = offOf(s);
+      if (e.lo + off < lo) lo = e.lo + off;
+      if (e.hi + off > hi) hi = e.hi + off;
+    }
+    const pad = (hi - lo) * 0.2;
+    return { lo: lo - pad, hi: hi + pad };
+  }
+  // Where a trace sits in the window: the mean of what is on screen, which is
+  // steady under a slide and says "this is the line" to an eye lining two up.
+  function anchorOf(s, v) {
+    const track = tracks(s)[ad.mode === 'raw' ? 'raw' : 'filt'];
+    const i0 = Math.max(0, lower(track.t, track.n, v.t0) - 1);
+    const i1 = Math.min(track.n, lower(track.t, track.n, v.t1) + 1);
+    let sum = 0, n = 0;
+    for (let k = i0; k < i1; k++) { sum += track.y[k]; n++; }
+    return n ? sum / n : (track.n ? track.y[track.n - 1] : 0);
+  }
+
+  let axSig = '';
+  function axCtl(g) {
+    const root = document.getElementById('ad-axctl');
+    if (!root) return;
+    if (!g) g = geom();
+    if (!g) { root.innerHTML = ''; axSig = ''; return; }
+    const drag = ad.axDrag;
+    const items = g.axes.map(a => ({ a, ext: drag && drag.id === a.id ? drag.ext : (a.open ? axExtent(a) : null) }));
+    const sig = [g.w, g.h, PADL, g.padR, g.v.t0, g.v.t1, ad.mode, drag ? drag.id + drag.kind : '',
+      ...items.map(({ a, ext }) => [a.id, a.open, a.r.lo, a.r.hi, ext && ext.lo, ext && ext.hi,
+        a.list.map(s => `${s.key}${s.color}${offOf(s)}`).join()].join(','))].join('|');
+    if (sig === axSig && root.firstChild) return;
+    axSig = sig;
+
+    const xp = x => `${(x / g.w * 100).toFixed(3)}%`;
+    const yp = y => `${(y / g.h * 100).toFixed(3)}%`;
+    const hp = n => `${(n / g.h * 100).toFixed(3)}%`;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let out = '';
+    for (const { a, ext } of items) {
+      const left = a.side === 'left';
+      const tone = a.list.length === 1 ? escAttr(a.list[0].color) : 'var(--accent)';
+      const name = axName(a.id);
+      const who = a.list.map(s => s.label).join(', ');
+      // The fold button, under the foot of the axis in the margin, clear of the
+      // time labels, which only run the width of the plot.
+      out += `<button type="button" class="ad-axt-fold" data-ax="${a.id}" data-act="fold"
+                      style="--x:${xp(left ? a.x0 + 4 : a.x1 - 22)};--y:${yp(g.h - PADB + 7)};--tone:${tone}"
+                      aria-expanded="${a.open}" aria-label="${a.open ? 'Hide' : 'Show'} the sliders for the ${esc(name)} axis"
+                      title="${a.open ? 'Hide' : 'Show'} this axis's sliders — its minimum, maximum and datum, and a marker for each trace on it (${escAttr(who)})">${a.open ? '▾' : '▸'}</button>`;
+      if (!a.open || !ext) continue;
+      const trkX = left ? a.x1 - AX_TRK + 3 : a.x0 + AX_TRK - 13;
+      const map = val => clamp((ext.hi - val) / (ext.hi - ext.lo) * g.ph, 0, g.ph);
+      const top = map(a.r.hi), bot = map(a.r.lo);
+      const boxH = Math.max(10, bot - top);
+      const fmt = val => `${fmtVal(val)} ${a.list.length === 1 ? a.list[0].unit || '' : axisUnit(a.list)}`.trimEnd();
+      out += `<div class="ad-axt" style="--x:${xp(trkX)};--y:${yp(PADT)};--h:${hp(g.ph)};--tone:${tone}"
+                   title="${escAttr(name)} axis: ${escAttr(fmt(a.r.lo))} to ${escAttr(fmt(a.r.hi))}. The track is everything its traces cover; the box is what the chart shows. Double-click to put the axis back to automatic.">
+        <div class="ad-axt-box" data-ax="${a.id}" data-grip="mid" tabindex="0" role="slider"
+             aria-label="${esc(name)} datum — slide the whole range up or down"
+             aria-valuemin="${fmtVal(ext.lo)}" aria-valuemax="${fmtVal(ext.hi)}"
+             aria-valuenow="${fmtVal((a.r.lo + a.r.hi) / 2)}"
+             aria-valuetext="${escAttr(`${fmt(a.r.lo)} to ${fmt(a.r.hi)}`)}"
+             style="--top:${(top / g.ph * 100).toFixed(3)}%;--h:${(boxH / g.ph * 100).toFixed(3)}%"></div>
+        <div class="ad-axt-g ad-axt-g--max" data-ax="${a.id}" data-grip="max" tabindex="0" role="slider"
+             aria-label="${esc(name)} maximum" aria-valuenow="${fmtVal(a.r.hi)}"
+             title="Drag to set the top of the ${escAttr(name)} axis (arrow keys nudge it)"
+             style="--top:${(top / g.ph * 100).toFixed(3)}%"></div>
+        <div class="ad-axt-g ad-axt-g--min" data-ax="${a.id}" data-grip="min" tabindex="0" role="slider"
+             aria-label="${esc(name)} minimum" aria-valuenow="${fmtVal(a.r.lo)}"
+             title="Drag to set the bottom of the ${escAttr(name)} axis (arrow keys nudge it)"
+             style="--top:${((top + boxH) / g.ph * 100).toFixed(3)}%"></div>
+      </div>`;
+      // One ◆ a trace, on the axis line, at the height the trace is drawn at.
+      const sx = left ? a.x1 : a.x0;
+      a.list.forEach((s, k) => {
+        const py = clamp(a.f(anchorOf(s, g.v) + offOf(s)), PADT + 8, PADT + g.ph - 8);
+        const dx = (k - (a.list.length - 1) / 2) * 9;
+        const slid = offOf(s) ? ` — now shifted ${offOf(s) > 0 ? '+' : '−'}${fmtVal(Math.abs(offOf(s)))} ${s.unit || ''}` : '';
+        out += `<button type="button" class="ad-axt-dia" data-ax="${a.id}" data-grip="dia" data-key="${s.key}"
+                        style="--x:${xp(sx + dx)};--y:${yp(py)};--tone:${escAttr(s.color)}"
+                        aria-label="Slide ${escAttr(s.label)} up or down${escAttr(slid)}"
+                        title="Drag to slide ${escAttr(s.label)} up or down against the others${escAttr(slid)}. Double-click to put it back.">◆</button>`;
+      });
+    }
+    root.innerHTML = out;
+  }
+
+  // Hold an axis at a range: the innermost left axis through the same takeover
+  // every zoom gesture uses, any other in ad.axes.
+  function axSetRange(a, lo, hi) {
+    if (!isFinite(lo) || !isFinite(hi)) return false;
+    if (axPrimary(a)) return commitY(lo, hi);
+    const mn = String(+lo.toPrecision(6)), mx = String(+hi.toPrecision(6));
+    if (!(parseFloat(mx) > parseFloat(mn))) return false;
+    ad.axes = { ...ad.axes, [a.id]: { ...ad.axes[a.id], fix: true, min: mn, max: mx } };
+    return true;
+  }
+  function axClear(a) {
+    if (axPrimary(a)) return restoreY();
+    if (!ad.axes[a.id] || !ad.axes[a.id].fix) return false;
+    const { fix, min, max, ...rest } = ad.axes[a.id];
+    ad.axes = { ...ad.axes, [a.id]: rest };
+    return true;
+  }
+  // The drawings that follow a change to an axis's range or a trace's slide.
+  function axRedraw(wide) {
+    if (wide) { measure(); draw(); drawOv(); } else draw();
+    drawVov();
+    drawCompare(true);
+  }
+
+  function axPoint(ev) { return svgPt(ev, document.getElementById('ad-svg')); }
+
+  function axDown(ev) {
+    if (ev.button) return;
+    const el = ev.target.closest && ev.target.closest('[data-grip]');
+    if (!el) return;
+    const g = geom();
+    const a = g && g.by.get(el.dataset.ax);
+    if (!a) return;
+    ev.preventDefault();
+    const s = el.dataset.key ? find(el.dataset.key) : null;
+    ad.axDrag = {
+      id: a.id, kind: el.dataset.grip, key: el.dataset.key, y0: axPoint(ev).y, ph: g.ph,
+      lo0: a.r.lo, hi0: a.r.hi, ext: axExtent(a), off0: s ? offOf(s) : 0, frozen: false,
+      cp: checkpoint(ad, '', el.dataset.grip === 'dia' ? 'trace shift' : 'axis slider'),
+    };
+    window.addEventListener('pointermove', axMove);
+    window.addEventListener('pointerup', axUp);
+    window.addEventListener('pointercancel', axUp);
+  }
+  function axMove(ev) {
+    const d = ad.axDrag;
+    if (!d) return;
+    const g = geom();
+    const a = g && g.by.get(d.id);
+    if (!a) return;
+    const dy = axPoint(ev).y - d.y0;
+    if (!d.frozen && Math.abs(dy) < 2) return;
+    const tupp = (d.ext.hi - d.ext.lo) / d.ph;          // value a pixel of the track is worth
+    const upp = (d.hi0 - d.lo0) / d.ph;                 // …and a pixel of the plot
+    const gap = (d.hi0 - d.lo0) * 0.02;
+    if (d.kind === 'dia') {
+      const s = find(d.key);
+      if (!s) return;
+      if (!d.frozen) { axSetRange(a, d.lo0, d.hi0); d.frozen = true; }
+      s.off = +(d.off0 - dy * upp).toPrecision(8);
+    } else {
+      let lo = d.lo0, hi = d.hi0;
+      if (d.kind === 'mid')      { lo = d.lo0 - dy * tupp; hi = d.hi0 - dy * tupp; }
+      else if (d.kind === 'min') { lo = Math.min(d.lo0 - dy * tupp, d.hi0 - gap); }
+      else                       { hi = Math.max(d.hi0 - dy * tupp, d.lo0 + gap); }
+      axSetRange(a, lo, hi);
+      d.frozen = true;
+    }
+    axRedraw(false);
+  }
+  function axUp() {
+    window.removeEventListener('pointermove', axMove);
+    window.removeEventListener('pointerup', axUp);
+    window.removeEventListener('pointercancel', axUp);
+    const d = ad.axDrag;
+    ad.axDrag = null;
+    if (!d) return;
+    settle(d.cp);
+    rerenderToolbar();
+    if (d.kind === 'dia') renderSide();
+    axRedraw(false);
+  }
+  // The keyboard's way in: the arrows move whatever is focused a fiftieth of the
+  // window (a tenth with Shift), up for more.
+  function axKey(ev) {
+    const el = ev.target.closest && ev.target.closest('[data-grip]');
+    if (!el || !['ArrowUp', 'ArrowDown', 'Delete', 'Backspace', 'Home'].includes(ev.key)) return;
+    const g = geom();
+    const a = g && g.by.get(el.dataset.ax);
+    if (!a) return;
+    ev.preventDefault();
+    const m = checkpoint(ad, 'axkey', 'axis slider');
+    const kind = el.dataset.grip;
+    if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') {
+      axReset(a, kind === 'dia' ? el.dataset.key : null);
+    } else {
+      const span = a.r.hi - a.r.lo, step = span * (ev.shiftKey ? 0.1 : 0.02) * (ev.key === 'ArrowUp' ? 1 : -1);
+      let lo = a.r.lo, hi = a.r.hi;
+      if (kind === 'dia') {
+        const s = find(el.dataset.key);
+        if (s) { axSetRange(a, lo, hi); s.off = +(offOf(s) + step).toPrecision(8); }
+      } else {
+        if (kind !== 'min') hi += step;
+        if (kind !== 'max') lo += step;
+        if (hi > lo) axSetRange(a, lo, hi);
+      }
+    }
+    setTimeout(() => settle(m), 0);
+    rerenderToolbar();
+    if (kind0(el) === 'dia') renderSide();
+    axRedraw(false);
+    // The strip is rebuilt by the redraw; hand focus back to the same grip.
+    const again = document.querySelector(`#ad-axctl [data-ax="${el.dataset.ax}"][data-grip="${kind0(el)}"]${el.dataset.key ? `[data-key="${el.dataset.key}"]` : ''}`);
+    if (again) again.focus();
+  }
+  const kind0 = el => el.dataset.grip;
+  // Put one axis (or, with a key, one trace) back.
+  function axReset(a, key) {
+    if (key) { const s = find(key); if (s) s.off = 0; return; }
+    axClear(a);
+  }
+  function axDbl(ev) {
+    const el = ev.target.closest && ev.target.closest('[data-grip]');
+    if (!el) return;
+    const g = geom();
+    const a = g && g.by.get(el.dataset.ax);
+    if (!a) return;
+    const m = checkpoint(ad, '', 'axis slider');
+    axReset(a, el.dataset.grip === 'dia' ? el.dataset.key : null);
+    settle(m);
+    rerenderToolbar();
+    renderSide();
+    axRedraw(false);
+  }
+  function axClick(ev) {
+    const el = ev.target.closest && ev.target.closest('[data-act="fold"]');
+    if (!el) return;
+    const id = el.dataset.ax;
+    ad.axes = { ...ad.axes, [id]: { ...ad.axes[id], open: !axOpen(id) } };
+    rerenderToolbar();
+    axRedraw(true);
+    document.querySelector(`#ad-axctl [data-act="fold"][data-ax="${id}"]`)?.focus();
+  }
+  function axBind() {
+    const root = document.getElementById('ad-axctl');
+    if (!root || root._axBound) return;
+    root._axBound = true;
+    root.addEventListener('pointerdown', axDown);
+    root.addEventListener('dblclick', axDbl);
+    root.addEventListener('click', axClick);
+    root.addEventListener('keydown', axKey);
+  }
+
+  // The toolbar's two buttons: fold every strip at once, and put every axis,
+  // every slid trace and any range set by sliding back as they were.
+  function toggleAxCtl() {
+    const lay = axisLayout(), all = lay.left.concat(lay.right);
+    const open = all.some(a => !axOpen(a.id));
+    ad.axDefault = open;
+    ad.axes = Object.fromEntries(Object.entries(ad.axes).map(([k, v]) => [k, { ...v, open }]));
+    for (const a of all) ad.axes[a.id] = { ...ad.axes[a.id], open };
+    rerenderToolbar();
+    axRedraw(true);
+  }
+  function resetAxes() {
+    ad.axes = Object.fromEntries(Object.entries(ad.axes).map(([k, v]) => [k, typeof v.open === 'boolean' ? { open: v.open } : {}]));
+    for (const s of ad.series) s.off = 0;
+    restoreY();
+    renderSide();
+    rerenderToolbar();
+    axRedraw(false);
+    announce('Axes reset — every range back to its setting, and every trace back where its readings are.');
+  }
+  // Typed shift, from a trace's card.
+  function setShift(key, v) {
+    const s = find(key);
+    if (!s) return;
+    const n = parseFloat(v);
+    s.off = isFinite(n) ? n : 0;
+    renderSide();
+    axRedraw(false);
+  }
+
   // The biggest step one wheel event may take, in pixel-mode delta. Browsers
   // disagree wildly about how big a number one notch of a mouse wheel is —
   // 100 here, 120 there, 53 on a third — while a trackpad sends a stream of 2s
@@ -7024,6 +7501,7 @@ const ArroData = (function () {
     undoGuard(svg, () => AD_GESTURE_WORD[ad.drag && ad.drag.mode] || 'pan or zoom');
     undoGuard(document.getElementById('ad-ov'), () => 'pan or zoom');
     undoGuard(document.getElementById('ad-vov'), () => 'vertical zoom');
+    axBind();
     if (!stage._undoKeys) {
       stage._undoKeys = 1;
       stage.addEventListener('keydown', ev => {
@@ -7578,7 +8056,7 @@ const ArroData = (function () {
   const AD_GESTURE_WORD = { pan: 'pan', box: 'box zoom', x: 'horizontal zoom', y: 'vertical zoom',
                             movept: 'moved readings', draw: 'drawing', ruler: 'ruler' };
   const AD_UNDO_WORD = {
-    toggle: 'show or hide', setColor: 'colour change', setDash: 'line style', setAxis: 'axis change',
+    toggle: 'show or hide', setColor: 'colour change', setDash: 'line style', setAxis: 'axis change', setShift: 'trace shift', resetAxes: 'reset axes',
     setKind: 'reads-as change', setFlood: 'flood lines', solo: 'solo', zoomTo: 'fit to series',
     remove: 'removed series', clearAll: 'clear all', setCfg: 'filter change', resetCfg: 'filter defaults',
     setQual: 'quality code', applyCfgAll: 'apply to all', setMode: 'series choice',
@@ -7605,17 +8083,17 @@ const ArroData = (function () {
       s, cfg: copyCfg(s.cfg), flood: { ...(s.flood || {}) }, extra: { ...(s.extra || {}) },
       qcodes: s.qcodes ? [...s.qcodes] : s.qcodes,
       f: { visible: s.visible, color: s.color, colorSet: s.colorSet, slot: s.slot, dash: s.dash,
-           axis: s.axis, kind: s.kind, gapMs: s.gapMs, n: s.n, t: s.t, tr: s.tr, v: s.v, raw: s.raw,
+           axis: s.axis, off: s.off, kind: s.kind, gapMs: s.gapMs, n: s.n, t: s.t, tr: s.tr, v: s.v, raw: s.raw,
            q: s.q, edited: s.edited, orig: s.orig, eng: s.eng, deleted: s.deleted },
     };
   }
   // Everything restore() puts back, as one comparable string.
   function stateSig(inst) {
     return JSON.stringify([
-      inst.view, inst.yMode, inst.yMin, inst.yMax, inst.mode, inst.transform, inst.chartType, inst.points,
+      inst.view, inst.yMode, inst.yMin, inst.yMax, inst.axes, inst.mode, inst.transform, inst.chartType, inst.points,
       inst.marks, inst.dragMode, inst.cfgBase,
       inst.lines.map(l => [l.id, l.visible, l.color, l.axis, l.label, l.src, l.pts && l.pts.length]),
-      inst.series.map(s => [s.key, s.cfg, s.flood, s.visible, s.color, s.colorSet, s.dash, s.axis,
+      inst.series.map(s => [s.key, s.cfg, s.flood, s.visible, s.color, s.colorSet, s.dash, s.axis, s.off,
         s.kind, s.gapMs, s.n, s.deleted, s.qcodes && s.qcodes.length,
         [s.t, s.tr, s.v, s.raw, s.q, s.edited, s.orig, s.eng].map(idOf),
         Object.values(s.extra || {}).map(idOf)]),
@@ -7625,6 +8103,7 @@ const ArroData = (function () {
     return {
       inst, label, at: Date.now(), sig: stateSig(inst),
       view: inst.view && { ...inst.view }, yMode: inst.yMode, yMin: inst.yMin, yMax: inst.yMax,
+      axes: { ...inst.axes }, axDefault: inst.axDefault,
       yStash: inst.yStash && { ...inst.yStash }, mode: inst.mode, transform: inst.transform,
       chartType: inst.chartType, points: inst.points, marks: { ...inst.marks }, dragMode: inst.dragMode,
       cfgFor: inst.cfgFor, cfgBase: copyCfg(inst.cfgBase),
@@ -7669,6 +8148,7 @@ const ArroData = (function () {
   function restore(inst, snap) {
     Object.assign(inst, {
       view: snap.view && { ...snap.view }, yMode: snap.yMode, yMin: snap.yMin, yMax: snap.yMax,
+      axes: { ...snap.axes }, axDefault: snap.axDefault,
       yStash: snap.yStash && { ...snap.yStash }, mode: snap.mode, transform: snap.transform,
       chartType: snap.chartType, points: snap.points, marks: { ...snap.marks }, dragMode: snap.dragMode,
       cfgFor: snap.cfgFor, cfgBase: copyCfg(snap.cfgBase),
@@ -7842,7 +8322,7 @@ const ArroData = (function () {
   function setAxis(key, v) {
     const s = find(key);
     if (!s) return;
-    s.axis = v === 'right' ? 'right' : 'left';
+    s.axis = axId({ axis: v });
     renderSide();
     draw(); drawOv(); drawVov(); drawCompare(true);
   }
@@ -8439,7 +8919,7 @@ const ArroData = (function () {
     render, init, stop, repaint, importFiles, pick, loadDemo, setDemo,
     toggle, setColor, colourToggle, setDash, setAxis, setKind, setFlood, solo, zoomTo, remove, clearAll, showStation,
     setCfg, resetCfg, setQual, setMode, setTransform, setChart, setY, setYRange, setFlag, setMark, setDrag,
-    resetView, toggleFull, nudge,
+    resetView, toggleFull, nudge, toggleAxCtl, resetAxes, setShift,
     // Your lines: typed functions, fitted curves, drawing and rulers
     linesToggle, linesOpenFn, setFnDraft, setFnLabel, lineAddFn, setFitKind, fitPicked,
     lineToggle, lineColor, lineAxis, lineName, lineRemove, linesClear,

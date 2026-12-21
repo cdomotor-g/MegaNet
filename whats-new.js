@@ -25,6 +25,11 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 321, date: '2026-12-21', items: [
+      '📈 <strong>As many vertical axes as you need on the ARRO chart, with sliders.</strong> Each trace card’s <em>axis</em> choice now offers Left 2, Right 2 and so on, and every axis gets its own column of figures in its trace’s colour. '
+        + 'Press the <em>▸</em> under an axis (or <em>⇅ Sliders</em> in the toolbar) to open its strip: drag the box to slide the whole range up or down, or drag its top and bottom edges to set the maximum and minimum. '
+        + 'The <em>◆</em> on the axis slides just that trace, to line two traces up by hand — the chart says “shifted” beside it so it cannot pass for a true reading. Double-click to put one back, or press <em>Reset axes</em>.',
+    ] },
     { n: 320, date: '2026-12-18', items: [
       '🎥 <strong>Site features and camera views in the digital twin.</strong> A station’s orifice outlets, pits, benchmarks, boards, orifice and cable runs and access tracks now stand on the twin’s ground (signed in). '
         + 'A new site feature, <em>Camera view</em>, is a line from a camera’s pole to what it should see: the twin stands the pole, lights what the camera can see in its colour — banks and hills shade the rest — and <em>👁 Look through</em> shows its picture. Write “8 m pole” or “90° lens” in its note; otherwise 6 m and 70°.',
