@@ -69,12 +69,16 @@ const MapFloodOps = (function () {
   };
   // Colours: literal hexes, because they go into SVG attributes and divIcon
   // styles that do not read the page's custom properties.
+  // The three rates step from light to dark as well as from yellow through
+  // red to plum, so they stay apart for a person who sees colour differently
+  // and on a washed-out screen: yellow beside orange was too close to tell
+  // (Dec 2026). Falling and peak passed are cool colours, away from them all.
   const RATE = [
-    { k: 'slow', label: 'Rising slowly', c: '#e0a800' },
-    { k: 'fast', label: 'Rising fast', c: '#f08c00' },
-    { k: 'vfast', label: 'Rising very fast', c: '#d6336c' },
+    { k: 'slow', label: 'Rising slowly', c: '#f2b705' },
+    { k: 'fast', label: 'Rising fast', c: '#e4572e' },
+    { k: 'vfast', label: 'Rising very fast', c: '#7b1e7a' },
   ];
-  const FALL_C = '#2f9e44', PEAK_C = '#6741d9', STEADY_C = '#868e96', QUIET_C = '#495057', BROKEN_C = '#e8590c';
+  const FALL_C = '#1971c2', PEAK_C = '#0ca678', STEADY_C = '#868e96', QUIET_C = '#495057', BROKEN_C = '#e8590c';
   const CLASS_C = ['#fab005', '#f76707', '#e03131'];    // minor, moderate, major
 
   // The words on screen that mean something particular here: the legend's
@@ -876,9 +880,12 @@ const MapFloodOps = (function () {
           }
         }
         const yet = a && x.s.k !== 'rising';
+        // Which label keeps its place when two want the same spot: the gauge
+        // rising fastest first, then a rise still to come, then a peak.
+        const prio = x.s.k === 'rising' ? 10 + x.s.rate : a ? 5 : p ? 3 : 1;
         const mk = L.marker([lat, lon], {
           pane: MARK_PANE, icon: arrowIcon(x, { ring, label: label ? `${yet ? '◌ ' : ''}${label}` : '' }),
-          keyboard: true, title: `${x.stop.name}: FloodOps`, riseOnHover: true,
+          keyboard: true, title: `${x.stop.name}: FloodOps`, riseOnHover: true, foPrio: prio,
         });
         mk.bindPopup(() => popupHtml(x, Date.now()), { className: 'fo-popup', maxWidth: 300, autoPanPadding: [24, 24] });
         marks.addLayer(mk);
@@ -920,8 +927,88 @@ const MapFloodOps = (function () {
         marks.addLayer(mk);
       }
     }
+    placeSoon();
   }
   const fmtMm = v => (v >= 100 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1));
+
+  // ── Where each gauge's label sits ─────────────────────────────────────────
+  // A label goes beside its own mark, clear of its ring, on whichever side
+  // (right, left, above, below, then the corners) overlaps no other label and
+  // the fewest station pins. A label that cannot miss every other label is
+  // hidden, and shows when the pointer is on its mark; its popup says the
+  // same. Worked out on screen, after every paint and pan, and only for the
+  // marks in view. The labels that matter most choose first.
+  let placeT = null, placeF = 0;
+  function placeSoon() {
+    if (typeof requestAnimationFrame !== 'function') return;
+    cancelAnimationFrame(placeF);
+    placeF = requestAnimationFrame(placeLabels);
+    clearTimeout(placeT);
+    placeT = setTimeout(placeLabels, 450);     // the station pins may be redrawn just after
+  }
+  const GAP = 4;
+  const over = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+  function placeLabels() {
+    if (!map || !marks || typeof document === 'undefined') return;
+    const view = map.getContainer().getBoundingClientRect();
+    const near = r => r.r > view.left - 120 && r.l < view.right + 120 && r.b > view.top - 60 && r.t < view.bottom + 60;
+    const R = r => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+    const pins = [];
+    const pane = map.getPane('markerPane');
+    if (pane) {
+      for (const el of pane.querySelectorAll('.leaflet-marker-icon')) {
+        const r = R(el.getBoundingClientRect());
+        if (r.r > r.l && near(r)) pins.push(r);
+      }
+    }
+    const items = [];
+    marks.eachLayer(mk => {
+      const el = mk.getElement && mk.getElement();
+      const lab = el && el.querySelector('.fo-mark-label');
+      const dot = el && el.querySelector('.fo-mark-dot');
+      if (!dot) {
+        const rain = el && el.querySelector('.fo-rain-box');
+        if (rain) { const r = R(rain.getBoundingClientRect()); if (near(r)) pins.push(r); }
+        return;
+      }
+      const ring = el.querySelector('.fo-ring');
+      const d = (ring || dot).getBoundingClientRect();
+      const self = R(d);
+      if (!near(self)) return;
+      pins.push(self);
+      if (!lab) return;
+      const box = el.getBoundingClientRect();
+      items.push({ lab, self, box, prio: mk.options.foPrio || 0, cx: (d.left + d.right) / 2, cy: (d.top + d.bottom) / 2,
+        rad: Math.max(13, (d.right - d.left) / 2) });
+    });
+    items.sort((a, b) => b.prio - a.prio);
+    const placed = [];
+    for (const it of items) {
+      const { lab } = it;
+      lab.classList.remove('is-hidden');
+      const w = lab.offsetWidth, h = lab.offsetHeight;
+      if (!w) continue;
+      const g = it.rad + GAP, k = it.rad * 0.7 + GAP;
+      const spots = [
+        [g, -h / 2], [-g - w, -h / 2], [-w / 2, -g - h], [-w / 2, g],
+        [k, -k - h], [k, k], [-k - w, -k - h], [-k - w, k],
+      ];
+      let best = null;
+      for (const [dx, dy] of spots) {
+        const r = { l: it.cx + dx, t: it.cy + dy, r: it.cx + dx + w, b: it.cy + dy + h };
+        let hitL = 0, hitP = 0;
+        for (const q of placed) hitL += over(r, q);
+        for (const q of pins) if (q !== it.self) hitP += over(r, q);
+        const score = hitL * 100 + hitP;
+        if (!best || score < best.score) best = { r, dx, dy, hitL, score };
+        if (!score) break;
+      }
+      lab.style.left = `${Math.round(it.cx + best.dx - it.box.left)}px`;
+      lab.style.top = `${Math.round(it.cy + best.dy - it.box.top)}px`;
+      if (best.hitL > 0) lab.classList.add('is-hidden');
+      else placed.push(best.r);
+    }
+  }
 
   // ── Running ───────────────────────────────────────────────────────────────
 
@@ -954,6 +1041,7 @@ const MapFloodOps = (function () {
     }, TTL);
   }
   function onZoom() { if (on() && rd) paint(); }
+  function onMove() { if (on() && rd) placeSoon(); }
 
   function setFrameQuiet(i) {
     frame = Math.max(0, Math.min(FRAMES - 1, Math.round(i)));
@@ -1042,11 +1130,14 @@ const MapFloodOps = (function () {
     attach(m) {
       map = m;
       m.on('zoomend', onZoom);
+      m.on('moveend', onMove);
       if (on()) { run(false); startBeat(); }
     },
     detach() {
       clearInterval(beat); clearTimeout(timer); clearInterval(playing); playing = null;
-      if (map) map.off('zoomend', onZoom);
+      if (map) { map.off('zoomend', onZoom); map.off('moveend', onMove); }
+      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(placeF);
+      clearTimeout(placeT);
       if (layer && map) map.removeLayer(layer);
       if (marks && map) map.removeLayer(marks);
       layer = marks = svg = null;
