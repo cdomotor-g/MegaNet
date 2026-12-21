@@ -73,6 +73,7 @@ const CalmShell = (() => {
     palette:   '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.7-4-8.6-9-8.6z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/>',
     help:      '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6"/>',
     bug:       '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8v12M9 5l1.5 2M15 5l-1.5 2M3 13h4M17 13h4M4 8l3 2M20 8l-3 2M4 19l3-2M20 19l-3-2"/>',
+    chat:      '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
     sparkle:   '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   };
 
@@ -364,6 +365,8 @@ const CalmShell = (() => {
     const items = [
       { go: 'export', ico: 'download', label: 'Export what this tab shows', sub: 'As a file — CSV, GeoJSON, KML, PNG and the rest' },
       { go: 'theme',  ico: 'palette',  label: 'Theme & layout', sub: 'Light, dark or sunlight; Calm, Tiles, Instrument or Signs; what the bar lists' },
+      { go: 'tips',   ico: 'chat',     label: (typeof Tooltips !== 'undefined' && !Tooltips.enabled()) ? 'Turn tooltips on' : 'Turn tooltips off',
+        sub: (typeof Tooltips !== 'undefined' && !Tooltips.enabled()) ? 'Tooltips are off: nothing pops up under the pointer' : 'Tooltips are on: resting the pointer on something says what it is' },
       { go: 'offline', ico: 'download', label: 'Offline & Install', sub: 'Get this device ready for a site with no signal, or put Flood-Net on its home screen' },
       { go: 'help',   ico: 'help',     label: 'Help for this tab', sub: 'In the side panel' },
       { go: 'guide',  ico: 'start',    label: 'Guide', sub: 'What every tab is for, and where it is' },
@@ -395,6 +398,7 @@ const CalmShell = (() => {
       case 'help':   Modal.close(); setDockTab('help'); break;
       case 'guide':  Modal.close(); switchTab('sitemap'); break;
       case 'bug':    Modal.close(); BugReport.open(); break;
+      case 'tips':   Modal.close(); Tooltips.toggle(); break;
     }
   }
 

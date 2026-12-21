@@ -33,10 +33,24 @@
 // element would read "". mn-tips = 'off' on any device leaves tooltips to the
 // browser.
 //
+// ── The switch (💬 Tooltips, in the banner) ─────────────────────────────────
+//
+// Asked for in these words (21 Dec 2026): "a global tooltip toggle somewhere
+// in the top right … This should turn tooltips on and off, depending on how
+// the user wants it set. And remember the previous session." Off means no
+// tooltip anywhere: no tip drawn here, the browser's own kept away the same
+// way as always (the title held as "" while the pointer is on it), the map's
+// hover notes hidden (map-tip-stack.js reads enabled()), and the few boxes
+// styles.css draws on hover hidden by the class mn-tips-none on <html>. A
+// screen reader still hears every title: holding one describes or names the
+// element by the tip, which is in the page, as before. Remembered on this
+// device (mn-tooltips), like the theme. Separate from mn-tips below, which is
+// for checks and leaves tooltips to the browser.
+//
 // Nothing runs at load; init.js calls start().
 //
-// Exposes: start.
-// Requires: nothing.
+// Exposes: start, enabled, setEnabled, toggle.
+// Requires: nothing; toast.js and map-tip-stack.js are reached at call time.
 
 const Tooltips = (() => {
   const DELAY = 500;   // ms of rest before the first tip
@@ -52,6 +66,49 @@ const Tooltips = (() => {
   let pressed = false; // pressed, typed or dragged on since: no tip until the pointer moves on
   let shown = false, timer = 0, raf = 0, watch = 0, warmTill = 0;
   let px = 0, py = 0, lastTarget = null;
+
+  // ── The switch ──────────────────────────────────────────────────────────────
+  const STORE = 'mn-tooltips';
+  let userOff = null;            // read once, the first time anything asks
+  function isOff() {
+    if (userOff === null) {
+      try { userOff = localStorage.getItem(STORE) === 'off'; } catch (_) { userOff = false; }
+    }
+    return userOff;
+  }
+  const enabled = () => !isOff();
+  const BTN_ON = 'Tooltips are on: resting the pointer on a button, a word or the map says what it is. Press to turn every tooltip off.';
+  const BTN_OFF = 'Tooltips are off: nothing pops up under the pointer, anywhere. Press to turn them back on.';
+  function paint() {
+    const off = isOff();
+    if (typeof document === 'undefined') return;
+    document.documentElement.classList.toggle('mn-tips-none', off);
+    for (const b of document.querySelectorAll('[data-tips-switch]')) {
+      b.setAttribute('aria-pressed', String(!off));
+      b.classList.toggle('is-off', off);
+      const label = b.querySelector('.hdr-label');
+      if (label) label.textContent = off ? 'Tooltips off' : 'Tooltips on';
+      const ico = b.querySelector('.hdr-ico');
+      if (ico) ico.classList.toggle('tips-ico-off', off);
+      if (!(cur && cur.el === b)) b.setAttribute('title', off ? BTN_OFF : BTN_ON);
+    }
+  }
+  function setEnabled(on, quietly) {
+    userOff = !on;
+    try { localStorage.setItem(STORE, on ? 'on' : 'off'); } catch (_) { /* still set for this visit */ }
+    leave();
+    if (!on || wanted()) listen();
+    paint();
+    if (typeof document !== 'undefined') {
+      document.dispatchEvent(new CustomEvent('mn-tooltips', { detail: { on } }));
+    }
+    if (quietly) return;
+    const said = on ? 'Tooltips on — rest the pointer on something to see what it is.'
+      : 'Tooltips off — nothing pops up under the pointer. 💬 in the banner turns them back on.';
+    if (typeof Toast !== 'undefined' && Toast.show) Toast.show(said);
+    else if (typeof announce === 'function') announce(said);
+  }
+  const toggle = () => setEnabled(isOff());
 
   function wanted() {
     let flag = null;
@@ -145,7 +202,7 @@ const Tooltips = (() => {
 
   function show() {
     timer = 0;
-    if (!cur || pressed) return;
+    if (!cur || pressed || isOff()) return;
     const b = tipBox();
     b.textContent = cur.text.trim();
     if (!shown) {
@@ -195,6 +252,9 @@ const Tooltips = (() => {
 
   function at(target) {
     lastTarget = target;
+    // Neither drawing tips nor keeping them away: the browser's own, as when
+    // this file stands down.
+    if (!wanted() && !isOff()) return;
     const s = sourceOf(target);
     if (s === cur) return;
     leave();
@@ -239,8 +299,17 @@ const Tooltips = (() => {
     if (e.type === 'wheel' || t === document || (t.contains && t.contains(cur.el))) { leave(); lastTarget = null; }
   }
 
+  // The switch is painted whether or not tips are drawn here; the listeners
+  // go on when tips are drawn here, or when they are switched off (holding a
+  // title is how the browser's own is kept away).
   function start() {
-    if (started || typeof document === 'undefined' || !wanted()) return;
+    if (typeof document === 'undefined') return;
+    paint();
+    if (wanted() || isOff()) listen();
+  }
+
+  function listen() {
+    if (started || typeof document === 'undefined') return;
     started = true;
     // Capturing, so a handler that stops an event on its way (Leaflet's
     // controls stop several) cannot keep it from here.
@@ -255,5 +324,5 @@ const Tooltips = (() => {
     window.addEventListener('blur', () => { leave(); lastTarget = null; });
   }
 
-  return { start };
+  return { start, enabled, setEnabled, toggle };
 })();

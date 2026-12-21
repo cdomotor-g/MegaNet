@@ -123,12 +123,16 @@ const MapTipStack = (() => {
   const STORE = 'mn-map-tips';
   let tipsOff = null;           // read once, the first time anything asks
   const switched = new Set();   // maps wearing the 💬 button
-  function off() {
+  function ownOff() {
     if (tipsOff === null) {
       try { tipsOff = localStorage.getItem(STORE) === 'off'; } catch (_) { tipsOff = false; }
     }
     return tipsOff;
   }
+  // 💬 Tooltips in the banner (tooltips.js) turns every tooltip off, these
+  // included; the map's own switch is kept as it was, for when they come back.
+  const allOff = () => typeof Tooltips !== 'undefined' && Tooltips.enabled && !Tooltips.enabled();
+  function off() { return ownOff() || allOff(); }
   const TITLE_ON = 'Hover notes are on: resting the pointer on the map says what is under it — the lot, tenure and '
     + 'easements of the land, a road, river, bridge or survey mark, a station or a radio path, and what the More map layers '
     + 'show there — a power line, a pipe, a soil, a zone. Press to turn them off.';
@@ -144,14 +148,20 @@ const MapTipStack = (() => {
     b.classList.toggle('is-off', isOff);
     b.title = isOff ? TITLE_OFF : TITLE_ON;
   }
-  function setEnabled(on) {
-    tipsOff = !on;
-    try { localStorage.setItem(STORE, on ? 'on' : 'off'); } catch (_) { /* still off for this session */ }
+  function repaintAll() {
     for (const m of [...switched]) {
       const el = m.getContainer && m.getContainer();
       if (!el || !document.contains(el)) { switched.delete(m); continue; }
       paint(m);
     }
+  }
+  function setEnabled(on) {
+    // Turning the map's notes on while every tooltip is off turns tooltips
+    // back on too, quietly: the toast below says what happened.
+    if (on && allOff()) Tooltips.setEnabled(true, true);
+    tipsOff = !on;
+    try { localStorage.setItem(STORE, on ? 'on' : 'off'); } catch (_) { /* still off for this session */ }
+    repaintAll();
     const said = on ? 'Hover notes on — rest the pointer on the map to see what is under it.'
       : 'Hover notes off — nothing pops up under the pointer. 💬 on the map turns them back on.';
     if (typeof Toast !== 'undefined' && Toast.show) Toast.show(said);
@@ -279,6 +289,8 @@ const MapTipStack = (() => {
   function start() {
     if (started || typeof L === 'undefined' || !L.Tooltip) return;
     started = true;
+    // The banner's 💬 Tooltips switched: every map's button and notes follow.
+    if (typeof document !== 'undefined') document.addEventListener('mn-tooltips', repaintAll);
     const proto = L.Tooltip.prototype;
     const setPosition = proto._setPosition, onRemove = proto.onRemove;
     proto._setPosition = function (pos) {

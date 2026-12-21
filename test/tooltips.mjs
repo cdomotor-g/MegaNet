@@ -18,6 +18,10 @@
 //   5. **SVG <title>**, an inner title="" keeping an outer one quiet, the top
 //      of the window (under, clear of the pointer) and its right edge.
 //   6. **The app's own markup**: the banner's Search button.
+//   7. **💬 Tooltips off** (the banner's switch): no tip, the browser's own
+//      still kept away, the map's hover notes hidden, the class on <html>,
+//      the button saying Off; remembered across a reload; on again shows
+//      tips; and off even under automation, unasked.
 //
 // Run:  npm run tooltips
 //       npm run tooltips -- -v    also print what passed
@@ -302,6 +306,57 @@ async function main() {
     await page.waitForTimeout(100);
     s = await read(page, 'btn-palette');
     check('…and its title back after', s.title === want, J(s));
+
+    // ── 7. 💬 Tooltips off ───────────────────────────────────────────────────
+    log('\n7. The banner\'s 💬 Tooltips switch\n');
+    let b = await page.evaluate(() => {
+      const el = document.getElementById('btn-tips');
+      return el && { pressed: el.getAttribute('aria-pressed'), label: el.textContent.trim() };
+    });
+    check('the switch is in the banner, on, saying so', b && b.pressed === 'true' && /Tooltips on/.test(b.label), J(b));
+    await page.click('#btn-tips');
+    await page.mouse.move(5, 790);
+    await page.waitForTimeout(200);
+    b = await page.evaluate(() => {
+      const el = document.getElementById('btn-tips');
+      return { pressed: el.getAttribute('aria-pressed'), label: el.textContent.trim(),
+        html: document.documentElement.classList.contains('mn-tips-none'),
+        stored: localStorage.getItem('mn-tooltips'), map: MapTipStack.off() };
+    });
+    check('pressed: off, saying so, the class on <html>, remembered, and the map\'s notes off with it',
+      b.pressed === 'false' && /Tooltips off/.test(b.label) && b.html && b.stored === 'off' && b.map, J(b));
+    p = await centre(page, '#tt-a');
+    await page.mouse.move(p.x, p.y);
+    await page.waitForTimeout(800);
+    s = await read(page, 'tt-a');
+    check('off: no tip after the wait, and the title still held so the browser\'s own stays away',
+      !s.open && s.title === '' && s.describedby && s.describedby.includes('mn-tip'), J(s));
+    await page.mouse.move(5, 790);
+    await page.waitForTimeout(100);
+    s = await read(page, 'tt-a');
+    check('…and its title back after', s.title === 'First tip — what this button does', J(s));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => typeof state !== 'undefined' && !!state.data, null, { timeout: LOAD_TIMEOUT });
+    await page.waitForTimeout(300);
+    b = await page.evaluate(() => ({ pressed: document.getElementById('btn-tips').getAttribute('aria-pressed'),
+      html: document.documentElement.classList.contains('mn-tips-none') }));
+    check('still off after a reload', b.pressed === 'false' && b.html, J(b));
+    await page.evaluate(() => Tooltips.setEnabled(true, true));
+    c = await centre(page, '#btn-palette');
+    await page.mouse.move(c.x, c.y);
+    await page.waitForTimeout(700);
+    s = await read(page, 'btn-palette');
+    check('on again: the tip shows', s.open && s.text === want, J(s));
+    await context.close();
+
+    // Under automation with nobody asking for tips, off still keeps the
+    // browser's own away.
+    ({ context, page } = await open(browser, server, { storage: { 'mn-tooltips': 'off', 'mn-look-intro': 'seen' }, errors }));
+    p = await centre(page, '#tt-a');
+    await page.mouse.move(p.x, p.y);
+    await page.waitForTimeout(800);
+    s = await read(page, 'tt-a');
+    check('off under automation, unasked: the title held, no tip drawn', s.title === '' && !s.open, J(s));
     await context.close();
   } finally {
     await browser.close();

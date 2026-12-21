@@ -17488,6 +17488,45 @@ body.has-sort-bridge .signin-nudge { display: none; }
   pointer-events: none;
 }
 
+/* 💬 Tooltips off (tooltips.js, mn-tips-none on <html>): no tip anywhere —
+   the app's own box, the map's hover notes, and the boxes drawn here on
+   hover. The button keeps its place and says Off; under 900 px, where the
+   banner is icons only, a slash across its 💬 says it. */
+.mn-tips-none .mn-tip,
+.mn-tips-none .mn-hover-tip { display: none !important; }
+.mn-tips-none .wb-term:hover::after,
+.mn-tips-none .wb-term:focus::after { content: none !important; display: none !important; }
+.hdr-tips .hdr-ico { position: relative; }
+.hdr-tips .hdr-ico.tips-ico-off { opacity: .6; }
+.hdr-tips .hdr-ico.tips-ico-off::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.3em;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+:root[data-shell="calm"] .hdr-tips.is-off { color: var(--muted); }
+/* Classic's banner already runs to the window's edge with its labels on, so
+   the switch is its 💬 alone there (the slash says Off), its label read but
+   not drawn. */
+:root:not([data-shell="calm"]) .hdr-tips .hdr-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A phone under Calm: the banner keeps search, sign-in and ⋯, and the switch
+   is in ⋯ (calm-shell.js) — a finger never sees a tooltip anyway. */
+@media (max-width: 560px) {
+  :root[data-shell="calm"] #btn-tips { display: none; }
+}
+
 /* A tab this browser cannot run (#223): marked in the nav, said in its tooltip
    and to a screen reader — not only by the mark. */
 .nav-needs { margin-left: auto; padding-left: .4rem; font-size: .85em; }

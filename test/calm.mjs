@@ -196,8 +196,8 @@ async function main() {
       items: [...document.querySelectorAll('#more-menu .more-item')].map(b => b.dataset.go),
       focus: document.activeElement?.dataset?.go,
     }));
-    check('⋯ opens More: export, theme & layout, offline & install, help, the Guide, what\'s new and report a bug, the first in focus',
-      menu.title === 'More' && J(menu.items) === J(['export', 'theme', 'offline', 'help', 'guide', 'news', 'bug']) && menu.focus === 'export', J(menu));
+    check('⋯ opens More: export, theme & layout, tooltips, offline & install, help, the Guide, what\'s new and report a bug, the first in focus',
+      menu.title === 'More' && J(menu.items) === J(['export', 'theme', 'tips', 'offline', 'help', 'guide', 'news', 'bug']) && menu.focus === 'export', J(menu));
     await page.click('#more-menu .more-item[data-go="theme"]');
     const dlg = await page.evaluate(() => ({ title: document.getElementById('app-modal-title')?.textContent,
       themes: document.querySelectorAll('#theme-pick input').length,

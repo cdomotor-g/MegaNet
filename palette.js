@@ -380,6 +380,9 @@ const Palette = (() => {
         run: () => switchTab('export') },
       { icon: '🌗', label: dark ? 'Switch to the light theme' : 'Switch to the dark theme',
         find: 'theme dark light colour color night mode', run: () => toggleTheme() },
+      ...(typeof Tooltips !== 'undefined' ? [{ icon: '💬',
+        label: Tooltips.enabled() ? 'Turn tooltips off' : 'Turn tooltips on',
+        find: 'tooltips tooltip tips hover popup pop-up hint off on hide show', run: () => Tooltips.toggle() }] : []),
       { icon: '☀️', label: 'Choose a theme — System, Light, Dark or Sunlight', find: 'theme sunlight contrast outdoors system device',
         run: () => openThemeMenu() },
       // The other looks (looks.js) — the way to each from the one that is on.
