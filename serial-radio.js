@@ -68,6 +68,9 @@ const SerialRadio = (function () {
     const r = c.radio;
     r.lastByte = Date.now();
     clearInterval(r.watch);
+    // Whether this radio's firmware is the setup site's newest build: the
+    // manifest is fetched once per page, and the chip repaints when it lands.
+    if (typeof QsFirmware !== 'undefined') QsFirmware.load(() => mark(c, 'status'));
     if (c.follow) {
       note(c, 'Following ' + c.follow.src.name + ': the dashboard fills from what PuTTY records. PuTTY holds the port, so nothing is sent '
         + 'from here — the console buttons copy their command instead, to paste into PuTTY (right-click) and send with Enter. The reply '
@@ -109,9 +112,26 @@ const SerialRadio = (function () {
       await cmd(c, 'CSV HDR');
       await refreshFor(c);
     } catch (e) {
+      c.radio.silent = true;
+      mark(c, 'status');
       note(c, 'The radio has not answered the console (' + e.message + '). Records still show as they arrive; '
-        + 'check the radio is on and running this firmware, then press Refresh.', 'warn');
+        + 'check the radio is on and running the ALERT receiver firmware, then press Refresh. To put that firmware on it, '
+        + 'use Flash or update firmware above.', 'warn');
+      sayHello(c);
     }
+  }
+
+  // The binary hello (§10) every Quansheng firmware answers, the maker's own
+  // included, with its version string — so a radio that is not running the
+  // ALERT receiver can still say what it is running. Only after the console
+  // has stayed silent: the ALERT firmware answers it too, but never needs to.
+  async function sayHello(c) {
+    try {
+      if (!c.port || !c.port.writable) return;
+      if (!c.writer) c.writer = c.port.writable.getWriter();
+      await c.writer.write(Quansheng.makeFrame(Quansheng.FRAME.HELLO, [0x6a, 0x39, 0x57, 0x64]));
+      Serial.logLine(c, 'Sent the binary hello, to ask which firmware is running', 'sys');
+    } catch (e) { /* the note above already says the radio is not answering */ }
   }
 
   // ── the console queue (§7.1: one command at a time) ───────────────────────
@@ -166,7 +186,7 @@ const SerialRadio = (function () {
     out.lines.forEach(l => onLine(c, l));
     if (r.reader.bootloader && !r.bootloader) {
       r.bootloader = true;
-      note(c, 'The radio is in DFU (bootloader) mode — it is waiting to be flashed, not receiving. Power-cycle it to return to the firmware.', 'bad');
+      note(c, 'The radio is in DFU (bootloader) mode — it is waiting to be flashed, not receiving. Finish flashing with Flash or update firmware above, or power-cycle it to return to its firmware.', 'bad');
     }
   }
 
@@ -777,8 +797,8 @@ const SerialRadio = (function () {
     const s = Math.max(0, Math.round((Date.now() - t) / 1000));
     return s < 60 ? s + ' s ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago';
   }
-  function chip(label, value, cls, extra) {
-    return '<div class="qs-chip' + (cls ? ' ' + cls : '') + '"><span class="qs-chip-k">' + esc(label) + '</span>'
+  function chip(label, value, cls, extra, hook) {
+    return '<div class="qs-chip' + (cls ? ' ' + cls : '') + '"' + (hook ? ' data-hook="' + hook + '"' : '') + '><span class="qs-chip-k">' + esc(label) + '</span>'
       + '<span class="qs-chip-v">' + value + '</span>' + (extra || '') + '</div>';
   }
   function meter(frac, cls) {
@@ -791,8 +811,11 @@ const SerialRadio = (function () {
     if (!el) return;
     const r = c.radio, s = last(r.sta), sc = r.schema;
     const chips = [];
-    chips.push(chip('Firmware', sc.fw ? esc(sc.fw) + ' · schema ' + esc(sc.schema) : '<span class="qs-dim">waiting for HDR</span>',
-      sc.schema != null && sc.schema !== Quansheng.SCHEMA ? 'warn' : ''));
+    const fw = QsFirmware.state(r, QsFirmware.cachedManifest());
+    const badSchema = sc.schema != null && sc.schema !== Quansheng.SCHEMA;
+    chips.push(chip('Firmware', termHtml(fw.label, fw.meaning)
+      + (fw.hash ? ' <span class="qs-dim">· ' + esc(fw.hash) + (sc.schema != null ? ' · schema ' + esc(sc.schema) : '') + '</span>' : ''),
+      badSchema ? 'warn' : fw.cls, '', 'qs-fw-chip'));
     const unset = s && s.epoch == null;
     chips.push(chip('Clock', r.clock ? 'set ' + SerialViz.hhmm(r.clock.setAt) + (r.clock.drift ? ' (was ' + (r.clock.drift > 0 ? '+' : '') + r.clock.drift + ' s)' : '')
       : unset ? 'not set' : '<span class="qs-dim">—</span>', unset && !r.clock ? 'warn' : ''));
@@ -818,6 +841,29 @@ const SerialRadio = (function () {
       : (c.phase === 'follow' ? 'log file · ' : '') + (quiet > 15000 ? 'quiet ' + Math.round(quiet / 1000) + ' s' : 'live'),
       live && quiet > 15000 ? 'warn' : ''));
     el.innerHTML = chips.join('');
+    paintFirmware(c, fw);
+  }
+
+  // Under the chips: the one way to flash the radio, said louder when the
+  // radio needs it, with what each firmware word means for those who cannot
+  // hover.
+  function paintFirmware(c, fw) {
+    const el = document.getElementById('qs-fw-' + c.id);
+    if (!el) return;
+    const need = QsFirmware.wantsUpdate(fw);
+    const say = fw.key === 'other' ? 'A newer ALERT receiver build is on the setup site'
+      + (fw.latest && fw.latest.built ? ' (built ' + esc(fw.latest.built) + ')' : '') + '.'
+      : fw.key === 'stock' ? 'This radio is not running the ALERT receiver firmware yet.'
+      : fw.key === 'dfu' ? 'The radio is waiting to be flashed.' : '';
+    const html = (need ? '<p class="qs-fw-say txt-warn">' + say + '</p>' : '')
+      + '<details class="qs-fw-key"><summary>What the firmware words mean</summary><dl>'
+      + Object.keys(QsFirmware.LABEL).filter(k => k !== 'waiting')
+        .map(k => '<dt>' + esc(QsFirmware.LABEL[k]) + '</dt><dd>' + esc(QsFirmware.WORDS[k]) + '</dd>').join('')
+      + '</dl></details>';
+    if (el.dataset.html === html) return;      // keep an open <details> open
+    el.dataset.html = html;
+    el.innerHTML = html;
+    el.classList.toggle('qs-fw-need', need);
   }
 
   function paintNotes(c) {
@@ -1163,11 +1209,13 @@ const SerialRadio = (function () {
     if (c.phase === 'open' || c.demo) tb += btn('Sync clock', 'syncClock(\'' + id + '\')') + btn('Refresh', 'refresh(\'' + id + '\')');
     if (following) tb += btn('Copy clock command', 'copyClock(\'' + id + '\')');
     tb += Serial.toolbarButtons(c);
+    tb += QsFirmware.linkHtml('Flash or update firmware', 'btn-link qs-fw-link');
     tb += '</div>' + Serial.followHtml(c);
     const spans = SPANS.map(([m, l]) => '<option value="' + m + '"' + (c.radio && c.radio.span === m ? ' selected' : '') + '>' + l + '</option>').join('');
     return '<div class="qs-dash" id="qs-dash-' + id + '">'
       + tb
       + '<div class="qs-status" id="qs-status-' + id + '"></div>'
+      + '<div class="qs-fw" id="qs-fw-' + id + '"></div>'
       + '<div class="qs-notes" id="qs-notes-' + id + '" aria-live="off"></div>'
       + '<div class="qs-grid">'
       + '<section class="qs-panel" aria-labelledby="qs-h-sig-' + id + '"><div class="qs-panel-head"><h3 id="qs-h-sig-' + id + '">Signal</h3>'

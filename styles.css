@@ -16992,6 +16992,18 @@ tr.rx-sel th, tr.rx-sel td { background: color-mix(in srgb, var(--accent) 10%, t
 .qs-chip.warn .qs-chip-v { color: var(--warn); }
 .qs-chip.bad { border-color: var(--bad); }
 .qs-chip.bad .qs-chip-v { color: var(--bad); }
+.qs-chip.ok { border-color: var(--ok); }
+.qs-chip.ok .qs-chip-v { color: var(--ok); }
+/* The firmware line under the chips (quansheng-firmware.js): the installer
+   link, said louder when the radio needs it, and the words' meanings. */
+.qs-fw { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; margin: .35rem 0 0; font-size: .82rem; }
+.qs-fw-say { margin: 0; font-weight: 600; }
+.qs-fw-key summary { cursor: pointer; color: var(--muted); }
+.qs-fw-key dl { margin: .3rem 0 0; display: grid; grid-template-columns: max-content 1fr; gap: .2rem .7rem; }
+.qs-fw-key dt { font-weight: 600; }
+.qs-fw-key dd { margin: 0; }
+.ser-toolbar .qs-fw-link { padding: .3rem .65rem; font-size: .85rem; }
+.qs-dash:has(.qs-fw-need) .qs-fw-link { border-color: var(--warn); }
 .qs-meter { display: block; height: 4px; margin-top: 2px; border-radius: 2px; background: var(--border); overflow: hidden; min-width: 48px; }
 .qs-meter i { display: block; height: 100%; width: var(--w, 0%); background: var(--m, var(--accent)); }
 .m-strong { --m: var(--rssi-strong); } .m-good { --m: var(--rssi-good); } .m-fair { --m: var(--rssi-fair); }

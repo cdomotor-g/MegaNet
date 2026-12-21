@@ -287,6 +287,33 @@ check('§10 0x0514 hello frame', hex(Q.makeFrame(0x0514, [0x2D, 0x1C, 0x0B, 0x6A
     && Q.cleanName('Walls Camp AL (Pacific Haven)') === 'WALLS CAMP PACIFIC HAVEN' && Q.cleanName('Loudoun Br AL') === 'LOUDOUN BR');
 }
 
+// ── which firmware, against the setup site's manifest (quansheng-firmware.js) ──
+
+{
+  const F = require(path.join(REPO_ROOT, 'quansheng-firmware.js'));
+  const man = { builds: [
+    { id: 'v1-default', family: 'v1', source: { commit: '26f1f09' } },
+    { id: 'v3-alert', family: 'v3', built: '2026-12-05', source: { commit: '404de30' } },
+  ] };
+  const r = over => Object.assign({ schema: { fw: null }, info: {}, hello: null, bootloader: false }, over);
+  const key = (rr, m) => F.state(rr, m === undefined ? man : m).key;
+  check('firmware: the radio\'s 8-digit hash matches the manifest\'s 7', key(r({ schema: { fw: '404de30f' } })) === 'current');
+  check('firmware: INFO fw counts when HDR has not come', key(r({ info: { fw: '404de30a' } })) === 'current');
+  check('firmware: the hello\'s *ALERTRX hash counts too', key(r({ hello: '*ALERTRX 404de30' })) === 'current');
+  check('firmware: another hash is not the newest build (never "older")', key(r({ schema: { fw: '4d06107f' } })) === 'other'
+    && /test build/.test(F.state(r({ schema: { fw: '4d06107f' } }), man).meaning));
+  check('firmware: the V3 build is picked, not the first build', F.latest(man).commit === '404de30');
+  check('firmware: with no manifest, an ALERT radio is just ALERT', key(r({ schema: { fw: '4d06107f' } }), null) === 'alert');
+  check('firmware: a stock hello is not ALERT firmware', key(r({ hello: '7.00.11' })) === 'stock');
+  check('firmware: the bootloader wins over everything', key(r({ bootloader: true, schema: { fw: '404de30f' } })) === 'dfu');
+  check('firmware: a silent console says so', key(r({ silent: true })) === 'silent');
+  check('firmware: nothing said yet is waiting', key(r({})) === 'waiting');
+  check('firmware: a hash too short to tell matches nothing', !F.sameBuild('404', '404de30'));
+  check('firmware: the installer link is the V3 page of the setup site',
+    F.installerUrl() === 'https://cdomotor-g.github.io/quansheng_alert_ALL/docs/flash/?radio=v3' && F.linkHtml().includes('?radio=v3'));
+  check('firmware: every state has a meaning', Object.keys(F.LABEL).every(k => F.WORDS[k] && F.WORDS[k].length > 30));
+}
+
 // ── Verdict ──────────────────────────────────────────────────────────────────
 
 const failed = results.filter(r => !r.pass);

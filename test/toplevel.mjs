@@ -213,6 +213,15 @@ const ACCEPTED = {
          + 'Constrains nothing below it.',
     },
   ],
+  'quansheng-firmware.js': [
+    {
+      match: "if (typeof module !== 'undefined' && module.exports) module.exports = QsFirmware;",
+      why: 'The firmware check\'s CommonJS registration: test/quansheng.mjs requires this same '
+         + 'file and holds its verdicts (up to date, not the newest build, not ALERT firmware) '
+         + 'against a sample manifest. Guarded so the browser, where `module` is undefined, '
+         + 'never runs it. Constrains nothing below it.',
+    },
+  ],
   'quansheng.js': [
     {
       match: "if (typeof module !== 'undefined' && module.exports) module.exports = Quansheng;",

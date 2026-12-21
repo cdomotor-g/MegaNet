@@ -1647,6 +1647,7 @@ const Serial = (function () {
         + '(Session → Logging → <em>All session output</em>), then drag the log file — or the folder it logs into — anywhere on this tab. '
         + 'It is followed as it grows, and a radio’s, an ERT-A2’s or an SDR Pi’s log becomes that card by itself. '
         + '<a href="docs/serial-help.html#putty" target="_blank" rel="noopener">How to set PuTTY up</a></p>'
+        + firmwareHelp()
         + '</div>';
       return;
     }
@@ -1664,6 +1665,17 @@ const Serial = (function () {
       if (c.kind === 'gps') SerialGps.mount(c);
       if (typeof RxLog !== 'undefined') RxLog.mount(c);
     });
+  }
+
+  // A Quansheng radio has to run the ALERT receiver firmware before it is a
+  // dashboard here. The setup site's installer puts it on (or updates it) from
+  // this browser; once a radio is connected, its card says whether it needs to.
+  function firmwareHelp() {
+    if (typeof QsFirmware === 'undefined') return '';
+    return '<p class="ser-empty-follow"><strong>Quansheng radio not on the ALERT firmware yet, or due an update?</strong> '
+      + 'The setup site puts it on from this browser in a few minutes, over the radio\'s USB-C cable. '
+      + 'Connect the radio here afterwards and its card says whether it is up to date.</p>'
+      + '<div class="button-group">' + QsFirmware.linkHtml('Flash or update firmware') + '</div>';
   }
 
   function render() {
