@@ -5214,7 +5214,7 @@ const ArroData = (function () {
                so the row does not reflow under the pointer as filters go on
                and off, and it keeps its state for when the filter comes back. -->
           ${grp('Mark', `
-            <span class="ad-tool-grp ad-marks">
+            <span class="ad-tool-grp ad-marks" title="With two or more series loaded, each mark takes its series' colour; the shape says why it was marked.">
               ${markKinds().map(k => {
                 const why = markIdle(k);
                 const cut = k !== 'repeat' && k !== 'rollover';
@@ -6011,7 +6011,7 @@ const ArroData = (function () {
     const fs = vis.map(s => runFilter(s, s.cfg));
     const sig = [g.v.t0, g.v.t1, g.w, g.h, g.padR, g.yr.lo, g.yr.hi,
                  g.yrR ? `${g.yrR.lo},${g.yrR.hi}` : '', kinds.join(), c.bad, c.warn, c.muted,
-                 vis.map(s => `${s.key}${s.axis}`).join()].join('|');
+                 vis.map(s => `${s.key}${s.axis}${s.color}`).join()].join('|');
     // A reading dragged by hand is written into s.v on every frame without the
     // filter re-running, so while that is happening nothing is cached.
     const moving = ad.drag && ad.drag.mode === 'movept';
@@ -6023,8 +6023,12 @@ const ArroData = (function () {
     }
     const want = new Set(kinds);
     const d = {}, n = {}, seen = {};
-    for (const k of kinds) { d[k] = ''; n[k] = 0; seen[k] = new Set(); }
-    const above = { bad: '', warn: '', muted: '' };
+    for (const k of kinds) { d[k] = {}; n[k] = 0; seen[k] = new Set(); }
+    // With two or more series loaded the colour of a mark says which series it
+    // belongs to (the shape still says why it was marked); with one, colour keeps
+    // saying why, as it always did.
+    const bySeries = vis.length > 1;
+    const above = {};
     const kindCapped = new Set();
     const f1 = v => (Math.round(v * 10) / 10);
     const bottom = g.h - PADB;
@@ -6051,40 +6055,54 @@ const ArroData = (function () {
         if (seen[k].has(key)) continue;
         seen[k].add(key);
         n[k]++;
-        if (up) { above[AD_MARKS[k].tone] += `M${px} ${PADT}l-4 7h8Z`; continue; }
+        const grp = bySeries ? j : 0;
+        if (up) {
+          const ak = bySeries ? j : AD_MARKS[k].tone;
+          above[ak] = (above[ak] || '') + `M${px} ${PADT}l-4 7h8Z`;
+          continue;
+        }
+        let add = '';
         switch (k) {
-          case 'removed': d[k] += `M${f1(px - 3)} ${f1(py - 3)}l6 6M${f1(px + 3)} ${f1(py - 3)}l-6 6`; break;
-          case 'range':   d[k] += `M${f1(px - 2.8)} ${f1(py - 2.8)}h5.6v5.6h-5.6Z`; break;
-          case 'rate':    d[k] += `M${px} ${f1(py - 3.6)}l3.4 5.8h-6.8Z`; break;
+          case 'removed': add = `M${f1(px - 3)} ${f1(py - 3)}l6 6M${f1(px + 3)} ${f1(py - 3)}l-6 6`; break;
+          case 'range':   add = `M${f1(px - 2.8)} ${f1(py - 2.8)}h5.6v5.6h-5.6Z`; break;
+          case 'rate':    add = `M${px} ${f1(py - 3.6)}l3.4 5.8h-6.8Z`; break;
           // The mirror of it, pointing the way the reading went — the same
           // pair of shapes the two filter blocks put beside their own names.
-          case 'fall':    d[k] += `M${px} ${f1(py + 3.6)}l3.4 -5.8h-6.8Z`; break;
+          case 'fall':    add = `M${px} ${f1(py + 3.6)}l3.4 -5.8h-6.8Z`; break;
           // Hollow on purpose: the range and quality marks say "something
           // outside this reading rejected it", the filled triangles "the step
           // to it was impossible". A diamond against the range filter's square
           // because at four pixels those are the two outlines that stay apart.
-          case 'qual':    d[k] += `M${px} ${f1(py - 3.4)}l3.4 3.4l-3.4 3.4l-3.4 -3.4Z`; break;
-          case 'repeat':  d[k] += `M${f1(px - 1.6)} ${py}a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0`; break;
+          case 'qual':    add = `M${px} ${f1(py - 3.4)}l3.4 3.4l-3.4 3.4l-3.4 -3.4Z`; break;
+          case 'repeat':  add = `M${f1(px - 1.6)} ${py}a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0`; break;
         }
+        d[k][grp] = (d[k][grp] || '') + add;
       }
     });
-    const tip = k => `<title>${esc(AD_MARKS[k].label)} · ${n[k].toLocaleString()} marked in view${
+    const tip = (k, sr) => `<title>${sr ? esc(sr.label || sr.name || sr.key) + ' — ' : ''}${esc(AD_MARKS[k].label)} · ${n[k].toLocaleString()} marked in view${
       kindCapped.has(k) ? ' (capped)' : ''}</title>`;
-    const paint = {
-      removed: `stroke="${c.bad}" stroke-width="1.4" fill="none" opacity=".92"`,
-      range:   `stroke="${c.warn}" stroke-width="1.4" fill="none"`,
-      rate:    `fill="${c.warn}" opacity=".92"`,
-      fall:    `fill="${c.warn}" opacity=".92"`,
-      qual:    `stroke="${c.warn}" stroke-width="1.4" fill="none"`,
-      repeat:  `fill="${c.muted}" opacity=".5"`,
-    };
+    const paint = (k, col) => ({
+      removed: `stroke="${col}" stroke-width="1.4" fill="none" opacity=".92"`,
+      range:   `stroke="${col}" stroke-width="1.4" fill="none"`,
+      rate:    `fill="${col}" opacity=".92"`,
+      fall:    `fill="${col}" opacity=".92"`,
+      qual:    `stroke="${col}" stroke-width="1.4" fill="none"`,
+      repeat:  `fill="${col}" opacity=".5"`,
+    })[k];
+    const toneCol = { bad: c.bad, warn: c.warn, muted: c.muted };
     // Repeats first, so the faint dots sit under every verdict mark.
     let out = '';
     for (const k of ['repeat', 'qual', 'range', 'rate', 'fall', 'removed']) {
-      if (!want.has(k) || !d[k]) continue;
-      out += `<path class="ad-mk ad-mk--${k}" data-n="${n[k]}" d="${d[k]}" ${paint[k]}>${tip(k)}</path>`;
+      if (!want.has(k)) continue;
+      for (const g2 of Object.keys(d[k])) {
+        if (!d[k][g2]) continue;
+        const col = bySeries ? vis[g2].color : toneCol[AD_MARKS[k].tone];
+        const who = bySeries ? ` data-series="${escAttr(vis[g2].key)}"` : '';
+        out += `<path class="ad-mk ad-mk--${k}"${who} data-n="${n[k]}" d="${d[k][g2]}" ${paint(k, col)}>${tip(k, bySeries ? vis[g2] : null)}</path>`;
+      }
     }
-    for (const [tone, col] of [['muted', c.muted], ['warn', c.warn], ['bad', c.bad]]) {
+    const aboveCols = bySeries ? vis.map((sr, j) => [j, sr.color]) : [['muted', c.muted], ['warn', c.warn], ['bad', c.bad]];
+    for (const [tone, col] of aboveCols) {
       if (above[tone]) {
         out += `<path class="ad-mk ad-mk--above" d="${above[tone]}" fill="${col}" opacity=".9"><title>Marked
                 readings above the top of the scale</title></path>`;
