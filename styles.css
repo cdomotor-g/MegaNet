@@ -32471,6 +32471,45 @@ details.tm-fold summary { cursor: pointer; }
 .map-pill-opt.is-on { font-weight: 700; background: var(--panel-sub); }
 .map-pill-opt.is-on::before { content: "✓ "; }
 .map-pill-sub { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); }
+/* The View menu's groups (owner, 21 Dec 2026): each group a block with a faint
+   wash of its colour from Layers › Views, its heading a stronger band with a
+   bar down the left and full-strength text, so a heading never reads as one of
+   its entries. The washes stay light: the text keeps its usual colour on them. */
+.map-pill-menu--views {
+  --mv-role-everyone: #7a5cd6;
+  --mv-role-tech: var(--accent);
+  --mv-role-flood: #0f8f8f;
+  --mv-role-property: #b36a1e;
+  --mv-role-saved: var(--muted);
+  padding: .35rem;
+}
+[data-theme="dark"] .map-pill-menu--views {
+  --mv-role-everyone: #b49bff;
+  --mv-role-flood: #3fd0c9;
+  --mv-role-property: #f0a35a;
+}
+.map-pill-sec {
+  --mp-role: var(--mv-role, var(--accent));
+  border-radius: .45rem;
+  background: color-mix(in srgb, var(--mp-role) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mp-role) 18%, transparent);
+  padding-bottom: .15rem;
+  overflow: hidden;
+}
+.map-pill-sec + .map-pill-sec { margin-top: .35rem; }
+.map-pill-sec > .map-pill-grp {
+  display: flex; align-items: center; gap: .4rem;
+  margin: 0 0 .15rem; padding: .32rem .6rem;
+  font-size: .7rem; letter-spacing: .06em; color: var(--text);
+  background: color-mix(in srgb, var(--mp-role) 20%, transparent);
+  box-shadow: inset 3px 0 0 var(--mp-role);
+}
+.map-pill-sec > .map-pill-grp::before {
+  content: ""; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--mp-role);
+}
+.map-pill-sec > .map-pill-opt { width: calc(100% - .3rem); margin: 0 .15rem; padding-left: .85rem; }
+.map-pill-sec > .map-pill-opt:hover { background: color-mix(in srgb, var(--mp-role) 14%, transparent); }
+.map-pill-sec > .map-pill-opt.is-on { background: color-mix(in srgb, var(--mp-role) 22%, transparent); }
 
 /* ── Riverside site finder (map-riverscout.js) ───────────────────────────── */
 /* The finders' shared dialog (.sites-fs, .sites-actions, .bestrep-words) and

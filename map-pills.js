@@ -32,10 +32,10 @@ const MapPills = (() => {
     const out = [];
     for (const [g, name] of MapViews.GROUPS) {
       const list = MapViews.VIEWS.filter(v => v.group === g);
-      if (list.length) out.push({ group: name, list: list.map(v => ({ id: v.id, label: v.label, say: v.say || '' })) });
+      if (list.length) out.push({ key: g, group: name, list: list.map(v => ({ id: v.id, label: v.label, say: v.say || '' })) });
     }
     const mine = (MapViews.saved() || []).map(v => ({ id: v.id, label: v.name, say: 'One of your own saved views.' }));
-    if (mine.length) out.push({ group: 'Yours', list: mine });
+    if (mine.length) out.push({ key: 'saved', group: 'Yours', list: mine });
     return out;
   }
   function viewLabel() {
@@ -70,10 +70,15 @@ const MapPills = (() => {
     if (kind === 'view') {
       const groups = views() || [];
       const cur = MapViews.active();
-      return `<div class="map-pill-menu" role="menu" aria-label="Map view">${groups.map(g => `
-        <div class="map-pill-grp">${esc(g.group)}</div>${g.list.map(v => `
+      // Each group in a block of its own, washed in the group's colour from
+      // Layers › Views (mv-role--*), so a heading cannot be mistaken for one of
+      // its entries (owner, 21 Dec 2026: "a different background color for each
+      // group … just some sort of subtle shading").
+      return `<div class="map-pill-menu map-pill-menu--views" role="menu" aria-label="Map view">${groups.map(g => `
+        <div class="map-pill-sec mv-role--${esc(g.key)}" role="group" aria-labelledby="map-pill-g-${esc(g.key)}">
+        <div class="map-pill-grp" id="map-pill-g-${esc(g.key)}">${esc(g.group)}</div>${g.list.map(v => `
         <button type="button" role="menuitemradio" aria-checked="${v.id === cur}" class="map-pill-opt${v.id === cur ? ' is-on' : ''}"
-                data-view="${esc(v.id)}" title="${esc(v.say)}">${esc(v.label)}</button>`).join('')}`).join('')}</div>`;
+                data-view="${esc(v.id)}" title="${esc(v.say)}">${esc(v.label)}</button>`).join('')}</div>`).join('')}</div>`;
     }
     const im = imagery();
     if (!im) return '';
