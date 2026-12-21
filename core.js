@@ -5429,6 +5429,7 @@ const state = {
   // on, and remembered once it is: it reads the datastore and paints over
   // everything, which is the operator's to ask for.
   mapRain:       localStorage.getItem('mn-rain') === 'on',
+  mapFloodOps:   localStorage.getItem('mn-floodops') || 'off',
   // The Stations map's 📌 site features (site-features.js, 0061): a
   // station's orifice outlet, pits, benchmarks, boards and orifice run. On
   // unless switched off, for the photos' reason: signed out it asks nothing.

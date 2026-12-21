@@ -191,7 +191,9 @@ const MapViews = (function () {
     ['everyone', 'Everyone'],
     // One word each (owner, 7 Nov 2026): who the views are for at a glance.
     ['tech', 'Technicians'],
-    ['flood', 'Flood'],
+    // FloodOps (owner, 21 Dec 2026): the river and rain views, and what the
+    // gauges are doing while a flood runs.
+    ['flood', 'FloodOps'],
     ['property', 'Property'],
   ];
 
@@ -219,6 +221,7 @@ const MapViews = (function () {
   const DRAW_WORDS = { lines: 'lines', flow: 'flowing dashes', tails: 'tails and a spotlight' };
 
   const ALL_ROLES = { field: true, repeater: true, base: true };
+  const CAUTION_FLOODOPS = 'Reads the river gauges\' hourly readings for the last two days, and again every 5 minutes while it is on. Every time and arrival it shows is modelled from recent readings and past floods: not a forecast, a prediction or a flood warning.';
   const FIELD_ONLY = { field: true, repeater: false, base: false };
 
   // Every overlay knob, off, but for the ones named: a view lists them all,
@@ -229,6 +232,8 @@ const MapViews = (function () {
     // …and More map layers (map-feeds.js, #296) off with them: its switch is
     // a list of what is on, not one more yes or no.
     o.feeds = [];
+    // …and FloodOps (map-floodops.js) off: its switch is a mode, not a yes or no.
+    o.floodOps = 'off';
     return o;
   }
 
@@ -362,6 +367,53 @@ const MapViews = (function () {
         base: 'Light', links: false, roles: FIELD_ONLY, backbone: false, arrows: false, health: false, outlines: true,
         ...only('riverLines', 'catchments', 'rain', 'cameras', 'photos', 'siteFeatures'),
         drawing: { paths: 'every', draw: 'lines', auto: true, balance: 40 },
+      },
+    },
+    {
+      id: 'risingRivers', group: 'flood', label: 'Rising rivers',
+      say: 'The river gauges that are rising, coloured by how fast, with the river drawn thick and pulsing from each one down '
+        + 'to where the rise could have got to, the gauges yet to rise below it, and the gauges past their peak. A time slider '
+        + 'steps back through the last 24 hours. No radio paths.',
+      caution: CAUTION_FLOODOPS,
+      knobs: {
+        base: 'Light', links: false, roles: FIELD_ONLY, backbone: false, arrows: false, health: false, outlines: false,
+        ...only('riverLines', 'catchments'), floodOps: 'rising',
+        drawing: { paths: 'every', draw: 'lines', auto: true, balance: 40 },
+      },
+    },
+    {
+      id: 'floodLevels', group: 'flood', label: 'Flood levels',
+      say: 'Each river gauge with a ring filling toward its minor, moderate and major flood levels, the time to the next level '
+        + 'at the rate it is rising, and when a peak that passed upstream could reach the gauges below. Needs the gauge scale '
+        + 'set in its settings. No radio paths.',
+      caution: CAUTION_FLOODOPS,
+      knobs: {
+        base: 'OSM-Topo', links: false, roles: FIELD_ONLY, backbone: false, arrows: false, health: false, outlines: false,
+        ...only('riverLines', 'catchments'), floodOps: 'levels',
+        drawing: { paths: 'every', draw: 'lines', auto: true, balance: 40 },
+      },
+    },
+    {
+      id: 'rainToRiver', group: 'flood', label: 'Rain to river',
+      say: 'The rain heat map with the rising rivers pulsing over it, and beside each rising river the rain its basin\'s gauges '
+        + 'counted in the last 1, 3 and 24 hours. The time slider moves the rain and the rivers together. No radio paths.',
+      caution: 'Reads the network\'s rain readings and the river gauges\' hourly readings, and again every 5 minutes while it is on. '
+        + 'Arrivals are modelled from recent readings and past floods: not a forecast or a prediction.',
+      knobs: {
+        base: 'Light', links: false, roles: FIELD_ONLY, backbone: false, arrows: false, health: false, outlines: false,
+        ...only('riverLines', 'catchments', 'rain'), floodOps: 'rainriver',
+        drawing: { paths: 'every', draw: 'lines', auto: true, balance: 40 },
+      },
+    },
+    {
+      id: 'networkInFlood', group: 'flood', label: 'Network in flood',
+      say: 'The stations that went quiet or sent broken readings while the rivers rose, over the rising rivers. The time slider '
+        + 'steps back through the last 24 hours, so you can see when each one dropped out. Radio paths shown.',
+      caution: 'Reads every level and rain gauge\'s hourly readings for the last two days, and again every 5 minutes while it is on.',
+      knobs: {
+        base: 'Light', links: true, roles: ALL_ROLES, backbone: true, arrows: false, colour: 'freq', health: false, outlines: false,
+        ...only('riverLines'), floodOps: 'network',
+        drawing: { paths: 'lod', draw: 'lines', auto: true, balance: 30 },
       },
     },
     {
@@ -942,6 +994,7 @@ const MapViews = (function () {
     MapHubs: () => (typeof MapHubs !== 'undefined' ? MapHubs : null),
     MapWind: () => (typeof MapWind !== 'undefined' ? MapWind : null),
     MapFeeds: () => (typeof MapFeeds !== 'undefined' ? MapFeeds : null),
+    MapFloodOps: () => (typeof MapFloodOps !== 'undefined' ? MapFloodOps : null),
     MapCameras: () => (typeof MapCameras !== 'undefined' ? MapCameras : null),
     MapPhotos: () => (typeof MapPhotos !== 'undefined' ? MapPhotos : null),
     SiteFeatures: () => (typeof SiteFeatures !== 'undefined' ? SiteFeatures : null),
@@ -1030,6 +1083,14 @@ const MapViews = (function () {
       write: v => M('MapFeeds')().setOnly(Array.isArray(v) ? v : []),
       rebuild: () => false,
     },
+    // FloodOps (map-floodops.js): which of its modes is on, or off.
+    floodOps: {
+      avail: () => has(M('MapFloodOps')(), 'setMode'),
+      read: () => M('MapFloodOps')().mode(),
+      same: (a, b) => (a || 'off') === (b || 'off'),
+      write: v => M('MapFloodOps')().setMode(typeof v === 'string' ? v : 'off'),
+      rebuild: () => false,
+    },
     drawing: {
       avail: () => true,
       read: () => settings(),
@@ -1065,7 +1126,7 @@ const MapViews = (function () {
   // longest), the stations and paths, the overlays, the drawing last — it
   // restyles the lines the knobs before it decided are drawn.
   const ORDER = ['base', 'roles', 'links', 'backbone', 'arrows', 'colour', 'health', 'outlines',
-    ...LAYER_KNOBS, 'feeds', 'drawing'];
+    ...LAYER_KNOBS, 'feeds', 'floodOps', 'drawing'];
   const CADASTRE = ['lots', 'easements', 'tenure'];
   // Not remembered by their own switches: a reload puts them back to all
   // stations and the paths on. The picked view puts them back (attach).
@@ -1634,6 +1695,7 @@ const MapViews = (function () {
     if (Array.isArray(k.feeds) && k.feeds.length && typeof MapFeeds !== 'undefined') {
       on.push(...k.feeds.map(id => MapFeeds.label(id).replace(/ \((Qld|Australia)\)$/, '').toLowerCase()));
     }
+    if (k.floodOps && k.floodOps !== 'off') on.push(`FloodOps ${(FLOODOPS_WORDS[k.floodOps] || '').toLowerCase()}`.trim());
     if (on.length) bits.push(`with ${on.join(', ')}`);
     return bits.join('; ');
   }
@@ -1651,6 +1713,8 @@ const MapViews = (function () {
     backbone: 'Repeaters, bases and the paths between', traffic: 'Readings pulse in as they arrive',
     licensing: 'Licence circles; stations covered or not',
     rivers: 'Rivers, basins, ground height', rain: 'Rain gauges as a heat map',
+    risingRivers: 'Rising gauges, pulse down the river', floodLevels: 'Rings toward flood levels',
+    rainToRiver: 'Basin rain beside rising rivers', networkInFlood: 'Stations quiet or broken in a flood',
     property: 'Boundaries, easements, road owners', land: 'Parks, forests, State land, leases',
     dig: 'Power, pipes, easements, soils near a site',
   };
@@ -1689,6 +1753,10 @@ const MapViews = (function () {
       case 'traffic': b = G.dark + P.slice(0, 5).map(p => ln(p, R2, '#2979ff', 1, 0.3)).join('') + ln([8, 30], R2, '#ffe27a', 1.8, 0.8) + '<circle cx="36" cy="30" r="2.6" fill="#fff"/><circle cx="31" cy="30" r="1.8" fill="#ffe27a" opacity=".7"/>' + rpt(...R2) + pin(8, 30); break;
       case 'rivers': b = G.topo + '<path d="M6 6 C24 2 40 8 52 4 L66 18 C60 34 50 44 30 44 C14 42 6 30 6 6z" fill="#4fa3d9" fill-opacity=".18" stroke="#0b4f8a" stroke-width=".8"/>' + river('#1f6fd1') + '<path d="M30 36 L36 14" stroke="#1f6fd1" stroke-width="1.3"/>' + pin(20, 33) + pin(44, 27) + '<circle cx="44" cy="27" r="4" fill="none" stroke="#e05aa8" stroke-width="1"/>'; break;
       case 'rain': b = G.light + '<circle cx="22" cy="20" r="14" fill="#7c4dff" fill-opacity=".22"/><circle cx="26" cy="22" r="7" fill="#3a2ea8" fill-opacity=".35"/><circle cx="54" cy="32" r="10" fill="#2979ff" fill-opacity=".2"/>' + river('#1f6fd1') + pin(24, 21) + pin(54, 32) + pin(10, 38); break;
+      case 'risingRivers': b = G.light + river('#9cc4ea') + '<path d="M14 31.5 C18 33 22 38 30 36 S40 30 44 27.5" fill="none" stroke="#f08c00" stroke-width="4" stroke-linecap="round"/><path d="M14 31.5 C18 33 22 38 30 36 S40 30 44 27.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 5"/><path d="M44 27.5 C52 25 60 24 70 25.5" fill="none" stroke="#f08c00" stroke-width="1.4" stroke-dasharray="1 3"/>' + '<path d="M16 26 l3 -5 l3 5z" fill="#f08c00"/><path d="M58 18 l3 5 l3 -5z" fill="#6741d9"/>' + pin(19, 30) + pin(61, 25); break;
+      case 'floodLevels': b = G.topo + river('#1f6fd1') + [[20, 32, 300, '#f76707'], [48, 27, 140, '#fab005']].map(([x, y, a, c]) => `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#ddd" stroke-width="2.2"/><path d="M${x} ${y - 6} A6 6 0 ${a > 180 ? 1 : 0} 1 ${(x + 6 * Math.sin(a * Math.PI / 180)).toFixed(1)} ${(y - 6 * Math.cos(a * Math.PI / 180)).toFixed(1)}" fill="none" stroke="${c}" stroke-width="2.2"/>` + pin(x, y)).join(''); break;
+      case 'rainToRiver': b = G.light + '<circle cx="24" cy="18" r="13" fill="#7c4dff" fill-opacity=".22"/><circle cx="26" cy="20" r="6" fill="#3a2ea8" fill-opacity=".35"/>' + river('#9cc4ea') + '<path d="M18 32 C22 38 30 36 30 36 S40 30 46 27" fill="none" stroke="#f08c00" stroke-width="3.6" stroke-linecap="round"/>' + '<rect x="48" y="6" width="20" height="13" rx="2" fill="#fff" stroke="#3b8ede" stroke-width=".8"/><path d="M51 10H65M51 14H61" stroke="#3b8ede" stroke-width="1.2"/>' + pin(22, 34); break;
+      case 'networkInFlood': b = G.light + river('#f08c00') + ln([10, 10], R2, '#2979ff', 1, 0.5) + ln([28, 40], R2, '#2979ff', 1, 0.5) + ln(R1, R2, BB, 2) + rpt(...R2) + rpt(...R1) + '<circle cx="10" cy="10" r="4.5" fill="#495057"/><path d="M8.6 8v4M11.4 8v4" stroke="#fff" stroke-width="1.2"/><circle cx="28" cy="40" r="4.5" fill="#e8590c"/><path d="M29 36.8 L26.6 40.4 H29.4 L27.4 43.4" fill="none" stroke="#fff" stroke-width="1"/>'; break;
       case 'property': b = G.sat + '<path d="M4 10H68M4 26H68M4 40H68M14 4V44M34 4V44M54 4V44" stroke="#fff" stroke-width=".7"/><path d="M24 4V44" stroke="#fff" stroke-width=".8" stroke-dasharray="2 2"/><path d="M0 34 L72 20" stroke="#f9a825" stroke-width="1.6"/>' + pin(44, 16); break;
       case 'tasks': b = G.light + river('#1f6fd1') + [[18, 30, '#c7401a'], [44, 16, '#9e5e00'], [58, 34, '#0b5cab']].map(([x, y, c]) => pin(x, y) + `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="${c}" stroke-width="1.8"/><rect x="${x + 4}" y="${y - 11}" width="9" height="7" rx="3.5" fill="${c}"/>`).join('') + pin(30, 12) + pin(8, 12); break;
       case 'licensing': b = G.light + '<circle cx="22" cy="22" r="17" fill="#2e7d32" fill-opacity=".1" stroke="#1565c0" stroke-width=".9"/>' + '<ellipse cx="54" cy="12" rx="15" ry="4" transform="rotate(-18 54 12)" fill="#1565c0" fill-opacity=".14" stroke="#1565c0" stroke-width=".8"/>' + rpt(22, 22) + [[14, 14, '#2e7d32'], [30, 30, '#2e7d32'], [44, 36, '#e08a00'], [64, 40, '#c62828']].map(([x, y, c]) => pin(x, y) + `<circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${c}" stroke-width="1.6"/>`).join('') + pin(41, 16) + pin(67, 8); break;
@@ -1708,6 +1776,7 @@ const MapViews = (function () {
     wind: 'Wind regions', photos: 'Field photos', siteFeatures: 'Site features', tasks: 'Task rings',
     licensing: 'Licence coverage', dig: 'Dig check',
   };
+  const FLOODOPS_WORDS = { rising: 'Rising gauges', levels: 'Flood-level rings', rainriver: 'Basin rain', network: 'Quiet or broken stations' };
   function tagsOf(v) {
     const k = (v && v.knobs) || {};
     const out = [];
@@ -1726,6 +1795,8 @@ const MapViews = (function () {
     if (k.outlines) out.push('Forecast locations');
     for (const [key, word] of Object.entries(LAYER_WORDS)) if (k[key] === true) out.push(word);
     if (Array.isArray(k.feeds) && k.feeds.length) out.push(`More map layers (${k.feeds.length})`);
+    if (k.floodOps && k.floodOps !== 'off') out.push(FLOODOPS_WORDS[k.floodOps] || 'FloodOps');
+    out.push(...(k.floodOps && k.floodOps !== 'off' ? ['Modelled, not a forecast'] : []));
     return out.filter(Boolean);
   }
   const tagsHtml = list => `<span class="mv-tags">${list.map(t => `<span class="mv-tag">${esc(t)}</span>`).join('')}</span>`;

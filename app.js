@@ -6180,6 +6180,10 @@ function mapDisplayControlsHtml() {
          rivers because it is the other half of the same question: what fell,
          and where it is going. -->
     ${MapRain.controlsHtml()}
+    <!-- FloodOps (map-floodops.js): the rising rivers, flood levels, rain on
+         the basins and the stations that dropped out, all modelled from recent
+         readings, with a time slider that moves the rain's time-lapse too. -->
+    ${MapFloodOps.controlsHtml()}
     <!-- Lightning strikes, live (map-lightning.js): beside the rain, because a
          storm is the same question asked an hour earlier. -->
     ${MapLightning.controlsHtml()}
@@ -6994,6 +6998,7 @@ function mapLegendHtml(view) {
     MapRiverLines.active() ? MapRiverLines.legendHtml() : '',
     RiverCatchments.active() ? RiverCatchments.legendHtml() : '',
     MapRain.active() ? MapRain.legendHtml() : '',
+    MapFloodOps.active() ? MapFloodOps.legendHtml() : '',
     MapLightning.active() ? MapLightning.legendHtml() : '',
     MapRivers.active() ? `
     <span class="legend-item">
@@ -7288,6 +7293,7 @@ function stopStationsMap() {
   MapPhotos.detach();
   MapCameras.detach();
   MapRain.detach();
+  MapFloodOps.detach();
   MapLightning.detach();
   MapWind.detach();
   MapMini.detach();
@@ -7610,6 +7616,7 @@ function initMap() {
   MapPhotos.attach(state.map);
   MapCameras.attach(state.map);
   MapRain.attach(state.map);
+  MapFloodOps.attach(state.map);
   MapLightning.attach(state.map);
   MapWind.attach(state.map);
   // The minimap, bottom right: a second map further out, with this one's view

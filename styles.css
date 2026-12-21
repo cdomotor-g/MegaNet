@@ -23440,6 +23440,79 @@ body.has-sort-bridge .signin-nudge { display: none; }
   outline-offset: var(--focus-offset);
 }
 
+/* ── FloodOps (map-floodops.js) ─────────────────────────────────────────────
+   The rising rivers drawn thick, a white dash running down them with the
+   water; the gauges' marks over the pins; a ring that fills toward the next
+   flood level; rain beside a basin's rising river; stations that dropped
+   out. Still under reduced motion. */
+.fo-pulse { animation: fo-flow 1.6s linear infinite; }
+@keyframes fo-flow { to { stroke-dashoffset: -36; } }
+.fo-front { animation: fo-beat 1.6s ease-in-out infinite; }
+@keyframes fo-beat { 50% { stroke-opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .fo-pulse, .fo-front { animation: none; } }
+.fo-mark, .fo-net, .fo-rain { background: none; border: 0; }
+.fo-mark { position: relative; }
+.fo-mark-dot, .fo-net-dot {
+  position: absolute; inset: 2px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+  font: 700 9px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.fo-mark.is-steady .fo-mark-dot { inset: 6px; font-size: 0; }
+.fo-mark.is-vfast .fo-mark-dot { animation: fo-beat 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .fo-mark.is-vfast .fo-mark-dot { animation: none; } }
+.fo-ring {
+  position: absolute; inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) var(--f), rgba(255, 255, 255, .75) 0);
+  -webkit-mask: radial-gradient(circle, transparent 55%, #000 57%);
+          mask: radial-gradient(circle, transparent 55%, #000 57%);
+  box-shadow: 0 0 0 1.5px var(--b);
+}
+.fo-mark-label, .fo-rain-box {
+  position: absolute;
+  background: var(--surface, #fff);
+  color: var(--text, #111);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm, 4px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  font: 600 11px/1.3 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.fo-mark-label { left: 24px; top: 2px; padding: 0 .3rem; pointer-events: none; }
+.fo-rain-box { padding: .2rem .4rem; cursor: pointer; }
+.fo-rain-h { font-weight: 700; }
+.fo-rain-figs { display: flex; gap: .5rem; font-weight: 500; }
+.fo-rain-most { color: var(--muted); font-weight: 500; }
+.fo-pop > div + div { margin-top: .25rem; }
+.fo-pop-note { display: block; margin-top: .35rem; color: var(--muted); font-size: .8rem; }
+.legend-floodops { display: flex; flex-direction: column; gap: .3rem; width: 100%; }
+.fo-keys { display: flex; flex-wrap: wrap; gap: .2rem .7rem; font-size: .8rem; }
+.fo-key { display: inline-flex; align-items: center; gap: .3rem; }
+.fo-key-sw { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; background: var(--c); border: 1px solid rgba(0, 0, 0, .25); }
+.fo-key-line { display: inline-block; width: 1.6rem; height: 5px; border-radius: 3px; background: repeating-linear-gradient(90deg, #f08c00 0 8px, #fff 8px 11px); }
+.fo-key-line.is-ahead { height: 2px; background: repeating-linear-gradient(90deg, #f08c00 0 2px, transparent 2px 6px); }
+.fo-time { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.fo-time button { padding: .35rem .7rem; font-size: .85rem; }
+.fo-time-range { display: flex; flex-direction: column; flex: 1 1 12rem; min-width: 0; font-size: .8rem; }
+.fo-time-range input { width: 100%; }
+.fo-words summary { cursor: pointer; font-size: .8rem; }
+.fo-words dl { margin: .3rem 0 0; font-size: .78rem; }
+.fo-words dt { font-weight: 700; }
+.fo-words dd { margin: 0 0 .3rem; color: var(--muted); }
+.fo-disclaim { font-style: italic; }
+@media (max-width: 640px) {
+  .fo-keys { font-size: .75rem; gap: .15rem .5rem; }
+  .fo-time-range input { height: 1.8rem; }      /* a thumb can find it */
+  .fo-mark-label, .fo-rain-box { font-size: 10px; }
+  .fo-rain-figs { gap: .3rem; }
+}
+
 /* ── Print (#118) ────────────────────────────────────────────────────────────
    The workbook's own print setup is A4 portrait, one page per station visit,
    Arial with 8pt labels and 10pt bold banner headings, and an explicit print

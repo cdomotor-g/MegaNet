@@ -640,12 +640,15 @@ const MapRain = (function () {
     const w = document.getElementById('rain-lapse-when');
     if (w) w.textContent = frameWords(f, now);
     if (typeof rerenderMapLegend === 'function') rerenderMapLegend();
+    // FloodOps shows the rivers at the same hour.
+    if (typeof MapFloodOps !== 'undefined' && MapFloodOps.follow) MapFloodOps.follow(lapse ? lapse.i : null);
   }
 
   function stopLapse() {
     if (!lapse) return;
     clearTimeout(lapse.timer);
     lapse = null;
+    if (typeof MapFloodOps !== 'undefined' && MapFloodOps.follow) MapFloodOps.follow(null);
   }
 
   // ── Notes, keys and controls ──────────────────────────────────────────────
@@ -900,6 +903,25 @@ const MapRain = (function () {
 
     toStation(id) {
       if (typeof goToStation === 'function') goToStation(id);
+    },
+
+    // For FloodOps: the frame the time-lapse is on (null when it is off),
+    // whether it is playing, and the rain each heard gauge counted after t0
+    // and up to t1, in mm — null until readings reaching that far are in.
+    // `partial` says the readings start after t0.
+    lapseIndex() { return lapse ? lapse.i : null; },
+    lapsePlaying() { return !!(lapse && lapse.playing); },
+    rainIn(t0, t1) {
+      if (!rd) return null;
+      const out = [];
+      for (const g of gaugeList().list) {
+        const s = rd.series.get(g.addr);
+        if (!s || s.heard < t0 - LOOKBACK) continue;
+        out.push({ addr: g.addr, id: g.id, name: g.name, lat: g.lat, lon: g.lon,
+                   mm: Math.round(tipsIn(s, t0, t1, 'total') * g.mmPerTip * 100) / 100 });
+      }
+      out.partial = rd.from > t0;
+      return out;
     },
 
     // What is on the map, and what each gauge said — copies, read by the

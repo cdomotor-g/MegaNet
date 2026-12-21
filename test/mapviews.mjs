@@ -149,6 +149,7 @@ const STATE_KEY = {
   tenure: 'mapTenure', roads: 'mapRoads', roadOwners: 'mapRoadOwners', councils: 'mapCouncils',
   survey: 'mapSurvey', hubs: 'mapHubs', wind: 'mapWind', cameras: 'mapCameras', photos: 'mapPhotos',
   siteFeatures: 'mapSiteFeatures', tasks: 'mapTasks', licensing: 'mapLicensing', dig: 'mapDig',
+  floodOps: 'mapFloodOps',
 };
 const SPEC = {
   overview: { links: true, roles: ALL, backbone: true, arrows: false, colour: 'freq', health: false, outlines: false,
@@ -181,6 +182,15 @@ const SPEC = {
     lots: false, easements: false, tenure: false, roads: false, roadOwners: false, councils: false },
   rain: { base: 'Light', links: false, backbone: false, roles: FIELD_ONLY, outlines: true, riverLines: true,
     catchments: true, rain: true, elev: false },
+  // FloodOps (Dec 2026): the rivers drawn by what they are doing, no radio paths but the last.
+  risingRivers: { base: 'Light', links: false, backbone: false, roles: FIELD_ONLY, riverLines: true, catchments: true,
+    rain: false, elev: false, lots: false, floodOps: 'rising' },
+  floodLevels: { base: 'OSM-Topo', links: false, backbone: false, roles: FIELD_ONLY, riverLines: true, catchments: true,
+    rain: false, floodOps: 'levels' },
+  rainToRiver: { base: 'Light', links: false, backbone: false, roles: FIELD_ONLY, riverLines: true, catchments: true,
+    rain: true, elev: false, floodOps: 'rainriver' },
+  networkInFlood: { base: 'Light', links: true, backbone: true, roles: ALL, riverLines: true, rain: false,
+    catchments: false, floodOps: 'network' },
   property: { base: 'Satellite', links: false, backbone: false, arrows: false, health: false, roles: ALL,
     outlines: false, lots: true, easements: true, roads: true, roadOwners: true, councils: true, survey: true,
     riverLines: true, photos: true, siteFeatures: true, rain: false, elev: false, catchments: false,
@@ -416,7 +426,7 @@ try {
   check('Layers has the Views block, headed Views, with a chip button for every built-in view',
     place.views && place.heading === 'Views' && place.chips === place.builtIn && place.builtIn >= 10, J(place));
   check('…its chips in the spec\'s groups, then Your views',
-    J(place.groups) === J(['Everyone', 'Technicians', 'Flood', 'Property', 'Your views']),
+    J(place.groups) === J(['Everyone', 'Technicians', 'FloodOps', 'Property', 'Your views']),
     J(place.groups));
   check('…every chip saying on hover what the view does', place.titled);
   check('…under the find box, which is the first thing in Layers, in the page and on screen',
@@ -453,7 +463,7 @@ try {
     J(fvWeak.chips) === J(['weak']) && J(fvWeak.groups) === J(['Technicians']) && fvWeak.rowsShown < fvWeak.rows, J(fvWeak));
   const fvFlood = await fvViews('flood');
   check('…a group\'s name brings in every view in it',
-    fvFlood.groups.includes('Flood') && fvFlood.chips.includes('rivers') && fvFlood.chips.includes('rain'), J(fvFlood));
+    fvFlood.groups.includes('FloodOps') && fvFlood.chips.includes('risingRivers') && fvFlood.chips.includes('rivers') && fvFlood.chips.includes('rain'), J(fvFlood));
   const fvPresent = await fvViews('presenting');
   check('…the Presenting switch found by its own name, the views that do not say it hidden',
     fvPresent.present && fvPresent.chips.length < fvAll.chips.length, J(fvPresent));
@@ -577,7 +587,7 @@ try {
   section('3. Every built-in view, pressed');
   await countBuilds();
   const VIEWS = await page.evaluate(() => MapViews.VIEWS.map(v => ({ id: v.id, label: v.label, knobs: v.knobs })));
-  check('the built-in views are the twelve the spec names',
+  check('the built-in views are the ones the spec names',
     J(VIEWS.map(v => v.id)) === J(Object.keys(SPEC)), J(VIEWS.map(v => v.id)));
   for (const v of VIEWS) {
     const nErr = errors.length;
