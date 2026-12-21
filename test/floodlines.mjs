@@ -365,8 +365,8 @@ async function browserHalf() {
     ok('…the classes still where they were', near(sl('minor_m')?.y, axisY(st, 7), 0.3) && near(sl('major_m')?.y, axisY(st, 15), 0.3));
     ok('…and the AEP labels say 1% AEP 15.15 m on the gauge, not 102.69',
       st.labels.some(l => l.text === '1% AEP 15.15 m on the gauge') && !st.labels.some(l => /102\.69/.test(l.text)), J(st.labels.map(l => l.text)));
-    const vov = await page.evaluate(() => [...document.querySelectorAll('#ad-vov text')].map(t => parseFloat(t.textContent)));
-    ok('the vertical navigator\'s track reaches them too', Math.max(...vov) >= 16.21, J(vov));
+    const vov = await page.evaluate(() => [...document.querySelectorAll('#ad-axctl .ad-axt-box')].map(t => parseFloat(t.getAttribute('aria-valuemax'))));
+    ok('the axis strip\'s track reaches them too', vov.length > 0 && Math.max(...vov) >= 16.21, J(vov));
 
     section('The PNG export carries them');
     // The download, read rather than saved: the blob the export hands to

@@ -194,7 +194,7 @@ const AD_DAY = 86400000;
 
 // What each vertical-axis mode is called, for the places that have to name the
 // one currently set rather than offer all four — the reset button's tooltip,
-// and the sentence the vertical navigator uses to say what it is steering.
+// .
 const AD_Y_LABEL = { auto: 'Auto', kept: 'Kept', zero: 'Zero', manual: 'Fixed' };
 
 // ── The marks, as one drawing each (#191) ────────────────────────────────────
@@ -315,7 +315,7 @@ const ArroData = (function () {
       // axis id ('left', 'right', 'left2', 'right2' …): `open` shows that axis's
       // slider strip, and `fix`, `min`, `max` hold a range set by sliding it.
       // The first left axis keeps its fixed range in yMode/yMin/yMax above, so
-      // the toolbar's Fixed boxes, the vertical navigator and every zoom gesture
+      // the toolbar's Fixed boxes and every zoom gesture
       // still speak to the same figures. `axDefault` is what an axis never
       // opened or closed by hand does — open, so the sliders are there to find.
       axes:      {},
@@ -377,7 +377,6 @@ const ArroData = (function () {
       // { kind:'lo'|'hi'|'move', t0, t1, grab } on the horizontal strip and
       // { kind, lo, hi, grab } on the vertical one. Null when neither is held.
       ovDrag:    null,
-      vovDrag:   null,
       w: 900, h: 380,
       ro:        null,
       sensorIdx: null,
@@ -1115,36 +1114,6 @@ const ArroData = (function () {
     return { t0, t1 };
   }
 
-  // extent()'s other axis (#191): the whole value range in the record, which is
-  // what the vertical navigator draws its track against. Deliberately the whole
-  // record rather than the visible window — the navigator's job is to say where
-  // the window sits inside everything there is, and a track that rescaled every
-  // time the window moved could not say that. Same layer choice as drawOv, so
-  // the two navigators are describing the same curve.
-  function vExtent() {
-    let lo = Infinity, hi = -Infinity;
-    for (const s of shown()) {
-      const track = tracks(s)[ad.mode === 'raw' ? 'raw' : 'filt'];
-      const off = offOf(s);
-      for (let k = 0; k < track.n; k++) {
-        const y = track.y[k] + off;
-        if (y < lo) lo = y;
-        if (y > hi) hi = y;
-      }
-    }
-    // …and the flood lines an axis has been fitted to (#226), or the box the
-    // navigator draws for that axis would run off the track it is drawn on.
-    const fit = floodFit(shown());
-    if (fit) { if (fit.lo < lo) lo = fit.lo; if (fit.hi > hi) hi = fit.hi; }
-    if (!isFinite(lo)) return null;
-    if (hi <= lo) hi = lo + 1;
-    // A hair of headroom, so a record whose maximum is also the window's
-    // maximum still draws an edge handle inside the track rather than on its
-    // rim where nothing can grab it.
-    const pad = (hi - lo) * 0.02;
-    return { lo: lo - pad, hi: hi + pad };
-  }
-
   function view() {
     const ex = extent();
     if (!ex) return null;
@@ -1258,7 +1227,7 @@ const ArroData = (function () {
     if (ref === 'left' || ref === 'right') return lay[ref][0] || null;
     return lay.left.concat(lay.right).find(a => a.id === ref) || null;
   }
-  // The axis the toolbar's Fixed boxes, the vertical navigator and the zoom
+  // The axis the toolbar's Fixed boxes and the zoom
   // gestures steer: the innermost on the left.
   const axisAnyOpen = () => { const l = axisLayout(); return l.left.concat(l.right).some(a => axOpen(a.id)); };
   const axPrimary = ax => !!ax && ax.side === 'left' && ax.idx === 0;
@@ -1278,7 +1247,7 @@ const ArroData = (function () {
 
   // `ref` is an axis entry, an axis id, 'left', 'right', or omitted for every
   // visible series at once — which is what everything reading a single range
-  // still wants: the overview strip, the vertical navigator, the comparison
+  // still wants: the overview strip, the comparison
   // panes and the stats line are all describing the record rather than one of
   // its axes.
   function yRange(v, ref) {
@@ -1308,7 +1277,7 @@ const ArroData = (function () {
     if (fit) { if (fit.lo < lo) lo = fit.lo; if (fit.hi > hi) hi = fit.hi; }
     if (!isFinite(lo)) return { lo: 0, hi: 1 };
     // Fixed — typed, or slid to on an axis's own strip — governs the axis it
-    // was set on. The toolbar's pair of boxes and the vertical navigator speak
+    // was set on. The toolbar's pair of boxes speak
     // for the innermost left axis; every other axis keeps its own in ad.axes.
     // Everything else — Auto, Kept, Zero — applies to every axis, because those
     // are rules rather than figures and all of them can obey them.
@@ -4506,21 +4475,6 @@ const ArroData = (function () {
          + `press outside it to bring the window there.`;
   }
 
-  // The same sentence for the other axis (#191).
-  function vOverviewName() {
-    const ex = vExtent();
-    if (!ex) return 'Vertical range of the whole record — nothing loaded';
-    const v = view();
-    const yr = v ? yRange(v) : null;
-    const unit = shown()[0]?.unit || '';
-    return `Vertical range of the whole record, ${fmtVal(ex.lo)} to ${fmtVal(ex.hi)} ${unit}`.trimEnd()
-         + `. The box marks the range drawn on the chart, ${
-             yr ? `${fmtVal(yr.lo)} to ${fmtVal(yr.hi)}` : 'not set'}. `
-         + `Drag inside the box to move the range, or drag the top or bottom edge to resize it; `
-         + `press outside it to bring the range there. Dragging sets the vertical axis to Fixed; `
-         + `Reset puts it back to ${AD_Y_LABEL[ad.yStash ? ad.yStash.yMode : ad.yMode] || 'its setting'}.`;
-  }
-
   function mainHtml() {
     if (!ad.series.length) return emptyHtml();
     return `
@@ -4566,8 +4520,6 @@ const ArroData = (function () {
           <div class="ad-axctl" id="ad-axctl"></div>
           <div class="ad-tip" id="ad-tip" hidden></div>
         </div>
-        <svg id="ad-vov" class="ad-vov" role="img"
-             aria-label="${escAttr(vOverviewName())}"></svg>
         <svg id="ad-ov" class="ad-ov" role="img"
              aria-label="${escAttr(overviewName())}"></svg>
         <!-- The navigators' step buttons, at the ends of each track the way a
@@ -4802,7 +4754,7 @@ const ArroData = (function () {
     const box  = document.getElementById('ad-table');
     const body = document.getElementById('ad-table-body');
     if (!box || !box.open || !body) return;
-    if (!force && (ad.drag || ad.ovDrag || ad.vovDrag)) return;
+    if (!force && (ad.drag || ad.ovDrag)) return;
     const v = view();
     const sig = [ad.mode, ad.transform, ad.series.map(s => cfgKey(s.cfg, 'tbl')).join(';'),
                  v ? `${Math.round(v.t0)}-${Math.round(v.t1)}` : '',
@@ -6090,14 +6042,13 @@ const ArroData = (function () {
   }
   // The overview strip's own height and the vertical navigator's own width, so
   // the two drawing functions and the two hit-tests quote one figure each.
-  const AD_OV_H = 56, AD_VOV_W = 46;
+  const AD_OV_H = 56;
   // The plot's right margin as it is right now — a column per axis drawn in it,
   // PADR when there is none. The overview strip under the chart has
   // to quote the same figure or its window box stops lining up with the window
   // it is describing, which is the one thing that navigator must never do.
   const padRNow = () => { layoutPads(); return padRCur; };
   const ovClampX  = px => { const r = padRNow(); return Math.max(PADL, Math.min(ad.w - r, px)); };
-  const vovClampY = py => Math.max(PADT, Math.min(ad.h - PADB, py));
   // How near an edge of either navigator's window a press has to land to mean
   // "resize that edge", in viewBox px either side of it. It lives up here
   // beside the other one-figure-each constants because three places quote it
@@ -6605,7 +6556,7 @@ const ArroData = (function () {
     const svg = document.getElementById('ad-ov');
     if (!svg) return;
     const ex = extent();
-    if (!ex) { svg.innerHTML = ''; drawVov(); return; }
+    if (!ex) { svg.innerHTML = ''; syncNudge(nudgeRoom(null)); return; }
     const c = theme();
     const w = ad.w, h = AD_OV_H;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -6706,133 +6657,9 @@ const ArroData = (function () {
     // nothing reads between one pixel and the next.
     const stage = document.getElementById('ad-svg');
     if (stage) stage.setAttribute('aria-label', chartName());
-    drawVov();
+    syncNudge(nudgeRoom(v));
     renderTable();
     drawCompare();
-  }
-
-  // ── The vertical navigator (#191) ──────────────────────────────────────────
-  // The overview strip, stood on its end and pointed at the other axis: the
-  // whole value range in the record as a track, the range the chart is drawing
-  // as a box on it, and the same three gestures — drag the box to move the
-  // range, drag an edge to resize it, press outside it to bring it there.
-  //
-  // Why it exists at all: the vertical axis had four modes and a pair of number
-  // boxes, and no way to *point* at a range. "Show me the bottom metre of this
-  // hydrograph" was a mode change, two typed figures and a guess at what the
-  // figures should be — for a question the eye had already answered by looking
-  // at the chart. The horizontal axis has had the gesture for that all along.
-  //
-  // It speaks through commitY(), which is the same manual takeover the box
-  // zoom and the Alt-drag use, so all three land in one place: yMode goes to
-  // 'manual', the two inputs echo the dragged figures, and the stash the reset
-  // reads is taken once. There is no fifth axis mode and no second override for
-  // yRange() to consult.
-  function drawVov() {
-    const svg = document.getElementById('ad-vov');
-    if (!svg) return;
-    const ex = vExtent();
-    const v = view();
-    if (!ex || !v) { svg.innerHTML = ''; syncNudge(nudgeRoom(null)); return; }
-    const c = theme();
-    const w = AD_VOV_W, h = ad.h;
-    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    // See draw(). 46 viewBox px of width drawn into 44 of content box is a 4.3%
-    // uniform squeeze under `meet`, which on a 600 px column put the two
-    // handles a round dozen pixels below the presses aimed at them.
-    svg.setAttribute('preserveAspectRatio', 'none');
-    svg.setAttribute('width', w);
-    svg.setAttribute('height', h);
-
-    // The track runs exactly as far as the plot rectangle does, so a value at
-    // the same height on both is at the same height on the screen.
-    const ph = h - PADT - PADB;
-    const y  = val => PADT + (1 - (val - ex.lo) / (ex.hi - ex.lo)) * ph;
-    const trackX = 13, trackW = 16;
-
-    const yr = yRange(v);
-    const top = vovClampY(y(yr.hi)), bot = vovClampY(y(yr.lo));
-    // Every change to either window comes through here, so the step buttons
-    // learn here which way each can still go.
-    syncNudge(nudgeRoom(v, yr, ex));
-
-    let out = `<rect x="0" y="0" width="${w}" height="${h}" fill="${c.panel}"/>
-               <rect x="${trackX}" y="${PADT}" width="${trackW}" height="${ph}"
-                     fill="${c.border}" opacity=".45" rx="3"/>`;
-
-    // Where the readings actually are, down the track — the vertical answer to
-    // the sparkline the horizontal strip draws. One band per tenth of the
-    // range, opacity by how many readings fall in it, so a hydrograph that
-    // spends its life in the bottom metre says so and the operator can see
-    // where it is worth dragging the window to.
-    const BINS = 24;
-    const hist = new Float64Array(BINS);
-    let most = 0;
-    for (const s of shown()) {
-      const track = tracks(s)[ad.mode === 'raw' ? 'raw' : 'filt'];
-      for (let k = 0; k < track.n; k++) {
-        const f = (track.y[k] - ex.lo) / (ex.hi - ex.lo);
-        const b = Math.max(0, Math.min(BINS - 1, Math.floor(f * BINS)));
-        if (++hist[b] > most) most = hist[b];
-      }
-    }
-    if (most) {
-      const bh = ph / BINS;
-      for (let b = 0; b < BINS; b++) {
-        if (!hist[b]) continue;
-        out += `<rect x="${trackX}" y="${(PADT + ph - (b + 1) * bh).toFixed(1)}"
-                      width="${trackW}" height="${(bh + 0.5).toFixed(1)}" fill="${c.accent}"
-                      opacity="${(0.12 + 0.6 * (hist[b] / most)).toFixed(3)}"/>`;
-      }
-    }
-
-    // Everything outside the window, dimmed; the window itself, outlined.
-    out += `<rect x="${trackX}" y="${PADT}" width="${trackW}" height="${Math.max(0, top - PADT).toFixed(1)}"
-                  fill="${c.muted}" opacity=".3"/>
-            <rect x="${trackX}" y="${bot.toFixed(1)}" width="${trackW}"
-                  height="${Math.max(0, ad.h - PADB - bot).toFixed(1)}" fill="${c.muted}" opacity=".3"/>
-            <rect x="${(trackX - 2).toFixed(1)}" y="${top.toFixed(1)}" width="${trackW + 4}"
-                  height="${Math.max(1, bot - top).toFixed(1)}" fill="none"
-                  stroke="${c.accent}" stroke-width="1.4" rx="2"/>`;
-
-    // The same cursor contract as the horizontal strip, turned ninety degrees:
-    // an invisible but hit-testable middle that says "grab", invisible edge
-    // zones that say "resize", and a visible handle at each edge so the promise
-    // is not made by the cursor alone. Edges last, so they win where a narrow
-    // window makes them overlap the middle — which is the order the hit-test
-    // uses too.
-    //
-    // Both zones take the full width of the column rather than the 24 px around
-    // the track. The hit-test only ever looks at y, the column holds nothing
-    // else a press could mean, and half the width there was to aim at was
-    // being thrown away for no gain.
-    const vgrip = navGrip(top, bot);
-    const hx = trackX + trackW / 2;
-    out += `<rect class="ad-vov-mid" x="0" y="${top.toFixed(1)}"
-                  width="${w}" height="${Math.max(1, bot - top).toFixed(1)}"
-                  fill="${c.accent}" fill-opacity="0"/>`;
-    for (const e of [top, bot]) {
-      out += `<rect x="${(hx - 12).toFixed(1)}" y="${(e - 3.5).toFixed(1)}" width="24" height="7"
-                    rx="3.5" fill="${c.panel}" stroke="${c.accent}" stroke-width="1.3"
-                    pointer-events="none"/>
-              <path d="M${(hx - 5).toFixed(1)} ${(e - 1.5).toFixed(1)}h10
-                       M${(hx - 5).toFixed(1)} ${(e + 1.5).toFixed(1)}h10"
-                    stroke="${c.accent}" stroke-width="1" opacity=".7" pointer-events="none"/>
-              <rect class="ad-vov-edge" x="0" y="${(e - vgrip).toFixed(1)}"
-                    width="${w}" height="${(vgrip * 2).toFixed(1)}"
-                    fill="${c.accent}" fill-opacity="0"/>`;
-    }
-
-    // The two ends of the track, named. Rotated rather than wrapped: the column
-    // is 46 px and a figure like 1,613.0 does not fit across it.
-    const endLabel = (val, py, anchor) => `
-      <text x="${trackX + trackW + 9}" y="${py}" font-size="9" fill="${c.muted}"
-            text-anchor="${anchor}" transform="rotate(90 ${trackX + trackW + 9} ${py})"
-            pointer-events="none">${esc(fmtVal(val))}</text>`;
-    out += endLabel(ex.hi, PADT + 2, 'start') + endLabel(ex.lo, ad.h - PADB - 2, 'end');
-
-    svg.innerHTML = out;
-    svg.setAttribute('aria-label', vOverviewName());
   }
 
   // ── side-by-side comparison ────────────────────────────────────────────────
@@ -7264,7 +7091,7 @@ const ArroData = (function () {
       const boxH = Math.max(10, bot - top);
       const fmt = val => `${fmtVal(val)} ${a.list.length === 1 ? a.list[0].unit || '' : axisUnit(a.list)}`.trimEnd();
       out += `<div class="ad-axt" style="--x:${xp(trkX)};--y:${yp(PADT)};--h:${hp(g.ph)};--tone:${tone}"
-                   title="${escAttr(name)} axis: ${escAttr(fmt(a.r.lo))} to ${escAttr(fmt(a.r.hi))}. The track is everything its traces cover; the box is what the chart shows. Double-click to put the axis back to automatic.">
+                   title="${escAttr(name)} axis: ${escAttr(fmt(a.r.lo))} to ${escAttr(fmt(a.r.hi))}. The track covers ${escAttr(fmt(ext.lo))} to ${escAttr(fmt(ext.hi))} — all of its traces, whole record, with room either side; the box is what the chart shows. Double-click to put the axis back to automatic.">
         <div class="ad-axt-box" data-ax="${a.id}" data-grip="mid" tabindex="0" role="slider"
              aria-label="${esc(name)} datum — slide the whole range up or down"
              aria-valuemin="${fmtVal(ext.lo)}" aria-valuemax="${fmtVal(ext.hi)}"
@@ -7315,7 +7142,7 @@ const ArroData = (function () {
   // The drawings that follow a change to an axis's range or a trace's slide.
   function axRedraw(wide) {
     if (wide) { measure(); draw(); drawOv(); } else draw();
-    drawVov();
+    
     drawCompare(true);
   }
 
@@ -7517,7 +7344,6 @@ const ArroData = (function () {
     if (!stage || !svg) return;
     undoGuard(svg, () => AD_GESTURE_WORD[ad.drag && ad.drag.mode] || 'pan or zoom');
     undoGuard(document.getElementById('ad-ov'), () => 'pan or zoom');
-    undoGuard(document.getElementById('ad-vov'), () => 'vertical zoom');
     axBind();
     if (!stage._undoKeys) {
       stage._undoKeys = 1;
@@ -7942,83 +7768,6 @@ const ArroData = (function () {
       // the same gesture on the chart above it.
       ov.ondblclick = () => { ad.ovDrag = null; navCursor(ov, null); ad.view = null; after(); };
     }
-
-    // ── The whole vertical range, down the right ────────────────────────────
-    // Screen y runs downwards and values run upwards, so 'lo' here is the *top*
-    // edge and holds the window's maximum. Naming them by which edge of the box
-    // they are rather than by which value they carry is what lets navHit() be
-    // the same function for both axes.
-    const vov = document.getElementById('ad-vov');
-    if (vov) {
-      const pyOf = ev => svgPt(ev, vov).y;   // see pxOf on the strip above
-      const valAt = (py, ex) => ex.hi - (py - PADT) / (ad.h - PADT - PADB) * (ex.hi - ex.lo);
-      // The narrowest vertical window a drag may leave. Proportional rather
-      // than absolute: 1000 ms means something on every record, one millimetre
-      // does not.
-      const minSpan = ex => (ex.hi - ex.lo) / 400;
-
-      const move = ev => {
-        const d = ad.vovDrag;
-        const ex = vExtent();
-        if (!d || !ex) return;
-        const val = valAt(pyOf(ev), ex);
-        const m = minSpan(ex);
-        let lo = d.lo, hi = d.hi;
-        if (d.kind === 'lo')      hi = Math.max(val, d.lo + m);      // top edge → the maximum
-        else if (d.kind === 'hi') lo = Math.min(val, d.hi - m);      // bottom edge → the minimum
-        else { const dv = val - d.grab; lo = d.lo + dv; hi = d.hi + dv; }
-        if (commitY(lo, hi)) { draw(); drawVov(); renderReadout(); }
-      };
-
-      vov.onpointerdown = ev => {
-        if (ev.button) return;
-        const ex = vExtent();
-        const v = view();
-        if (!ex || !v) return;
-        vov.setPointerCapture?.(ev.pointerId);
-        const ph = ad.h - PADT - PADB;
-        const at = val => vovClampY(PADT + (1 - (val - ex.lo) / (ex.hi - ex.lo)) * ph);
-        const py = pyOf(ev);
-        const yr = yRange(v);
-        let kind = navHit(py, at(yr.hi), at(yr.lo));   // top edge first: see above
-        let { lo, hi } = yr;
-        if (kind === 'jump') {
-          const half = (hi - lo) / 2;
-          const val = valAt(py, ex);
-          lo = val - half; hi = val + half;
-          kind = 'move';
-        }
-        ad.vovDrag = { kind, lo, hi, grab: valAt(py, ex) };
-        navCursor(vov, kind);
-        // The first commit is what moves the toolbar to Fixed and fills its two
-        // inputs, so the pane is re-rendered once, here, rather than on every
-        // frame of the drag — and only when the press actually changed the
-        // range, which a press on the middle of the box does not.
-        const wasManual = ad.yMode === 'manual';
-        if (commitY(lo, hi)) {
-          if (wasManual) { draw(); drawVov(); renderReadout(); }
-          else {
-            renderMainOnly();
-            // renderMainOnly() rebuilds the element the capture was taken on,
-            // so the gesture would end here. Re-take it on the new one.
-            const again = document.getElementById('ad-vov');
-            if (again) { try { again.setPointerCapture?.(ev.pointerId); } catch (_) {} }
-            navCursor(again, kind);
-          }
-        }
-      };
-      vov.onpointermove = ev => { if (ad.vovDrag) move(ev); };
-      // The element may have been replaced mid-gesture (see above), so the end
-      // of the drag clears the class off whichever one is on the page now.
-      const vovDone = () => { ad.vovDrag = null; navCursor(document.getElementById('ad-vov'), null); };
-      vov.onpointerup = vovDone;
-      vov.onpointercancel = vovDone;
-      // …and double-click gives the axis back to whatever mode it was in.
-      vov.ondblclick = () => {
-        vovDone();
-        if (restoreY()) renderMainOnly(); else { draw(); drawVov(); }
-      };
-    }
   }
 
   function init() {
@@ -8035,7 +7784,7 @@ const ArroData = (function () {
     // the Escape listener back after a re-render that dropped it.
     syncFullEsc();
     draw();
-    drawOv();          // …which draws the vertical navigator from its tail
+    drawOv();
     const stage = document.getElementById('ad-stage');
     if (stage && typeof ResizeObserver !== 'undefined') {
       // The comparison panes size themselves off their own column, which the
@@ -8318,7 +8067,7 @@ const ArroData = (function () {
     // The swatch grid repaints too — the "currently this one" ring moved, and
     // the card's own dot with it.
     renderSide();
-    draw(); drawOv(); drawVov(); drawCompare(true);
+    draw(); drawOv(); drawCompare(true);
   }
 
   // Which series' colour grid is open. On the instance rather than in the DOM
@@ -8341,7 +8090,7 @@ const ArroData = (function () {
     if (!s) return;
     s.axis = axId({ axis: v });
     renderSide();
-    draw(); drawOv(); drawVov(); drawCompare(true);
+    draw(); drawOv(); drawCompare(true);
   }
   function setKind(key, v) { const s = find(key); if (s) { s.kind = v; s.filt = null; s.tracks = null; redraw(true); } }
 
@@ -8524,13 +8273,13 @@ const ArroData = (function () {
   // any stash a zoom gesture left behind: the operator has spoken since, and
   // reset must not overrule them with older state.
   function setY(v)         { ad.yMode = v; ad.yStash = null; renderMainOnly(); }
-  // drawVov as well as draw: the navigator's box *is* the range these two boxes
+  // The axis's strip redraws with it: its box *is* the range these two boxes
   // hold, and one of the three saying something different from the other two is
   // the failure that navigator exists to prevent.
   function setYRange(which, v) {
     if (which === 'min') ad.yMin = v; else ad.yMax = v;
     ad.yStash = null;
-    draw(); drawVov();
+    draw(); 
   }
   function setFlag(k, v)   { ad[k] = v; renderMainOnly(); }
   // One Mark tick. Replaces the object rather than writing into it, so a
@@ -8626,7 +8375,7 @@ const ArroData = (function () {
   // wrong for a button pressed until it stops doing anything: that should
   // leave the last of the data at the edge of the chart, not a span of blank.
   const AD_NUDGE = 0.2;
-  const AD_NUDGE_DIRS = ['left', 'right', 'up', 'down'];
+  const AD_NUDGE_DIRS = ['left', 'right'];   // buttons; ↑ and ↓ are keys on the chart
   const AD_NUDGE_SAY = {
     left:  ['Move the window earlier', 'M7 1.5 2.5 5 7 8.5z'],
     right: ['Move the window later',   'M3 1.5 7.5 5 3 8.5z'],
@@ -8672,10 +8421,16 @@ const ArroData = (function () {
   function nudge(dir) {
     const v = view();
     if (!v || !AD_NUDGE_SAY[dir]) return;
-    const yr = yRange(v);
-    const room = nudgeRoom(v, yr, vExtent())[dir];
-    if (!room) return;
     const across = dir === 'left' || dir === 'right';
+    // Up and down move the innermost left axis, the one the toolbar's Fixed
+    // boxes speak for; every other axis has its own strip and ◆ to move by.
+    const ax = across ? null : axisLayout().left[0];
+    if (!across && !ax) return;
+    if (ax) ax.r = yRange(v, ax);
+    const room = across ? nudgeRoom(v)[dir]
+      : (() => { const e = axExtent(ax), span = ax.r.hi - ax.r.lo;
+                 const r = dir === 'up' ? e.hi - ax.r.hi : ax.r.lo - e.lo; return r > span * 1e-3 ? r : 0; })();
+    if (!room) return;
     // Tagged, so a run of presses one way is one step for Undo, as a run of
     // arrow keys is.
     const mark = checkpoint(ad, across ? 'nudge-x' : 'nudge-y', across ? 'pan' : 'vertical range');
@@ -8685,21 +8440,18 @@ const ArroData = (function () {
       draw(); drawOv(); renderReadout();
       announce(`Window ${fmtFull(ad.view.t0)} to ${fmtFull(ad.view.t1)}.`);
     } else {
-      const d = Math.min((yr.hi - yr.lo) * AD_NUDGE, room) * (dir === 'down' ? -1 : 1);
+      const d = Math.min((ax.r.hi - ax.r.lo) * AD_NUDGE, room) * (dir === 'down' ? -1 : 1);
       const wasManual = ad.yMode === 'manual';
       const had = document.activeElement?.id;
-      if (commitY(yr.lo + d, yr.hi + d)) {
+      if (axSetRange(ax, ax.r.lo + d, ax.r.hi + d)) {
         // The first step takes the axis to Fixed, which the toolbar shows, so
-        // that one re-renders the pane — as the navigator's own first drag does
-        // — and hands the focus back to whatever had it: the button, or the
-        // chart for ↑ and ↓.
-        if (wasManual) { draw(); drawVov(); renderReadout(); }
+        // that one re-renders the pane and hands the focus back to the chart.
+        if (wasManual || ax.idx || ax.side !== 'left') { draw(); renderReadout(); }
         else {
           renderMainOnly();
-          if (had === `ad-nav-${dir}` || had === 'ad-stage') document.getElementById(had)?.focus();
+          if (had === 'ad-stage') document.getElementById(had)?.focus();
         }
-        const unit = shown()[0]?.unit || '';
-        announce(`Vertical range ${ad.yMin} to ${ad.yMax} ${unit}`.trimEnd() + '.');
+        announce(`${axName(ax.id)} axis range ${fmtVal(ax.r.lo + d)} to ${fmtVal(ax.r.hi + d)} ${axisUnit(ax.list)}`.trimEnd() + '.');
       }
     }
     setTimeout(() => settle(mark), 0);

@@ -2,7 +2,7 @@
 //
 // This exists because of a defect that was invisible to every check the repo
 // had, and plainly visible to anybody using the tab: the edge handles of the
-// overview strip and the vertical navigator **could not be grabbed**. The
+// overview strip and the (since removed) vertical navigator **could not be grabbed**. The
 // cursor flickered between the double arrow and a plain pointer, and a press
 // that looked dead-on threw the window sideways instead of resizing it.
 //
@@ -88,7 +88,7 @@ try {
   });
   // Calm's row across the top and its folded introduction leave the strips
   // lower on the page than Classic did; bring them on screen, where a hand is.
-  await page.evaluate(() => { const e = document.getElementById('ad-ov') || document.getElementById('ad-vov'); if (e) e.scrollIntoView({ block: 'center' }); });
+  await page.evaluate(() => { const e = document.getElementById('ad-ov'); if (e) e.scrollIntoView({ block: 'center' }); });
   await page.waitForTimeout(120);
 
   // ── 1. The handles are things a hand can land on ──────────────────────────
@@ -97,26 +97,19 @@ try {
                         return { x: r.left + r.width / 2, y: r.top + r.height / 2,
                                  w: r.width, h: r.height }; };
     const ovEdges  = [...document.querySelectorAll('#ad-ov .ad-ov-edge')].map(box);
-    const vovEdges = [...document.querySelectorAll('#ad-vov .ad-vov-edge')].map(box);
-    return { ovEdges, vovEdges };
+    return { ovEdges };
   });
 
   ok('the overview strip draws a hit zone for each edge', grips.ovEdges.length === 2,
      `found ${grips.ovEdges.length}`);
-  ok('the vertical navigator draws a hit zone for each edge', grips.vovEdges.length === 2,
-     `found ${grips.vovEdges.length}`);
   // 12 viewBox px is what it used to be, and what the complaint was about.
   for (const [i, g] of grips.ovEdges.entries()) {
     ok(`overview edge ${i} is at least 16 px wide on screen`, g.w >= 16,
        `${g.w.toFixed(1)} px`);
   }
-  for (const [i, g] of grips.vovEdges.entries()) {
-    ok(`vertical edge ${i} is at least 16 px tall on screen`, g.h >= 16,
-       `${g.h.toFixed(1)} px`);
-  }
 
   // ── 2. …and the pointer says so, over the handle as drawn ─────────────────
-  const cursors = await page.evaluate(({ ovEdges, vovEdges }) => {
+  const cursors = await page.evaluate(({ ovEdges }) => {
     const at = p => {
       const el = document.elementFromPoint(p.x, p.y);
       return { cls: el ? (el.getAttribute('class') || el.tagName) : null,
@@ -129,9 +122,7 @@ try {
     };
     return {
       ovEdge:  ovEdges.map(at),
-      vovEdge: vovEdges.map(at),
       ovMid:   mid('#ad-ov .ad-ov-mid'),
-      vovMid:  mid('#ad-vov .ad-vov-mid'),
     };
   }, grips);
 
@@ -139,14 +130,8 @@ try {
     ok(`the pointer over overview edge ${i} is the double arrow`, c.cursor === 'ew-resize',
        `cursor=${c.cursor} on ${c.cls}`);
   }
-  for (const [i, c] of cursors.vovEdge.entries()) {
-    ok(`the pointer over vertical edge ${i} is the double arrow`, c.cursor === 'ns-resize',
-       `cursor=${c.cursor} on ${c.cls}`);
-  }
   ok('the pointer over the overview window says grab', cursors.ovMid.cursor === 'grab',
      `cursor=${cursors.ovMid.cursor} on ${cursors.ovMid.cls}`);
-  ok('the pointer over the vertical window says grab', cursors.vovMid.cursor === 'grab',
-     `cursor=${cursors.vovMid.cursor} on ${cursors.vovMid.cls}`);
 
   // ── 2b. The strip is drawn over the chart's own scale ─────────────────────
   // The overview's window box only means anything if the same instant is at the
@@ -222,43 +207,6 @@ try {
   ok('dragging the right handle narrows the window',
      resized.t1 < span.t1 - 1 && Math.abs(resized.t0 - span.t0) < 1,
      `t0 ${Math.round(resized.t0 - span.t0)} ms, t1 ${Math.round(resized.t1 - span.t1)} ms`);
-
-  // The same on the other axis, where the error was a clean dozen pixels.
-  // Re-measured rather than reused: the resize above changed the horizontal
-  // window, and with the vertical axis on its default fit-to-view that moves
-  // the box this is aiming at.
-  // Settle the toolbar first. The *first* press on this navigator is what moves
-  // the vertical axis to Fixed, and Fixed adds two number inputs to the toolbar
-  // — which makes the toolbar taller and pushes the whole plot down the page by
-  // about a hundred pixels. That is the pane doing what it says it does, and the
-  // gesture survives it (the capture is re-taken and every mapping re-read), but
-  // a screen coordinate measured before it is stale after it.
-  const settle = await page.evaluate(() => {
-    const r = document.querySelector('#ad-vov .ad-vov-edge').getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  });
-  await page.mouse.move(settle.x, settle.y);
-  await page.mouse.down();
-  await page.mouse.up();
-  await page.waitForTimeout(200);
-
-  const vtop = await page.evaluate(() => {
-    const r = document.querySelector('#ad-vov .ad-vov-edge').getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height };
-  });
-  for (const [where, y] of [['near end', vtop.y - vtop.h / 2 + 1.5],
-                            ['far end',  vtop.y + vtop.h / 2 - 1.5],
-                            ['middle',   vtop.y]]) {
-    await page.mouse.move(vtop.x, y);
-    await page.mouse.down();
-    const k = await page.evaluate(() => {
-      const d = window.ArroData.ad.vovDrag;
-      return d && d.kind;
-    });
-    await page.mouse.up();
-    ok(`the ${where} of the vertical top handle, as drawn, is read as that edge`,
-       k === 'lo', `navHit said "${k}" ${(y - vtop.y).toFixed(1)} px from centre`);
-  }
 
   // ── 4. The wheel ──────────────────────────────────────────────────────────
   const stage = await page.evaluate(() => {
@@ -907,9 +855,10 @@ try {
 
   await page.evaluate(() => { window.ArroData.setChart('line'); window.ArroData.resetView(); });
   await page.waitForTimeout(80);
+  const document_has_vov = await page.evaluate(() => !!document.getElementById('ad-vov'));
   const whole = { l: await center('ad-nav-left'), r: await center('ad-nav-right') };
-  ok('the four step buttons are on the page, each pressable where it is drawn',
-     whole.l?.own && whole.r?.own && (await center('ad-nav-up'))?.own && (await center('ad-nav-down'))?.own,
+  ok('the two step buttons are on the page, each pressable where it is drawn, and the old ▲ ▼ are gone',
+     whole.l?.own && whole.r?.own && !(await center('ad-nav-up')) && !(await center('ad-nav-down')) && !document_has_vov,
      JSON.stringify(whole));
   ok('…◀ and ▶ are off while the whole record is in view', whole.l.off && whole.r.off, JSON.stringify(whole));
   // Each at its own end of its own track, the way a scrollbar's arrows are,
@@ -922,33 +871,15 @@ try {
     const m = ov.getScreenCTM();
     const pt = ov.createSVGPoint(); pt.x = 64; pt.y = 0;
     const trackStart = pt.matrixTransform(m).x;
-    const track = document.querySelector('#ad-vov rect[rx="3"]').getBoundingClientRect();
-    const vov = r('ad-vov');
-    const L = r('ad-nav-left'), R = r('ad-nav-right'), U = r('ad-nav-up'), D = r('ad-nav-down');
+    const L = r('ad-nav-left'), R = r('ad-nav-right');
     const inY = (b, c) => b.top >= c.top - 0.5 && b.bottom <= c.bottom + 0.5;
-    const inX = (b, c) => b.left >= c.left - 0.5 && b.right <= c.right + 0.5;
     return {
       left:  L.left >= ovr.left && L.right <= trackStart && inY(L, ovr),
-      right: R.left >= ovr.right && inY(R, ovr) && Math.abs((R.top + R.bottom) / 2 - (L.top + L.bottom) / 2) < 1,
-      up:    U.top >= vov.top && U.bottom <= track.top && inX(U, vov),
-      down:  D.top >= track.bottom && D.bottom <= vov.bottom && inX(D, vov),
-      // …with the track still running exactly as far as the plot does.
-      plot: (() => {
-        const svg = document.getElementById('ad-svg'), c = document.querySelector('#ad-clip rect');
-        const y0 = +c.getAttribute('y'), y1 = y0 + +c.getAttribute('height');
-        const m = svg.getScreenCTM();
-        return { top: new DOMPoint(0, y0).matrixTransform(m).y, bottom: new DOMPoint(0, y1).matrixTransform(m).y };
-      })(),
-      track: { top: track.top, bottom: track.bottom },
+      right: R.left >= L.right - 0.5 && R.right <= trackStart && inY(R, ovr) && Math.abs((R.top + R.bottom) / 2 - (L.top + L.bottom) / 2) < 1,
     };
   });
   ok('…◀ is at the left end of the strip, before its track starts', sx.left, JSON.stringify(sx));
-  ok('…▶ is past its right end, level with ◀', sx.right, JSON.stringify(sx));
-  ok('…▲ is at the top of the vertical navigator, above its track', sx.up, JSON.stringify(sx));
-  ok('…▼ is at the bottom, below its track', sx.down, JSON.stringify(sx));
-  ok('…and the vertical track still starts and ends where the plot does',
-     Math.abs(sx.plot.top - sx.track.top) < 1.5 && Math.abs(sx.plot.bottom - sx.track.bottom) < 1.5,
-     JSON.stringify({ plot: sx.plot, track: sx.track }));
+  ok('…▶ is beside ◀ in the same margin, before the track starts, level with it', sx.right, JSON.stringify(sx));
 
   await page.evaluate(() => {
     const A = window.ArroData, s = A.ad.series[0];
@@ -982,8 +913,8 @@ try {
   await press('ad-nav-right');
   ok('…and one more press does nothing', JSON.stringify((await vw()).view) === JSON.stringify(end.view));
 
-  // Up and down: the window back in the middle, the axis on Auto, so the box
-  // on the vertical navigator is inside the track with room either way.
+  // ↑ and ↓ on the chart still move the innermost left axis a fifth of its
+  // height, taking it to Fixed with the chart still focused; Reset puts it back.
   await page.evaluate(() => {
     const A = window.ArroData, s = A.ad.series[0];
     const t0 = s.t[0], t1 = s.t[s.n - 1];
@@ -992,66 +923,28 @@ try {
     A.repaint();
   });
   await page.waitForTimeout(60);
-  const yb = await page.evaluate(() => {
-    const ad = window.ArroData.ad;
-    return { yMode: ad.yMode, up: document.getElementById('ad-nav-up').getAttribute('aria-disabled'),
-             down: document.getElementById('ad-nav-down').getAttribute('aria-disabled') };
-  });
-  const upOn = yb.up === 'false', downOn = yb.down === 'false';
-  ok('▲ or ▼ is on with the window inside the record\'s range', upOn || downOn, JSON.stringify(yb));
-  const dir = upOn ? 'up' : 'down';
-  await page.focus(`#ad-nav-${dir}`);
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(60);
+  await page.focus('#ad-stage');
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(80);
   const y1 = await page.evaluate(() => {
     const ad = window.ArroData.ad;
     return { yMode: ad.yMode, yMin: +ad.yMin, yMax: +ad.yMax, focus: document.activeElement?.id };
   });
-  ok(`${dir === 'up' ? '▲' : '▼'} takes the axis to Fixed and keeps the focus on the button`,
-     y1.yMode === 'manual' && y1.focus === `ad-nav-${dir}`, JSON.stringify(y1));
-  await page.keyboard.press('Enter');
+  ok('↑ on the chart takes the axis to Fixed and keeps the focus on the chart',
+     y1.yMode === 'manual' && y1.focus === 'ad-stage', JSON.stringify(y1));
+  await page.keyboard.press('ArrowUp');
   await page.waitForTimeout(60);
   const y2 = await page.evaluate(() => ({ yMin: +window.ArroData.ad.yMin, yMax: +window.ArroData.ad.yMax }));
-  const ystep = (y1.yMax - y1.yMin) * 0.2 * (dir === 'up' ? 1 : -1);
-  ok('…and the next press moves the range a fifth of its height that way, same height',
-     Math.abs(y2.yMin - y1.yMin - ystep) <= Math.abs(ystep) * 0.01 + 1e-3
-       && Math.abs((y2.yMax - y2.yMin) - (y1.yMax - y1.yMin)) <= (y1.yMax - y1.yMin) * 0.01,
-     JSON.stringify({ y1, y2, ystep }));
-  // ↑ and ↓ on the chart are ▲ and ▼, focus kept on the chart. Back the way
-  // the two presses came first, where there is a whole step of room, then
-  // forward again to where they left it.
-  await page.focus('#ad-stage');
-  const k0 = await page.evaluate(() => ({ yMin: +window.ArroData.ad.yMin }));
-  await page.keyboard.press(dir === 'up' ? 'ArrowDown' : 'ArrowUp');
+  ok('…and the next press moves the range a fifth of its height up, same height',
+     y2.yMin > y1.yMin && Math.abs((y2.yMax - y2.yMin) - (y1.yMax - y1.yMin)) <= (y1.yMax - y1.yMin) * 0.01,
+     JSON.stringify({ y1, y2 }));
+  await page.keyboard.press('ArrowDown');
   await page.waitForTimeout(60);
-  const k1 = await page.evaluate(() => ({ yMin: +window.ArroData.ad.yMin, focus: document.activeElement?.id }));
-  ok(`${dir === 'up' ? '↓' : '↑'} on the chart moves the range a step the other way`,
-     Math.abs(k0.yMin - k1.yMin - ystep) <= Math.abs(ystep) * 0.02 + 1e-3 && k1.focus === 'ad-stage',
-     JSON.stringify({ k0, k1, ystep }));
-  await page.keyboard.press(dir === 'up' ? 'ArrowUp' : 'ArrowDown');
-  await page.waitForTimeout(60);
-  const k2 = await page.evaluate(() => ({ yMin: +window.ArroData.ad.yMin }));
-  ok(`…and ${dir === 'up' ? '↑' : '↓'} brings it back`, Math.abs(k2.yMin - k0.yMin) <= Math.abs(ystep) * 0.02 + 1e-3,
-     JSON.stringify({ k0, k2 }));
-  for (let i = 0; i < 100 && !(await center(`ad-nav-${dir}`)).off; i++) await press(`ad-nav-${dir}`);
-  ok(`…and ${dir === 'up' ? '▲' : '▼'} turns off at the end of the record's range`,
-     (await center(`ad-nav-${dir}`)).off);
+  const y3 = await page.evaluate(() => ({ yMin: +window.ArroData.ad.yMin }));
+  ok('…and ↓ brings it back a step', Math.abs(y3.yMin - y1.yMin) <= (y1.yMax - y1.yMin) * 0.02, JSON.stringify({ y1, y3 }));
   await page.evaluate(() => window.ArroData.resetView());
   await page.waitForTimeout(60);
   ok('Reset puts the axis back to Auto', (await vw()).yMode === 'auto');
-  await page.evaluate(() => {
-    const A = window.ArroData, s = A.ad.series[0];
-    const t0 = s.t[0], t1 = s.t[s.n - 1];
-    A.ad.view = { t0: t0 + (t1 - t0) * 0.4, t1: t0 + (t1 - t0) * 0.6 };
-    A.repaint();
-  });
-  await page.focus('#ad-stage');
-  await page.keyboard.press(dir === 'up' ? 'ArrowUp' : 'ArrowDown');
-  await page.waitForTimeout(60);
-  const kf = await page.evaluate(() => ({ yMode: window.ArroData.ad.yMode, focus: document.activeElement?.id }));
-  ok('…and the first arrow key from Auto takes it to Fixed with the chart still focused',
-     kf.yMode === 'manual' && kf.focus === 'ad-stage', JSON.stringify(kf));
-  await page.evaluate(() => window.ArroData.resetView());
 
   ok('nothing threw', errors.length === 0, errors.join(' | '));
 
