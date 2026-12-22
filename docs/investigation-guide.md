@@ -16,7 +16,7 @@ script behind every figure in the repository, so anyone can check it or run it a
 |---|---|
 | The report, as a self-contained page | `investigations/<yyyy>-<mm>-<short-name>.html` (no script, no font, no stylesheet to fetch) |
 | Its PDF (the page printed, A4) | `investigations/pdf/floodnet-investigation-<nn>-<short-name>.pdf`, made by `node tools/investigations/pdf.mjs <nn>` |
-| The inputs (the ARRO exports, screenshots, saved query answers, `link_model.json`), with a README listing every file, where it came from and the date it was read | `data/investigations/<yyyy>-<mm>-<short-name>/` |
+| The inputs (exports of the Bureau's own record, screenshots, saved query answers, `link_model.json`), with a README listing every file, where it came from and the date it was read | `data/investigations/<yyyy>-<mm>-<short-name>/` |
 | The script that draws the page, and any fetch script or SQL | `tools/investigations/<short_name>.py` (+ `_fetch.py`, `.sql`) |
 | The list | the top of `investigations/index.html` (with its PDF link), and `sitemap.xml` |
 
@@ -79,25 +79,50 @@ linking its own PDF. Run the script, then `pdf.mjs`, in the same push. Show the 
 
 ## Wording rules
 
-These are the point of the document.
+These are the point of the document. The model is the Northern NSW summary of 22 December 2026 (a
+Claude Doc, "Northern NSW: which repeater is sending the bad data?"): read like that, every report
+since investigation 08 is worded like that, and investigations 01 to 07 were reworded to match.
 
-- **Everything is a suggestion.** Never tell the reader what to do. Write "a field visit could be
-  considered", never "a field visit is needed". The document must not read as an authority or a
-  diagnosis.
-- **Mark every assumption where it is made**, on a line of its own starting **Assumption:**. Keep
-  them few.
-- **Possibilities, ranked.** Rank the possible causes by how well the data supports them. Give the
-  evidence for and against each one, and what data would tell them apart.
-- **Plain words.** Explain a technical word the first time it is used (on the page, with a hover
-  meaning and in the *Words used here* key). Short sentences.
-- **The owner's words.** The Bureau's data is the **ARRO export** (or ARRO), never "Elements" or
-  "the owner's export". PLL is a phase-locked loop. If an abbreviation could mean more than one
-  thing (POL was read as Point Lookout), ask.
-- **Fade margins as numbers.** Wherever the text talks about a link, give its modelled fade margin
-  in dB, against Flood-Net's bands: ok from 6 dB, good from 15 dB.
-- **Say what kind each station is.** Tag a station's name **[field]** or **[repeater]** on its first
-  mention in each paragraph, table cell or list item. Where a column heading already names the kind,
-  tag the heading instead.
+### Words to use and words to avoid
+
+| Say | Never say | Why |
+|---|---|---|
+| **our data capture**, our receivers, our copy | Flood-Net, MegaNet, the app | The owner's rule (22 Dec 2026). The name stays only in the page's `<title>` suffix and the PDF file name, which `pdf.mjs` needs. |
+| **the Bureau's own record** | ARRO, the ARRO export, Elements | The owner's rule (22 Dec 2026): say what it is, not a system's name. |
+| **pass ranges on record** | pass lists, "the 2019 record", any date or year for it | The owner's rule (22 Dec 2026). Say they may differ from what is set now. |
+| **a repeater**, **a field station** (on first mention) | [field], [repeater] tags | Plain words do the same job. |
+| **looks like**, **seems**, **fits**, **leans**, **could** | is, proves, confirms, needs | Everything is a suggestion. Nothing is proven until a check in *What would settle it* is done. |
+| **a check that could be considered** | "a field visit is needed", "replace the antenna" | Never tell the reader what to do. |
+| one count is 10 mm, a bit, a fade, a hop | jargon left unexplained | Explain a word the first time it is used: a hover meaning on the page and the *Words used here* key at the foot. |
+
+PLL is a phase-locked loop. If an abbreviation could mean more than one thing (POL was read as Point
+Lookout), ask.
+
+### How a report reads
+
+- **The title is the question in plain words**: "McGarrigal Rd: why is its water level so noisy?"
+- **The short answer first**, in a box: one bold sentence that answers the question as a lead, ending
+  with how sure it is ("This is a lead, not a proof."). Then three or four bullets, each one number
+  and what it means, each pointing at the figure that shows it.
+- **Pictures before words.** Every finding that can be a figure is one: a trace, bars, a strip of
+  events, a bit diagram. A caption says what to see in one or two sentences. Paragraphs are short.
+- **Asides answer the reader's obvious question** where it comes up, in a grey box headed with the
+  question: "Why 160 mm?", "Why does 4063 catch other stations' damage?"
+- **Verdicts, not scores.** Each repeater, route or cause gets one of: **Ruled in: first place to
+  look**, **Still open**, **Leaning out**, **Ruled out**, or **Separate problem**, with *the deciding
+  evidence, in plain words* beside it in one or two sentences. Put the numbers in the sentence.
+- **The case for and against** the leading suspect, as two short lists headed **For:** and
+  **Against:**. The *Against* list is never empty.
+- **Other causes looked at**: the station itself, our own receivers, the weather or a real rise, each
+  with its verdict and why.
+- **What would settle it**: a two-column table, *Check* and *Settles*. Each row is something someone
+  could do, worded as a possibility, and what its result would tell apart.
+- **Side discovery**, when the work turned up something beyond the question.
+- **What this rests on**: the assumptions, one line each. Mark each one where it is made, too
+  ("on the pass ranges on record"). Always say here what was not run (for example the radio model).
+- **Fade margins as numbers**, where the radio model was run: give a link's modelled fade margin in
+  dB, against the bands ok from 6 dB, good from 15 dB.
+- **Receivers are letters** (A, B, C), never names, ids or places.
 - **Private data.** No landholder names or contact details, and no site codes (gate, padlock,
   logger or key codes), anywhere.
 - **The equipment-claims rule.** Don't say how a piece of equipment works unless the repository or
@@ -113,24 +138,19 @@ These are the point of the document.
 Two A4 pages, three at most when the evidence needs it, in this order. Don't drop a finding to
 fit: tighten the wording or move a section first, and ask the owner before cutting one.
 
-1. **Title and meta line**: number, date, stations (name and Bureau number), status pill (for
-   example "Open: possibilities narrowed, nothing confirmed").
-2. **Summary box**: the answer to each question asked, in a line each, worded as possibilities.
-3. **What was looked at**: the data, the window, and what the owner observed on the chart.
-4. **Evidence**: the figures and tables, each with a caption that says what to see. Two ranked
-   tables, each scored by a points rule written out in its caption, and called a guide to where
-   attention could go first, not a measure of cause:
-   - **repeaters that could come first, judged from the radio links** (first): what each could hear,
-     those stations' bad copies a day and share, its weakest hop on, and the bad stations it could hear
-     with their own hops in dB;
-   - **stations that could come first**: bad share, bad copies a day, repeats, what stands out.
-5. **The map**: affected and unaffected stations, their repeaters and routes.
-6. **Possibilities, ranked**: for each one, evidence for, evidence against, and what would tell
-   it apart from the others.
-7. **Assumptions**: one line each, as they appear in the text, gathered here as well.
-8. **Questions for the equipment owner**.
-9. **What could be considered**: options, never instructions.
-10. **Footer**: method, data, queries and script paths, and *Words used here*.
+1. **Title and meta line**: the question as the title; number, date, stations (name and Bureau
+   number), a status pill ("Open: Toowoomba is the first place to look, nothing is proven yet").
+2. **The short answer**: the box above.
+3. **Figures**, each with its caption, and an aside where the reader would ask why.
+4. **The verdicts**: a table, *Where · Verdict · The deciding evidence, in plain words*.
+5. **The case for and against** the leading suspect.
+6. **Other causes looked at.**
+7. **What would settle it.**
+8. **Side discovery**, if there is one.
+9. **What this rests on.**
+10. **Footer**: method, data, queries and script paths (in our words), and *Words used here*.
+
+Questions for the equipment owner go in *What would settle it* as checks.
 
 ## Finishing
 
@@ -156,7 +176,7 @@ Add to this list as the owner confirms more. Ask before you rely on anything tha
 | An ALERT2 **concentrator** decodes a legacy word it hears, keeps only the address and value, and sends them on in ALERT2. ALERT2's error correction covers only the ALERT2 hops, so a clean ALERT2 frame says nothing about the legacy hop before it. | `alert2.js` (*where the IDs come from*); `db/README.md` (`a2_source_hold`, `0126`) |
 | A legacy ALERT frame carries no time of its own: each receiver stamps it when it hears it. | `docs/agent-api.md` (raw readings, `dup_count`) |
 | Flood-Net hears the northern NSW (Tweed) legacy stations only as ALERT2 records from the Tallai AL concentrator (ALERT2 11762), through Mt Cotton West (11056), on one receiver on 151.5375 MHz. | `data/bulletins/daily/2026-11-03.json` (caveats); investigation 04 |
-| Which repeaters pass which addresses, and which repeater feeds which, comes from the North Coast ERTS pass-range diagram of 1 October 2019, as kept in the register (`pass_range`, `repeater.notes`). It may be out of date. | `meganet.pass_range`, `meganet.repeater` |
+| Which repeaters pass which addresses, and which repeater feeds which, comes from the North Coast ERTS pass-range diagram, as kept in the register; reports call these the pass ranges on record, with no date (`pass_range`, `repeater.notes`). It may be out of date. | `meganet.pass_range`, `meganet.repeater` |
 
 Not yet confirmed. Ask the owner before relying on any of these:
 

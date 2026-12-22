@@ -262,8 +262,11 @@ Full documentation: [`docs/agent-api.md`](docs/agent-api.md).
   restore the archived days (`docs/data-archive.md`) and work on the copy.
 - **Investigations of strange data:** follow `docs/investigation-guide.md`:
   the method, where the page and its PDF go (`investigations/`,
-  `investigations/pdf/`), the wording rules (everything a suggestion, every
-  assumption marked, possibilities ranked), the rule against claims about
+  `investigations/pdf/`), the wording rules (worded like the Northern NSW
+  summary: short answer first, pictures before words, verdicts, for and against,
+  what would settle it; everything a suggestion; "our data capture", never
+  Flood-Net; "the Bureau's own record", never ARRO; "pass ranges on record",
+  undated, never "pass lists"), the rule against claims about
   equipment nobody has confirmed, the standard sections, and the hardware facts
   confirmed so far.
 - **Leftover human work:** if human tasks remain or fall out of scope at the end,
