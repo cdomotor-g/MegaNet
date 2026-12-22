@@ -2,7 +2,7 @@
 """Flood-Net investigation 07: which repeater could be sending the northern NSW stations' bad data into ARRO?
 
     python tools/investigations/northern_nsw_bad_routes_fetch.py      # stations, radio paths, raw copies (once)
-    python tools/investigations/northern_nsw_bad_routes_weeks.py      # weekly bad shares, Flood-Net's own marks
+    python tools/investigations/northern_nsw_bad_routes_weeks.py      # weekly bad shares, our own marks
     node   tools/investigations/northern_nsw_bad_routes_sim.mjs       # the Suspect repeater finder, owner's marks
     node   tools/investigations/northern_nsw_bad_routes_sim.mjs --set floodnet
     python tools/investigations/northern_nsw_bad_routes.py            # this page
@@ -10,7 +10,7 @@
 
 Reads data/investigations/2026-12-northern-nsw-bad-routes/ (finder_*.json from the app's 🕵️ Suspect repeater
 tool, weekly.csv, stations.csv, addresses.json, area_stations.json, marks.json) and investigation 04's pass
-ranges (the 2019 North Coast record) and ARRO exports. Writes investigations/2026-12-northern-nsw-bad-routes.html.
+ranges (the North Coast record) and exports of the Bureau's own record. Writes investigations/2026-12-northern-nsw-bad-routes.html.
 The fade margins and frame damage are modelled; only the bad shares are counted.
 """
 
@@ -84,7 +84,7 @@ def term(text, meaning):
 
 WORDS = [
     ('Pass range', 'The block of station addresses a repeater is set to relay. Frames from any other address are ignored.'),
-    ('On record', "Inside a repeater's pass range as Flood-Net has it: the North Coast pass-range diagram of 1 Oct 2019. "
+    ('On record', "Inside a repeater's pass range as our data capture has it: the North Coast pass-range diagram. "
                   'What is set on the repeaters now may differ.'),
     ('Radio-possible', 'The repeater can hear the station by the model, whatever its pass range says: the finder\'s '
                        '"ignore the pass ranges" switch.'),
@@ -102,8 +102,8 @@ WORDS = [
                        'as a reading that is not true.'),
     ('Lost frames', 'The share of simulated frames that do not arrive at all.'),
     ('Bad share', "The part of a station's copies 16 counts or more from the clean value (investigation 04's rule)."),
-    ('Copy', 'One reading as Flood-Net heard it. The same reading can arrive as several copies, by several repeaters.'),
-    ('ARRO export', 'A CSV of a sensor\'s readings downloaded from ARRO (Elements360), the Bureau\'s data system.'),
+    ('Copy', 'One reading as our data capture heard it. The same reading can arrive as several copies, by several repeaters.'),
+    ('Bureau export', 'A CSV of a sensor\'s readings downloaded from the Bureau\'s own record (Elements360).'),
 ]
 W = dict(WORDS)
 T = W.get
@@ -137,7 +137,7 @@ def on_record(pr, addr, sid, rep):
 
 
 def arro_bits():
-    """Boat Harbour's ARRO export: how a count maps to metres, and the highest value."""
+    """Boat Harbour's export from the Bureau's own record: how a count maps to metres, and the highest value."""
     fn = next(f for f in os.listdir(D4) if f.startswith('aem_Boat_Harbour'))
     rows = [r for r in csv.DictReader(open(os.path.join(D4, fn), encoding='utf-8-sig')) if r['Raw Value']]
     pts = sorted({(int(float(r['Raw Value'])), float(r['Value'])) for r in rows})
@@ -178,13 +178,13 @@ def heat(weekly, shares, marks):
                     + ''.join(cell(*wk.get(w, (0, 0))) for w in weeks)
                     + f'<td>{nf(int(s["copies"])) if s else "0"}</td><td>{pct(float(s["share"]), 0) if s else "–"}</td></tr>')
     return weeks, f'''<table class="tally heat">
-    <thead><tr><th class="l">Station</th><th class="l">Owner's mark (ARRO graphs)</th>{head}<th>Copies</th>
+    <thead><tr><th class="l">Station</th><th class="l">Owner's mark (Bureau's graphs)</th>{head}<th>Copies</th>
       <th>{term("Bad share", T("Bad share"))}</th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table>'''
 
 
 def svg_addresses(pr, addr, marks):
-    """The 2019 pass ranges of the Tweed repeaters along the address line, with the owner's stations on top."""
+    """The pass ranges on record of the Tweed repeaters along the address line, with the owner's stations on top."""
     spans = [(3448, 3492), (7146, 7202)]
     reps = ['murwillumbah_hartigans_hill', 'tweed_heads_duranba', 'mullumbimby_chincoga', 'goonellabah_wyreem',
             'limpinwood_bald_mountain', 'numinbah', 'kunghur_the_junction', 'burringbar_reservo']
@@ -426,7 +426,7 @@ def build():
     p1 = f'''
 <section class="sheet">
   <div class="topbar">
-    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Flood-Net</a></p>
+    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Home</a></p>
     <!-- This page as printed, made by tools/investigations/pdf.mjs: run it again after this script. -->
     <a class="btn" href="{PDF}" download type="application/pdf" title="This report as three A4 pages">⬇ Download PDF</a>
   </div>
@@ -434,12 +434,12 @@ def build():
   <p class="meta">Investigation 07 · 9 December 2026 · the owner's twelve northern NSW stations and the Tweed repeaters,
     151.5 MHz · follows investigations <a href="2026-12-northern-nsw-bad-data.html">04</a>,
     <a href="2026-12-limpinwood-repeater.html">05</a> and <a href="2026-12-northern-nsw-rf-changes.html">06</a> ·
-    <span class="pill">Open: one repeater fits all five, but the dates can't be checked from Flood-Net</span></p>
+    <span class="pill">Open: one repeater fits all five, but the dates can't be checked from our data capture</span></p>
 
   <div class="tldr">
     <ul>
-      <li><strong>When did they get worse?</strong> Flood-Net can't say. It has heard these stations only since the
-        week of {day(fh[0])} (through Tallai AL), and the {term("ARRO exports", T("ARRO export"))} on file start on {day(ab['from'])},
+      <li><strong>When did they get worse?</strong> Our data capture can't say. It has heard these stations only since the
+        week of {day(fh[0])} (through Tallai AL), and the {term("exports of the Bureau's own record", T("Bureau export"))} on file start on {day(ab['from'])},
         so the owner's July and late-September dates are all before either. From {day(fh[0])} to 9 Dec there is no lasting
         step at any of the twelve (Figure 1).</li>
       <li><strong>One repeater fits all five bad stations:</strong> Hartigans Hill. With the
@@ -450,7 +450,7 @@ def build():
         and their hops to it are {term("thin", T("Thin"))}: {min(off_db):.1f}–{max(off_db):.1f} dB. A pass range opened to
         take in that block would fit the owner's theory.</li>
       <li><strong>With the pass ranges on record,</strong> no repeater can carry more than {best_rec} of the five, and Banora
-        reaches no recorded repeater the model says can hear it. So either a range is set wider than the 2019 record or ARRO
+        reaches no recorded repeater the model says can hear it. So either a range is set wider than the record or the Bureau
         gets these stations some way not on it.</li>
       <li><strong>The thinnest hops the radio simulation found:</strong> Boat Harbour to Chincogan (on record,
         {sims['boat_harbour_rous_r>mullumbimby_chincoga']['marginDb']:.1f} dB,
@@ -459,7 +459,7 @@ def build():
         {sims['boat_harbour_rous_r>tweed_heads_duranba']['marginDb']:.1f} dB,
         {pct(sims['boat_harbour_rous_r>tweed_heads_duranba']['damaged'], 1)}); on the
         {term("second hop", T("Second hop"))}, Limpinwood to Duranbah and Hartigans Hill to Tallai.</li>
-      <li><strong>The 5, 10, 15 and 20 m bands</strong> fit bits being set in the reading: in Boat Harbour's ARRO export one
+      <li><strong>The 5, 10, 15 and 20 m bands</strong> fit bits being set in the reading: in Boat Harbour's export from the Bureau's own record one
         count is {100 * ab['per']:.1f} cm, so the bits worth 512 and 1,024 counts add {5.12 * ab['per'] / .01:.1f} and
         {10.24 * ab['per'] / .01:.1f} m, and the top of the range is {ab['top_m']:.1f} m. That is frame damage on the air,
         as in investigation 04, not a sensor fault.</li>
@@ -467,28 +467,28 @@ def build():
   </div>
 
   <h2>What was looked at</h2>
-  <p>The owner's list of 9 Dec 2026 from the ARRO graphs: five bad (two of them worse from a date), five less bad and two
-    better. Flood-Net's own copies of these stations, 12 Oct – 9 Dec 2026, scored by investigation 04's rule, a week at a
-    time. The pass ranges on record (the North Coast diagram of 1 Oct 2019, as in investigation 04). And the new
+  <p>The owner's list of 9 Dec 2026 from the Bureau's graphs: five bad (two of them worse from a date), five less bad and two
+    better. Our own copies of these stations, 12 Oct – 9 Dec 2026, scored by investigation 04's rule, a week at a
+    time. The pass ranges on record (the North Coast diagram, as in investigation 04). And the new
     🕵️ Suspect repeater tool, run in the app on the owner's marks: every hop from the fade margin layer (Longley–Rice over
     30 m terrain, the positions and radios on file), each repeater and each two-hop route scored, once by the pass ranges on
     record and once {term("radio-possible", T("Radio-possible"))}, and the top three's hops simulated with the Echoes
     tool for {term("echoes", T("Echoes"))}, {term("delay spread", T("Delay spread"))} and damaged frames.</p>
-  <p class="assume"><b>Assumption:</b> the owner's dates, read off the ARRO graphs, are roughly right. Nothing here can
+  <p class="assume"><b>Assumption:</b> the owner's dates, read off the Bureau's graphs, are roughly right. Nothing here can
     confirm them.</p>
-  <p class="assume"><b>Assumption:</b> Extended Range AL (531116) is left out: Flood-Net places it on the Atherton
+  <p class="assume"><b>Assumption:</b> Extended Range AL (531116) is left out: our data capture places it on the Atherton
     Tablelands, Queensland, far from the Tweed (question 1).</p>
 
   <figure>{heat_html}
-    <figcaption><b>Figure 1.</b> Flood-Net's weekly {term("bad share", T("Bad share"))} for the owner's twelve, in %, by
-      week starting; darker is worse. Blank or grey: fewer than {MIN_WEEK} {term("copies", T("Copy"))} that week. Flood-Net
+    <figcaption><b>Figure 1.</b> Our weekly {term("bad share", T("Bad share"))} for the owner's twelve, in %, by
+      week starting; darker is worse. Blank or grey: fewer than {MIN_WEEK} {term("copies", T("Copy"))} that week. Our data capture
       hears them only through Tallai AL, where Kynnumboon, Jiggi and Durrumbul hardly arrive. Tyalgum Bridge is
       {pct(float(ty['first3_share']))} bad in the first three weeks and {pct(float(ty['last3_share']))} in the last three;
       Eungella peaks in the week of 9 Nov. None of these is the change the owner sees in July or September.</figcaption>
   </figure>
-  <p>Flood-Net's own view points elsewhere: marking stations by Flood-Net's copies instead of the owner's, the finder
+  <p>Our own view points elsewhere: marking stations by our copies instead of the owner's, the finder
     ranks {', '.join(f'{esc(short(s["id"]))} ({s["points"]})' for s in fn)}, mostly for Burringbar and Gold Coast stations that reach
-    Flood-Net over thin last hops to Tallai. That is Flood-Net's route, not ARRO's.</p>
+    our data capture over thin last hops to Tallai. That is our route, not the Bureau's.</p>
 
 </section>'''
 
@@ -517,8 +517,8 @@ def build():
     {pct(sims[f'banora_sewerage_tre>{hh}']['damaged'], 1)} of Banora's frames to it at {E['banora_sewerage_tre']['db']:.1f} dB and
     none of Tyalgum's or Pottsville's. A fade margin of 3–6 dB still leaves little room: a few dB of model error, a
     tree or a tired antenna takes it to nothing. Its weakest way on is to Tallai AL ({onward['tallai_al']['db']:.1f} dB,
-    {pct(sims[f'{hh}>tallai_al']['damaged'], 1)} damaged), the way Flood-Net hears it; the strongest is to Duranbah
-    ({onward['tweed_heads_duranba']['db']:.0f} dB). Which way ARRO's copies go is not known.</p>
+    {pct(sims[f'{hh}>tallai_al']['damaged'], 1)} damaged), the way our data capture hears it; the strongest is to Duranbah
+    ({onward['tweed_heads_duranba']['db']:.0f} dB). Which way the Bureau's copies go is not known.</p>
 
     </div>
   </div>
@@ -557,28 +557,28 @@ def build():
           alongside a good one is passed on as a reading.</td>
         <td>The simulation spoils few frames on those hops. Boat Harbour and Kynnumboon are already on its record, so this
           doesn't explain Boat Harbour's July change. Three different dates suggest more than one change.</td>
-        <td>Hartigans Hill's pass ranges as set now; whether ARRO notes which repeater or base each reading came in by.</td></tr>
+        <td>Hartigans Hill's pass ranges as set now; whether the Bureau's own record notes which repeater or base each reading came in by.</td></tr>
       <tr><td>2. Boat Harbour's recorded thin hops, to Chincogan and Duranbah</td>
         <td>Both on record and the two worst first hops in the simulation
           ({pct(sims['boat_harbour_rous_r>mullumbimby_chincoga']['damaged'], 1)} and
           {pct(sims['boat_harbour_rous_r>tweed_heads_duranba']['damaged'], 1)} damaged; Duranbah's with
           {sims['boat_harbour_rous_r>tweed_heads_duranba']['echoes']} echoes).</td>
-        <td>On record since 2019, so something else would have had to change in July (gear, antenna, trees, a repeater
-          switched back on). Nothing in Flood-Net's data shows it.</td>
-        <td>Work done at Chincogan or Duranbah around July 2026; Boat Harbour's ARRO export back to June.</td></tr>
+        <td>On record already, so something else would have had to change in July (gear, antenna, trees, a repeater
+          switched back on). Nothing in our data capture shows it.</td>
+        <td>Work done at Chincogan or Duranbah around July 2026; Boat Harbour's export from the Bureau's own record back to June.</td></tr>
       <tr><td>3. A thin second hop, for Tyalgum through Limpinwood</td>
         <td>Tyalgum is on record for Limpinwood, whose way on to Duranbah is the worst hop simulated
           ({pct(sims['limpinwood_bald_mountain>tweed_heads_duranba']['damaged'], 1)} damaged,
-          {pct(sims['limpinwood_bald_mountain>tweed_heads_duranba']['lost'], 1)} lost). Flood-Net sees Tyalgum
+          {pct(sims['limpinwood_bald_mountain>tweed_heads_duranba']['lost'], 1)} lost). Our data capture sees Tyalgum
           {pct(float(ty['share']))} bad.</td>
         <td>Limpinwood's own sensors are on the owner's less-bad list (if they go out the same way: not known). Limpinwood's
           position on file moved on 7 Dec, which changes its hops by up to 18 dB.</td>
-        <td>Limpinwood's true position and onward path; ARRO's Tyalgum copies against Limpinwood's own.</td></tr>
-      <tr><td>4. A change at ARRO's end, not the radio path</td>
-        <td>Flood-Net shows no step; the owner's dates differ by station.</td>
-        <td>The bands fit radio damage, and Flood-Net sees the same stations bad by its own route. Flood-Net's window starts
+        <td>Limpinwood's true position and onward path; the Bureau's Tyalgum copies against Limpinwood's own.</td></tr>
+      <tr><td>4. A change at the Bureau's end, not the radio path</td>
+        <td>Our data capture shows no step; the owner's dates differ by station.</td>
+        <td>The bands fit radio damage, and our data capture sees the same stations bad by its own route. Our window starts
           after every date, so it can't compare.</td>
-        <td>ARRO exports for the five back to May 2026; what changed on ARRO's receiving side then.</td></tr>
+        <td>Exports of the Bureau's own record for the five back to May 2026; what changed on the Bureau's receiving side then.</td></tr>
       <tr><td>5. Duranbah opened wider</td>
         <td>{rad[1]['points']} points; it can hear four of the five, Banora and Pottsville strongly, neither on record.</td>
         <td>Those hops are strong ({dur['banora_sewerage_tre']:.1f} and {dur['cudgera_ck_potts']:.1f} dB), so copies by
@@ -591,10 +591,10 @@ def build():
     <div>
       <h2>Assumptions</h2>
       <p class="assume small"><b>Assumption:</b> the owner's dates are roughly right; the pass ranges on record are the
-        2019 diagram.</p>
+        North Coast diagram.</p>
       <p class="assume small"><b>Assumption:</b> the positions, antennas and radios on file are right. Limpinwood's
         position changed on 7 Dec 2026; this run uses the new one.</p>
-      <p class="assume small"><b>Assumption:</b> ARRO's copies reach it through the NSW repeaters, and it keeps a spoiled
+      <p class="assume small"><b>Assumption:</b> the Bureau's copies reach it through the NSW repeaters, and it keeps a spoiled
         copy when one arrives. Neither is known.</p>
       <p class="assume small"><b>Assumption:</b> the modelled fade margins are good to a few dB; a few dB either way
         reorders hops near {OK_DB} dB.</p>
@@ -602,7 +602,7 @@ def build():
       <ul class="small">
         <li>Reading Hartigans Hill's pass ranges as set now against 3450–3459, 7148–7183, 7185–7199; if it passes
           3461–3471, closing that block and watching the three stations.</li>
-        <li>ARRO exports for the five back to May 2026, to date each change.</li>
+        <li>Exports of the Bureau's own record for the five back to May 2026, to date each change.</li>
         <li>Running the 🕵️ Suspect repeater tool (map, Tools; its worked example "Northern NSW, investigation 07") again with confirmed dates,
           and opening any hop in Echoes or Radio from its results.</li>
       </ul>
@@ -610,10 +610,10 @@ def build():
     <div>
       <h2>Questions for the equipment owner</h2>
       <ul class="small">
-        <li>1. Extended Range AL, 531116: Flood-Net places it on the Atherton Tablelands. Is that the station meant?</li>
+        <li>1. Extended Range AL, 531116: our data capture places it on the Atherton Tablelands. Is that the station meant?</li>
         <li>2. What are Hartigans Hill's, Duranbah's and Chincogan's pass ranges now, and did any change in mid-2026?</li>
-        <li>3. Where does ARRO receive the Tweed stations: which base, fed by which repeater?</li>
-        <li>4. Does ARRO record which path each reading came in by?</li>
+        <li>3. Where does the Bureau receive the Tweed stations: which base, fed by which repeater?</li>
+        <li>4. Does the Bureau's own record show which path each reading came in by?</li>
         <li>5. Was work done at Chincogan, Duranbah, Hartigans Hill or Limpinwood around early July or late September?</li>
         <li>6. Where exactly is the Limpinwood repeater?</li>
       </ul>
@@ -621,8 +621,8 @@ def build():
   </div>
 
   <footer class="small">
-    <p>Method: Flood-Net's public API, stations within 55 km of the Tweed, copies 12 Oct – 9 Dec 2026, scored by
-      investigation 04's rule; pass ranges from investigation 04 (2019 record); the 🕵️ Suspect repeater tool
+    <p>Method: our public API, stations within 55 km of the Tweed, copies 12 Oct – 9 Dec 2026, scored by
+      investigation 04's rule; pass ranges from investigation 04 (on record); the 🕵️ Suspect repeater tool
       (<code>suspect-finder.js</code>, <code>map-suspect.js</code>) run in the app on 9 Dec 2026, hops from the fade margin
       layer, frames simulated with Echoes (<code>multipath.js</code>). Files:
       <code>data/investigations/2026-12-northern-nsw-bad-routes/</code>,
@@ -631,7 +631,7 @@ def build():
   </footer>
 </section>'''
 
-    desc = ('Which repeater could be sending the northern NSW stations\' bad data into ARRO: every repeater and two-hop '
+    desc = ('Which repeater could be sending the northern NSW stations\' bad data into the Bureau\'s own record: every repeater and two-hop '
             'route scored against the owner\'s marks, with and without the pass ranges on record, and each hop simulated.')
     return f'''<!doctype html>
 <html lang="en">

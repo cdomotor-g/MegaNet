@@ -15,7 +15,7 @@ computed here from the exports.
 The test
 ────────
 Toowoomba AL's repeater (151.525 MHz) last transmitted at 04:35 on 25 October.
-Flood-Net's receiver heard its channel throughout, so the channel's corrupted
+our receiver heard its channel throughout, so the channel's corrupted
 copies per 1,000 bursts decoded can be compared before and after. 151.500 MHz,
 the receiver's only other channel all fortnight and one Toowoomba doesn't use,
 is the comparison: a fall there too would be something at our end. The rate
@@ -538,7 +538,7 @@ TEMPLATE = r'''<!doctype html>
 <main>
 <section class="sheet">
   <div class="topbar">
-    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Flood-Net</a></p>
+    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Home</a></p>
     <!-- This page as printed, made by tools/investigations/pdf.mjs: run it again after this script. -->
     <a class="btn" href="pdf/floodnet-investigation-02-toowoomba-quiet-week.pdf" download type="application/pdf" title="This report as two A4 pages">⬇ Download PDF</a>
   </div>
@@ -629,7 +629,7 @@ TEMPLATE = r'''<!doctype html>
     other two repeaters on the channel ran at {{MG_B}}% (Mt Glorious) and {{TH_B}}% (the third). Once Toowoomba
     stopped, Mt Glorious's share fell to {{MG_A}}%. It relays Toowoomba's addresses onward, so some of its damage was
     Toowoomba's, passed on. The third repeater stayed about where it was ({{TH_A}}%).</p>
-  <p>Flood-Net's transmitter table, as judged at {{JUDGED}} on 29 October, puts {{TW_TX_BAD}} corrupted copies on
+  <p>Our transmitter table, as judged at {{JUDGED}} on 29 October, puts {{TW_TX_BAD}} corrupted copies on
     Toowoomba against {{TW_TX_BURSTS}} bursts ({{TW_TX_PCT}}%), against a typical {{FLEET}}%. That overstates it. The
     table divides by the bursts it pinned to Toowoomba itself, not everything on its carrier, and it gave most of
     Toowoomba's carrier to Mt Glorious, which relays the same addresses. Measured on the whole carrier, Toowoomba's
@@ -661,8 +661,8 @@ TEMPLATE = r'''<!doctype html>
   </div>
 
   <footer class="small">
-    <p>Method: Flood-Net's receiver, legacy ALERT bursts on 151.525 MHz (Toowoomba's channel) and 151.500 MHz (the
-      comparison), 7–28 October (Brisbane time). A corrupted copy is one Flood-Net's checks found: a burst one or two
+    <p>Method: our receiver, legacy ALERT bursts on 151.525 MHz (Toowoomba's channel) and 151.500 MHz (the
+      comparison), 7–28 October (Brisbane time). A corrupted copy is one our checks found: a burst one or two
       bits from a real one, on the same receiver within five seconds. Rates are corrupted copies over bursts decoded.
       An address is Toowoomba's if it is in Toowoomba AL's pass ranges in the station register. The receiver's other
       channels changed during the fortnight, so they are left out. Data, queries and script:

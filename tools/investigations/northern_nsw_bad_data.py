@@ -6,8 +6,8 @@
 Draws investigations/2026-12-northern-nsw-bad-data.html from the files in
 data/investigations/2026-12-northern-nsw-bad-data/:
 
-  aem_*.csv                   the ARRO exports (UTC+10)
-  floodnet_raw.csv            what Flood-Net took in for the two sites, 6 Nov - 7 Dec
+  aem_*.csv                   the exports of the Bureau's own record (UTC+10)
+  floodnet_raw.csv            what our data capture took in for the two sites, 6 Nov - 7 Dec
   floodnet_raw_october.csv    the same, 15 Oct - 6 Nov
   floodnet_receptions.json    every copy of the two sites, 4-7 Dec, with its path
   area_stations.json          every station within 45 km
@@ -93,7 +93,7 @@ WORDS = [
     ('Bad copy', "A copy 16 counts or more from its transmission's clean value (its lowest copy, unless that is "
                  "a spike)."),
     ('Legacy ALERT', 'The older radio format the stations on 151.5 MHz send: four bytes, with no checksum.'),
-    ('Concentrator', 'A site that decodes legacy ALERT and sends it on in ALERT2. Flood-Net hears these stations '
+    ('Concentrator', 'A site that decodes legacy ALERT and sends it on in ALERT2. Our data capture hears these stations '
                      'almost wholly through one, Tallai AL.'),
     ('Repeater', 'A hilltop station that relays the readings it hears for the addresses in its pass range.'),
     ('Pass range', 'The block of station addresses a repeater is set to relay.'),
@@ -533,7 +533,7 @@ def svg_map(rows):
     def xy(lat, lon):
         return 10 + (lon - lon0) * kx, 10 + (lat0 - lat) * ky
     o = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-label="Map of the Tweed area: every '
-         'station Flood-Net hears, coloured by its share of bad copies, with the repeaters and which feeds which. '
+         'station our data capture hears, coloured by its share of bad copies, with the repeaters and which feeds which. '
          'Tyalgum Bridge is the only one over 20%; stations at 10 to 20% sit around Limpinwood, Kunghur and '
          'Burringbar, next to nearly clean ones on the same repeaters.">',
          '<defs><clipPath id="mc"><rect x="0" y="0" width="380" height="410"/></clipPath>'
@@ -547,7 +547,7 @@ def svg_map(rows):
             continue
         (x1, y1), (x2, y2) = xy(*REPEATERS[a][1:]), xy(*REPEATERS[b][1:])
         o.append(f'<line class="mark" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"><title>'
-                 f'{esc(REPEATERS[a][0])} feeds {esc(REPEATERS[b][0])} (2019 diagram)</title></line>')
+                 f'{esc(REPEATERS[a][0])} feeds {esc(REPEATERS[b][0])} (on record)</title></line>')
     # each station of 5% or more to the repeaters that pass it, within the frame
     pos = {r['station_id']: r for r in rows}
     for r in rows:
@@ -592,7 +592,7 @@ def svg_map(rows):
                      f'<text class="key" x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{an}">{esc(lab)} '
                      f'{100 * r["share"]:.1f}%</text>')
     o.append('</g>')
-    o.append('<text class="note" x="186" y="13" text-anchor="middle">↑ Tallai AL (the concentrator) and on to Flood-Net</text>'
+    o.append('<text class="note" x="186" y="13" text-anchor="middle">↑ Tallai AL (the concentrator) and on to our data capture</text>'
              '<text class="note" x="236" y="404" text-anchor="middle">↓ Chincogan feeds Goonellabah (Lismore)</text>'
              '<text class="note" x="290" y="245">+3 nearby, 10–15%</text>')
     # legend
@@ -603,7 +603,7 @@ def svg_map(rows):
     o.append(f'<rect x="{lx:.0f}" y="419.5" width="9" height="9" fill="none" stroke="#0b0b0b"/>'
              f'<text class="key" x="{lx + 12:.0f}" y="427.5">repeater</text>')
     o.append('<line class="mark" x1="4" x2="22" y1="440" y2="440"/><text class="key" x="26" y="443.5">repeater feeds '
-             'repeater (2019)</text><line x1="168" x2="186" y1="440" y2="440" stroke="#eb6834" stroke-opacity=".7"/>'
+             'repeater (on record)</text><line x1="168" x2="186" y1="440" y2="440" stroke="#eb6834" stroke-opacity=".7"/>'
              '<text class="key" x="190" y="443.5">a 5%+ station to its repeaters</text>')
     o.append('</svg>')
     return '\n'.join(o)
@@ -770,7 +770,7 @@ def build(area_rows, bits, hours, tog):
     p1 = f'''
 <section class="sheet">
   <div class="topbar">
-    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Flood-Net</a></p>
+    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Home</a></p>
     <!-- This page as printed, made by tools/investigations/pdf.mjs: run it again after this script. -->
     <a class="btn" href="{PDF}" download type="application/pdf" title="This report as three A4 pages">⬇ Download PDF</a>
   </div>
@@ -781,14 +781,14 @@ def build(area_rows, bits, hours, tog):
 
   <div class="tldr">
     <ul>
-      <li><strong>Where it comes from.</strong> The bad values look to be on the air before Flood-Net's and the
+      <li><strong>Where it comes from.</strong> The bad values look to be on the air before our data capture's and the
         Bureau's routes part (see the assumption below the table):
         {nf(bh['fn_bad']['same'])} of the {nf(bh['fn']['bad'])} bad Boat Harbour
-        {term("copies", T("Copy"))} Flood-Net took in since 7 November are in the ARRO export too,
+        {term("copies", T("Copy"))} our data capture took in since 7 November are in the Bureau's own record too,
         with the same value within 5 seconds. At Tyalgum {nf(ty['fn_bad']['same'])} of {nf(ty['fn']['bad'])} are, and
         {nf(ty['fn_bad']['other'])} more met a different value there.</li>
       <li><strong>How many sites.</strong> Tyalgum Bridge stands alone: {sh('tyalgum_br_tya', 0)} of its copies
-        are bad. {len(tier2)} more of the {len(field)} NSW field stations Flood-Net hears here sit at 10–20%,
+        are bad. {len(tier2)} more of the {len(field)} NSW field stations our data capture hears here sit at 10–20%,
         Boat Harbour at {sh('boat_harbour_rous_r')}. The NSW median is {100 * med([r['share'] for r in field]):.1f}%;
         Gold Coast stations heard the same way, {100 * med([r['share'] for r in qld]):.1f}% (Figure 1).</li>
       <li><strong>One cause or several.</strong> No single repeater fits. Most repeaters that relay a badly hit
@@ -803,7 +803,7 @@ def build(area_rows, bits, hours, tog):
         Eungella next with {rep_long.get('eungella_oxley_rive', 0)}), and they carry more wrong 1-bits as they
         go.</li>
       <li><strong>Canister boards and PLL.</strong> A fault in one station's radio, such as its PLL (phase-locked
-        loop, which holds a radio on frequency), would fit Tyalgum standing alone. But Flood-Net hears these
+        loop, which holds a radio on frequency), would fit Tyalgum standing alone. But our data capture hears these
         stations only as ALERT2 from Tallai, so it has no measure of their frequency: the data can neither show nor
         rule it out. Whether such a fault could cause this damage is a question for the owner.</li>
     </ul>
@@ -812,7 +812,7 @@ def build(area_rows, bits, hours, tog):
   <div class="row wide">
     <div>
       <h2>Every station in the area, bad and good</h2>
-      <p>Flood-Net hears these stations almost wholly through the Tallai AL
+      <p>Our data capture hears these stations almost wholly through the Tallai AL
         {term("concentrator", T("Concentrator"))}. We counted every copy of every station within 45 km from 6 November to 7 December. A copy counts as
         {term("bad", T("Bad copy"))} when it sits 16 counts or more from its transmission's clean value.</p>
       <p class="assume"><b>Assumption:</b> a real change of 16 counts (0.16 m of water level) between copies of
@@ -857,24 +857,24 @@ def build(area_rows, bits, hours, tog):
         shares since 19 October: Tyalgum's three addresses {weekly_range(fn, 'a:3467')}, {weekly_range(fn, 'a:3468')}
         and {weekly_range(fn, 'a:3469')}; Boat Harbour's level {weekly_range(fn, 'a:7153')}, with no repeats.</p>
       <p><b>Not new in late November.</b> Neither share shows a lasting step from 19 October. What changes on the charts around 26–28 November is the
-        ARRO coding: every Tyalgum row is MM from 27 November, after {nf(sum(ty_late.values()))} rows were
+        Bureau's coding: every Tyalgum row is MM from 27 November, after {nf(sum(ty_late.values()))} rows were
         loaded on the evenings of 27 and 28 November; Boat Harbour's MM rows become DD from 29 November, after
-        {nf(sum(bh_late.values()))} rows were loaded at 09:45 that day. Flood-Net also took in more of Tyalgum: {nf(weekly(fn, ['a:3468'])[dt.date(2026, 11, 30)]['n'])}
+        {nf(sum(bh_late.values()))} rows were loaded at 09:45 that day. Our data capture also took in more of Tyalgum: {nf(weekly(fn, ['a:3468'])[dt.date(2026, 11, 30)]['n'])}
         copies of its level in the week from 30 November, against
         {nf(weekly(fn, ['a:3468'])[dt.date(2026, 11, 23)]['n'])} the week before.</p>
     </div>
   </div>
-  <h2>The ARRO export and Flood-Net see the same bad values</h2>
+  <h2>The Bureau's own record and our data capture see the same bad values</h2>
   <table class="tally">
-    <thead><tr><th>Level, 7 Nov – 7 Dec</th><th>ARRO</th><th>bad</th><th>Flood-Net</th>
-      <th>bad</th><th>FN bad, same in ARRO</th><th>different</th><th>none in 5 s</th></tr></thead>
+    <thead><tr><th>Level, 7 Nov – 7 Dec</th><th>Bureau's record</th><th>bad</th><th>Our data capture</th>
+      <th>bad</th><th>ours bad, same in the Bureau's</th><th>different</th><th>none in 5 s</th></tr></thead>
     <tbody>
       {trow('Boat Harbour (7153)', bh, ' class="hl"')}
       {trow('Tyalgum Bridge (3468)', ty)}
     </tbody>
-    <caption>Same counting rules for both. ARRO holds about 4 times the copies, perhaps as the Bureau hears more.</caption>
+    <caption>Same counting rules for both. The Bureau's own record holds about 4 times the copies, perhaps as the Bureau hears more.</caption>
   </table>
-  <p class="assume"><b>Assumption:</b> the ARRO copies reach the Bureau by a route that avoids Tallai AL. If not,
+  <p class="assume"><b>Assumption:</b> the Bureau's own record gets its copies by a route that avoids Tallai AL. If not,
     the matches show only that the damage is made before Tallai.</p>
 
 </section>'''
@@ -885,10 +885,10 @@ def build(area_rows, bits, hours, tog):
     p2 = f'''
 <section class="sheet">
   <h2>Repeaters that could come first, judged from the radio links</h2>
-  <p>The 2019 pass ranges may have changed, so this ranking sets them aside: Flood-Net's best repeater finder
+  <p>The pass ranges on record may have changed, so this ranking sets them aside: our best repeater finder
     modelled each station's own hop to every repeater within 60 km and, for those on Tallai's channel, the best
     way on to Tallai, on ~30 m terrain with omnidirectional antennas. Figures are modelled
-    {term("fade margins", T("Fade margin"))} in dB, nothing measured; Flood-Net's map calls a link ok from 6 dB.</p>
+    {term("fade margins", T("Fade margin"))} in dB, nothing measured; our map calls a link ok from 6 dB.</p>
   <table class="tally att reps">
     <thead><tr><th>#</th><th>Repeater <span class="tag">[repeater]</span></th><th>Score</th><th>Could hear (10%+ bad)</th>
       <th>Their bad a day</th><th>Their median</th><th>Way on to Tallai, dB</th>
@@ -897,8 +897,8 @@ def build(area_rows, bits, hours, tog):
       {"".join(rep_row(k, r) for k, r in enumerate(lm['reps'][:6]))}
     </tbody>
     <caption>Could hear: a modelled hop of 0 dB or more. Score: their bad copies a day (50+ 3, 10+ 2, 2+ 1) +
-      share of them 10%+ bad (25%+ 2, 10%+ 1) + weakest hop on (under 0 dB 2, under 6 dB 1). * Not in its 2019
-      pass ranges.</caption>
+      share of them 10%+ bad (25%+ 2, 10%+ 1) + weakest hop on (under 0 dB 2, under 6 dB 1). * Not in its
+      pass ranges on record.</caption>
   </table>
   <p>The model fits the data only loosely ({term("rank correlation", T("Rank correlation"))} {rho:+.2f},
     {n_rho} stations): the median bad share is {100 * bnd[15][1]:.1f}% where a station's best hop is 15 dB or more
@@ -937,12 +937,12 @@ def build(area_rows, bits, hours, tog):
         Tyalgum, {pct(ty['fn']['byte4'], ty['fn']['bad'])} of bad copies differ in that byte, and
         {pct(ty['fn']['up'], ty['fn']['bad'], 1)} read higher than the clean value.</p>
       <p>A legacy ALERT frame carries no checksum, so a receiver has no built-in way to catch a damaged value:
-        a wrong top bit passes as a real reading. In the ARRO export a count is about 0.01 m, so a wrong D10 adds
+        a wrong top bit passes as a real reading. In the Bureau's own record a count is about 0.01 m, so a wrong D10 adds
         about 10 m, and every bit set (2,047) reads about 20 m: the top of the crosses on both charts
         ({hi_bh:.1f} and {hi_ty:.1f} m). A frame received with its last bits wrong would look like this; whether a weak
         signal, interference or a radio fault would favour 0-to-1 changes at the end is a question for the
         equipment owner.</p>
-      <p>Flood-Net hears Tyalgum almost wholly through Tallai ({nf(tya_rx['src'].get(11762, 0))} of
+      <p>Our data capture hears Tyalgum almost wholly through Tallai ({nf(tya_rx['src'].get(11762, 0))} of
         {nf(tya_rx['n'])} copies, 4–7 December). Boat Harbour also arrives through a second ALERT2 source
         (33300); in those days only its copies via Tallai were bad.</p>
     </div>
@@ -991,18 +991,18 @@ def build(area_rows, bits, hours, tog):
         <td>A spectrum recording near Limpinwood or Tyalgum.</td></tr>
       <tr><td>5. A PLL fault in a legacy ("canister") radio</td>
         <td>A fault in one radio would fit Tyalgum standing alone, or the group around Limpinwood.</td>
-        <td>Flood-Net hears these stations only as ALERT2 from Tallai, so it has no measure of their frequency:
+        <td>Our data capture hears these stations only as ALERT2 from Tallai, so it has no measure of their frequency:
           the data can't test it. Most repeaters also carry clean stations.</td>
         <td>A frequency check of Tyalgum's and Limpinwood's radios; the owner's answer on what a PLL fault does
           to a frame.</td></tr>
-      <tr><td>6. Made later, in Flood-Net's or the Bureau's chain</td>
-        <td>At Tyalgum {nf(fnb['other'])} of Flood-Net's bad copies met a different value in ARRO.</td>
-        <td>{pct(elb['same'], bh['fn']['bad'])} of Flood-Net's bad Boat Harbour copies are in ARRO with the same
+      <tr><td>6. Made later, in our data capture's or the Bureau's chain</td>
+        <td>At Tyalgum {nf(fnb['other'])} of our bad copies met a different value in the Bureau's own record.</td>
+        <td>{pct(elb['same'], bh['fn']['bad'])} of our bad Boat Harbour copies are in the Bureau's own record with the same
           value.</td>
-        <td>An ARRO export that shows each copy's receive path.</td></tr>
+        <td>An export of the Bureau's own record that shows each copy's receive path.</td></tr>
     </tbody>
   </table>
-  <p class="assume"><b>Assumption:</b> the register's pass ranges and feeds (North Coast diagram, 1 October 2019) are still
+  <p class="assume"><b>Assumption:</b> the register's pass ranges and feeds (North Coast diagram) are still
     current (the repeater ranking on page 2 does not rely on them).</p>
 
   <div class="two">
@@ -1013,7 +1013,7 @@ def build(area_rows, bits, hours, tog):
           they behave as a signal fades or if the PLL drifts?</li>
         <li>Can a legacy repeater relay a copy it heard from another repeater, or does it ignore repeats?</li>
         <li>Is Tyalgum set to send a reading more than once? How often?</li>
-        <li>What do the ARRO codes A, DD, MM, MX, PD, AN and ND mean, and what changed with the loads of 27–29
+        <li>What do the Bureau's codes A, DD, MM, MX, PD, AN and ND mean, and what changed with the loads of 27–29
           November?</li>
         <li>Which repeaters does Tallai hear, and which route do the Bureau's own copies take?</li>
       </ol>
@@ -1023,8 +1023,8 @@ def build(area_rows, bits, hours, tog):
       <ul>
         <li>A recording of 151.5 MHz near Limpinwood or Tyalgum during a repeat could show whether the repeats
           start at Tyalgum or at a repeater.</li>
-        <li>An ARRO export with each copy's receive path could show which repeater carries the bad copies.</li>
-        <li>An ARRO export from before 19 October could show whether and when Tyalgum's share changed.</li>
+        <li>An export of the Bureau's own record with each copy's receive path could show which repeater carries the bad copies.</li>
+        <li>An export of the Bureau's own record from before 19 October could show whether and when Tyalgum's share changed.</li>
         <li>A radio check and attenuator test at Tyalgum and Eungella could be considered at the next routine
           visits.</li>
       </ul>
@@ -1032,8 +1032,8 @@ def build(area_rows, bits, hours, tog):
   </div>
 
   <footer class="small">
-    <p>Method: Flood-Net's raw readings of every station within 45 km of Boat Harbour, 6 November – 7 December
-      2026 (the two sites from 15 October), from the public agent API; the ARRO exports (UTC+10), 7 November –
+    <p>Method: our raw readings of every station within 45 km of Boat Harbour, 6 November – 7 December
+      2026 (the two sites from 15 October), from the public agent API; the exports of the Bureau's own record (UTC+10), 7 November –
       7 December; repeaters, pass ranges and modelled paths from the register; modelled hops from the best repeater finder,
       run 7 December. Copies of one reading are grouped when under
       15 s apart; a copy is bad 16 counts or more from the transmission's clean value (its lowest copy, unless

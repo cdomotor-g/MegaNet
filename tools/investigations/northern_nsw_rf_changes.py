@@ -108,7 +108,7 @@ WORDS = [
     ('Register', "ACMA's Register of Radiocommunications Licences: every licensed transmitter, its frequency, power, place "
                  'and the date it was authorised.'),
     ('Authorised', 'The date ACMA authorised a transmitter: the latest it could have started, not the day it did.'),
-    ('Snapshot', "A copy of the register kept by Flood-Net. The register shows only what exists today, so a removal or a "
+    ('Snapshot', "A copy of the register kept by our data capture. The register shows only what exists today, so a removal or a "
                  'change shows only between two copies; the first was kept on 23 Jul 2026.'),
     ('Co-channel', 'Another transmitter on the same frequency, 151.5 MHz here.'),
     ('Near the channel', f'Within {NEAR_MHZ} MHz of 151.5 MHz, close enough that a receiver may hear some of it.'),
@@ -521,7 +521,7 @@ def build():
     p1 = f'''
 <section class="sheet">
   <div class="topbar">
-    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Flood-Net</a></p>
+    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Home</a></p>
     <!-- This page as printed, made by tools/investigations/pdf.mjs: run it again after this script. -->
     <a class="btn" href="{PDF}" download type="application/pdf" title="This report as three A4 pages">⬇ Download PDF</a>
   </div>
@@ -545,22 +545,22 @@ def build():
         nearest other {term("co-channel", T("Co-channel"))} user is Seqwater, at Tallai itself, authorised
         {day(min(sq['auth']))}.</li>
       <li><strong>What the register can't show:</strong> {term("pass range", T("Pass range"))} settings, faulty or unlicensed
-        transmitters, and changes before Flood-Net's first {term("snapshot", T("Snapshot"))} (23 Jul 2026). So outside
+        transmitters, and changes before our first {term("snapshot", T("Snapshot"))} (23 Jul 2026). So outside
         interference is not ruled out, only found unlicensed; a change to the network's own settings would leave nothing here.</li>
-      <li><strong>Found on the way:</strong> the register's Bald Mountain site is {bm_km:.1f} km east of Flood-Net's Limpinwood
+      <li><strong>Found on the way:</strong> the register's Bald Mountain site is {bm_km:.1f} km east of our Limpinwood
         point and {int(bm['elev_m']) - 101} m higher, its antenna aimed at Hartigans Hill (page 2).</li>
     </ul>
   </div>
 
   <h2>What was looked at</h2>
   <p>The {term("register", T("Register"))} as ACMA published it on {day(meta['source_date'])} (<code>data/acma-raw/</code>)
-    and Flood-Net's snapshots of it ({', '.join(x.split(' ')[0] for x in meta['snapshots'])}), run through the RF Changes tab's own
+    and our snapshots of it ({', '.join(x.split(' ')[0] for x in meta['snapshots'])}), run through the RF Changes tab's own
     scripts (<code>tools/acma_fetch.py</code>, <code>acma_diff.py</code>): every transmitter within {meta['radius_km']:.0f} km of
     each repeater, checked for {term("co-channel", T("Co-channel"))}, adjacent, harmonic, {term("IMD", T("IMD"))} and
     {term("co-sited", T("Co-sited"))} trouble, dated by when it was authorised. {term("Bad shares", T("Bad share"))}: investigation
-    04 (6 Nov – 7 Dec 2026). Flood-Net's copies of these stations start in October 2026, so they can't show 28 Oct 2025.</p>
-  <p class="assume"><b>Assumption:</b> the eleven NSW repeaters receive and send on 151.5 MHz. Flood-Net's records leave their
-    channel blank, so the RF Changes tab skips them; the 2019 pass-range record gives 151.5 MHz for six.</p>
+    04 (6 Nov – 7 Dec 2026). Our copies of these stations start in October 2026, so they can't show 28 Oct 2025.</p>
+  <p class="assume"><b>Assumption:</b> the eleven NSW repeaters receive and send on 151.5 MHz. Our records leave their
+    channel blank, so the RF Changes tab skips them; the pass ranges on record give 151.5 MHz for six.</p>
   <p class="assume"><b>Assumption:</b> a transmitter started near the date it was authorised, which is only the latest it
     could have. Re-issuing a licence (all the Bureau's were re-issued on 28 Sep 2026) keeps the first date.</p>
 
@@ -579,7 +579,7 @@ def build():
       channel, within 10 km</th><th>Co-sited licences: all / near 28 Oct 2025</th><th>VHF changes between snapshots</th>
       <th>Points</th></tr></thead>
     <tbody>{''.join(rep_row(i, r) for i, r in enumerate(reps))}</tbody>
-    <caption>The eleven NSW repeaters and Tallai AL, where Flood-Net hears them. Points: another transmitter
+    <caption>The eleven NSW repeaters and Tallai AL, where our data capture hears them. Points: another transmitter
       {term("near the channel", T("Near the channel"))} (not the Bureau's own 151.5 MHz) within 10 km 2, co-sited 3; a co-sited
       licence authorised within {WIN} days of 28 Oct 2025 1; a VHF change between snapshots 1; own bad share (its own
       sensors, investigation 04) 10% or more 1. A guide to where attention could go first, not a measure of cause.</caption>
@@ -617,10 +617,10 @@ def build():
     <div>
       <p class="small"><b>Figure 2.</b> Squares: the repeaters, coloured by own bad share (blue under 2%, amber 2–10%, orange
         10–20%, red 20% or more, grey none heard). Grey dots: the Bureau's 151.5 MHz licences. Orange triangles: other
-        transmitters near the channel. The short line runs from Flood-Net's Limpinwood point to the register's Bald
+        transmitters near the channel. The short line runs from our Limpinwood point to the register's Bald
         Mountain site. Dashed: the state border, roughly.</p>
       <p><b>Bald Mountain on the register.</b> The Bureau's "Met Bureau Site Bald Mountain" licence is at
-        {abs(bm['lat']):.5f}°S {bm['lon']:.5f}°E, {bm['elev_m']} m up: {bm_km:.2f} km east of the point Flood-Net uses for
+        {abs(bm['lat']):.5f}°S {bm['lon']:.5f}°E, {bm['elev_m']} m up: {bm_km:.2f} km east of the point our data capture uses for
         Limpinwood (101 m, valley floor), and 0.9 km from investigation 05's ridge point, where its modelled hops changed by
         20–40 dB. Its antenna is licensed at {float(bm['az']):.1f}°; Hartigans Hill lies at {bm_to_hh:.1f}°.</p>
       <p><b>Where the field licences point.</b> The Bureau's 151.5 MHz antennas at Eungella, Doon Doon, Uki and Boat Harbour
@@ -645,13 +645,13 @@ def build():
           wouldn't show</td>
         <td>The owner reports a change that day. Nothing on or near 151.5 MHz was authorised within {WIN} days of it.
           Investigation 04 found the damage mostly turns 0-bits into 1s.</td>
-        <td>Nothing in Flood-Net's data reaches back to that day.</td>
-        <td>The Bureau's record of what was changed on 28 Oct 2025 and where; the pass ranges as set now against the 2019
+        <td>Nothing in our data capture reaches back to that day.</td>
+        <td>The Bureau's record of what was changed on 28 Oct 2025 and where; the pass ranges as set now against those
           record.</td></tr>
       <tr><td>2. An unlicensed or faulty transmitter on or near 151.5 MHz</td>
         <td>The register can't show one, so it can't be ruled out. A carrier near the channel could spoil frames at one
           repeater and not another.</td>
-        <td>No evidence for one either. Damage that is the same in Flood-Net's and ARRO's copies (Boat Harbour, 04) was
+        <td>No evidence for one either. Damage that is the same in our copies and the Bureau's (Boat Harbour, 04) was
           made before the routes split.</td>
         <td>Listening on 151.5 MHz near Limpinwood and Numinbah for a few days, between frames; an ACMA interference
           check.</td></tr>
@@ -662,15 +662,15 @@ def build():
           receivers reject 375 kHz off is not known.</td>
         <td>Whether Numinbah's bad copies come when St John's channel is busy; the receivers' rejection at that offset.</td></tr>
       <tr><td>4. Co-channel at Tallai AL: Seqwater on 151.5 MHz</td>
-        <td>Same channel, same site as the concentrator Flood-Net hears the Tweed through.</td>
+        <td>Same channel, same site as the concentrator our data capture hears the Tweed through.</td>
         <td>Authorised {day(min(sq['auth']))}, five months after the reported change. Tallai's own sensors are
-          {pct(A['tallai_al']['bad'], A['tallai_al']['copies'], 1)} bad. Damage shared with ARRO's copies was made before Tallai,
-          if ARRO's copy doesn't come through Tallai (not known).</td>
-        <td>Which route ARRO's copies take; whether Seqwater's transmitter is part of the same ALERT network.</td></tr>
+          {pct(A['tallai_al']['bad'], A['tallai_al']['copies'], 1)} bad. Damage shared with the Bureau's copies was made before Tallai,
+          if the Bureau's copy doesn't come through Tallai (not known).</td>
+        <td>Which route the Bureau's copies take; whether Seqwater's transmitter is part of the same ALERT network.</td></tr>
       <tr><td>5. New co-sited licences at Tallai, Molendinar and Goonellabah</td>
         <td>Gold Coast City Council's UHF and microwave links at Tallai and Molendinar, {day('2025-11-12')}, 15 days after the
           reported change; Telstra 3.5 GHz at Goonellabah, {day('2025-08-19')}.</td>
-        <td>Far off 151.5 MHz; the Tweed damage is made before Tallai (as for 4). Flood-Net has no copies of Goonellabah's own
+        <td>Far off 151.5 MHz; the Tweed damage is made before Tallai (as for 4). Our data capture has no copies of Goonellabah's own
           sensors to check it by.</td>
         <td>When each was switched on, against the onset at Tallai's own sensors.</td></tr>
     </tbody>
@@ -688,7 +688,7 @@ def build():
         <li>Asking what changed in the network on 28 Oct 2025, and checking the pass ranges as set now.</li>
         <li>A few days' listening on 151.5 MHz near Limpinwood and Numinbah, to see whether anything is on the channel
           between frames.</li>
-        <li>Giving the NSW repeaters their channel in Flood-Net's records, so the RF Changes tab watches them from now on;
+        <li>Giving the NSW repeaters their channel in our records, so the RF Changes tab watches them from now on;
           the monthly snapshots then catch any new licence.</li>
         <li>Confirming Limpinwood's position (the register's site is {bm_km:.1f} km away and 190 m higher), and running
           investigation 05's model again from there.</li>

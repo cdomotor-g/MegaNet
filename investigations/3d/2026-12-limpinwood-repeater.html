@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Limpinwood in 3-D — Flood-Net</title>
-  <meta name="description" content="The companion to Flood-Net investigation 05: the country round the Limpinwood repeater and Tyalgum Bridge in 3-D, with the radio paths, the ground in their way, reflections, interference, and how a fade or a repeater fault could damage a legacy ALERT frame. Modelled and illustrated, nothing measured.">
+  <meta name="description" content="The companion to investigation 05: the country round the Limpinwood repeater and Tyalgum Bridge in 3-D, with the radio paths, the ground in their way, reflections, interference, and how a fade or a repeater fault could damage a legacy ALERT frame. Modelled and illustrated, nothing measured.">
   <link rel="canonical" href="https://floodwarning.net/investigations/3d/2026-12-limpinwood-repeater">
   <link rel="icon" type="image/svg+xml" href="../../assets/icon-small.svg">
   <!-- Template for tools/investigations/limpinwood_repeater.py, which writes the page to
@@ -103,9 +103,9 @@
 </head>
 <body>
 <main>
-  <p class="crumb"><a href="../">Investigations</a> · <a href="../2026-12-limpinwood-repeater.html">Investigation 05, the report</a> · <a href="../../">Flood-Net</a></p>
+  <p class="crumb"><a href="../">Investigations</a> · <a href="../2026-12-limpinwood-repeater.html">Investigation 05, the report</a> · <a href="../../">Home</a></p>
   <h1>Limpinwood in 3-D: the bowl, the radio paths, and how a frame could be damaged</h1>
-  <p class="meta">Companion to Flood-Net investigation 05 · 7 December 2026 · <span class="pill">Modelled and illustrated, nothing measured</span></p>
+  <p class="meta">Companion to investigation 05 · 7 December 2026 · <span class="pill">Modelled and illustrated, nothing measured</span></p>
   <p>The country round Limpinwood <span class="tag">[repeater]</span> and Tyalgum Bridge <span class="tag">[field]</span> is
     the floor of the Tweed caldera, a ring of ranges round Wollumbin like a music bowl. This page shows it in relief with
     the radio hops the report looks at, then three ways the hills or the equipment could damage a legacy ALERT frame. The
@@ -133,7 +133,7 @@
     <span><i style="background:var(--bad)"></i>under 6 dB</span>
     <span><i style="background:#7b1fa2"></i>the line inside the ground</span>
     <span><b style="background:#b3261e"></b>station 20%+ bad</span><span><b style="background:#2a78d6"></b>under 2% bad</span>
-    <span>Squares: repeaters. Dashed in the list: not on the 2019 record.</span>
+    <span>Squares: repeaters. Dashed in the list: not on the record.</span>
   </div>
   <p style="font-size:12.5px;color:var(--ink-2)">Drag to turn, scroll or pinch to zoom, right-drag to move. Pick a hop:</p>
   <div class="chips" id="chips"></div>
@@ -184,7 +184,7 @@
     <div class="controls">
       <label>Fade starts at <input type="range" id="fStart" min="0" max="140" step="1" value="108"> <span id="fStartV"></span></label>
       <label>lasts <input type="range" id="fLen" min="2" max="140" step="1" value="60"> <span id="fLenV"></span></label>
-      <label><input type="checkbox" id="fStrict" checked> <span class="term" title="Flood-Net's own decoder (alert-dsp.js) throws a frame away when a start bit, stop bit or marker bit is wrong. Whether the field radios check the same is not confirmed.">Receiver checks start, stop and marker bits</span></label>
+      <label><input type="checkbox" id="fStrict" checked> <span class="term" title="Our own decoder (alert-dsp.js) throws a frame away when a start bit, stop bit or marker bit is wrong. Whether the field radios check the same is not confirmed.">Receiver checks start, stop and marker bits</span></label>
     </div>
     <div class="readout" id="fRead"></div>
   </div>
@@ -227,7 +227,7 @@
       <tr><td>Limpinwood's own sensors (7163, 7175), sent by its transmitter but never received</td><td>Clean: they skip the hop from Tyalgum</td><td>Damaged too, if the fault is in the transmitter</td><td>DATA_OWN bad, against Tyalgum's DATA_TY: counts against a transmitter fault, not against one in receiving and relaying</td></tr>
       <tr><td>Where in the frame the 1s start</td><td>Anywhere, moving from frame to frame</td><td>Often at one place, if a timing fault (a transmitter dropping early, a PLL slow to settle)</td><td>It moves about, mostly in byte 4 (section 3)</td></tr>
       <tr><td>The same frame heard by two receivers (say Limpinwood and Hartigans Hill)</td><td>Damaged differently, or one clean</td><td>The input clean; every copy Limpinwood sends damaged alike</td><td>Not measured: needs a recording at or near Limpinwood</td></tr>
-      <tr><td>Signal level of the hop into Limpinwood when bad copies come</td><td>Low or dipping</td><td>Normal</td><td>Not measured: Flood-Net hears these stations only through Tallai AL</td></tr>
+      <tr><td>Signal level of the hop into Limpinwood when bad copies come</td><td>Low or dipping</td><td>Normal</td><td>Not measured: our data capture hears these stations only through Tallai AL</td></tr>
       <tr><td>Time of day and weather</td><td>Often linked to changes in the air (night, morning)</td><td>Linked to heat, battery or load instead</td><td>No clear time-of-day pattern (investigation 04)</td></tr>
       <tr><td>Repeating transmissions gaining 1s</td><td>A copy re-heard over a weak hop each time</td><td>A repeater resending a copy it holds</td><td>DATA_LONG at Tyalgum; whether a repeater can resend is a question for the owner</td></tr>
     </tbody>
@@ -235,7 +235,7 @@
 
   <h2>Words used here</h2>
   <dl class="key">
-    <dt>Fade margin</dt><dd>How far a radio signal is modelled to sit above what the receiver needs, in dB. Flood-Net calls a link ok from 6 dB and good from 15 dB. Modelled, not measured.</dd>
+    <dt>Fade margin</dt><dd>How far a radio signal is modelled to sit above what the receiver needs, in dB. Our data capture calls a link ok from 6 dB and good from 15 dB. Modelled, not measured.</dd>
     <dt>Fresnel zone</dt><dd>The space round the line between two antennas that a radio wave needs clear: about 55 m out at the middle of a 6 km hop, 90 m on a 17 km one.</dd>
     <dt>Diffraction</dt><dd>A radio wave bending over a ridge into the shadow behind it, losing strength as it goes.</dd>
     <dt>Multipath</dt><dd>Copies of one signal arriving by different ways, over a ridge and off a slope.</dd>
@@ -307,7 +307,7 @@ links.forEach((L, k) => {
 
 function hopText(L) {
   const blocked = L.clear4 < 0;
-  return `<p><b>${tagged(L.from)} → ${tagged(L.to)}</b>, ${L.km} km${L.recorded ? ', on the 2019 record' : ', <b>not</b> on the 2019 record'}.</p>
+  return `<p><b>${tagged(L.from)} → ${tagged(L.to)}</b>, ${L.km} km${L.recorded ? ', on the record' : ', <b>not</b> on the record'}.</p>
     <p>Modelled fade margin: <b style="color:${band(L.db)}">${fmtDb(L.db)} dB</b> (ok from 6, good from 15).</p>
     <p>${blocked ? `The ground stands <b>${L.worst_above_line_m} m above</b> the line between the antennas at ${L.worst_at_km} km, so the line of sight is blocked; the wave has to bend over the ridge.`
       : `Least clearance ${L.clear4} Fresnel-zone radii at ${L.worst_at_km} km (1 is fully clear, 0.6 the usual rule).`}

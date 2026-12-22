@@ -279,7 +279,7 @@ def svg_map(grid, geo, rows):
                        f'stroke-width=".5"><title>{esc(r["name"])} [field]: {100 * s:.1f}% bad</title></circle>')
     a = pos['tallai_al']
     out.append(f'<rect x="{X(a[1]) - 3:.1f}" y="{Y(a[0]) - 3:.1f}" width="6" height="6" fill="#fff" stroke="#000" '
-               'stroke-width=".7"><title>Tallai AL [repeater], the ALERT2 concentrator Flood-Net hears</title></rect>')
+               'stroke-width=".7"><title>Tallai AL [repeater], the ALERT2 concentrator our data capture hears</title></rect>')
     lab = {TYALGUM: ('Tyalgum Bridge', -6, 10, 'end'), LIMP: ('Limpinwood', -6, -4, 'end'),
            'murwillumbah_hartigans_hill': ('Hartigans Hill', 6, -4, 'start'),
            'mullumbimby_chincoga': ('Chincogan', -6, 10, 'end'), 'tallai_al': ('Tallai AL', 6, 3, 'start'),
@@ -501,7 +501,7 @@ def build():
     p1 = f'''
 <section class="sheet">
   <div class="topbar">
-    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Flood-Net</a></p>
+    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Home</a></p>
     <!-- This page as printed, made by tools/investigations/pdf.mjs: run it again after this script. -->
     <div class="btns">
       <a class="btn go" href="{MODEL}" title="The country round Limpinwood in 3-D, with the radio paths, line of sight, reflections and the frame illustrations. Needs a browser that can show 3-D (WebGL).">▶ Open the 3-D model</a>
@@ -527,7 +527,7 @@ def build():
         last, and at Tyalgum the later a bit is sent, the more often it is wrongly set ({nf(set1[0])} at D0, {nf(s5)} at D5,
         {nf(s10)} at D10, Figure 3). Of its bad copies that only gain 1s, {pct(tb['tail'], 1)} look like a clean start
         then 1s to the end, where chance would give {pct(tb['tail_chance'], 1)}.</li>
-      <li><strong>In the repeater or on the air?</strong> Flood-Net's data can't yet tell. Limpinwood's own sensors,
+      <li><strong>In the repeater or on the air?</strong> Our data capture can't yet tell. Limpinwood's own sensors,
         sent by the same transmitter, are {pct(lp['bad'], lp['copies'], 1)} {term('bad', T('Bad copy'))} against Tyalgum's
         {pct(ty['bad'], ty['copies'], 1)}, which counts against its transmitter; the point where the 1s start moves about
         the frame, which fits fades better than a fixed timing fault. A fault in how it receives and relays stays open:
@@ -543,8 +543,8 @@ def build():
     ground both ends see, copies adding and cancelling, a fade flipping bits, and a frame through the repeater.</p>
 
   <h2>What was looked at</h2>
-  <p>Investigation 04's data for 6 November – 7 December 2026: every {term('copy', T('Copy'))} Flood-Net took in from the area through the
-    Tallai AL {term("concentrator", T("Concentrator"))}, and the {term("pass ranges", T("Pass range"))} of 2019. Added
+  <p>Investigation 04's data for 6 November – 7 December 2026: every {term('copy', T('Copy'))} our data capture took in from the area through the
+    Tallai AL {term("concentrator", T("Concentrator"))}, and the {term("pass ranges", T("Pass range"))} on record. Added
     here: the ground from the open ~30 m terrain tiles the app uses, the {term("Fresnel zone", T("Fresnel zone"))} along
     each hop, the ground both ends of a hop can see, and the app's best repeater finder run again with Limpinwood
     stood elsewhere. Every fade margin is the app's model (Longley–Rice over ~30 m terrain, antennas 4 m up,
@@ -556,7 +556,7 @@ def build():
   <div class="row map">
     <figure>{svg_map(grid, geo, rows)}
       <figcaption><b>Figure 1.</b> The Tweed caldera, the ring of ranges round Wollumbin. Lines: modelled hops, solid where
-        the 2019 record has them, dashed where it does not. Dots: field stations, squares: repeaters, coloured by bad share
+        the record has them, dashed where it does not. Dots: field stations, squares: repeaters, coloured by bad share
         (blue under 2%, red 20% or more). The 3-D model shows the same in relief.</figcaption>
     </figure>
     <div>
@@ -571,7 +571,7 @@ def build():
       <p>Tyalgum's addresses are on Limpinwood's, Chincogan's and Goonellabah's ranges, not Hartigans Hill's. On that
         record its copies leave Limpinwood for Chincogan ({db(l_c['db'])} dB) and reach Tallai at {db(c_t['db'])} dB.
         Hartigans Hill would hear Tyalgum at {db(t_h['db'])} dB and Tallai at {db(h_t['db'])} dB, but is not recorded as
-        passing it. Flood-Net receives Tyalgum's copies all the same, so the record or the model is off somewhere.</p>
+        passing it. Our data capture receives Tyalgum's copies all the same, so the record or the model is off somewhere.</p>
     </div>
   </div>
 </section>'''
@@ -636,7 +636,7 @@ def build():
   <p>A receiver turns the two tones back into bits. If the signal fades below what it needs partway through a frame, the
     repository's notes (<code>alert2.js</code>) say the line falls back to the mark, read as 1, so every later bit reads 1
     and the later a bit is sent, the more often it is hit: the rise from D5 to D10. A drop in bytes 1–2 spoils their 0 1
-    markers, and Flood-Net's own decoder (<code>alert-dsp.js</code>) throws such frames away; bytes 3–4 carry 1 1, which a
+    markers, and our own decoder (<code>alert-dsp.js</code>) throws such frames away; bytes 3–4 carry 1 1, which a
     drop leaves intact. A receiver that checks the same way would let damaged values through and keep damaged addresses
     out (not confirmed for the field radios). Of Tyalgum's {nf(tb['only1'])} bad copies that only gain 1s,
     {pct(tb['tail'], 1)} are a clean start then 1s to the end ({pct(tb['tail_chance'], 1)} by chance) and
@@ -693,12 +693,12 @@ def build():
           the output is inside.</td></tr>
       <tr><td>3. Tyalgum Bridge's own radio</td>
         <td>Only Tyalgum is this bad, on all three addresses (04).</td>
-        <td>Flood-Net hears no level or frequency for this hop, so can't test it.</td>
+        <td>Our data capture hears no level or frequency for this hop, so can't test it.</td>
         <td>A recording at Tyalgum: are its frames whole as sent? A frequency and power check.</td></tr>
       <tr><td>4. Limpinwood's transmitter or its way on</td>
         <td>Its recorded ways on are weak ({db(l_h['db'])}, {db(l_c['db'])} dB).</td>
         <td>Its own sensors share the transmitter and are mostly clean (but can also go by Hartigans Hill).</td>
-        <td>Which repeater carries Tyalgum's copies to Tallai AL; an ARRO export with each copy's receive path.</td></tr>
+        <td>Which repeater carries Tyalgum's copies to Tallai AL; an export of the Bureau's own record with each copy's receive path.</td></tr>
       <tr><td>5. Two transmitters at once</td>
         <td>Repeats put several copies in the air; a stronger carrier arriving late would take a frame over.</td>
         <td>A taken-over frame would carry the other's tones, 0s and 1s alike. How these repeaters wait for a clear channel

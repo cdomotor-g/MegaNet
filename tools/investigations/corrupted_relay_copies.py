@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Investigation 01 — corrupted relay copies at Billaboo AL and Blackdown
-Tableland AL (October 2026). Builds the report page from the two ARRO exports.
+Tableland AL (October 2026). Builds the report page from the two exports of the Bureau's own record.
 
     python3 tools/investigations/corrupted_relay_copies.py
 
@@ -657,7 +657,7 @@ TEMPLATE = r'''<!doctype html>
 <main>
 <section class="sheet">
   <div class="topbar">
-    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Flood-Net</a></p>
+    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Home</a></p>
     <!-- This page as printed, made by tools/investigations/pdf.mjs: run it again after this script. -->
     <a class="btn" href="pdf/floodnet-investigation-01-corrupted-relay-copies.pdf" download type="application/pdf" title="This report as two A4 pages">⬇ Download PDF</a>
   </div>
@@ -676,7 +676,7 @@ TEMPLATE = r'''<!doctype html>
       <li><strong>Blackdown Tableland's odd reset is a real wrap plus the same fault.</strong> Once the counter
         restarted from 0, its top bit could be forced to 1, which put copies 204.8 mm above the line.</li>
       <li><strong>Emerald Radar AL is the first place to look:</strong> it's the only repeater both stations go
-        through. Not proven, because Flood-Net's receivers don't hear this network.</li>
+        through. Not proven, because our receivers don't hear this network.</li>
     </ul>
   </div>
 
@@ -732,7 +732,7 @@ TEMPLATE = r'''<!doctype html>
   <h2>Across the network: errors bunch at the ends of the frame</h2>
   <figure>
     <div class="scroll">{{FIG5}}</div>
-    <figcaption>Figure 5. {{NEV}} corrupted copies heard by Flood-Net's own receivers in south-east Queensland,
+    <figcaption>Figure 5. {{NEV}} corrupted copies heard by our own receivers in south-east Queensland,
       7–27 October, from {{NTX}} transmitters: how often each bit changed, in the order the bits go on the air. Small
       changes to low value bits are under-counted, because a reading a few counts out can pass for a real one.</figcaption>
   </figure>
@@ -750,7 +750,7 @@ TEMPLATE = r'''<!doctype html>
         and Emerald Radar, all on 151.5 MHz. At both stations the corrupted copy is one hop behind the clean one, and
         Emerald Radar is the only repeater on both paths. Both exports also share one receive path's slow, drifting
         clock, so they reach the Bureau through the same base station.</p>
-      <p>That narrows it without convicting anyone: Flood-Net's receivers don't hear this network, so carrier
+      <p>That narrows it without convicting anyone: our receivers don't hear this network, so carrier
         fingerprints can't name the sender.</p>
     </div>
     <figure>
@@ -787,7 +787,7 @@ TEMPLATE = r'''<!doctype html>
   <footer class="small">
     Method: the true count is the longest never-decreasing run of readings in the order received; a copy 16 or more
     counts (3.2 mm) off it is corrupted; one value repeated within 3 s is one transmission; {{MANUAL}} crosses
-    already flagged by hand (code MM, ARRO's orange triangles) are left out. Data and script:
+    already flagged by hand (code MM, the orange triangles in the Bureau's own record) are left out. Data and script:
     <code>data/investigations/2026-10-corrupted-relay-copies/</code>,
     <code>tools/investigations/corrupted_relay_copies.py</code>.
   </footer>

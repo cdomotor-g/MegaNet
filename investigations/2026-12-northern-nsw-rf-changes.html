@@ -152,7 +152,7 @@
 <main>
 <section class="sheet">
   <div class="topbar">
-    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Flood-Net</a></p>
+    <p class="crumb"><a href="./">Investigations</a> · <a href="../">Home</a></p>
     <!-- This page as printed, made by tools/investigations/pdf.mjs: run it again after this script. -->
     <a class="btn" href="pdf/floodnet-investigation-06-northern-nsw-rf-changes.pdf" download type="application/pdf" title="This report as three A4 pages">⬇ Download PDF</a>
   </div>
@@ -176,22 +176,22 @@
         nearest other <span class="term" title="Another transmitter on the same frequency, 151.5 MHz here.">co-channel</span> user is Seqwater, at Tallai <span class="tag">[repeater]</span> itself, authorised
         19 Mar 2026.</li>
       <li><strong>What the register can't show:</strong> <span class="term" title="The block of station addresses a repeater is set to relay. Not on the register.">pass range</span> settings, faulty or unlicensed
-        transmitters, and changes before Flood-Net's first <span class="term" title="A copy of the register kept by Flood-Net. The register shows only what exists today, so a removal or a change shows only between two copies; the first was kept on 23 Jul 2026.">snapshot</span> (23 Jul 2026). So outside
+        transmitters, and changes before our first <span class="term" title="A copy of the register kept by our data capture. The register shows only what exists today, so a removal or a change shows only between two copies; the first was kept on 23 Jul 2026.">snapshot</span> (23 Jul 2026). So outside
         interference is not ruled out, only found unlicensed; a change to the network's own settings would leave nothing here.</li>
-      <li><strong>Found on the way:</strong> the register's Bald Mountain site is 1.7 km east of Flood-Net's Limpinwood <span class="tag">[repeater]</span>
+      <li><strong>Found on the way:</strong> the register's Bald Mountain site is 1.7 km east of our Limpinwood <span class="tag">[repeater]</span>
         point and 191 m higher, its antenna aimed at Hartigans Hill <span class="tag">[repeater]</span> (page 2).</li>
     </ul>
   </div>
 
   <h2>What was looked at</h2>
   <p>The <span class="term" title="ACMA&#x27;s Register of Radiocommunications Licences: every licensed transmitter, its frequency, power, place and the date it was authorised.">register</span> as ACMA published it on 6 Dec 2026 (<code>data/acma-raw/</code>)
-    and Flood-Net's snapshots of it (2026-07, 2026-11, 2026-12), run through the RF Changes tab's own
+    and our snapshots of it (2026-07, 2026-11, 2026-12), run through the RF Changes tab's own
     scripts (<code>tools/acma_fetch.py</code>, <code>acma_diff.py</code>): every transmitter within 60 km of
     each repeater, checked for <span class="term" title="Another transmitter on the same frequency, 151.5 MHz here.">co-channel</span>, adjacent, harmonic, <span class="term" title="Intermodulation: two strong signals mixing in a receiver or a rusty joint and making a third frequency, here checked for products landing on 151.5 MHz.">IMD</span> and
     <span class="term" title="On the same mast or within 250 m: a strong signal close by can deafen a receiver on another frequency (desensitise it).">co-sited</span> trouble, dated by when it was authorised. <span class="term" title="The part of a station&#x27;s copies 16 counts or more from the clean value (investigation 04).">Bad shares</span>: investigation
-    04 (6 Nov – 7 Dec 2026). Flood-Net's copies of these stations start in October 2026, so they can't show 28 Oct 2025.</p>
-  <p class="assume"><b>Assumption:</b> the eleven NSW repeaters receive and send on 151.5 MHz. Flood-Net's records leave their
-    channel blank, so the RF Changes tab skips them; the 2019 pass-range record gives 151.5 MHz for six.</p>
+    04 (6 Nov – 7 Dec 2026). Our copies of these stations start in October 2026, so they can't show 28 Oct 2025.</p>
+  <p class="assume"><b>Assumption:</b> the eleven NSW repeaters receive and send on 151.5 MHz. Our records leave their
+    channel blank, so the RF Changes tab skips them; the pass ranges on record give 151.5 MHz for six.</p>
   <p class="assume"><b>Assumption:</b> a transmitter started near the date it was authorised, which is only the latest it
     could have. Re-issuing a licence (all the Bureau's were re-issued on 28 Sep 2026) keeps the first date.</p>
 
@@ -254,7 +254,7 @@
       channel, within 10 km</th><th>Co-sited licences: all / near 28 Oct 2025</th><th>VHF changes between snapshots</th>
       <th>Points</th></tr></thead>
     <tbody><tr class=hl><td>1</td><td class="l nt">Tallai AL <span class="tag">[repeater]</span></td><td>2.0%</td><td class="l nt">Seqwater, 151.5 MHz, co-sited</td><td>23 / 3</td><td>1</td><td>5</td></tr><tr><td>2</td><td class="l nt">Numinbah <span class="tag">[repeater]</span></td><td>39.2%</td><td class="l nt">St John Ambulance, 151.125 MHz, 4.2 km</td><td>0 / 0</td><td>0</td><td>3</td></tr><tr><td>3</td><td class="l nt">Kunghur <span class="tag">[repeater]</span></td><td>4.4%</td><td class="l nt">St John Ambulance, 151.125 MHz, 8.9 km</td><td>0 / 0</td><td>0</td><td>2</td></tr><tr><td>4</td><td class="l nt">Limpinwood <span class="tag">[repeater]</span></td><td>4.1%</td><td class="l nt">St John Ambulance, 151.125 MHz, 9.2 km</td><td>0 / 0</td><td>0</td><td>2</td></tr><tr><td>5</td><td class="l nt">Hartigans Hill <span class="tag">[repeater]</span></td><td>11.5%</td><td class="l nt">–</td><td>1 / 0</td><td>0</td><td>1</td></tr><tr><td>6</td><td class="l nt">Coopers Shoot <span class="tag">[repeater]</span></td><td>not heard</td><td class="l nt">–</td><td>24 / 1</td><td>0</td><td>1</td></tr><tr><td>7</td><td class="l nt">Goonellabah <span class="tag">[repeater]</span></td><td>not heard</td><td class="l nt">–</td><td>106 / 3</td><td>0</td><td>1</td></tr><tr><td>8</td><td class="l nt">Dunoon <span class="tag">[repeater]</span></td><td>4.3%</td><td class="l nt">–</td><td>0 / 0</td><td>0</td><td>0</td></tr><tr><td>9</td><td class="l nt">Burringbar Reservoir <span class="tag">[repeater]</span></td><td>3.1%</td><td class="l nt">–</td><td>1 / 0</td><td>0</td><td>0</td></tr><tr><td>10</td><td class="l nt">Duranbah <span class="tag">[repeater]</span></td><td>3.1%</td><td class="l nt">–</td><td>0 / 0</td><td>0</td><td>0</td></tr><tr><td>11</td><td class="l nt">Chincogan <span class="tag">[repeater]</span></td><td>1.3%</td><td class="l nt">–</td><td>0 / 0</td><td>0</td><td>0</td></tr><tr><td>12</td><td class="l nt">Tuckombil <span class="tag">[repeater]</span></td><td>not heard</td><td class="l nt">–</td><td>0 / 0</td><td>0</td><td>0</td></tr></tbody>
-    <caption>The eleven NSW repeaters and Tallai AL <span class="tag">[repeater]</span>, where Flood-Net hears them. Points: another transmitter
+    <caption>The eleven NSW repeaters and Tallai AL <span class="tag">[repeater]</span>, where our data capture hears them. Points: another transmitter
       <span class="term" title="Within 0.5 MHz of 151.5 MHz, close enough that a receiver may hear some of it.">near the channel</span> (not the Bureau's own 151.5 MHz) within 10 km 2, co-sited 3; a co-sited
       licence authorised within 90 days of 28 Oct 2025 1; a VHF change between snapshots 1; own bad share (its own
       sensors, investigation 04) 10% or more 1. A guide to where attention could go first, not a measure of cause.</caption>
@@ -361,10 +361,10 @@
     <div>
       <p class="small"><b>Figure 2.</b> Squares: the repeaters, coloured by own bad share (blue under 2%, amber 2–10%, orange
         10–20%, red 20% or more, grey none heard). Grey dots: the Bureau's 151.5 MHz licences. Orange triangles: other
-        transmitters near the channel. The short line runs from Flood-Net's Limpinwood <span class="tag">[repeater]</span> point to the register's Bald
+        transmitters near the channel. The short line runs from our Limpinwood <span class="tag">[repeater]</span> point to the register's Bald
         Mountain site. Dashed: the state border, roughly.</p>
       <p><b>Bald Mountain on the register.</b> The Bureau's "Met Bureau Site Bald Mountain" licence is at
-        28.30501°S 153.23463°E, 292 m up: 1.73 km east of the point Flood-Net uses for
+        28.30501°S 153.23463°E, 292 m up: 1.73 km east of the point our data capture uses for
         Limpinwood <span class="tag">[repeater]</span> (101 m, valley floor), and 0.9 km from investigation 05's ridge point, where its modelled hops changed by
         20–40 dB. Its antenna is licensed at 102.9°; Hartigans Hill <span class="tag">[repeater]</span> lies at 101.4°.</p>
       <p><b>Where the field licences point.</b> The Bureau's 151.5 MHz antennas at Eungella <span class="tag">[field]</span>, Doon Doon <span class="tag">[field]</span>, Uki <span class="tag">[field]</span> and Boat Harbour <span class="tag">[field]</span>
@@ -387,13 +387,13 @@
           wouldn't show</td>
         <td>The owner reports a change that day. Nothing on or near 151.5 MHz was authorised within 90 days of it.
           Investigation 04 found the damage mostly turns 0-bits into 1s.</td>
-        <td>Nothing in Flood-Net's data reaches back to that day.</td>
-        <td>The Bureau's record of what was changed on 28 Oct 2025 and where; the pass ranges as set now against the 2019
+        <td>Nothing in our data capture reaches back to that day.</td>
+        <td>The Bureau's record of what was changed on 28 Oct 2025 and where; the pass ranges as set now against those
           record.</td></tr>
       <tr><td>2. An unlicensed or faulty transmitter on or near 151.5 MHz</td>
         <td>The register can't show one, so it can't be ruled out. A carrier near the channel could spoil frames at one
           repeater and not another.</td>
-        <td>No evidence for one either. Damage that is the same in Flood-Net's and ARRO's copies (Boat Harbour <span class="tag">[field]</span>, 04) was
+        <td>No evidence for one either. Damage that is the same in our copies and the Bureau's (Boat Harbour <span class="tag">[field]</span>, 04) was
           made before the routes split.</td>
         <td>Listening on 151.5 MHz near Limpinwood <span class="tag">[repeater]</span> and Numinbah <span class="tag">[repeater]</span> for a few days, between frames; an ACMA interference
           check.</td></tr>
@@ -404,15 +404,15 @@
           receivers reject 375 kHz off is not known.</td>
         <td>Whether Numinbah's <span class="tag">[repeater]</span> bad copies come when St John's channel is busy; the receivers' rejection at that offset.</td></tr>
       <tr><td>4. Co-channel at Tallai AL <span class="tag">[repeater]</span>: Seqwater on 151.5 MHz</td>
-        <td>Same channel, same site as the concentrator Flood-Net hears the Tweed through.</td>
+        <td>Same channel, same site as the concentrator our data capture hears the Tweed through.</td>
         <td>Authorised 19 Mar 2026, five months after the reported change. Tallai's <span class="tag">[repeater]</span> own sensors are
-          2.0% bad. Damage shared with ARRO's copies was made before Tallai,
-          if ARRO's copy doesn't come through Tallai (not known).</td>
-        <td>Which route ARRO's copies take; whether Seqwater's transmitter is part of the same ALERT network.</td></tr>
+          2.0% bad. Damage shared with the Bureau's copies was made before Tallai,
+          if the Bureau's copy doesn't come through Tallai (not known).</td>
+        <td>Which route the Bureau's copies take; whether Seqwater's transmitter is part of the same ALERT network.</td></tr>
       <tr><td>5. New co-sited licences at Tallai <span class="tag">[repeater]</span>, Molendinar <span class="tag">[repeater]</span> and Goonellabah <span class="tag">[repeater]</span></td>
         <td>Gold Coast City Council's UHF and microwave links at Tallai <span class="tag">[repeater]</span> and Molendinar <span class="tag">[repeater]</span>, 12 Nov 2025, 15 days after the
           reported change; Telstra 3.5 GHz at Goonellabah <span class="tag">[repeater]</span>, 19 Aug 2025.</td>
-        <td>Far off 151.5 MHz; the Tweed damage is made before Tallai <span class="tag">[repeater]</span> (as for 4). Flood-Net has no copies of Goonellabah's <span class="tag">[repeater]</span> own
+        <td>Far off 151.5 MHz; the Tweed damage is made before Tallai <span class="tag">[repeater]</span> (as for 4). Our data capture has no copies of Goonellabah's <span class="tag">[repeater]</span> own
           sensors to check it by.</td>
         <td>When each was switched on, against the onset at Tallai's <span class="tag">[repeater]</span> own sensors.</td></tr>
     </tbody>
@@ -430,7 +430,7 @@
         <li>Asking what changed in the network on 28 Oct 2025, and checking the pass ranges as set now.</li>
         <li>A few days' listening on 151.5 MHz near Limpinwood <span class="tag">[repeater]</span> and Numinbah <span class="tag">[repeater]</span>, to see whether anything is on the channel
           between frames.</li>
-        <li>Giving the NSW repeaters their channel in Flood-Net's records, so the RF Changes tab watches them from now on;
+        <li>Giving the NSW repeaters their channel in our records, so the RF Changes tab watches them from now on;
           the monthly snapshots then catch any new licence.</li>
         <li>Confirming Limpinwood's <span class="tag">[repeater]</span> position (the register's site is 1.7 km away and 190 m higher), and running
           investigation 05's model again from there.</li>
@@ -455,7 +455,7 @@
       bad shares from investigation 04. Licensees ACMA lists as a person are not named. Files:
       <code>data/investigations/2026-12-northern-nsw-rf-changes/</code>,
       <code>tools/investigations/northern_nsw_rf_changes*.py</code>. Contains data from the Australian Communications and Media Authority, Register of Radiocommunications Licences (CC BY 4.0).</p>
-    <div class="words"><p><b>Words used here.</b></p><p><b>Register</b> ACMA&#x27;s Register of Radiocommunications Licences: every licensed transmitter, its frequency, power, place and the date it was authorised.</p><p><b>Authorised</b> The date ACMA authorised a transmitter: the latest it could have started, not the day it did.</p><p><b>Snapshot</b> A copy of the register kept by Flood-Net. The register shows only what exists today, so a removal or a change shows only between two copies; the first was kept on 23 Jul 2026.</p><p><b>Co-channel</b> Another transmitter on the same frequency, 151.5 MHz here.</p><p><b>Near the channel</b> Within 0.5 MHz of 151.5 MHz, close enough that a receiver may hear some of it.</p><p><b>Co-sited</b> On the same mast or within 250 m: a strong signal close by can deafen a receiver on another frequency (desensitise it).</p><p><b>IMD</b> Intermodulation: two strong signals mixing in a receiver or a rusty joint and making a third frequency, here checked for products landing on 151.5 MHz.</p><p><b>Coincidence score</b> The RF Changes tab&#x27;s rank: how close and how strong a licence is, times how near its date is to the change (falling to 0 at the window edge), times 1.5 when co-sited.</p><p><b>Pass range</b> The block of station addresses a repeater is set to relay. Not on the register.</p><p><b>Bad share</b> The part of a station&#x27;s copies 16 counts or more from the clean value (investigation 04).</p><p><b>EIRP</b> Effective radiated power: the transmitter power with the antenna gain added, in watts.</p></div>
+    <div class="words"><p><b>Words used here.</b></p><p><b>Register</b> ACMA&#x27;s Register of Radiocommunications Licences: every licensed transmitter, its frequency, power, place and the date it was authorised.</p><p><b>Authorised</b> The date ACMA authorised a transmitter: the latest it could have started, not the day it did.</p><p><b>Snapshot</b> A copy of the register kept by our data capture. The register shows only what exists today, so a removal or a change shows only between two copies; the first was kept on 23 Jul 2026.</p><p><b>Co-channel</b> Another transmitter on the same frequency, 151.5 MHz here.</p><p><b>Near the channel</b> Within 0.5 MHz of 151.5 MHz, close enough that a receiver may hear some of it.</p><p><b>Co-sited</b> On the same mast or within 250 m: a strong signal close by can deafen a receiver on another frequency (desensitise it).</p><p><b>IMD</b> Intermodulation: two strong signals mixing in a receiver or a rusty joint and making a third frequency, here checked for products landing on 151.5 MHz.</p><p><b>Coincidence score</b> The RF Changes tab&#x27;s rank: how close and how strong a licence is, times how near its date is to the change (falling to 0 at the window edge), times 1.5 when co-sited.</p><p><b>Pass range</b> The block of station addresses a repeater is set to relay. Not on the register.</p><p><b>Bad share</b> The part of a station&#x27;s copies 16 counts or more from the clean value (investigation 04).</p><p><b>EIRP</b> Effective radiated power: the transmitter power with the antenna gain added, in watts.</p></div>
   </footer>
 </section>
 </main>
