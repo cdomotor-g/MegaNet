@@ -407,6 +407,7 @@ const Quansheng = (function () {
       unavailable: [['ALERT2', 'ALERT2 — not possible on this radio']],
       note: 'How every test burst is sent, from Flood-Net or from the radio\'s own SEND row. ALERT Binary is what the 151.5 MHz network sends; Enhanced IFLOWS adds a 6-bit check and is what an ERT-A2 set to it sends. ALERT2 cannot be offered: it is a fast data signal (4800 bits a second), and this radio can only send the two slow ALERT tones.' },
     { name: 'SEND', readOnly: true, note: 'What the radio\'s own SEND row last did: READY, SENT, or why not (BUSY, WAIT, LOCKED, BATT). Flood-Net sends with the Path test planner and Automatic test sends instead.' },
+    { name: 'BUILD', readOnly: true, note: 'Which firmware build the radio runs: the short code of the commit it was built from, the same one the radio\'s BUILD settings row shows. Firmware from 22 December 2026 on; older radios do not have it.' },
     { name: 'MDM_MODE', readOnly: true, note: 'Modem mode — read-only' },
   ];
 

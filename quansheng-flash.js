@@ -48,7 +48,7 @@ const QsFlash = (function () {
 
   // Words that mean something particular here, on hover and in the fold.
   const TERMS = {
-    flashMode: ['flash mode', 'The radio switched on while holding the PTT button. The screen stays blank and the radio only waits to be given new firmware. Its own name for this is the bootloader.'],
+    flashMode: ['flash mode', 'The radio waiting to be given new firmware, with its screen blank. You get there by switching it on while holding the PTT button, or the ALERT firmware from 22 December 2026 on switches itself there when Flood-Net asks. Its own name for this is the bootloader.'],
     backup: ['backup', 'A copy of the radio\'s memory: channels, settings and its calibration, which is set for each radio at the factory. Installing firmware does not touch it, but the copy is there if anything ever does.'],
     build: ['build', 'One compiled copy of the firmware, named by the commit of the source it was built from. The setup site builds a new one each Monday when the source has changed.'],
     usbc: ['USB-C', 'The UV-K5 V3 and UV-K1 have a USB-C socket that talks to a computer, so they need no programming cable. The older UV-K5 needs a cable and the setup site.'],
@@ -75,7 +75,7 @@ const QsFlash = (function () {
     const changed = () => { if (onChange) onChange(); };
     const s = {
       build: null, image: null, man: null, radio: null, usbC: null,
-      busy: '', refused: null, backedUp: false, skippedBackup: false, flashed: false, checked: null,
+      busy: '', refused: null, restarting: false, backedUp: false, skippedBackup: false, flashed: false, checked: null,
       progress: { backup: 0, install: 0 },
       say: { fw: { text: '', cls: '' }, backup: { text: '', cls: '' }, install: { text: '', cls: '' }, check: { text: '', cls: '' } },
       log: [],
@@ -118,12 +118,13 @@ const QsFlash = (function () {
 
     // The port, asked for again whenever the last one has gone. The first
     // thing each button awaits, so the browser's picker is still allowed.
-    async function openPort(step) {
+    // `port`: one the browser already lets this page open (no list needed).
+    async function openPort(step, port) {
       if (s.radio && s.radio.connected) return s.radio;
       const radio = new env.Radio(log);
       try {
-        say(step, 'Choose the radio in the browser\'s list…', 'busy');
-        await radio.connect();
+        if (!port) say(step, 'Choose the radio in the browser\'s list…', 'busy');
+        await radio.connect(port || null);
       } catch (err) {
         const name = err && err.name;
         if (name === 'NotFoundError') say(step, 'No port was chosen. Press the button again and pick the radio from the list.', 'bad');
@@ -138,7 +139,9 @@ const QsFlash = (function () {
         if (s.radio !== radio) return;
         s.radio = null;
         log('The radio\'s port went away.');
-        if (!s.flashed && s.busy === 'install') {
+        if (s.restarting) {
+          log('That was the radio restarting into flash mode, as asked.');
+        } else if (!s.flashed && s.busy === 'install') {
           say('install', 'The radio\'s port went away as it switched off. That is normal on USB-C. '
             + 'Now hold PTT and switch it on, then press Install firmware and pick the radio again '
             + '(in flash mode it can show under a new name).', 'warn');
@@ -191,8 +194,17 @@ const QsFlash = (function () {
       s.refused = null;
       s.progress.install = 0;
       try {
-        const radio = await openPort('install');
+        let radio = await openPort('install');
         if (!radio) return;
+        // ALERT firmware from 22 December 2026 on restarts itself into flash
+        // mode when asked, so nobody has to hold PTT (older firmware does not
+        // answer, and the PTT way below follows).
+        if (radio.usbC && !s.restarting && !await radio.inBootloader(1200)) {
+          const go = await restartIntoFlashMode(radio);
+          if (go === 'click') return;
+          if (go === 'ready') radio = s.radio;
+        }
+        s.restarting = false;
         if (!await radio.inBootloader(1200)) {
           const hint = 'Switch the radio off, hold PTT and switch it on, still holding PTT. The screen stays blank.';
           say('install', 'Waiting for the radio in flash mode. ' + hint, 'busy');
@@ -233,6 +245,32 @@ const QsFlash = (function () {
         log('Flash failed: ' + err.message);
       } finally { s.busy = ''; changed(); }
       if (s.flashed) await watchForReboot();
+    }
+
+    // Returns 'ready' (in flash mode on an open port), 'click' (the radio
+    // restarted; the browser needs a press to open its new port) or 'manual'.
+    async function restartIntoFlashMode(radio) {
+      if (typeof radio.enterUpdateMode !== 'function') return 'manual';
+      say('install', 'Asking the radio to switch itself into flash mode. This can take ten seconds…', 'busy');
+      s.restarting = true;
+      let r;
+      try { r = await radio.enterUpdateMode(); } catch (err) { r = { ok: false, reason: err && err.message }; }
+      if (!r.ok) {
+        s.restarting = false;
+        log(r.reason === 'noreply' ? 'Its firmware cannot switch itself into flash mode; holding PTT is the way.'
+          : r.reason === 'tx' ? 'It is transmitting, so it would not switch into flash mode.'
+          : 'It would not switch itself into flash mode (' + r.reason + ').');
+        return 'manual';
+      }
+      log('The radio is restarting into flash mode (its firmware ' + ((r.check && r.check.fw) || '?')
+        + ', bootloader ' + ((r.check && r.check.ver) || '?') + ').');
+      // In flash mode it is a different USB device. If the browser already lets
+      // this page open it (it was picked before), open it straight away.
+      const port = env.Radio.grantedPort ? await env.Radio.grantedPort(env.Radio.RADIO_VID || 0x36b7, 8000) : null;
+      if (port && await openPort('install', port)) return 'ready';
+      say('install', 'The radio has switched itself into flash mode: its screen stays blank. Press Install firmware '
+        + 'again and pick the radio from the list. It can show under a new name.', 'ok');
+      return 'click';
     }
 
     // After an install on a cable the port stays, so keep asking until the radio
@@ -417,7 +455,9 @@ const QsFlash = (function () {
       + '<div class="button-group">' + btn('Back up', 'QsFlash.backup()', { cls: 'primary', off: busy || !ready })
       + (s.backedUp || s.skippedBackup ? '' : btn('Skip', 'QsFlash.skipBackup()', { off: busy || !ready })) + '</div>');
     const three = step(3, 'Switch it on in flash mode, then install', st('install'),
-      '<ol class="qsf-how"><li>Switch the radio <b>off</b>.</li><li>Hold the <b>PTT</b> button.</li>'
+      '<p><b>Already on the ALERT firmware from 22 December 2026 or later?</b> Leave it on and press <b>Install firmware</b>: '
+      + 'it switches itself into ' + term('flashMode') + ', and you press the button once more and pick it again. Otherwise:</p>'
+      + '<ol class="qsf-how"><li>Switch the radio <b>off</b>.</li><li>Hold the <b>PTT</b> button.</li>'
       + '<li>Switch it <b>on</b>, still holding PTT. The screen stays blank: that is ' + term('flashMode') + '.</li>'
       + '<li>Press <b>Install firmware</b> and pick the radio from the list. It can show under a new name.</li></ol>'
       + sayHtml(s.say.install) + bar(s.progress.install, s.busy === 'install' || (s.flashed && s.progress.install < 1))

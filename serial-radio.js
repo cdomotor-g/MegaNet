@@ -1344,7 +1344,7 @@ const SerialRadio = (function () {
     r.demo = {
       seq: 1040, uptime: 180000, bursts: 14, decodes: 16, nf: -121, batt: 7890, logCount: 1040,
       settings: { VOICE: 'OFF', SPEAKER: 'SQL', CSV_OUT: 'ON', LOG: 'ON', UNKNOWN: 'SHOW', CONFIRM: 'OFF', SQ_GATE: 'ON',
-        SNR_REQ: '12', DEBUG: 'OFF', MDM_MODE: 'ADC', CENSUS: 'PA4B', FREQ_MHZ: '151.500', SQL_LEVEL: '3.0', SQ_DELAY: '5',
+        SNR_REQ: '12', DEBUG: 'OFF', BUILD: '2e5c9c3', MDM_MODE: 'ADC', CENSUS: 'PA4B', FREQ_MHZ: '151.500', SQL_LEVEL: '3.0', SQ_DELAY: '5',
         TX_ID: '4321', TX_VALUE: '1234', TX_FORMAT: 'ABF', SEND: 'READY' },
       clock: null, stn: { source: 'BUILTIN MegaNet:95f6f8d', count: 443, crc: '', state: 'BUILTIN' }, log: [],
     };
@@ -1465,7 +1465,7 @@ const SerialRadio = (function () {
     if (op === 'SET') {
       const name = arg, val = (parts[2] || '').replace(/_/g, ' ');
       if (d.settings[name] == null) return send([], 'ERR,NAME');
-      if (name === 'MDM_MODE' || name === 'SEND') return send([], 'ERR,READONLY');
+      if (name === 'MDM_MODE' || name === 'SEND' || name === 'BUILD') return send([], 'ERR,READONLY');
       const s = Quansheng.SETTINGS.find(x => x.name === name);
       let nv = val;
       if (val === '+' || val === '-') {

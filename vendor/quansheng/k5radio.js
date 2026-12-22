@@ -40,6 +40,9 @@ class K5Radio {
 		this.stats   = { bytes: 0, packets: 0, badCrc: 0, beacons: 0 };   // since connect
 		this._capture = null;       // raw bytes being collected for listen()
 		this.lastBeacon = null;     // most recent bootloader broadcast, for identifying the radio
+		this._text   = '';          // a text line still arriving (the V3's "K ..." replies)
+		this.lines   = [];          // text lines waiting to be claimed
+		this.lineWaiters = [];      // pending expectLine() calls
 	}
 
 	static get supported() {
@@ -52,11 +55,13 @@ class K5Radio {
 
 	// ---- connection --------------------------------------------------------
 
-	async connect() {
+	// `port` is one the browser already lets this page use (grantedPort());
+	// without it the browser's port picker opens, which needs a click.
+	async connect(port = null) {
 		if (!K5Radio.supported)
 			throw new Error('This browser has no Web Serial support.');
 
-		this.port = await navigator.serial.requestPort();
+		this.port = port || await navigator.serial.requestPort();
 
 		// The device vanishing (cable pulled, radio's adapter re-enumerating)
 		// fires here even when no read is outstanding, so state cannot get
@@ -187,6 +192,8 @@ class K5Radio {
 		this.stats   = { bytes: 0, packets: 0, badCrc: 0, beacons: 0 };
 		this._capture = null;
 		this.lastBeacon = null;
+		this._text = '';
+		this.lines = [];
 		this.reading = false;
 		this._rejectAll(new Error('Disconnected.'));
 	}
@@ -221,6 +228,8 @@ class K5Radio {
 		this.stats.bytes += chunk.length;
 		if (this._capture && this._capture.length < 64)
 			this._capture.push(...chunk.subarray(0, 64 - this._capture.length));
+
+		this._tapText(chunk);
 
 		const merged = new Uint8Array(this.buffer.length + chunk.length);
 		merged.set(this.buffer, 0);
@@ -260,6 +269,54 @@ class K5Radio {
 	_rejectAll(err) {
 		for (const w of this.waiters) { clearTimeout(w.timer); w.reject(err); }
 		this.waiters = [];
+		for (const w of this.lineWaiters || []) { clearTimeout(w.timer); w.reject(err); }
+		this.lineWaiters = [];
+	}
+
+	// The V3 firmware answers some commands with a plain text line between its
+	// packets. Packets are scrambled binary, so a line is only kept when every
+	// byte of it is printable and it starts "K " or "B " (the firmware's own
+	// reply and boot lines); any other byte starts the collection again.
+	_tapText(chunk) {
+		for (const b of chunk) {
+			if (b === 0x0a) {
+				const line = this._text.replace(/\r$/, '');
+				this._text = '';
+				if (/^[KB] /.test(line)) this._gotLine(line);
+			} else if ((b >= 0x20 && b < 0x7f) || b === 0x0d) {
+				this._text = this._text.length < 200 ? this._text + String.fromCharCode(b) : '';
+			} else {
+				this._text = '';
+			}
+		}
+	}
+
+	_gotLine(line) {
+		const idx = this.lineWaiters.findIndex(w => w.pattern.test(line));
+		if (idx >= 0) {
+			const w = this.lineWaiters.splice(idx, 1)[0];
+			clearTimeout(w.timer);
+			w.resolve(line);
+		} else {
+			this.lines.push(line);
+			if (this.lines.length > 16) this.lines.shift();
+		}
+	}
+
+	// Wait for a text line matching `pattern`. Rejects with err.timeout on time.
+	expectLine(pattern, timeoutMs = 2000) {
+		const idx = this.lines.findIndex(l => pattern.test(l));
+		if (idx >= 0) return Promise.resolve(this.lines.splice(idx, 1)[0]);
+		return new Promise((resolve, reject) => {
+			const w = { pattern, resolve, reject, timer: null };
+			w.timer = setTimeout(() => {
+				this.lineWaiters = this.lineWaiters.filter(x => x !== w);
+				const err = new Error('The radio did not answer.');
+				err.timeout = true;
+				reject(err);
+			}, timeoutMs);
+			this.lineWaiters.push(w);
+		});
 	}
 
 	// ---- primitives --------------------------------------------------------
@@ -537,6 +594,89 @@ class K5Radio {
 
 	async reset() {
 		try { await this.send(K5.cmd.reset()); } catch { /* the radio may already be gone */ }
+	}
+
+	// ---- hands-off update (V3 ALERT firmware) ------------------------------
+	//
+	// Firmware from quansheng_alert_v3 can restart itself into the bootloader's
+	// update mode when asked over USB, so updating it needs no PTT held at
+	// power-on. Older firmware, and other firmware, simply does not answer.
+
+	// The text replies only flow while the host holds DTR, and the radio drops
+	// its flag after a line nobody collected, so offer it a fresh rising edge.
+	async _raiseDtr() {
+		if (!this.usbC || !this.port || !this.port.setSignals) return;
+		try {
+			await this.port.setSignals({ dataTerminalReady: false });
+			await new Promise(resolve => setTimeout(resolve, 50));
+			await this.port.setSignals({ dataTerminalReady: true });
+		} catch { /* a reply may still come */ }
+	}
+
+	// Ask whether the radio could restart into update mode. Returns
+	// { ok, fw, ver, crc } from its "K bl" line, or null when nothing answered
+	// (firmware without the feature). The ALERT app stops serving USB for 3-4 s
+	// while it surveys its audio pins, so a short silence proves nothing: wait
+	// `timeoutMs` and ask `tries` times, as tools/hotflash.py does.
+	async dfuCheck({ timeoutMs = 6000, tries = 2 } = {}) {
+		this.lines = this.lines.filter(l => !/^K bl\b/.test(l));
+		await this._raiseDtr();
+		for (let i = 0; i < tries; i++) {
+			await this.send(K5.cmd.dfuCheck());
+			try {
+				return K5.parseDfuLine(await this.expectLine(/^K bl\b/, timeoutMs));
+			} catch (err) {
+				if (!err.timeout) throw err;
+			}
+		}
+		return null;
+	}
+
+	// Restart the radio into update mode. Resolves to
+	//   { ok: true,  check }            asked, and the radio restarted (or said it would)
+	//   { ok: false, reason, check }    'noreply': this firmware cannot do it;
+	//                                   'guard': its bootloader is not one it trusts;
+	//                                   'tx': it is transmitting; or the radio's own reason.
+	// On USB-C the port goes away as the radio restarts, and the bootloader comes
+	// back as a different USB device, so the page has to open it again.
+	async enterUpdateMode() {
+		const check = await this.dfuCheck();
+		if (!check) return { ok: false, reason: 'noreply', check };
+		if (!check.ok) return { ok: false, reason: 'guard', check };
+		this.lines = this.lines.filter(l => !/^K dfu\b/.test(l));
+		try {
+			await this.send(K5.cmd.enterDfu());
+		} catch (err) {
+			if (!this.connected) return { ok: true, check };    // gone already: it restarted
+			throw err;
+		}
+		try {
+			const reply = K5.parseDfuLine(await this.expectLine(/^K dfu\b/, 2500));
+			return reply.ok ? { ok: true, check } : { ok: false, reason: reply.err || 'refused', check };
+		} catch (err) {
+			// The restart often beats the reply out, taking the port with it.
+			if (!this.connected || !err.timeout) return { ok: true, check };
+			return { ok: false, reason: 'noreply', check };
+		}
+	}
+
+	// A port this page may already open without the picker - the browser keeps
+	// that permission for a device chosen before - with USB vendor id `vid`,
+	// that is not open. Waits up to `timeoutMs` for one to appear (a radio
+	// restarting into update mode takes a second or two). Null if none does.
+	static async grantedPort(vid, timeoutMs = 6000) {
+		if (!K5Radio.supported || !navigator.serial.getPorts) return null;
+		const deadline = Date.now() + timeoutMs;
+		do {
+			try {
+				for (const p of await navigator.serial.getPorts()) {
+					const i = p.getInfo ? p.getInfo() : {};
+					if (i.usbVendorId === vid && !p.readable) return p;
+				}
+			} catch { return null; }
+			await new Promise(resolve => setTimeout(resolve, 500));
+		} while (Date.now() < deadline);
+		return null;
 	}
 
 	// ---- bootloader mode ---------------------------------------------------

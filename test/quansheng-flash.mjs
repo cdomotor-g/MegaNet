@@ -71,8 +71,17 @@ const manifest = commit => ({ builds: [{ id: 'v3-alert', file: 'firmware/v3/quan
 // The pretend radio. `sc` is the scenario: what each call does.
 function radioFor(sc, record) {
   return class FakeRadio extends K5Radio {
-    async connect() {
+    static async grantedPort() { record.granted = (record.granted || 0) + 1; return sc.granted ? { readable: true } : null; }
+    async enterUpdateMode() {
+      record.dfuAsked = (record.dfuAsked || 0) + 1;
+      if (sc.dfu !== 'ok') return { ok: false, reason: sc.dfu || 'noreply', check: null };
+      sc.inBootloader = true;
+      this.lost = true; if (this.onLost) this.onLost(new Error('restarting'));
+      return { ok: true, check: { fw: '2e5c9c3', ver: '7.00.11', ok: true } };
+    }
+    async connect(port) {
       record.connects = (record.connects || 0) + 1;
+      if (port) record.grantedConnects = (record.grantedConnects || 0) + 1;
       if (sc.pick === 'cancel') { const e = new Error('No port selected by the user.'); e.name = 'NotFoundError'; throw e; }
       if (sc.pick === 'busy') { const e = new Error('The port is already open.'); e.name = 'InvalidStateError'; throw e; }
       this.port = { readable: true };
@@ -240,6 +249,44 @@ function envFor(sc, record, bytes = GOOD, man = manifest('404de30')) {
   await f.check();
   check('checking a radio on stock firmware says the install did not take', f.state.checked.state === 'stock' && f.state.say.check.cls === 'warn');
 }
+
+// ── no PTT: the ALERT firmware switches itself into flash mode ──────────────
+
+{
+  const rec = {};
+  const f = QsFlash.makeFlow(envFor({ dfu: 'ok' }, rec));
+  await f.getFirmware(); f.skipBackup();
+  await f.install();
+  check('Install asks the radio to switch itself into flash mode', rec.dfuAsked === 1 && !rec.flashed);
+  check('… its port leaving then is not taken for a hold-PTT moment', f.state.say.install.cls === 'ok'
+    && /switched itself into flash mode/.test(f.state.say.install.text) && !/hold PTT/.test(f.state.say.install.text), f.state.say.install.text);
+  await f.install();
+  check('… and the next press picks it again and installs, asking once', rec.flashed === 1 && rec.dfuAsked === 1 && rec.connects === 2);
+}
+{
+  const rec = {};
+  const f = QsFlash.makeFlow(envFor({ dfu: 'ok', granted: true }, rec));
+  await f.getFirmware(); f.skipBackup();
+  await f.install();
+  check('a port the browser already allows is opened with no second press', rec.flashed === 1 && rec.grantedConnects === 1
+    && rec.connects === 2, JSON.stringify(rec));
+}
+{
+  const rec = {};
+  const f = QsFlash.makeFlow(envFor({ dfu: 'noreply' }, rec));
+  await f.getFirmware(); f.skipBackup();
+  await f.install();
+  check('older firmware that cannot do it falls back to holding PTT', rec.dfuAsked === 1 && rec.flashed === 1
+    && f.state.log.some(l => /holding PTT is the way/.test(l)));
+}
+{
+  const rec = {};
+  const f = QsFlash.makeFlow(envFor({ dfu: 'ok', usbC: false }, rec));
+  await f.getFirmware(); f.skipBackup();
+  await f.install();
+  check('on a cable the radio is not asked (it is a UV-K5 path)', !rec.dfuAsked && rec.flashed === 1);
+}
+check('step 3 says the newest firmware switches itself into flash mode', /switches itself into/.test(QsFlash.html(QsFlash.makeFlow(envFor({}, {})).state)));
 
 // ── the page ─────────────────────────────────────────────────────────────────
 

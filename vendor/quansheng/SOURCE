@@ -4,7 +4,7 @@ Do not edit them: change them there and run tools/vendor/sync-quansheng.sh, so F
 flashes a radio exactly the way the setup site does.
 
 repository: https://github.com/cdomotor-g/quansheng_alert_ALL
-commit:     ad94680e6f6934fe228584ad0cfe7b6ba9fc9fc0 (2026-12-21)
+commit:     4b66d4d72b2245efa025262fe65cb7b5193f130a (2026-12-22)
 
 k5protocol.js   Quansheng serial framing, firmware images, commands, which radio a bootloader is (pure)
 k5radio.js      the radio over Web Serial: hello, bootloader detection, backup, flash (V1 and V3)

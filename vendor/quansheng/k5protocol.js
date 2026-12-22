@@ -136,6 +136,17 @@ const K5 = (() => {
 		return { packets, rest: buffer.subarray(at) };
 	}
 
+	// Read one of the firmware's "K bl ..." or "K dfu ..." text lines into its
+	// fields, or null for any other line. Numbers stay as the radio wrote them.
+	function parseDfuLine(line) {
+		const m = /^K (bl|dfu)(?: |$)(.*)$/.exec(String(line || '').trim());
+		if (!m) return null;
+		const out = { kind: m[1] };
+		for (const [, k, v] of m[2].matchAll(/(\w+)=(\S*)/g)) out[k] = v;
+		out.ok = out.ok === '1';
+		return out;
+	}
+
 	// ---- radio families ----------------------------------------------------
 
 	// Everything that differs between the two lines of hardware, in one place.
@@ -243,6 +254,22 @@ const K5 = (() => {
 		},
 		reset() {
 			return Uint8Array.of(0xdd, 0x05, 0x00, 0x00);
+		},
+
+		// ---- hands-off update (V3 ALERT firmware, App/app/dfu.c) ----
+
+		// 0x05E1: ask the running firmware whether the radio's bootloader is one
+		// it can safely restart into. It answers with a text line, not a packet:
+		// "K bl crc=<hex> ver=<text> ok=<0|1> fw=<git hash>".
+		dfuCheck() {
+			return Uint8Array.of(0xe1, 0x05, 0x00, 0x00);
+		},
+		// 0x05E0 with the magic "DFU!" (0x44465521, little-endian): restart into
+		// the bootloader's update mode, so nobody has to hold PTT at power-on.
+		// The firmware re-checks the bootloader first and refuses while it is
+		// transmitting; the reply is "K dfu ok=1", or "K dfu ok=0 err=<why>".
+		enterDfu() {
+			return Uint8Array.of(0xe0, 0x05, 0x04, 0x00, 0x21, 0x55, 0x46, 0x44);
 		},
 
 		// ---- bootloader mode, v1 ----
@@ -411,7 +438,7 @@ const K5 = (() => {
 		FLASH_LIMIT: FAMILIES.v1.flashSize,      // kept for callers written against v1 only
 		crc16, frame, deframe, cmd, parseFlashReplyV3,
 		readImage, checkImage, versionString, fwXor, isPacked,
-		imageFamily, bootloaderFamily,
+		imageFamily, bootloaderFamily, parseDfuLine,
 	};
 })();
 
