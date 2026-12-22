@@ -476,11 +476,29 @@ const MapFloodOps = (function () {
 
   // ── Reading one gauge ─────────────────────────────────────────────────────
 
-  // A level series cleaned: a lone jump far from the readings either side of
-  // it is dropped as corrupt (a damaged radio message), and an hour with no
-  // reading keeps the last one — a level gauge reports when it changes.
+  // An ALERT level count is 11 bits, so it wraps: a gauge just under its zero
+  // reads 2047, 2046 ... and one past the top starts again at 0. Each count is
+  // put back beside the one before it (a step of more than half the range is
+  // the wrap, not a move), so a level dipping below zero reads -1, -2 and is
+  // never taken for a jump of a hundred metres.
+  const WRAP = 2048;
+  const nearTo = (x, ref) => x - WRAP * Math.round((x - ref) / WRAP);
+
+  // A level series cleaned: counts unwrapped as above, a lone jump far from
+  // the readings either side of it dropped as corrupt (a damaged radio
+  // message), and an hour with no reading keeps the last one — a level gauge
+  // reports when it changes.
   function cleanLevel(S) {
-    const vals = S.map(h => (h ? h.last : null));
+    let prev = null;
+    const vals = S.map(h => {
+      if (!h || !isFinite(h.last)) return null;
+      const v = prev == null ? h.last : nearTo(h.last, prev);
+      prev = v;
+      return v;
+    });
+    // The hour's lowest and highest, unwrapped beside its own last reading.
+    const lows = S.map((h, i) => (h && isFinite(h.min) && vals[i] != null ? Math.min(nearTo(h.min, vals[i]), nearTo(h.max, vals[i])) : null));
+    const highs = S.map((h, i) => (h && isFinite(h.max) && vals[i] != null ? Math.max(nearTo(h.min, vals[i]), nearTo(h.max, vals[i])) : null));
     const idx = vals.map((v, i) => (v == null ? -1 : i)).filter(i => i >= 0);
     let broken = 0;
     const bad = new Set();
@@ -494,11 +512,11 @@ const MapFloodOps = (function () {
     // A spike inside an hour: the hour's top or bottom far past its own last
     // reading and its neighbours'.
     const spikyHour = S.map((h, i) => {
-      if (!h || !isFinite(h.max)) return false;
-      const ref = [h.last, vals[i - 1], vals[i + 1]].filter(v => v != null);
+      if (highs[i] == null) return false;
+      const ref = [vals[i], vals[i - 1], vals[i + 1]].filter(v => v != null);
       const lo = Math.min(...ref), hi = Math.max(...ref);
       const K = Math.max(30, 4 * (hi - lo));
-      return h.max - hi > K || lo - h.min > K;
+      return highs[i] - hi > K || lo - lows[i] > K;
     });
     const L = [];
     let last = null;
