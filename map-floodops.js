@@ -31,13 +31,13 @@
 // rollup has not reached yet.
 //
 // ── What a level reading is ─────────────────────────────────────────────────
-// A water level arrives as a raw count, and the register does not say what one
-// count is on each gauge. So rising and falling, and when a gauge peaked, come
-// from the counts alone, which needs no scale. The flood-level rings and the
-// time to a level need heights in metres, so they wait for the person to say
-// what a count is (millimetres or centimetres) — remembered on this device and
-// shown on every figure that leans on it — and a gauge whose readings do not
-// fit that scale (a height far past its record) is left out rather than drawn.
+// A water level arrives as a raw count. River gauges on ALERT send it in
+// 50 mm steps (the ERT-A2 set-up guide's step, kb-a2-config.js), so that is
+// the starting scale; the person can change it, remembered on this device and
+// shown on every figure that leans on it. Rising and falling, and when a gauge
+// peaked, come from the counts alone. A gauge whose readings do not fit the
+// scale (a tide gauge in millimetres, a count wrapped past 2047, a height far
+// past its record) is left out of the rings rather than drawn.
 
 const MapFloodOps = (function () {
   const SRC = 'data/rivers-kb.json';
@@ -64,6 +64,7 @@ const MapFloodOps = (function () {
   };
   const SCALES = {
     unknown: { label: 'Not known', m: null },
+    step50: { label: 'A 50 mm step', m: 0.05 },
     mm: { label: 'Millimetres', m: 0.001 },
     cm: { label: 'Centimetres', m: 0.01 },
   };
@@ -94,7 +95,7 @@ const MapFloodOps = (function () {
     ['Rougher', 'No past flood timed this leg, so the time uses the typical speed of floods in the same basin instead.'],
     ['Flood levels', 'The minor, moderate and major flood levels on record for the gauge. The ring fills toward the next one; its colour is the last one reached.'],
     ['Time to level', 'How long the gauge would take to reach its next flood level if it kept rising at its rate over the last three hours. Rivers rarely do: modelled, not a forecast.'],
-    ['Gauge scale', 'What one raw level reading is in metres. The register does not record it for each gauge, so the rings and times to a level wait until you say, and a gauge whose readings do not fit it is left out.'],
+    ['Gauge scale', 'What one raw level reading is worth. River gauges on ALERT send their level in 50 mm steps, so that is the starting choice; a gauge whose readings do not fit it (a tide gauge sent in millimetres, a reading that has wrapped past 2047) is left out rather than drawn.'],
     ['Rain on the basin', 'The rain the network\'s own gauges counted inside the river basin in the last 1, 3 and 24 hours: the average of those gauges, and the most any one of them counted.'],
     ['Gone quiet', 'A station that was reporting most hours before and has sent nothing in the last two hours.'],
     ['Broken readings', 'Readings dropped as corrupt in the last six hours: a lone jump far from the readings either side of it, the kind a damaged radio message makes.'],
@@ -114,7 +115,7 @@ const MapFloodOps = (function () {
     try { localStorage.setItem(key, String(v)); } catch (_) { /* this session only */ }
   }
   const prefs = {
-    scale: () => readPref('mn-floodops-scale', v => !!SCALES[v], 'unknown'),
+    scale: () => readPref('mn-floodops-scale', v => !!SCALES[v], 'step50'),
   };
   const mode = () => (typeof state !== 'undefined' && MODES[state.mapFloodOps] ? state.mapFloodOps : 'off');
   const on = () => mode() !== 'off';
@@ -516,7 +517,7 @@ const MapFloodOps = (function () {
     if (v == null) return { k: 'none' };
     const v3 = L[Math.max(0, j - 3)] != null ? L[Math.max(0, j - 3)] : v;
     const v1 = L[Math.max(0, j - 1)] != null ? L[Math.max(0, j - 1)] : v;
-    const thr = scaleM ? Math.max(4, 0.02 / scaleM) : 6;      // counts over three hours that mean a real move
+    const thr = scaleM ? Math.max(scaleM >= 0.05 ? 2 : 4, 0.02 / scaleM) : 6;      // counts over three hours that mean a real move
     const rate = (v - v3) / 3;                                // counts an hour
     const w0 = Math.max(0, j - 24);
     let mx = -Infinity, mxI = j, mn = Infinity;
@@ -800,7 +801,7 @@ const MapFloodOps = (function () {
       if (!m.scaleM) rows.push(`Height not shown: set the ${term('gauge scale', 'Gauge scale')} in the FloodOps settings`);
       else if (h && !h.fits) rows.push(`Its readings do not fit ${esc(SCALES[m.scale].label.toLowerCase())} (that would be ${h.m.toFixed(1)} m), so no ring`);
       else if (h) {
-        rows.push(`About ${h.m.toFixed(2)} m, if one reading is a ${m.scale === 'mm' ? 'millimetre' : 'centimetre'}`);
+        rows.push(`About ${h.m.toFixed(2)} m, if one reading is ${m.scale === 'step50' ? 'a 50 mm step' : m.scale === 'mm' ? 'a millimetre' : 'a centimetre'}`);
         const r = ringHtml(x);
         if (r && r.next != null && s.k === 'rising' && s.rate > 0) {
           const hrs = (r.next - h.m) / (s.rate * m.scaleM);
