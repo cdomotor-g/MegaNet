@@ -1,0 +1,96 @@
+# The database's weekly cold backup, and a test that it restores.
+#
+# The data archive (archive-r2.yml) already keeps every day of the three raw
+# tables (reading, reading_raw, reception). Everything else in the meganet
+# schema — stations, sensors, inspections and their site codes, accounts' own
+# data, the rollups, the health tables, every function, policy and grant — was
+# kept only by Supabase's own daily backups, which last seven days and live
+# with the database they would be restoring. This is the copy outside it.
+#
+# Weekly, Sunday 17:23 UTC (Monday 3:23 am Brisbane), clear of the archive
+# (14:37) and retain() (15:17). It reads about 0.9 GB off the database's disk
+# once a week; docs/backup.md says why that is affordable.
+#
+#   1. tools/backup/backup-db.sh    pg_dump of meganet, without the raw tables'
+#                                    rows, cut into parts, put through the
+#                                    Worker's create-only /api/backup route into
+#                                    R2 (meganet-photos, Oceania, under
+#                                    _meganet/backup/), every part read back.
+#   2. tools/backup/restore-db.sh   downloads that backup again, checks every
+#                                    part, and restores it into a throwaway
+#                                    Postgres 17 on the runner.
+#   3. tools/backup/verify-restore.sh  every table there, with about the rows
+#                                    the live one has; station, sensor and
+#                                    inspection exactly.
+#
+# A red run means the week's backup did not finish or did not restore.
+# docs/backup.md has how to restore one by hand.
+#
+# Secrets: SUPABASE_DB_URL (db-migrate's) and SUPABASE_SECRET_KEY (the
+# archive's). Both already set; nothing new.
+
+name: Database backup into R2
+
+on:
+  schedule:
+    - cron: '23 17 * * 0'
+  workflow_dispatch:
+    inputs:
+      skip_upload:
+        description: 'Dump and check only; upload and restore nothing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-r2
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      scratch:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: scratch
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      DRY_RUN: ${{ inputs.skip_upload && '1' || '' }}
+      WORK: ${{ runner.temp }}/backup
+    steps:
+      - uses: actions/checkout@v4
+      - name: The secrets
+        run: |
+          [ -n "$DATABASE_URL" ] || { echo "::error::SUPABASE_DB_URL is not set — db/README.md ('Applying') has the steps."; exit 1; }
+          [ -n "$DRY_RUN" ] || [ -n "$SUPABASE_SECRET_KEY" ] || { echo "::error::SUPABASE_SECRET_KEY is not set."; exit 1; }
+      - name: Postgres 17 tools
+        # The live database is Postgres 17; pg_dump must be at least as new.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - name: Back up
+        run: tools/backup/backup-db.sh
+      - name: Restore it into a throwaway database
+        if: ${{ !inputs.skip_upload }}
+        env:
+          RESTORE_URL: postgresql://postgres:scratch@localhost:5432/postgres
+          STUB_SUPABASE: '1'
+          RESTORE_WORK: ${{ runner.temp }}/restore
+        run: WORK="$RESTORE_WORK" tools/backup/restore-db.sh
+      - name: Check the restore
+        if: ${{ !inputs.skip_upload }}
+        env:
+          RESTORE_URL: postgresql://postgres:scratch@localhost:5432/postgres
+        run: WORK="${{ runner.temp }}/restore" tools/backup/verify-restore.sh

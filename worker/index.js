@@ -58,6 +58,8 @@
 // Beside it, /api/health-snapshot/*: the fortnight of readings the station
 // health workflow already reads, kept for the Station Health tab so it need
 // not read the database each time it opens; worker/health-snapshot.js.
+// And /api/backup/*: the weekly pg_dump of everything the archive does not
+// keep, in the PHOTOS bucket (Oceania) under _meganet/backup/; worker/backup.js.
 //
 // A seventh: /api/report, the 🐞 dialog's Send — a report filed as a GitHub
 // issue, emailed, or both, for somebody with no account anywhere; brakes on
@@ -141,6 +143,7 @@
 import { isApiPath, handleApi } from './api.js';
 import { isPhotoPath, handlePhotos } from './photos.js';
 import { isArchivePath, handleArchive } from './archive.js';
+import { isBackupPath, handleBackup } from './backup.js';
 import { isHealthSnapshotPath, handleHealthSnapshot, keepFreshDue, keepFresh } from './health-snapshot.js';
 import { isBriefingPath, handleBriefing } from './briefing.js';
 import { isReportPath, handleReport } from './report.js';
@@ -623,6 +626,10 @@ export default {
     // The data archive, in R2 (worker/archive.js): written with the secret key
     // only, create-only; read by it or an editor.
     if (isArchivePath(url.pathname)) return handleArchive(request, env);
+
+    // The database's weekly cold backup (worker/backup.js): the secret key
+    // only, to write and to read; create-only.
+    if (isBackupPath(url.pathname)) return handleBackup(request, env);
 
     // Station Health's shared snapshot (worker/health-snapshot.js): read by
     // anybody, written with the secret key, renewed on request.

@@ -851,6 +851,9 @@ horizon whose archive and rollup hold exactly the rows it has now — a late row
 makes the day archive again first. `docs/data-archive.md` has how to get a day
 back.
 
+Everything else in the schema is backed up weekly into R2 (Oceania) and test-restored by
+`.github/workflows/backup-r2.yml`; `docs/backup.md` says what is in it and how to get it back.
+
 ### Proving it
 
 ```sh

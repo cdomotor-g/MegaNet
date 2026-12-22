@@ -202,7 +202,8 @@
     "elviscov": "node elviscov.mjs",
     "elvis": "node elvis.mjs",
     "elvisprofile": "node elvisprofile.mjs",
-    "suspect": "node suspect.mjs"
+    "suspect": "node suspect.mjs",
+    "backupstore": "node backup-store.mjs"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "0.131.0",
