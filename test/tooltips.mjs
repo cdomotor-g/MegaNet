@@ -325,6 +325,11 @@ async function main() {
     });
     check('pressed: off, saying so, the class on <html>, remembered, and the map\'s notes off with it',
       b.pressed === 'false' && /Tooltips off/.test(b.label) && b.html && b.stored === 'off' && b.map, J(b));
+    // Section 4 took #tt-a off the page; it comes back to be pointed at.
+    await page.evaluate(() => {
+      window.__ttA.title = 'First tip — what this button does';
+      document.getElementById('tt-fixture').prepend(window.__ttA);
+    });
     p = await centre(page, '#tt-a');
     await page.mouse.move(p.x, p.y);
     await page.waitForTimeout(800);

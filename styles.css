@@ -23488,7 +23488,6 @@ body.has-sort-bridge .signin-nudge { display: none; }
 @keyframes fo-flow { to { stroke-dashoffset: -36; } }
 .fo-front { animation: fo-beat 1.6s ease-in-out infinite; }
 @keyframes fo-beat { 50% { stroke-opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .fo-pulse, .fo-front { animation: none; } }
 .fo-mark, .fo-net, .fo-rain { background: none; border: 0; }
 .fo-mark { position: relative; }
 .fo-mark-dot, .fo-net-dot {
@@ -23504,7 +23503,6 @@ body.has-sort-bridge .signin-nudge { display: none; }
 }
 .fo-mark.is-steady .fo-mark-dot { inset: 6px; font-size: 0; }
 .fo-mark.is-vfast .fo-mark-dot { animation: fo-beat 1.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .fo-mark.is-vfast .fo-mark-dot { animation: none; } }
 .fo-ring {
   position: absolute; inset: -5px;
   border-radius: 50%;
@@ -23554,7 +23552,7 @@ body.has-sort-bridge .signin-nudge { display: none; }
 .fo-words dt { font-weight: 700; }
 .fo-words dd { margin: 0 0 .3rem; color: var(--muted); }
 .fo-disclaim { font-style: italic; }
-@media (max-width: 640px) {
+@media (max-width: 700px) {
   .fo-keys { font-size: .75rem; gap: .15rem .5rem; }
   .fo-time-range input { height: 1.8rem; }      /* a thumb can find it */
   .fo-mark-label, .fo-rain-box { font-size: 11px; line-height: 15px; }
@@ -23610,6 +23608,8 @@ body.has-sort-bridge .signin-nudge { display: none; }
   a.adm-kpi--go { transition: none; }
 
   .as-pin { animation: none; }
+  /* FloodOps map views: the flows, beats and very fast markers stand still. */
+  .fo-pulse, .fo-front, .fo-mark.is-vfast .fo-mark-dot { animation: none; }
   /* The path strip (path-anim.js): its colours say it all, so the dashes and
      pulses stand still. */
   .pa-line.pa-live, .pa-line.pa-slow, .pa-node.pa-live .pa-icon, .pa-node.pa-slow .pa-icon { animation: none; }

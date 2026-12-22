@@ -2226,6 +2226,13 @@ jobs:
         working-directory: test
         run: npm run gate
 
+      # The door the weekly database backup goes through (worker/backup.js):
+      # only the secret key writes or reads, and no file is overwritten.
+      - name: Backup store — only the secret key, and nothing overwritten
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run backupstore
+
       # The other server-side door, and the one that carries the traffic.
       # worker/index.js forwards /api/db/* to Supabase so the browser never names
       # a hostname the Bureau's filter has not categorised — a route with no

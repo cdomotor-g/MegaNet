@@ -610,7 +610,7 @@ const BaseStations = (function () {
     return ['', `on the beta for ${h} of ${BETA_READY_H} hours`, false];
   }
   function betaHtml() {
-    const on = (list || []).filter(s => s.managed && channelOf(s) === 'beta');
+    const on = ((list && list.stations) || []).filter(s => s.managed && channelOf(s) === 'beta');
     if (!beta && !on.length) return '';
     const rel = beta ? (beta.url ? `<a href="${esc(beta.url)}" target="_blank" rel="noopener">${esc(beta.version)}</a>` : esc(beta.version)) : '';
     const stable = latest && latest.version ? esc(latest.version) : 'the latest release';
