@@ -25,6 +25,7 @@ Schultz Lookout (Paradise Ck Rd only reaches Toowoomba, so it does not count).
 
 import csv
 import html
+import json
 import math
 import os
 from collections import defaultdict
@@ -281,6 +282,73 @@ def legend(x0, y, W):
     return ''.join(out)
 
 
+def _poly(line, q=10000):
+    """Google polyline, latitude first, at 1/q degree -> [(lat, lon), ...]."""
+    pts, i, la, lo = [], 0, 0, 0
+    while i < len(line):
+        vals = []
+        for _ in range(2):
+            res = shift = 0
+            while True:
+                b = ord(line[i]) - 63
+                i += 1
+                res |= (b & 0x1f) << shift
+                shift += 5
+                if b < 0x20:
+                    break
+            vals.append(~(res >> 1) if res & 1 else res >> 1)
+        la += vals[0]
+        lo += vals[1]
+        pts.append((la / q, lo / q))
+    return pts
+
+
+def map_ground(X, Y, box):
+    """A drawn background from data already in the repository: the drainage basins as soft fills
+    (their shared edge on the range is the divide Toowoomba stands on) and the rivers."""
+    la0, la1, lo0, lo1 = box
+    out = []
+    west = {'Balonne-Condamine', 'Border Rivers', 'Moonie'}   # the inland side of the range
+    names = []
+    with open(os.path.join(ROOT, 'data', 'qld-basins.geojson')) as f:
+        basins = json.load(f)['features']
+    for b in basins:
+        rings = b['geometry']['coordinates'] if b['geometry']['type'] == 'Polygon' else \
+            [r for poly in b['geometry']['coordinates'] for r in poly]
+        if not any(lo0 - .5 < x < lo1 + .5 and la0 - .5 < y < la1 + .5 for r in rings for x, y in r):
+            continue
+        d = ' '.join('M' + ' L'.join(f'{X(x):.1f},{Y(y):.1f}' for x, y in r) + 'Z' for r in rings)
+        side = 'land-w' if b['properties']['name'] in west else 'land-e'
+        out.append(f'<path d="{d}" class="{side}" fill-rule="evenodd"/>')
+        inside = [(x, y) for r in rings for x, y in r if lo0 < x < lo1 and la0 < y < la1]
+        if len(inside) > 20:
+            names.append(b['properties']['name'])
+    with open(os.path.join(ROOT, 'data', 'rivers-au.json')) as f:
+        idx = json.load(f)
+    q = idx.get('quant', 10000)
+    runs = []
+    for rv in idx['rivers']:
+        w, so, e, n = rv[3]
+        if e < lo0 or w > lo1 or n < la0 or so > la1:
+            continue
+        runs += [(band, line) for band, line, _ in rv[4]]
+    td = idx.get('tile_deg', 2)
+    for tx in range(int(math.floor(lo0 / td) * td), int(lo1) + 1, td):
+        for ty in range(int(math.floor(la0 / td) * td), int(math.ceil(la1)) + 1, td):
+            fn = os.path.join(ROOT, 'data', 'rivers-au', f'{tx}_{ty}.json')
+            if os.path.exists(fn):
+                with open(fn) as f:
+                    runs += [(band, line) for _, band, line, _ in json.load(f)['runs'] if band <= 4]
+    width = {0: 2.6, 1: 2.2, 2: 1.7, 3: 1.2, 4: .7}
+    for band, line in sorted(runs, key=lambda r: -r[0]):
+        pts = _poly(line, q)
+        if not any(lo0 - .05 < lo < lo1 + .05 and la0 - .05 < la < la1 + .05 for la, lo in pts):
+            continue
+        d = 'M' + ' L'.join(f'{X(lo):.1f},{Y(la):.1f}' for la, lo in pts)
+        out.append(f'<path d="{d}" class="river" stroke-width="{width.get(band, .7)}"/>')
+    return out, names
+
+
 def fig_map():
     W = 720
     pts = [pos[s] for s in FIELD] + [pos[k] for k in ('toowoomba_al', 'mt_glorious_al_rptr', 'marburg_radar',
@@ -293,7 +361,22 @@ def fig_map():
     s_ = min(s_, (H - 52) / (la1 - la0))
     X = lambda lo: 10 + (lo - lo0) * k * s_
     Y = lambda la: 8 + (la1 - la) * s_
-    out = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-label="Which stations rely on Toowoomba">']
+    out = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-label="Which stations rely on Toowoomba">',
+           f'<defs><clipPath id="mapclip"><rect x="0" y="0" width="{W}" height="{H - 34}" rx="6"/></clipPath></defs>',
+           f'<rect x="0" y="0" width="{W}" height="{H - 34}" rx="6" class="mapbg"/>',
+           '<g clip-path="url(#mapclip)">']
+    ground, basin_names = map_ground(X, Y, (la0, la1, lo0, lo1))
+    out += ground
+    out.append('</g>')
+    out.append(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 35}" rx="6" class="mapframe"/>')
+    km = 111.32 * k                                     # km in one degree of longitude here
+    bar = 10 / km * k * s_                              # 10 km in pixels
+    bx, by = W - 20 - bar, H - 46
+    out.append(f'<line class="link-ok" x1="{bx:.1f}" y1="{by}" x2="{bx + bar:.1f}" y2="{by}"/>'
+               f'<line class="link-ok" x1="{bx:.1f}" y1="{by - 4}" x2="{bx:.1f}" y2="{by + 1}"/>'
+               f'<line class="link-ok" x1="{bx + bar:.1f}" y1="{by - 4}" x2="{bx + bar:.1f}" y2="{by + 1}"/>'
+               f'<text class="key halo" x="{bx + bar / 2:.1f}" y="{by - 5}" text-anchor="middle">10 km</text>'
+               f'<text class="key" x="{bx + bar / 2:.1f}" y="{by - 5}" text-anchor="middle">10 km</text>')
     tw = pos['toowoomba_al']
     # links from Toowoomba to the repeaters and bases, by modelled margin
     for to, lab in (('mt_glorious_al_rptr', 'Mt Glorious'), ('base_gatton', 'a receiving base near Gatton'),
@@ -314,8 +397,8 @@ def fig_map():
         tw_ = len(lab) * 6.2
         x0 = X(lo) + dx - (tw_ if anchor == 'end' else 0)
         placed.append((x0, Y(la) - 16, x0 + tw_, Y(la) - 4))
-        marks.append(shape + f'<text class="key strong" x="{X(lo) + dx:.1f}" y="{Y(la) - 6:.1f}" '
-                   f'text-anchor="{anchor}">{lab}</text>')
+        t = f'x="{X(lo) + dx:.1f}" y="{Y(la) - 6:.1f}" text-anchor="{anchor}">{lab}</text>'
+        marks.append(shape + f'<text class="key strong halo" {t}<text class="key strong" {t}')
     for s in FIELD:
         if s not in pos:
             continue
@@ -333,8 +416,8 @@ def fig_map():
                 box = (bx0 - (w_ if anchor == 'end' else 0), by0 - 8, bx0 + (0 if anchor == 'end' else w_), by0 + 1)
                 if all(box[2] < q[0] or box[0] > q[2] or box[3] < q[1] or box[1] > q[3] for q in placed):
                     placed.append(box)
-                    labels.append(f'<text class="maplab" x="{bx0:.1f}" y="{by0:.1f}" text-anchor="{anchor}">'
-                                  f'{html.escape(name)}</text>')
+                    t = f'x="{bx0:.1f}" y="{by0:.1f}" text-anchor="{anchor}">{html.escape(name)}</text>'
+                    labels.append(f'<text class="maplab halo" {t}<text class="maplab" {t}')
                     break
             else:
                 unlabelled.append(name)
@@ -454,6 +537,14 @@ INLINE = {
     'tick': 'font-size="9.5" fill="#898781"', 'tick strong': 'font-size="9.5" font-weight="600" fill="#0b0b0b"',
     'key': 'font-size="10.5" fill="#52514e"', 'key strong': 'font-size="10.5" font-weight="600" fill="#0b0b0b"',
     'note': 'font-size="10" fill="#52514e"', 'maplab': 'font-size="11" fill="#52514e"',
+    'maplab halo': 'font-size="11" fill="#f6f4ee" stroke="#f6f4ee" stroke-width="3" stroke-linejoin="round"',
+    'key strong halo': 'font-size="10.5" font-weight="600" fill="#f6f4ee" stroke="#f6f4ee" stroke-width="3" '
+                       'stroke-linejoin="round"',
+    'key halo': 'font-size="10.5" fill="#f6f4ee" stroke="#f6f4ee" stroke-width="3" stroke-linejoin="round"',
+    'mapbg': 'fill="#f6f4ee"', 'mapframe': 'fill="none" stroke="#d6d0c2"',
+    'land-w': 'fill="#efe6d2" stroke="#c9bfa8" stroke-width="1.2" stroke-dasharray="5 3"',
+    'land-e': 'fill="#e2eddb" stroke="#c9bfa8" stroke-width="1.2" stroke-dasharray="5 3"',
+    'river': 'fill="none" stroke="#8fb9d8" stroke-linecap="round" stroke-linejoin="round"',
     'grid': 'stroke="#e1e0d9"', 'axis': 'stroke="#c3c2b7"', 'quiet': 'fill="#e1e0d9" opacity=".8"',
     'unused': 'fill="none" stroke="#c3c2b7" stroke-dasharray="2 2"', 'rptr': 'fill="#0b0b0b"',
     'test-ring': 'stroke="#0b0b0b" stroke-width="1.6"', 'link-ok': 'stroke="#52514e" stroke-width="1.4"',
@@ -511,11 +602,11 @@ ASSUME = [
 ]
 
 CSS = """
-    :root { color-scheme: light; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781; --bg:#fff; --panel:#f6f7f8;
+    :root { color-scheme: light; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781; --bg:#fff; --map:#f6f4ee; --land-w:#efe6d2; --land-e:#e2eddb; --river:#8fb9d8; --panel:#f6f7f8;
             --line:#e1e0d9; --axis:#c3c2b7; --brand:#0b5cab; --s1:#2a78d6; --s2:#eb6834; }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --ink:#f0efec;
             --ink-2:#c3c2b7; --bg:#121212; --panel:#1a1a19; --line:#2c2c2a; --axis:#383835; --brand:#6fb4ff;
-            --s1:#3987e5; --s2:#d95926; } }
+            --s1:#3987e5; --s2:#d95926; --map:#1d1d1b; --land-w:#29251d; --land-e:#1e281e; --river:#3f7398; } }
     * { box-sizing: border-box; }
     body { margin:0; padding:1.5rem 16px 3rem; background:var(--bg); color:var(--ink);
            font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
@@ -542,6 +633,8 @@ CSS = """
     .tick { fill:var(--muted); font-size:9.5px; font-variant-numeric:tabular-nums; } .tick.strong { fill:var(--ink); font-weight:600; }
     .key { fill:var(--ink-2); font-size:10.5px; } .key.strong { fill:var(--ink); font-weight:600; }
     .note { fill:var(--ink-2); font-size:10px; } .maplab { fill:var(--ink-2); font-size:11px; }
+    .mapbg { fill:var(--map); } .halo { fill:var(--map); stroke:var(--map); } .mapframe { stroke:var(--line); }
+    .land-w { fill:var(--land-w); } .land-e { fill:var(--land-e); } .river { stroke:var(--river); }
     .quiet { fill:var(--line); opacity:.8; } .unused { fill:none; stroke:var(--axis); stroke-dasharray:2 2; }
     .rptr { fill:var(--ink); } .test-ring { stroke:var(--ink); stroke-width:1.6; }
     .link-ok { stroke:var(--ink-2); stroke-width:1.4; } .link-no { stroke:var(--muted); stroke-width:1.2; stroke-dasharray:4 3; }
@@ -651,7 +744,8 @@ page = f"""<!doctype html>
       Dalby and Brisbane bases are not usable ({m[("toowoomba_al", "marburg_radar")]:+.0f},
       {m[("toowoomba_al", "dalby_base_station")]:+.0f} and {m[("toowoomba_al", "qro_turbot_st_brisbane_city")]:+.0f} dB);
       only a {term('Receiving base', 'receiving base')} near Gatton hears it well
-      ({m[("toowoomba_al", "base_gatton")]:+.0f} dB).</figcaption></figure>
+      ({m[("toowoomba_al", "base_gatton")]:+.0f} dB). Behind them: rivers, and the river basins either side of the
+      range Toowoomba stands on (tan: the inland side; green: the coast side).</figcaption></figure>
 
   {table(['Suggestion', 'Why', 'Stations (addresses)', 'Damaged via Toowoomba'], GROUP_ROWS)}
 
