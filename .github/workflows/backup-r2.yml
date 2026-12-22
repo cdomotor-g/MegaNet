@@ -65,7 +65,7 @@ jobs:
       DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       DRY_RUN: ${{ inputs.skip_upload && '1' || '' }}
-      WORK: ${{ runner.temp }}/backup
+      WORK: /tmp/floodnet-backup
     steps:
       - uses: actions/checkout@v4
       - name: The secrets
@@ -87,10 +87,10 @@ jobs:
         env:
           RESTORE_URL: postgresql://postgres:scratch@localhost:5432/postgres
           STUB_SUPABASE: '1'
-          RESTORE_WORK: ${{ runner.temp }}/restore
+          RESTORE_WORK: /tmp/floodnet-restore
         run: WORK="$RESTORE_WORK" tools/backup/restore-db.sh
       - name: Check the restore
         if: ${{ !inputs.skip_upload }}
         env:
           RESTORE_URL: postgresql://postgres:scratch@localhost:5432/postgres
-        run: WORK="${{ runner.temp }}/restore" tools/backup/verify-restore.sh
+        run: WORK=/tmp/floodnet-restore tools/backup/verify-restore.sh
