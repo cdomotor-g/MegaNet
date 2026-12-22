@@ -999,6 +999,24 @@ try {
         B._betaVerdict(st('0.8.0', { state: 'ok', to: '0.8.0', at: sec - 30 * 3600 }, { last_seen_at: iso(7200), state: 'offline' })),
         B._betaVerdict(st('0.8.0', null)),
       ].map(([cls, html, ready]) => [cls, html.replace(/<[^>]+>/g, ''), ready]),
+      // From 0.29 a beta station checks itself, and Ready needs every check passed.
+      checks: (() => {
+        const b29 = { version: '0.29.0' };
+        const items = (d, p, u, w) => [['decoding', d], ['posting', p], ['updater', u], ['dashboard', w]].map(([key, ok]) => ({ key, ok, say: key + ' said so' }));
+        const withChecks = (result, its, v) => { const x = st('0.29.0', { state: 'ok', to: '0.29.0', at: sec - 30 * 3600 });
+          x.status.update.checks = { version: v || '0.29.0', at: sec - 300, since: sec - 30 * 3600, result, items: its }; return x; };
+        const strip = ([cls, html, ready]) => [cls, html.replace(/<[^>]+>/g, ''), ready];
+        const pass = withChecks('pass', items(true, true, true, true));
+        return {
+          pass: strip(B._betaVerdict(pass, b29)),
+          fail: strip(B._betaVerdict(withChecks('fail', items(true, false, true, null)), b29)),
+          waiting: strip(B._betaVerdict(withChecks('waiting', items(true, true, true, null)), b29)),
+          none: strip(B._betaVerdict(st('0.29.0', { state: 'ok', to: '0.29.0', at: sec - 30 * 3600 }), b29)),
+          stale: strip(B._betaVerdict(withChecks('pass', items(true, true, true, true), '0.28.0'), b29)),
+          chips: B._selfChecksHtml(withChecks('fail', items(true, false, true, null))),
+          older: B._selfChecksHtml(st('0.28.0', null)),
+        };
+      })(),
     };
   });
   ok('the newest signed beta ahead of the latest is the one, and only a real pre-release counts',
@@ -1013,6 +1031,15 @@ try {
   ok('…one that has not taken it yet, or has gone quiet, or cannot say when it went on, is not ready',
     /not on the beta yet/.test(vd[3][1]) && /on the beta, but/.test(vd[4][1]) && /not known/.test(vd[5][1]) && !vd[3][2] && !vd[4][2] && !vd[5][2],
     JSON.stringify(vd.slice(3)));
+  const ck = bpure.checks;
+  ok('from 0.29, a beta station a day on it with all four of its own checks passed is ready to promote',
+    ck.pass[2] === true && /^Ready to promote/.test(ck.pass[1]), JSON.stringify(ck.pass));
+  ok('…one whose own check failed is not, and says which', ck.fail[0] === 'txt-bad' && ck.fail[2] === false && /^Checks failed: posting$/.test(ck.fail[1]), JSON.stringify(ck.fail));
+  ok('…one still waiting on a check, or with none in, or with checks of an older version, is not ready',
+    !ck.waiting[2] && /waiting on its own checks/.test(ck.waiting[1]) && !ck.none[2] && !ck.stale[2], JSON.stringify([ck.waiting, ck.none, ck.stale]));
+  ok('each of its own checks is a chip with what the station found on hover',
+    /✓ Decoding/.test(ck.chips) && /✗ Posting/.test(ck.chips) && /… Dashboard/.test(ck.chips) && /title="Posting failed: posting said so\./.test(ck.chips)
+      && /does not check itself/.test(ck.older), ck.chips);
 
   ok('who may log in over SSH, by fingerprint and whose — never a key',
     /SHA256:VeBIQNSQYe0Ge\+JIo/.test(detail) && /jo@laptop/.test(detail) && /team keys/.test(detail) && /private networks/.test(detail)

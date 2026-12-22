@@ -86,9 +86,19 @@ const BaseStations = (function () {
   const BETA_WORDS = {
     beta: 'A new RPi ALERT release that goes only to stations on the beta channel, so it can be tried on a test station before every other station gets it.',
     channel: 'Which releases a station installs. Stable: the latest release only. Beta: betas too. Set on the station itself (its dashboard, Take beta releases too); Flood-Net only shows it.',
-    ready: 'The beta has run on a beta station for ' + BETA_READY_H + ' hours or more, the station is online, and its install was not put back. Promoting it is then the next step.',
+    ready: 'The beta has run on a beta station for ' + BETA_READY_H + ' hours or more, the station is online, its install was not put back, and (from 0.29) all four of the station\'s own checks pass. Promoting it is then the next step.',
     promote: 'Makes the beta the latest release for every station, with the very same signed files the beta stations ran. Nothing is rebuilt.',
     putBack: 'The station tried the beta, and its updater put the version before back, because the beta did not start or could not update itself again.',
+    checks: 'From RPi ALERT 0.29, a station on the beta channel checks itself every 15 minutes and sends the answer here: four checks, each passed (✓), failed (✗) or not yet (…). A beta is ready to promote only when all four pass.',
+    failed: 'At least one of the station\'s own checks failed on the beta. Hover over the ✗ for what it found. Fix the beta before promoting it.',
+  };
+  // The station's own checks on a beta (RPi ALERT lib/betacheck.js), from this version on.
+  const CHECKS_FROM = '0.29.0';
+  const SELF_CHECKS = {
+    decoding: ['Decoding', 'The station has decoded at least one reading since this version started, and one in the last 6 hours. Not yet: under 30 minutes since it started, or no receiver turned on.'],
+    posting: ['Posting', 'Flood-Net took readings from the station since this version started, in the last 2 hours. Not yet: nothing heard to send, or under 30 minutes since it started.'],
+    updater: ['Updater', 'This version\'s own updater still finds the releases on GitHub, so the station can update itself again (0.24.0\'s could not). Asked every 6 hours.'],
+    dashboard: ['Dashboard', 'The station\'s dashboard answers, and a browser finished starting the page without an error since this version started. Not yet: nobody has opened the dashboard since the update.'],
   };
 
   const LIST_MS = 30000, BUSY_MS = 3000, IDLE_MS = 15000, WATCH_MS = 60000;
@@ -557,13 +567,28 @@ const BaseStations = (function () {
     const l = (((s.status || {}).update) || {}).last;
     return l && l.state === 'ok' && s.version && bare(l.to) === s.version && l.at ? l.at * 1000 : null;
   }
+  // The station's own checks, when they are for the version it runs now.
+  function checksOf(s) {
+    const c = (((s.status || {}).update) || {}).checks;
+    return c && Array.isArray(c.items) && s.version && bare(c.version) === s.version ? c : null;
+  }
+  function selfChecksHtml(s) {
+    const c = checksOf(s);
+    if (!c) return s.version && cmpVersion(s.version, CHECKS_FROM) < 0 ? '<span class="qs-dim">this version does not check itself</span>' : '<span class="qs-dim">not reported yet</span>';
+    return c.items.filter(i => SELF_CHECKS[i.key]).map(i => {
+      const [name, meaning] = SELF_CHECKS[i.key];
+      const [mark, cls, word] = i.ok === true ? ['✓', 'txt-ok', 'passed'] : i.ok === false ? ['✗', 'txt-bad', 'failed'] : ['…', 'qs-dim', 'not yet'];
+      return `<span class="term-chip ${cls}" title="${esc(name + ' ' + word + ': ' + (i.say || '') + '. ' + meaning)}">${mark} ${esc(name)}</span>`;
+    }).join(' ') + (c.at ? ` <span class="qs-dim">· ${esc(ago(c.at * 1000))}</span>` : '');
+  }
   // How a beta station stands with the beta: [class, html, ready].
-  function betaVerdict(s) {
-    if (!beta || !beta.version || !s.version) return ['qs-dim', '—', false];
-    const c = cmpVersion(s.version, beta.version);
+  function betaVerdict(s, b) {
+    b = b || beta;
+    if (!b || !b.version || !s.version) return ['qs-dim', '—', false];
+    const c = cmpVersion(s.version, b.version);
     const l = (((s.status || {}).update) || {}).last;
     if (c < 0) {
-      if (l && (l.state === 'rolled-back' || l.state === 'failed') && bare(l.to) === beta.version) {
+      if (l && (l.state === 'rolled-back' || l.state === 'failed') && bare(l.to) === b.version) {
         return ['txt-bad', `${l.state === 'rolled-back' ? termHtml('Put back', BETA_WORDS.putBack) : 'Install failed'} ${esc(ago(l.at * 1000))}: ${esc(l.message || '')}`, false];
       }
       return ['txt-warn', 'not on the beta yet', false];
@@ -574,7 +599,14 @@ const BaseStations = (function () {
     const at = onSince(s);
     if (at == null) return ['txt-warn', 'on the beta; when it went on is not known', false];
     const h = Math.floor((now() - at) / 3600000);
-    if (h >= BETA_READY_H) return ['txt-ok', termHtml('Ready to promote', BETA_WORDS.ready) + ` · ${h} hours on it`, true];
+    const needs = cmpVersion(b.version, CHECKS_FROM) >= 0, ck = checksOf(s);
+    if (needs && ck && ck.result === 'fail') {
+      const bad = ck.items.filter(i => i.ok === false && SELF_CHECKS[i.key]).map(i => SELF_CHECKS[i.key][0].toLowerCase());
+      return ['txt-bad', termHtml('Checks failed', BETA_WORDS.failed) + (bad.length ? ': ' + esc(bad.join(', ')) : ''), false];
+    }
+    const passed = !needs || (ck && ck.result === 'pass');
+    if (h >= BETA_READY_H && passed) return ['txt-ok', termHtml('Ready to promote', BETA_WORDS.ready) + ` · ${h} hours on it`, true];
+    if (h >= BETA_READY_H) return ['', `${h} hours on it; waiting on its own checks`, false];
     return ['', `on the beta for ${h} of ${BETA_READY_H} hours`, false];
   }
   function betaHtml() {
@@ -584,7 +616,10 @@ const BaseStations = (function () {
     const stable = latest && latest.version ? esc(latest.version) : 'the latest release';
     const rows = on.map(s => { const [cls, html, ready] = betaVerdict(s); return { s, cls, html, ready }; });
     const ready = rows.some(r => r.ready);
-    const words = Object.entries({ Beta: BETA_WORDS.beta, Channel: BETA_WORDS.channel, 'Ready to promote': BETA_WORDS.ready, Promote: BETA_WORDS.promote, 'Put back': BETA_WORDS.putBack })
+    const words = Object.entries(Object.assign({ Beta: BETA_WORDS.beta, Channel: BETA_WORDS.channel, 'Its own checks': BETA_WORDS.checks },
+      Object.fromEntries(Object.values(SELF_CHECKS)),
+      { '✓ ✗ …': 'Passed, failed, not yet. Hover over a check for what the station found.', 'Checks failed': BETA_WORDS.failed,
+        'Ready to promote': BETA_WORDS.ready, Promote: BETA_WORDS.promote, 'Put back': BETA_WORDS.putBack }))
       .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
     return `<section class="bs-beta" aria-labelledby="bs-beta-h">
       <h3 id="bs-beta-h">${termHtml('Beta', BETA_WORDS.beta)} releases</h3>
@@ -592,11 +627,11 @@ const BaseStations = (function () {
         : 'No beta is out: the beta stations run the latest release, like every other.'}
         ${beta && !on.length ? ' No station is on the beta channel, so nothing is trying it. A station\'s owner turns it on at the station: its dashboard, System and updates, <em>Take beta releases too</em>.' : ''}</p>
       ${on.length ? `<div class="table-wrap" role="region" tabindex="0" aria-labelledby="bs-beta-h"><table class="adm-table small"><caption class="sr-only">Stations on the beta channel and how the beta runs on them</caption>
-        <thead><tr><th scope="col">Station</th><th scope="col">State</th><th scope="col">Version</th><th scope="col">With the beta</th></tr></thead>
+        <thead><tr><th scope="col">Station</th><th scope="col">State</th><th scope="col">Version</th><th scope="col">${termHtml('Its own checks', BETA_WORDS.checks)}</th><th scope="col">With the beta</th></tr></thead>
         <tbody>${rows.map(({ s, cls, html }) => { const l = liveness(s); return `<tr><th scope="row">${esc(s.label)}</th>
-          <td><span class="${l.cls}">● ${esc(l.label)}</span></td><td>${s.version ? esc(s.version) : '—'}</td><td class="${cls}">${html}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
+          <td><span class="${l.cls}">● ${esc(l.label)}</span></td><td>${s.version ? esc(s.version) : '—'}</td><td>${selfChecksHtml(s)}</td><td class="${cls}">${html}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
       ${beta ? `<div class="button-group adm-actions"><a class="pill${ready ? ' is-on' : ''}" href="${esc(PROMOTE_URL)}" target="_blank" rel="noopener">${termHtml('Promote', BETA_WORDS.promote)} ${esc(beta.version)} on GitHub…</a></div>
-        <p class="small qs-dim">${ready ? 'It has run well on a beta station. ' : 'Wait until a beta station shows Ready to promote. '}Promoting makes these same files the latest release, so every station that installs by itself takes it that night. On GitHub it is Run workflow, signed in (the tag can be left empty), or ask Claude to run it.</p>` : ''}
+        <p class="small qs-dim">${ready ? 'It has run well on a beta station. ' : 'Wait until a beta station shows Ready to promote: ' + BETA_READY_H + ' hours on the beta, and from 0.29 all four of its own checks passed. '}Promoting makes these same files the latest release, so every station that installs by itself takes it that night. On GitHub it is Run workflow, signed in (the tag can be left empty), or ask Claude to run it.</p>` : ''}
       <details class="small"><summary>What the words on this panel mean</summary><dl class="adm-dl small">${words}</dl></details>
     </section>`;
   }
@@ -3369,7 +3404,7 @@ const BaseStations = (function () {
   return { render, init, load, open, close, ask, askFrom, cancel, field, stick, resetForm, saveSettings,
            keyField, addKey, removeKey, mailSet, authChanged, termOpen, termClose, wfWindow, chWindow, stWindow, stSave, inWindow, inSave, inGroup, inFor, inAll, inBreakSave, inOpen, inOpenAll, inOpenSave, inStation, inSortBy, sub, fold,
            // Pure, for test/basestations.mjs.
-           _liveness: liveness, _flags: flags, _recoverHtml: recoverHtml, _lostHtml: lostHtml, _patchFrom: patchFrom, _formFrom: formFrom, _stickNowHtml: stickNowHtml, _parseChans: parseChans, _checksHtml: checksHtml, _decodersFor: decodersFor, _cmpVersion: cmpVersion, _lastInstall: lastInstall, _newestBeta: newestBeta, _betaVerdict: betaVerdict, _channelOf: channelOf, _wfLoad: loadWf,
+           _liveness: liveness, _flags: flags, _recoverHtml: recoverHtml, _lostHtml: lostHtml, _patchFrom: patchFrom, _formFrom: formFrom, _stickNowHtml: stickNowHtml, _parseChans: parseChans, _checksHtml: checksHtml, _decodersFor: decodersFor, _cmpVersion: cmpVersion, _lastInstall: lastInstall, _newestBeta: newestBeta, _betaVerdict: betaVerdict, _channelOf: channelOf, _selfChecksHtml: selfChecksHtml, _wfLoad: loadWf,
            _chRows: chRows, _chVerdict: chVerdict, _inRead: inRead, _terminalHtml: terminalHtml };
 })();
 
