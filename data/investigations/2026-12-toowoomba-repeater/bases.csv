@@ -1,0 +1,20 @@
+from,to,kind,margin_db,km,note
+toowoomba_al,mt_glorious_al_rptr,field,16.8,81.2,Toowoomba into Mt Glorious
+toowoomba_al,base_gatton,backbone,24.7,32.3,a third party's receiving base near Gatton
+toowoomba_al,marburg_radar,backbone,-9.1,58.7,Marburg radar base
+toowoomba_al,dalby_base_station,backbone,-2.1,76.5,Dalby base
+toowoomba_al,constitution_hill,backbone,-3.2,98.6,Constitution Hill
+toowoomba_al,qro_turbot_st_brisbane_city,backbone,-27.3,105.2,Brisbane city base
+toowoomba_al,mt_stapylton_base,backbone,-5.7,128.7,Mt Stapylton base
+toowoomba_al,off_air_receiver,backbone,16.7,82.4,one of the off-air capture's receivers
+paradise_ck_rd,toowoomba_al,backbone,24.2,13.7,Paradise Ck Rd into Toowoomba
+paradise_ck_rd,mt_glorious_al_rptr,backbone,-13.1,67.8,Paradise Ck Rd into Mt Glorious
+mt_petersen_al,mt_glorious_al_rptr,field,18.6,65.8,
+schultz_lookout_aler,mt_glorious_al_rptr,backbone,20.0,55.6,
+mt_glorious_al_rptr,marburg_radar,backbone,23.1,38.3,
+mt_glorious_al_rptr,constitution_hill,backbone,26.0,27.4,
+mt_glorious_al_rptr,qro_turbot_st_brisbane_city,backbone,9.7,31.9,
+constitution_hill,qro_turbot_st_brisbane_city,backbone,28.1,6.7,
+mt_petersen_al,base_gatton,backbone,32.6,12.8,
+schultz_lookout_aler,base_gatton,backbone,13.5,13.6,
+mt_glorious_al_rptr,base_gatton,backbone,20.3,53.8,

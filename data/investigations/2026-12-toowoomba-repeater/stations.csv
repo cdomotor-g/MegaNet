@@ -1,0 +1,40 @@
+station_id,name,addresses,other_repeaters_on_record,km_to_toowoomba
+mt_petersen_al,Mt Petersen (repeater),4000-4001,,
+schultz_lookout_aler,Schultz Lookout (repeater),4002-4003,,
+paradise_ck_rd,Paradise Ck Rd (repeater),4004-4005,,13.7
+spring_bluff_al,Spring Bluff,4006-4008,Paradise Ck Rd,5.5
+mulgowie_al,Mulgowie,4009-4011,Schultz Lookout,47.2
+warrego_highway_aler,Warrego Hwy,4012-4014,Mt Petersen,43.1
+forest_hill_al,Forest Hill,4015;4017,,39.9
+flagstone_ck_aler,Flagstone Ck,4018-4020,,20.5
+ma_ma_ck_al,Ma Ma Ck,4021-4023,Mt Petersen,26.2
+upper_tenthill_al,Upper Tenthill,4024-4025,Mt Petersen,46.7
+gormans_gap_al,Gormans Gap,4026-4027,,15.0
+rockside_mt_al,Rockside Mt,4028-4029,Schultz Lookout,42.0
+upper_lockyer_al,Upper Lockyer,4030-4032,Mt Petersen,12.7
+moon_rd_al,Moon Rd,4033-4035,Schultz Lookout,39.8
+junction_view_al,Junction View,4036-4038,Mt Petersen,39.8
+mt_sylvia_al,Mt Sylvia,4039-4040,Mt Petersen,35.1
+west_haldon_al,West Haldon,4041-4042,Mt Petersen,32.3
+fifteen_mile_al,Fifteen Mile,4043-4044,,17.0
+withcott_al,Withcott,4045-4046,,9.5
+goltz_rd_al,Goltz Rd,4047-4048,Mt Petersen,45.5
+upper_blackfellow_al,Upper Blackfellow,4049-4050,Mt Petersen,54.9
+woodlands_rd_al,Woodlands Rd,4051-4053,Mt Petersen,39.3
+whiteway_rd_al,Whiteway Rd,4054-4056,Schultz Lookout,39.7
+whiteway_rd_overflow,Whiteway Rd Overflow,4057-4058,Schultz Lookout,39.7
+narda_lagoon_al,Narda Lagoon,4059-4061,Schultz Lookout,45.7
+mcgarrigal_rd_al,McGarrigal Rd,4062-4064,Mt Petersen;Schultz Lookout,45.9
+mulgowie_rd_al,Mulgowie Rd,4065-4067,Schultz Lookout,46.6
+mt_berryman_rd_ale,Mt Berryman Rd,4068-4069,Schultz Lookout,46.4
+main_camp_rd_al,Main Camp Rd,4070-4071,Schultz Lookout,50.5
+townson_al,Townson,4072-4073,Schultz Lookout,57.6
+thornton_school_roa,Thornton (School Rd),4074-4076,Schultz Lookout,52.2
+summerholm_al,Summerholm,4077-4078,Mt Petersen,51.5
+fords_rd_al,Fords Rd,4079-4081,Mt Petersen,23.6
+glenore_grove_billabong_laidley_ck,Glenore Grove Billabong,4082-4084,,44.3
+mulgowie_west_overflow_laidley_ck,Mulgowie West Overflow,4085-4087,,46.6
+pike_st_lagoon_ck_laidley_ck,Pike St (Lagoon Ck),4088-4090,,45.1
+alexander_st_laidley_ck,Alexander St,4091;4092;4094,,44.4
+alexander_st_overflow_laidley_ck,Alexander St Overflow,4093,,44.4
+helidon_al,Helidon,6526-6527,,16.1

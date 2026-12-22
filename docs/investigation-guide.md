@@ -16,7 +16,7 @@ script behind every figure in the repository, so anyone can check it or run it a
 |---|---|
 | The report, as a self-contained page | `investigations/<yyyy>-<mm>-<short-name>.html` (no script, no font, no stylesheet to fetch) |
 | Its PDF (the page printed, A4) | `investigations/pdf/floodnet-investigation-<nn>-<short-name>.pdf`, made by `node tools/investigations/pdf.mjs <nn>` |
-| The inputs (exports of the Bureau's own record, screenshots, saved query answers, `link_model.json`), with a README listing every file, where it came from and the date it was read | `data/investigations/<yyyy>-<mm>-<short-name>/` |
+| The inputs (exports of the network's own record, screenshots, saved query answers, `link_model.json`), with a README listing every file, where it came from and the date it was read | `data/investigations/<yyyy>-<mm>-<short-name>/` |
 | The script that draws the page, and any fetch script or SQL | `tools/investigations/<short_name>.py` (+ `_fetch.py`, `.sql`) |
 | The list | the top of `investigations/index.html` (with its PDF link), and `sitemap.xml` |
 
@@ -82,13 +82,17 @@ linking its own PDF. Run the script, then `pdf.mjs`, in the same push. Show the 
 These are the point of the document. The model is the Northern NSW summary of 22 December 2026 (a
 Claude Doc, "Northern NSW: which repeater is sending the bad data?"): read like that, every report
 since investigation 08 is worded like that, and investigations 01 to 07 were reworded to match.
+The rule naming no organisation, and the words for the off-air capture, start at investigation 09;
+older investigations still say "our data capture" and "the Bureau's own record" and have not been
+reworded (the owner's call, 22 Dec 2026).
 
 ### Words to use and words to avoid
 
 | Say | Never say | Why |
 |---|---|---|
-| **our data capture**, our receivers, our copy | Flood-Net, MegaNet, the app | The owner's rule (22 Dec 2026). The name stays only in the page's `<title>` suffix and the PDF file name, which `pdf.mjs` needs. |
-| **the Bureau's own record** | ARRO, the ARRO export, Elements | The owner's rule (22 Dec 2026): say what it is, not a system's name. |
+| **an independent off-air capture of the network's radio traffic** on first mention, then **the off-air capture**, its receivers, its copy | Flood-Net, MegaNet, the app, "our data", "our data capture" | The owner's rule (22 Dec 2026, from investigation 09): say what the source is (radio traffic heard off the air, kept apart from the network's own systems), never whose it is. The app's name stays only in the page's `<title>` suffix and the PDF file name, which `pdf.mjs` needs. |
+| **the network's own record**, the official record | ARRO, the ARRO export, Elements, "the Bureau's own record" | The owner's rule (22 Dec 2026): say what it is, not a system's name or whose it is. |
+| **a third party**, the repeater's operator, a receiving base | the name of any organisation: the Bureau, a council, a water utility, a repeater's owner | The owner's rule (22 Dec 2026, from investigation 09): name no organisation at all. A site may keep its place name (Toowoomba, Mt Glorious). |
 | **pass ranges on record** | pass lists, "the 2019 record", any date or year for it | The owner's rule (22 Dec 2026). Say they may differ from what is set now. |
 | **a repeater**, **a field station** (on first mention) | [field], [repeater] tags | Plain words do the same job. |
 | **looks like**, **seems**, **fits**, **leans**, **could** | is, proves, confirms, needs | Everything is a suggestion. Nothing is proven until a check in *What would settle it* is done. |
@@ -138,7 +142,7 @@ Lookout), ask.
 Two A4 pages, three at most when the evidence needs it, in this order. Don't drop a finding to
 fit: tighten the wording or move a section first, and ask the owner before cutting one.
 
-1. **Title and meta line**: the question as the title; number, date, stations (name and Bureau
+1. **Title and meta line**: the question as the title; number, date, stations (name and station
    number), a status pill ("Open: Toowoomba is the first place to look, nothing is proven yet").
 2. **The short answer**: the box above.
 3. **Figures**, each with its caption, and an aside where the reader would ask why.
