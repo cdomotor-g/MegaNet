@@ -74,6 +74,22 @@ const BaseStations = (function () {
   let latest = null, latestAt = 0;
   const RELEASE_URL = 'https://api.github.com/repos/cdomotor-g/RPi_ALERT/releases/latest';
   const LATEST_MS = 300000, LATEST_RETRY_MS = 600000;
+  // The newest beta: a GitHub pre-release that only stations on the beta channel
+  // take, newer than the latest release and carrying its signed files, as
+  // rpi-alert-update looks for one. { version, url, at }, or null when none is
+  // out. Read off the list of releases, asked with the latest (24 an hour in all).
+  let beta = null;
+  const RELEASES_URL = 'https://api.github.com/repos/cdomotor-g/RPi_ALERT/releases?per_page=20';
+  const PROMOTE_URL = 'https://github.com/cdomotor-g/RPi_ALERT/actions/workflows/promote-release.yml';
+  const BETA_READY_H = 24;
+  // The words on the beta panel, on hover and in its fold.
+  const BETA_WORDS = {
+    beta: 'A new RPi ALERT release that goes only to stations on the beta channel, so it can be tried on a test station before every other station gets it.',
+    channel: 'Which releases a station installs. Stable: the latest release only. Beta: betas too. Set on the station itself (its dashboard, Take beta releases too); Flood-Net only shows it.',
+    ready: 'The beta has run on a beta station for ' + BETA_READY_H + ' hours or more, the station is online, and its install was not put back. Promoting it is then the next step.',
+    promote: 'Makes the beta the latest release for every station, with the very same signed files the beta stations ran. Nothing is rebuilt.',
+    putBack: 'The station tried the beta, and its updater put the version before back, because the beta did not start or could not update itself again.',
+  };
 
   const LIST_MS = 30000, BUSY_MS = 3000, IDLE_MS = 15000, WATCH_MS = 60000;
   const FORMATS = { BINARY: 'ALERT Binary', ENHANCED_IFLOWS: 'Enhanced iFLOWS', ASCII: 'ALERT ASCII' };
@@ -188,18 +204,27 @@ const BaseStations = (function () {
     return 0;
   }
 
-  // Is a station that checks in behind the latest release?
-  function behind(s) { return !!(s.managed && s.version && latest && latest.version && cmpVersion(s.version, latest.version) < 0); }
+  // Which releases a station takes: 'beta' when its own dashboard put it on the
+  // beta channel (RPi ALERT 0.27), else 'stable'.
+  function channelOf(s) { return ((s && s.status) || {}).update && s.status.update.channel === 'beta' ? 'beta' : 'stable'; }
+  // The release a station should be on: the beta, for a beta station while one
+  // is out; else the latest release.
+  function targetOf(s) { return channelOf(s) === 'beta' && beta && beta.version ? Object.assign({ beta: true }, beta) : latest; }
 
-  // A station's version with the latest release beside it: amber when the
-  // station is behind it, quiet when level with it or ahead (installed from main).
-  function versionHtml(v) {
+  // Is a station that checks in behind the release it should be on?
+  function behind(s) { const t = targetOf(s); return !!(s.managed && s.version && t && t.version && cmpVersion(s.version, t.version) < 0); }
+
+  // A station's version with the release it should be on beside it: amber when
+  // the station is behind it, quiet when level with it or ahead (installed from main).
+  function versionHtml(v, s) {
     if (!v) return '—';
-    if (!latest || !latest.version) return esc(v);
-    const c = cmpVersion(v, latest.version);
-    const rel = latest.url ? `<a href="${esc(latest.url)}" target="_blank" rel="noopener">${esc(latest.version)}</a>` : esc(latest.version);
-    return esc(v) + (c < 0 ? ` · <span class="txt-warn">latest release ${rel}</span>`
-      : ` <span class="qs-dim">· latest release ${rel}${c > 0 ? ' (this is newer)' : ''}</span>`);
+    const t = targetOf(s);
+    if (!t || !t.version) return esc(v);
+    const c = cmpVersion(v, t.version);
+    const what = t.beta ? 'latest beta' : 'latest release';
+    const rel = t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.version)}</a>` : esc(t.version);
+    return esc(v) + (c < 0 ? ` · <span class="txt-warn">${what} ${rel}</span>`
+      : ` <span class="qs-dim">· ${what} ${rel}${c > 0 ? ' (this is newer)' : ''}</span>`);
   }
 
   // ── what a station's state is ────────────────────────────────────────────
@@ -311,7 +336,7 @@ const BaseStations = (function () {
               <td><span class="${l.cls}">● ${esc(l.label)}</span><div class="small qs-dim">${s.managed ? 'checked in ' + esc(ago(s.last_seen_at)) : 'last posted ' + esc(s.last_used_at ? ago(s.last_used_at) : 'never')}</div>
                 ${s.mode === 'report' ? '<div class="small"><span class="badge">reports only</span></div>' : ''}${s.revoked_at ? '<div class="small"><span class="badge">token revoked</span></div>' : ''}</td>
               <td class="small">${esc(rxSummary(s))}</td>
-              <td class="small col-optional">${s.version ? esc(s.version) : '—'}${behind(s) ? `<div class="txt-warn">${esc(latest.version)} is out</div>` : ''}</td>
+              <td class="small col-optional">${s.version ? esc(s.version) : '—'}${channelOf(s) === 'beta' ? ` <span class="badge term-chip" title="${esc(BETA_WORDS.channel)}">beta</span>` : ''}${behind(s) ? `<div class="txt-warn">${esc(targetOf(s).version)} is out</div>` : ''}</td>
               <td class="small">${s.managed ? (f.length ? f.map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join('<br>') : '<span class="txt-ok">nothing</span>') : '<span class="qs-dim">—</span>'}</td>
               <td class="adm-row-acts"><button class="exp-btn-sm" onclick="BaseStations.open(${Number(s.id)})"
                 aria-label="Open ${esc(s.label)}"${s.id === openId ? ' aria-pressed="true"' : ''}>${s.id === openId ? 'Open ▾' : 'Open'}</button></td>
@@ -514,12 +539,66 @@ const BaseStations = (function () {
     const last = esc(lastInstall(u));
     const ask = canAsk(s) && u.available !== false;
     return `<h3>Software</h3>
-      <dl class="adm-dl"><dt>Version</dt><dd>${versionHtml(s.version)}</dd>
+      <dl class="adm-dl"><dt>Version</dt><dd>${versionHtml(s.version, s)}</dd>
+        ${u.available === false ? '' : `<dt>${termHtml('Channel', BETA_WORDS.channel)}</dt><dd>${channelOf(s) === 'beta' ? 'beta: takes betas too' : 'stable'} <span class="small qs-dim">· set on the station</span></dd>`}
         <dt>Updates</dt><dd>${u.available === false ? 'managed on the station' : (u.running ? '<span class="txt-warn">installing now</span>' : esc(u.auto ? 'installed by itself, nightly' : 'installed when asked'))}</dd>
         <dt>Last install</dt><dd class="small">${last}</dd></dl>
       ${ask ? `<div class="button-group adm-actions">
         ${askBtn('update.install', {}, 'Install the latest release on ' + s.label + '? Its software restarts on the new version, and the old one is put back if the new one does not start.', 'Install the latest release…')}
         ${askBtn('update.auto', { on: !u.auto }, null, u.auto ? 'Stop installing by itself' : 'Install new releases by itself')}</div>` : ''}`;
+  }
+
+  // ── the beta ────────────────────────────────────────────────────────────────
+
+  const bare = v => String(v || '').replace(/^v/, '');
+  // When a station went onto the version it runs: its last install, if that is
+  // the one that put it there. null when it went on another way (by hand, an image).
+  function onSince(s) {
+    const l = (((s.status || {}).update) || {}).last;
+    return l && l.state === 'ok' && s.version && bare(l.to) === s.version && l.at ? l.at * 1000 : null;
+  }
+  // How a beta station stands with the beta: [class, html, ready].
+  function betaVerdict(s) {
+    if (!beta || !beta.version || !s.version) return ['qs-dim', '—', false];
+    const c = cmpVersion(s.version, beta.version);
+    const l = (((s.status || {}).update) || {}).last;
+    if (c < 0) {
+      if (l && (l.state === 'rolled-back' || l.state === 'failed') && bare(l.to) === beta.version) {
+        return ['txt-bad', `${l.state === 'rolled-back' ? termHtml('Put back', BETA_WORDS.putBack) : 'Install failed'} ${esc(ago(l.at * 1000))}: ${esc(l.message || '')}`, false];
+      }
+      return ['txt-warn', 'not on the beta yet', false];
+    }
+    if (c > 0) return ['qs-dim', 'newer than the beta', false];
+    const live = liveness(s);
+    if (live.k !== 'online') return ['txt-warn', 'on the beta, but ' + esc(live.label), false];
+    const at = onSince(s);
+    if (at == null) return ['txt-warn', 'on the beta; when it went on is not known', false];
+    const h = Math.floor((now() - at) / 3600000);
+    if (h >= BETA_READY_H) return ['txt-ok', termHtml('Ready to promote', BETA_WORDS.ready) + ` · ${h} hours on it`, true];
+    return ['', `on the beta for ${h} of ${BETA_READY_H} hours`, false];
+  }
+  function betaHtml() {
+    const on = (list || []).filter(s => s.managed && channelOf(s) === 'beta');
+    if (!beta && !on.length) return '';
+    const rel = beta ? (beta.url ? `<a href="${esc(beta.url)}" target="_blank" rel="noopener">${esc(beta.version)}</a>` : esc(beta.version)) : '';
+    const stable = latest && latest.version ? esc(latest.version) : 'the latest release';
+    const rows = on.map(s => { const [cls, html, ready] = betaVerdict(s); return { s, cls, html, ready }; });
+    const ready = rows.some(r => r.ready);
+    const words = Object.entries({ Beta: BETA_WORDS.beta, Channel: BETA_WORDS.channel, 'Ready to promote': BETA_WORDS.ready, Promote: BETA_WORDS.promote, 'Put back': BETA_WORDS.putBack })
+      .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    return `<section class="bs-beta" aria-labelledby="bs-beta-h">
+      <h3 id="bs-beta-h">${termHtml('Beta', BETA_WORDS.beta)} releases</h3>
+      <p class="small">${beta ? `Beta ${rel} is out${beta.at ? ' since ' + esc(ago(beta.at)) : ''}. Stations on the stable channel stay on ${stable}.`
+        : 'No beta is out: the beta stations run the latest release, like every other.'}
+        ${beta && !on.length ? ' No station is on the beta channel, so nothing is trying it. A station\'s owner turns it on at the station: its dashboard, System and updates, <em>Take beta releases too</em>.' : ''}</p>
+      ${on.length ? `<div class="table-wrap" role="region" tabindex="0" aria-labelledby="bs-beta-h"><table class="adm-table small"><caption class="sr-only">Stations on the beta channel and how the beta runs on them</caption>
+        <thead><tr><th scope="col">Station</th><th scope="col">State</th><th scope="col">Version</th><th scope="col">With the beta</th></tr></thead>
+        <tbody>${rows.map(({ s, cls, html }) => { const l = liveness(s); return `<tr><th scope="row">${esc(s.label)}</th>
+          <td><span class="${l.cls}">● ${esc(l.label)}</span></td><td>${s.version ? esc(s.version) : '—'}</td><td class="${cls}">${html}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
+      ${beta ? `<div class="button-group adm-actions"><a class="pill${ready ? ' is-on' : ''}" href="${esc(PROMOTE_URL)}" target="_blank" rel="noopener">${termHtml('Promote', BETA_WORDS.promote)} ${esc(beta.version)} on GitHub…</a></div>
+        <p class="small qs-dim">${ready ? 'It has run well on a beta station. ' : 'Wait until a beta station shows Ready to promote. '}Promoting makes these same files the latest release, so every station that installs by itself takes it that night. On GitHub it is Run workflow, signed in (the tag can be left empty), or ask Claude to run it.</p>` : ''}
+      <details class="small"><summary>What the words on this panel mean</summary><dl class="adm-dl small">${words}</dl></details>
+    </section>`;
   }
 
   const SOURCES = { local: 'the station (SD card or sudo)', github: 'GitHub', meganet: 'team keys' };
@@ -2908,6 +2987,7 @@ const BaseStations = (function () {
         <div id="bs-kpis">${list ? kpisHtml() : ''}</div>
         <div id="bs-msg">${msgHtml()}</div>
         <div id="bs-list">${list ? listHtml() : ''}</div>
+        <div id="bs-beta">${list ? betaHtml() : ''}</div>
         <div id="bs-mail">${mailHtml()}</div>
       </div>
       <div id="bs-in"></div>
@@ -2967,6 +3047,7 @@ const BaseStations = (function () {
     set('bs-kpis', list ? kpisHtml() : '');
     set('bs-msg', msgHtml());
     set('bs-list', list ? listHtml() : '');
+    set('bs-beta', list ? betaHtml() : '');
     set('bs-mail', mailHtml());
     paintIn();
     paintWf();
@@ -3079,6 +3160,21 @@ const BaseStations = (function () {
     if (el && state.activeTab === 'basestations') keepFocus(el, () => { el.innerHTML = mailHtml(); });
   }
 
+  // The newest signed pre-release ahead of the latest release, or null.
+  function newestBeta(rels) {
+    let best = null;
+    for (const r of Array.isArray(rels) ? rels : []) {
+      if (!r || r.draft || !r.prerelease || typeof r.tag_name !== 'string') continue;
+      const v = bare(r.tag_name);
+      if (!/^\d+\.\d+\.\d+$/.test(v) || r.tag_name !== 'v' + v) continue;
+      const names = (r.assets || []).map(a => a && a.name);
+      if (!names.includes(`rpi-alert-${r.tag_name}-src.tar.gz`) || !names.includes(`rpi-alert-${r.tag_name}-src.tar.gz.sig`)) continue;
+      if (latest && latest.version && cmpVersion(v, latest.version) <= 0) continue;
+      if (!best || cmpVersion(v, best.version) > 0) best = { version: v, url: /^https:\/\/github\.com\//.test(r.html_url || '') ? r.html_url : null, at: r.published_at || null };
+    }
+    return best;
+  }
+
   // GitHub's latest release, when the last answer is old enough (see `latest`).
   async function loadLatest() {
     if (!isAdmin() || Date.now() - latestAt < (latest && latest.version ? LATEST_MS : LATEST_RETRY_MS)) return;
@@ -3094,6 +3190,11 @@ const BaseStations = (function () {
       // Not shown: the station's own version stands alone. One GitHub knew is kept.
       if (!latest) latest = { version: null };
     }
+    try {
+      const r = await fetch(RELEASES_URL);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      beta = newestBeta(await r.json());
+    } catch (_) { /* the beta GitHub knew is kept */ }
     repaintLive();
   }
 
@@ -3268,7 +3369,7 @@ const BaseStations = (function () {
   return { render, init, load, open, close, ask, askFrom, cancel, field, stick, resetForm, saveSettings,
            keyField, addKey, removeKey, mailSet, authChanged, termOpen, termClose, wfWindow, chWindow, stWindow, stSave, inWindow, inSave, inGroup, inFor, inAll, inBreakSave, inOpen, inOpenAll, inOpenSave, inStation, inSortBy, sub, fold,
            // Pure, for test/basestations.mjs.
-           _liveness: liveness, _flags: flags, _recoverHtml: recoverHtml, _lostHtml: lostHtml, _patchFrom: patchFrom, _formFrom: formFrom, _stickNowHtml: stickNowHtml, _parseChans: parseChans, _checksHtml: checksHtml, _decodersFor: decodersFor, _cmpVersion: cmpVersion, _lastInstall: lastInstall, _wfLoad: loadWf,
+           _liveness: liveness, _flags: flags, _recoverHtml: recoverHtml, _lostHtml: lostHtml, _patchFrom: patchFrom, _formFrom: formFrom, _stickNowHtml: stickNowHtml, _parseChans: parseChans, _checksHtml: checksHtml, _decodersFor: decodersFor, _cmpVersion: cmpVersion, _lastInstall: lastInstall, _newestBeta: newestBeta, _betaVerdict: betaVerdict, _channelOf: channelOf, _wfLoad: loadWf,
            _chRows: chRows, _chVerdict: chVerdict, _inRead: inRead, _terminalHtml: terminalHtml };
 })();
 

@@ -426,6 +426,19 @@ try {
     releaseAsks++;
     return json(route, { tag_name: 'v0.7.0', html_url: 'https://github.com/cdomotor-g/RPi_ALERT/releases/tag/v0.7.0' });
   });
+  // …and its list of releases: a signed beta 0.8.0 ahead of it, an unsigned
+  // 0.9.0 and a draft 1.0.0 that a station could never install.
+  const signed = tag => [{ name: `rpi-alert-${tag}-src.tar.gz` }, { name: `rpi-alert-${tag}-src.tar.gz.sig` }];
+  await page.route('https://api.github.com/repos/cdomotor-g/RPi_ALERT/releases?per_page=20', route => {
+    releaseAsks++;
+    return json(route, [
+      { tag_name: 'v1.0.0', draft: true, prerelease: true, assets: signed('v1.0.0') },
+      { tag_name: 'v0.9.0', draft: false, prerelease: true, assets: [{ name: 'rpi-alert-v0.9.0-src.tar.gz' }] },
+      { tag_name: 'v0.8.0', draft: false, prerelease: true, html_url: 'https://github.com/cdomotor-g/RPi_ALERT/releases/tag/v0.8.0',
+        published_at: new Date(Date.now() - 2 * 86400e3).toISOString(), assets: signed('v0.8.0') },
+      { tag_name: 'v0.7.0', draft: false, prerelease: false, assets: signed('v0.7.0') },
+    ]);
+  });
   // The ACMA's files, small: the panel reads licences near the station from them.
   const ACMA_FILES = { 'acma-threats.json': { meta: { source_date: '2026-07-23' }, anchors: [] }, 'acma-sites.json': ACMA_SITES,
     'acma-dictionaries.json': {}, 'acma-devices.json': ACMA_DEVICES };
@@ -956,6 +969,51 @@ try {
   ok('…with the latest release beside its version, linked to it', /Version 0\.6\.0 · latest release 0\.7\.0/.test(detail)
     && await page.evaluate(() => !!document.querySelector('#bs-detail .txt-warn a[href="https://github.com/cdomotor-g/RPi_ALERT/releases/tag/v0.7.0"]')),
     detail.slice(detail.indexOf('Software'), detail.indexOf('Software') + 200));
+  // ── Beta releases (RPi ALERT 0.27) ───────────────────────────────────────────
+  const betaPanel = await text('#bs-beta');
+  ok('the beta GitHub has out is shown, signed and newer than the latest — never an unsigned one or a draft',
+    /Beta 0\.8\.0 is out/.test(betaPanel) && !/0\.9\.0|1\.0\.0/.test(betaPanel) && /stay on 0\.7\.0/.test(betaPanel), betaPanel.slice(0, 300));
+  ok('…with no station on the beta channel, it says where an owner turns it on', /No station is on the beta channel/.test(betaPanel)
+    && /Take beta releases too/.test(betaPanel), betaPanel.slice(0, 400));
+  ok('…and the words on the panel are explained', /What the words on this panel mean/.test(betaPanel) && /Ready to promote/.test(betaPanel));
+  ok('a stable station is measured against the latest release, not the beta', /latest release 0\.7\.0/.test(detail) && !/latest beta/.test(detail));
+  const bpure = await page.evaluate(() => {
+    const B = BaseStations, sec = Math.round(Date.now() / 1000), iso = s => new Date(Date.now() - s * 1000).toISOString();
+    const st = (v, last, extra) => Object.assign({ managed: true, mode: 'manage', idle_s: 60, last_seen_at: iso(20), state: 'online', version: v,
+      status: { update: { channel: 'beta', last } } }, extra || {});
+    const signed = t => [{ name: `rpi-alert-${t}-src.tar.gz` }, { name: `rpi-alert-${t}-src.tar.gz.sig` }];
+    return {
+      newest: [
+        (B._newestBeta([{ tag_name: 'v0.8.1', prerelease: true, assets: signed('v0.8.1') }, { tag_name: 'v0.8.0', prerelease: true, assets: signed('v0.8.0') }]) || {}).version,
+        B._newestBeta([{ tag_name: 'v0.6.9', prerelease: true, assets: signed('v0.6.9') }]),
+        B._newestBeta([{ tag_name: 'v0.8.0', prerelease: false, assets: signed('v0.8.0') }]),
+        B._newestBeta([{ tag_name: 'v0.8.0-rc1', prerelease: true, assets: signed('v0.8.0-rc1') }]),
+        B._newestBeta('nonsense'),
+      ],
+      channel: [B._channelOf({ status: { update: { channel: 'beta' } } }), B._channelOf({ status: { update: {} } }), B._channelOf({})],
+      verdict: [
+        B._betaVerdict(st('0.8.0', { state: 'ok', to: '0.8.0', at: sec - 30 * 3600 })),
+        B._betaVerdict(st('0.8.0', { state: 'ok', to: 'v0.8.0', at: sec - 5 * 3600 })),
+        B._betaVerdict(st('0.7.0', { state: 'rolled-back', to: 'v0.8.0', at: sec - 600, message: 'v0.8.0 started, but its updater could not find a release, so it could not update itself again; 0.7.0 was put back.' })),
+        B._betaVerdict(st('0.7.0', { state: 'ok', to: '0.7.0', at: sec - 86400 })),
+        B._betaVerdict(st('0.8.0', { state: 'ok', to: '0.8.0', at: sec - 30 * 3600 }, { last_seen_at: iso(7200), state: 'offline' })),
+        B._betaVerdict(st('0.8.0', null)),
+      ].map(([cls, html, ready]) => [cls, html.replace(/<[^>]+>/g, ''), ready]),
+    };
+  });
+  ok('the newest signed beta ahead of the latest is the one, and only a real pre-release counts',
+    JSON.stringify(bpure.newest) === '["0.8.1",null,null,null,null]', JSON.stringify(bpure.newest));
+  ok('a station is on the beta channel only when it says so', bpure.channel.join() === 'beta,stable,stable', bpure.channel.join());
+  const vd = bpure.verdict;
+  ok('a beta station a day on the beta and online is ready to promote',
+    vd[0][2] === true && vd[0][0] === 'txt-ok' && /^Ready to promote · 30 hours on it$/.test(vd[0][1]), JSON.stringify(vd[0]));
+  ok('…one a few hours on it is counting toward a day', vd[1][2] === false && /^on the beta for 5 of 24 hours$/.test(vd[1][1]), JSON.stringify(vd[1]));
+  ok('…one that put the beta back says so, as bad, with the station\'s own reason',
+    vd[2][0] === 'txt-bad' && /^Put back .*could not update itself again/.test(vd[2][1]) && vd[2][2] === false, JSON.stringify(vd[2]));
+  ok('…one that has not taken it yet, or has gone quiet, or cannot say when it went on, is not ready',
+    /not on the beta yet/.test(vd[3][1]) && /on the beta, but/.test(vd[4][1]) && /not known/.test(vd[5][1]) && !vd[3][2] && !vd[4][2] && !vd[5][2],
+    JSON.stringify(vd.slice(3)));
+
   ok('who may log in over SSH, by fingerprint and whose — never a key',
     /SHA256:VeBIQNSQYe0Ge\+JIo/.test(detail) && /jo@laptop/.test(detail) && /team keys/.test(detail) && /private networks/.test(detail)
       && /ssh alert@192\.168\.1\.40/.test(detail) && /passwords accepted/.test(detail), detail.slice(detail.indexOf('SSH access'), detail.indexOf('SSH access') + 900));
@@ -1129,7 +1187,7 @@ try {
   await page.evaluate(() => { BaseStations.authChanged(); switchTab('basestations'); });
   await until(async () => /apply db\/migrations\/0049_base_stations\.sql/.test(await text('#main-content')), 'a database without 0049 is told so');
 
-  ok('GitHub was asked for the latest release once, however often the tab started', releaseAsks === 1, String(releaseAsks));
+  ok('GitHub was asked for the latest release and its list once, however often the tab started', releaseAsks === 2, String(releaseAsks));
   ok('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {
   await browser.close();
