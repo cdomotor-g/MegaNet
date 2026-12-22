@@ -68,6 +68,17 @@ create or replace function auth.jwt() returns jsonb language sql stable as $f$ s
 SQL
 fi
 
+want=$(jq -c '.collation // empty' manifest.json)
+if [ -n "$want" ]; then
+  have=$(psql "$RESTORE_URL" -X -q -At -c "
+    select json_build_object('provider', case datlocprovider when 'i' then 'icu' when 'b' then 'builtin' else 'libc' end,
+      'locale', coalesce(to_jsonb(d)->>'datlocale', to_jsonb(d)->>'daticulocale', datcollate), 'collate', datcollate)
+    from pg_database d where datname = current_database()")
+  if [ "$(jq -r '.provider + " " + .locale' <<<"$want")" != "$(jq -r '.provider + " " + .locale' <<<"$have")" ]; then
+    echo "::warning::the backup was made in a database that sorts text as $(jq -r '.provider + " " + .locale' <<<"$want"); this one sorts as $(jq -r '.provider + " " + .locale' <<<"$have"). Rows checked against text (a CHECK such as a < b) may refuse to load. Make the database with: createdb --template=template0 --locale-provider=icu --icu-locale=en-US --locale=en_US.UTF-8"
+  fi
+fi
+
 errors=0
 section() { # name
   if pg_restore --dbname="$RESTORE_URL" --no-owner --no-privileges --section="$1" meganet.dump 2> "restore-$1.log"; then

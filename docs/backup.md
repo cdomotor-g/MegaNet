@@ -50,6 +50,12 @@ SUPABASE_SECRET_KEY=sb_secret_… RESTORE_URL=postgresql://…/postgres \
 RESTORE_URL=postgresql://…/postgres WORK=<the folder it printed> tools/backup/verify-restore.sh
 ```
 
+The database must sort text the way Supabase does (ICU, `en-US`), or a check on
+text, such as `link_fade_margin`'s `station_a_id < station_b_id`, refuses rows
+the live table holds: the first real run found exactly that. Make it with
+`createdb --template=template0 --locale-provider=icu --icu-locale=en-US --locale=en_US.UTF-8`;
+the manifest records how the live one sorts and the restore warns when they differ.
+
 Without `RESTORE_URL` it only downloads, checks and joins the parts into
 `meganet.dump`. Into a fresh **Supabase** project, leave `STUB_SUPABASE` unset
 (the roles, `auth` and `extensions` are already there). Into plain Postgres, set

@@ -47,6 +47,12 @@ psql "$DATABASE_URL" -X -q -At -v ON_ERROR_STOP=1 -c "
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'meganet' and c.relkind in ('r', 'p')" > tables.json
 SERVER=$(psql "$DATABASE_URL" -X -q -At -c "show server_version")
+# How text sorts: a CHECK or index on text only holds in a database that sorts
+# the same way (Supabase uses ICU en-US), so the restore checks it.
+COLLATION=$(psql "$DATABASE_URL" -X -q -At -c "
+  select json_build_object('provider', case datlocprovider when 'i' then 'icu' when 'b' then 'builtin' else 'libc' end,
+    'locale', coalesce(to_jsonb(d)->>'datlocale', to_jsonb(d)->>'daticulocale', datcollate), 'collate', datcollate)
+  from pg_database d where datname = current_database()")
 echo "server $SERVER, $(jq length tables.json) tables"
 
 echo "== pg_dump"
@@ -65,11 +71,11 @@ for f in meganet.dump.part*; do
   parts=$(jq -c --arg f "$f" --argjson s "$(stat -c %s "$f")" --arg h "$(sha256sum "$f" | cut -d' ' -f1)" \
     '. + [{file: $f, size: $s, sha256: $h}]' <<<"$parts")
 done
-jq -n --arg date "$DATE" --arg made "$(date -u +%FT%TZ)" --arg server "$SERVER" \
+jq -n --arg date "$DATE" --arg made "$(date -u +%FT%TZ)" --arg server "$SERVER" --argjson collation "$COLLATION" \
       --arg client "$(pg_dump --version)" --arg sha "$(sha256sum meganet.dump | cut -d' ' -f1)" \
       --argjson size "$(stat -c %s meganet.dump)" --argjson parts "$parts" \
       --argjson tables "$(cat tables.json)" --argjson excluded "$(printf '%s\n' "${EXCLUDED[@]}" | jq -R . | jq -s .)" \
-  '{format: "floodnet-db-backup/1", date: $date, made_at: $made, server_version: $server, pg_dump: $client,
+  '{format: "floodnet-db-backup/1", date: $date, made_at: $made, server_version: $server, collation: $collation, pg_dump: $client,
     schema: "meganet", rows_left_out_of: $excluded, rows_left_out_because: "kept day by day in the data archive (docs/data-archive.md)",
     dump: {file: "meganet.dump", size: $size, sha256: $sha}, parts: $parts, tables: $tables}' > manifest.json
 echo "$(jq '.parts | length' manifest.json) parts"

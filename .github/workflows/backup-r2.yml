@@ -57,6 +57,9 @@ jobs:
         image: postgres:17
         env:
           POSTGRES_PASSWORD: scratch
+          # Sorts text the way Supabase does (ICU en-US), or a CHECK on text
+          # such as link_fade_margin's a < b refuses rows the live one holds.
+          POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=en-US --locale=en_US.UTF-8
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s
