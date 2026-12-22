@@ -152,6 +152,8 @@ RANGE_N = 100 + 2                 # 4000–4099 and 6526–6527, the pass ranges
 CUT_BAD = sum(via[s]['bad'] for s in FIELD if GROUP[s] in 'BC')
 CUT_BAD_B = sum(via[s]['bad'] for s in FIELD if GROUP[s] == 'B')
 B_RUNS = runs([s for s in FIELD if GROUP[s] == 'B'])
+STEP1_RUNS = runs([s for s in FIELD if GROUP[s] in 'ADC'])
+STEP1_N = sum(len(addrs(s)) for s in FIELD if GROUP[s] in 'ADC')
 for s in FIELD:
     assert s in margins, s
 
@@ -280,15 +282,15 @@ def legend(x0, y, W):
 
 
 def fig_map():
-    W, H = 720, 300
+    W = 720
     pts = [pos[s] for s in FIELD] + [pos[k] for k in ('toowoomba_al', 'mt_glorious_al_rptr', 'marburg_radar',
                                                        'base_gatton')]
     la0, la1 = min(p[0] for p in pts) - .03, max(p[0] for p in pts) + .03
     lo0, lo1 = min(p[1] for p in pts) - .03, max(p[1] for p in pts) + .03
     k = math.cos(math.radians((la0 + la1) / 2))
-    sx = (W - 20) / ((lo1 - lo0) * k)
-    sy = (H - 44) / (la1 - la0)
-    s_ = min(sx, sy)
+    s_ = (W - 20) / ((lo1 - lo0) * k)       # fill the full width; the height follows the map
+    H = min(int((la1 - la0) * s_) + 52, 600)
+    s_ = min(s_, (H - 52) / (la1 - la0))
     X = lambda lo: 10 + (lo - lo0) * k * s_
     Y = lambda la: 8 + (la1 - la) * s_
     out = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-label="Which stations rely on Toowoomba">']
@@ -319,13 +321,13 @@ def fig_map():
             continue
         la, lo = pos[s]
         g = GROUP[s]
-        r = 3 + min(via[s]['bad'], 45) / 6
+        r = 4 + min(via[s]['bad'], 45) / 5
         ring = ' class="test-ring"' if s == TEST else ''
         out.append(f'<circle cx="{X(lo):.1f}" cy="{Y(la):.1f}" r="{r:.1f}" fill="{GROUPS[g][2]}" fill-opacity=".85"'
                    f'{ring}><title>{html.escape(short(s))}: {GROUPS[g][0].lower()} · {via[s]["bad"]} damaged via '
                    f'Toowoomba</title></circle>')
         if g in 'AD' or via[s]['bad'] >= 20 or s == TEST:
-            name, w_ = short(s), len(short(s)) * 4.9
+            name, w_ = short(s), len(short(s)) * 5.9
             for bx0, by0, anchor in ((X(lo) + r + 2, Y(la) + 3, 'start'), (X(lo) - r - 2, Y(la) + 3, 'end'),
                                      (X(lo) + r + 2, Y(la) - r - 2, 'start'), (X(lo) + r + 2, Y(la) + r + 9, 'start')):
                 box = (bx0 - (w_ if anchor == 'end' else 0), by0 - 8, bx0 + (0 if anchor == 'end' else w_), by0 + 1)
@@ -386,6 +388,29 @@ def fig_daily():
 RING = ' class="test-ring"'
 
 
+def fig_test():
+    """The smallest test, as a timeline: two weeks as now, two to four weeks out, then back in."""
+    W, H, y, h = 720, 76, 6, 46
+    phases = [(2, 'Weeks 1–2 · as now', 'Count at 4063: about 70', '#e9e7e1', '#0b0b0b'),
+              (3, 'Weeks 3–6 · 4062–4064 out of Toowoomba', 'Count again', GROUPS['B'][2], '#ffffff'),
+              (2, 'Weeks 7–8 · put back', 'Count again', '#e9e7e1', '#0b0b0b')]
+    total, x, out = sum(p[0] for p in phases), 0.0, []
+    out.append(f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-label="The smallest test, week by week">')
+    for wk, top, sub, fill, ink in phases:
+        w = (W - 8) * wk / total - 4
+        out.append(f'<rect x="{x + 2:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="5" fill="{fill}"/>'
+                   f'<text x="{x + 12:.1f}" y="{y + 21}" font-size="12" font-weight="600" fill="{ink}">{html.escape(top)}</text>'
+                   f'<text x="{x + 12:.1f}" y="{y + 39}" font-size="11" fill="{ink}">{html.escape(sub)}</text>')
+        x += w + 4
+    out.append(f'<text x="2" y="{H - 8}" font-size="10.5" fill="#52514e">Each time, count bad readings and moved '
+               f'reports at 4062–4064 in the network\'s own record and in the off-air capture. Nothing else changes.</text></svg>')
+    return ''.join(out)
+
+
+def chips(rs):
+    return ''.join(f'<span class="chip">{a if a == b else f"{a}–{b}"}</span>' for a, b in rs)
+
+
 def fig_strip():
     W, cw, ch, L = 720, 13.1, 22, 62
     out = [f'<svg class="fig" viewBox="0 0 {W} 116" role="img" aria-label="Toowoomba\'s pass range, address by address">']
@@ -428,7 +453,7 @@ def fig_strip():
 INLINE = {
     'tick': 'font-size="9.5" fill="#898781"', 'tick strong': 'font-size="9.5" font-weight="600" fill="#0b0b0b"',
     'key': 'font-size="10.5" fill="#52514e"', 'key strong': 'font-size="10.5" font-weight="600" fill="#0b0b0b"',
-    'note': 'font-size="10" fill="#52514e"', 'maplab': 'font-size="9" fill="#52514e"',
+    'note': 'font-size="10" fill="#52514e"', 'maplab': 'font-size="11" fill="#52514e"',
     'grid': 'stroke="#e1e0d9"', 'axis': 'stroke="#c3c2b7"', 'quiet': 'fill="#e1e0d9" opacity=".8"',
     'unused': 'fill="none" stroke="#c3c2b7" stroke-dasharray="2 2"', 'rptr': 'fill="#0b0b0b"',
     'test-ring': 'stroke="#0b0b0b" stroke-width="1.6"', 'link-ok': 'stroke="#52514e" stroke-width="1.4"',
@@ -461,7 +486,7 @@ VERDICTS = [
      f'{pct(TOO_MOVED_SHARE)} of Toowoomba\'s damaged copies changed address, so they land on another sensor.', ''),
     ('The damage happens on the long hops into Toowoomba', 'Still open',
      'Many stations are 40–55 km away with weak modelled links.',
-     'The McGarrigal Rd test: moved reports onto 4063 stop if the damage is on the hop in.'),
+     'The smallest test (page 3): moved reports onto 4063 stop if the damage is on the hop in.'),
     ('Toowoomba\'s damage carries on through Mt Glorious', 'Still open',
      'Mt Glorious\'s damage rate is about the same for stations it can and cannot hear direct.',
      'One report compared as heard from both repeaters on the same day.'),
@@ -516,7 +541,7 @@ CSS = """
     .grid { stroke:var(--line); } .axis { stroke:var(--axis); }
     .tick { fill:var(--muted); font-size:9.5px; font-variant-numeric:tabular-nums; } .tick.strong { fill:var(--ink); font-weight:600; }
     .key { fill:var(--ink-2); font-size:10.5px; } .key.strong { fill:var(--ink); font-weight:600; }
-    .note { fill:var(--ink-2); font-size:10px; } .maplab { fill:var(--ink-2); font-size:9px; }
+    .note { fill:var(--ink-2); font-size:10px; } .maplab { fill:var(--ink-2); font-size:11px; }
     .quiet { fill:var(--line); opacity:.8; } .unused { fill:none; stroke:var(--axis); stroke-dasharray:2 2; }
     .rptr { fill:var(--ink); } .test-ring { stroke:var(--ink); stroke-width:1.6; }
     .link-ok { stroke:var(--ink-2); stroke-width:1.4; } .link-no { stroke:var(--muted); stroke-width:1.2; stroke-dasharray:4 3; }
@@ -530,6 +555,8 @@ CSS = """
     .two { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; } @media (max-width:620px) { .two { grid-template-columns:1fr; } }
     ul.tight, ol.tight { margin:.2rem 0; padding-left:1.1rem; } ul.tight li, ol.tight li { margin:.12rem 0; }
     .small { font-size:11.5px; color:var(--ink-2); }
+    .chip { display:inline-block; padding:0 .35em; margin:.06em .2em .06em 0; border:1px solid var(--axis); border-radius:.3em; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    table.outcome td:first-child { width:30%; } table.steps td:nth-child(2) { width:46%; } table.steps td:nth-child(3), table.steps td:nth-child(4) { text-align:right; white-space:nowrap; }
     footer { margin-top:.8rem; padding-top:.5rem; border-top:1px solid var(--line); }
     .words { columns:3; column-gap:1.2rem; } .words p { margin:0 0 .1rem; break-inside:avoid; }
     @media print {
@@ -598,6 +625,8 @@ page = f"""<!doctype html>
       <li><strong>Worst hit, half or more of their Toowoomba copies damaged:</strong> {worst} (Figure 2).</li>
       <li><strong>{len([s for s in FIELD if GROUP[s] in "AD"])} stations may need Toowoomba</strong> to be heard at all;
         the other {len([s for s in FIELD if GROUP[s] in "BC"])} have a good way in through another repeater (Figure 3).</li>
+      <li><strong>One small change would settle it:</strong> McGarrigal Rd (4062–4064) out of Toowoomba's pass range for
+        two to four weeks (page 3).</li>
     </ul>
   </div>
 
@@ -626,48 +655,58 @@ page = f"""<!doctype html>
 
   {table(['Suggestion', 'Why', 'Stations (addresses)', 'Damaged via Toowoomba'], GROUP_ROWS)}
 
-  <h2>Two scenarios</h2>
-  <div class="two">
-    <div><p><b>1 · No one takes any station from Toowoomba alone.</b> The bases get the area through Mt Glorious,
-      which the model says they all hear well. Then every station with another way in (orange and grey) can leave
-      Toowoomba's pass range, removing {CUT_BAD} of its {too["bad"]} damaged copies. The rest stay.</p></div>
-    <div><p><b>2 · A third party takes some stations from Toowoomba alone.</b> The base near Gatton is the one that
-      could: it hears Toowoomba well, but also Mt Petersen, Schultz Lookout and Mt Glorious
-      ({m[("mt_petersen_al", "base_gatton")]:+.0f}, {m[("schultz_lookout_aler", "base_gatton")]:+.0f} and
-      {m[("mt_glorious_al_rptr", "base_gatton")]:+.0f} dB). So it would rely on Toowoomba only for the blue and purple
-      stations, which stay in. The suggestion holds in both, if the bases confirm it.</p></div>
-  </div>
+</section>
 
-  <h2>Figure 4 · Copies heard from Toowoomba, each day</h2>
-  <figure class="scroll">{inline(fig_daily())}
-    <figcaption>{pct(QUIET_TOO / ALL_TOO)} of what the off-air capture heard from Toowoomba came on the {len(QUIET)}
-      days it heard little of Mt Glorious (shaded). So it sees Toowoomba mostly when conditions change, and the
-      {pct(rate["toowoomba"])} may not hold every day.</figcaption></figure>
+<section class="sheet">
+  <h2>The smallest test that settles it</h2>
+  <p><b>One change:</b> take McGarrigal Rd (4062–4064) out of Toowoomba's pass range for two to four weeks, then put
+    it back. Toowoomba drops any report whose address is outside its range, so this splits damage on the hop into
+    Toowoomba from damage in its own sending or after it.</p>
+  <figure class="scroll">{inline(fig_test())}</figure>
+  <div class="two">
+    <div><p><b>Why this station</b></p><ul class="tight">
+      <li>One station, three addresses: the smallest change there is.</li>
+      <li>The best measured: about 5 bad readings a day at 4063 (investigation 08), so about 70 in two weeks to compare.</li>
+      <li>Nothing is lost: it still reaches Mt Glorious through Schultz Lookout ({margins[TEST]["schultz"]:+.0f} dB) and
+        Mt Petersen ({margins[TEST]["mt_petersen"]:+.0f} dB). Its link to Toowoomba is weak ({margins[TEST]["toowoomba"]:+.0f} dB).</li>
+    </ul></div>
+    <div><p><b>Check before and during</b></p><ul class="tight">
+      <li>McGarrigal Rd's own readings still reach every receiving base.</li>
+      <li>Most of all the base near Gatton, the one base that hears Toowoomba well. It also hears Mt Petersen
+        ({m[("mt_petersen_al", "base_gatton")]:+.0f} dB), Schultz Lookout ({m[("schultz_lookout_aler", "base_gatton")]:+.0f} dB)
+        and Mt Glorious ({m[("mt_glorious_al_rptr", "base_gatton")]:+.0f} dB).</li>
+    </ul></div>
+  </div>
+  {table(['While it is out, moved reports onto 4063…', 'It suggests', 'Next'], [
+      ('Stop, and come back once it is put back', 'The damage happens on the hop into Toowoomba',
+       'Shrink Toowoomba\'s pass range in two steps (below)'),
+      ('Carry on at about the same rate', 'The damage is in Toowoomba\'s own sending, or after it',
+       'Look at the repeater and its new site before relying on a smaller range'),
+      ('Fall, but not to none', 'Some of each', 'Shrink the range, and look at the site'),
+  ], 'tally outcome')}
+
+  <h2>Figure 4 · The tightest safe pass range for Toowoomba</h2>
+  <figure class="scroll">{inline(fig_strip())}
+    <figcaption>Every address in Toowoomba's {term('Pass ranges on record', 'pass range on record')}, coloured by the
+      suggestion (hover a box for the station).</figcaption></figure>
+  <h2>What Toowoomba's pass range should be, once the test agrees</h2>
+  {table(['Stage', 'Toowoomba passes', 'Addresses', 'Damaged copies no longer sent'], [
+      ('Now, on record', chips([(4000, 4099), (6526, 6527)]), str(RANGE_N), '—'),
+      (f'{dot("B")}Step 1 · after the test', chips(STEP1_RUNS), str(STEP1_N), f'{CUT_BAD_B} of {too["bad"]}'),
+      (f'{dot("C")}Step 2 · once the bases agree', chips(KEEP_RUNS), str(KEEP_N), f'{CUT_BAD} of {too["bad"]}'),
+  ], 'tally steps')}
+  <p class="small">Step 1 takes out the orange stations (weak link to Toowoomba, good link elsewhere); step 2 the grey
+    (good links to both). Blue and purple stay. Of the {RANGE_N} addresses on record, {ALL_N} are in use. A smaller
+    range also drops damaged reports whose address lands outside it.</p>
 
 </section>
 
 <section class="sheet">
-  <h2>Figure 5 · The tightest safe pass range for Toowoomba</h2>
-  <figure class="scroll">{inline(fig_strip())}
-    <figcaption>Every address in Toowoomba's {term('Pass ranges on record', 'pass range on record')}, coloured by the
-      suggestion (hover a box for the station).</figcaption></figure>
-  <p><b>Suggested tightest range:</b> {fmt_runs(KEEP_RUNS)} ({KEEP_N} addresses, from {RANGE_N} on record, {ALL_N} of them in use). A step at a time:
-    take out the orange first ({fmt_runs(B_RUNS)}, {CUT_BAD_B} damaged copies), then the grey once the test below
-    and the bases agree. A smaller range also drops damaged reports whose address lands outside it.</p>
-
-  <h2>The McGarrigal Rd test</h2>
-  <ol class="tight">
-    <li><b>Two weeks as now.</b> Count bad readings and moved reports at 4062–4064, in the network's own record and in
-      the off-air capture (investigation 08 found about 5 a day).</li>
-    <li><b>Two to four weeks with 4062–4064 out of Toowoomba's pass range.</b> McGarrigal Rd still reaches Mt Glorious
-      through Schultz Lookout ({margins[TEST]["schultz"]:+.0f} dB) and Mt Petersen ({margins[TEST]["mt_petersen"]:+.0f} dB);
-      its link to Toowoomba is weak ({margins[TEST]["toowoomba"]:+.0f} dB).</li>
-    <li><b>Put it back and count again</b>, so a change in the weather is not taken for the fix.</li>
-  </ol>
-  <p class="aside"><b>Reading the result.</b> Toowoomba drops any report outside its range. If moved reports onto
-    4063 stop while it is out, they were damaged on the hop into Toowoomba, and the whole range should shrink. If
-    they carry on, the damage is in Toowoomba's own sending or after it. Either way, check that McGarrigal Rd's
-    readings still reach every base.</p>
+  <h2>Figure 5 · Copies heard from Toowoomba, each day</h2>
+  <figure class="scroll">{inline(fig_daily())}
+    <figcaption>{pct(QUIET_TOO / ALL_TOO)} of what the off-air capture heard from Toowoomba came on the {len(QUIET)}
+      days it heard little of Mt Glorious (shaded). So it sees Toowoomba mostly when conditions change, and the
+      {pct(rate["toowoomba"])} may not hold every day.</figcaption></figure>
 
   <h2>The verdicts, and what would settle them</h2>
   {table(['Question', 'Verdict', 'The deciding evidence', 'What would settle it'],
@@ -684,7 +723,7 @@ page = f"""<!doctype html>
         changes every hop into and out of it. This is a suspected cause, not a proven one.</li>
     </ul></div>
     <div><p><b>Against:</b></p><ul class="tight">
-      <li>The off-air capture hears Toowoomba mostly on unusual days (Figure 4).</li>
+      <li>The off-air capture hears Toowoomba mostly on unusual days (Figure 5).</li>
       <li>{pct(UNKNOWN_SHARE)} of damaged copies have no carrier; some of Mt Glorious's damage could be Toowoomba's
         passed on, or the reverse.</li>
       <li>The station register shows no move, so the saved margins may be for the old site.</li>
