@@ -3416,7 +3416,9 @@ const PathProfile = (function () {
   // behind the margin under it and how Flood-Net works it out.
   function toolbarHtml() {
     return `
-      <div class="path-copy path-toolbar" id="path-toolbar" role="toolbar" aria-label="Copy the radio link">
+      <div class="path-copy path-toolbar" id="path-toolbar" role="toolbar" aria-label="Start a new radio link, or copy this one">
+        <button type="button" id="path-start-new" onclick="PathProfile.startNew()"
+                title="Start a new radio link from nothing: the path, both ends, the frequency, every figure typed at either end and the propagation settings all go back to how they start. Your other drawings (pins, circles, text) stay on the map">🆕 Start new</button>
         <button type="button" id="path-copy-compact" onclick="PathProfile.copyCompact()" disabled
                 title="Copy the radio link as one picture laid out like Radio Mobile's Radio Link window — its figures in its places, a short chart, the transmitter and the receiver side by side, the settings and what Radio Mobile's Rx relative should read. A picture keeps its layout wherever it is pasted: Teams, Word, an email">🗒️ Copy like RM</button>
         <button type="button" id="path-copy-brief" onclick="PathProfile.copySummary()" disabled
@@ -3425,6 +3427,67 @@ const PathProfile = (function () {
           <button type="button" class="lb-link" id="path-copy-chart" onclick="PathProfile.copyChart()" disabled>copy</button> ·
           <button type="button" class="lb-link" id="path-save-chart" onclick="PathProfile.downloadChart()" disabled>save as PNG</button></span>
       </div>`;
+  }
+
+  // ── 🆕 Start new ──
+  // The radio link back to how it starts, for a fresh model: no path on the
+  // card (every drawn line goes — the card profiles the last line drawn when
+  // none is selected, so leaving one would just bring it back), both ends
+  // empty, and the what-ifs in state.radio and the link budget's propagation
+  // settings back to the network's own. All of it is held for the session
+  // only — nothing in the address or in storage — so a reload cannot bring
+  // the old link back; the cover and signal switches are standing choices,
+  // remembered on purpose, and stay. Pins, circles and text are left: they
+  // are not the link. One drawn line and nothing typed goes without a
+  // question, as MapDraw.clearAll does (one click to draw again); more than
+  // that asks first, because there is no undo.
+  function startWork() {
+    const lines = state.draw.shapes.filter(s => s.kind === 'line').length;
+    const typed = state.radio.freqMhz != null
+      || Object.values(state.radio.ends || {}).some(o => o && Object.keys(o).some(k => o[k] != null))
+      || Object.keys(state.radio.placed || {}).length > 0;
+    const D = RM_NET_DEFAULTS, F = FN_MODEL_DEFAULTS, p = state.link.prop;
+    const set = p.climate !== D.Climate || p.N0 !== D.Refractivity || p.epsilon !== D.Permittivity
+      || p.sigma !== D.Conductivity || p.pol !== D.Polarization || p.mdvar !== D['Stat. mode']
+      || p.time !== D['%Time'] || p.location !== D['%Location'] || p.situation !== D['%Situation']
+      || p.model !== F.model || p.ground !== F.ground || p.allowance !== F.allowance || p.mastAgl !== F.mastAgl;
+    const ends = !!(state.link.a || state.link.b);
+    return { lines, typed, set, ends, any: lines > 0 || typed || set || ends };
+  }
+
+  async function startNew() {
+    const w = startWork();
+    if (!w.any) { Toast.show('Already a fresh start: no path, nothing typed.'); return; }
+    if (w.lines > 1 || w.typed || w.set) {
+      const lost = [
+        w.lines ? (w.lines === 1 ? 'the line on the map' : `all ${w.lines} lines on the map`) : '',
+        w.typed ? 'the figures and frequency you typed' : '',
+        w.set ? 'the propagation settings you changed' : '',
+      ].filter(Boolean);
+      const list = lost.length > 1 ? `${lost.slice(0, -1).join(', ')} and ${lost[lost.length - 1]}` : lost[0];
+      if (!(await confirmDialog({
+        title: 'Start a new radio link?',
+        message: `This clears ${list}. It cannot be undone. Pins, circles and text stay.`,
+        confirm: 'Start new', danger: true }))) return;
+    }
+    if (full && typeof Modal !== 'undefined') Modal.close();
+    if (state.draw.tool === 'line') MapDraw.setTool('');
+    MapBackbone.closeCard(false);
+    const sel = state.draw.shapes.find(s => s.id === state.draw.selectedId);
+    state.draw.shapes = state.draw.shapes.filter(s => s.kind !== 'line');
+    if (sel && sel.kind === 'line') state.draw.selectedId = null;
+    state.radio.freqMhz = null;
+    state.radio.ends = {};
+    state.radio.placed = {};
+    LinkBudget.setPicking(false);
+    LinkBudget.reset();
+    LinkBudget.resetProp();
+    MapDraw.render();
+    MapDraw.rerenderPanel();
+    radioChanged();
+    Toast.show('New radio link: find a station at each end, draw a line, or click a radio path.', { kind: 'done' });
+    // The button stays where it was, so focus does too; the card under it says
+    // how to start.
   }
 
   // Each press is there only while there is a one-hop profile to copy.
@@ -5221,7 +5284,7 @@ const PathProfile = (function () {
     // The radio link window's rows and its frequency, pressed: a box over the
     // card to type a figure of your own ("a figure of your own, from the window").
     editEnd,
-    editFreq,
+    editFreq, startNew,
     // The frequency, which is one for every card, as the radio figures are.
     setFreq(v) {
       const n = Number(v);
