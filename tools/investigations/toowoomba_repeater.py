@@ -104,7 +104,7 @@ GROUPS = {
     'A': ('Keep', 'Toowoomba is its only usable way in, on the model', '#2a78d6'),
     'D': ('Keep, and check', 'No usable way in on the model, yet it is heard', '#8a63d2'),
     'B': ('Take out first', 'Weak link to Toowoomba, and another repeater carries it well', '#eb6834'),
-    'C': ('Take out after the test', 'Good links to Toowoomba and to another repeater', '#9a9890'),
+    'C': ('Maybe take out later', 'Good links to Toowoomba and to another repeater', '#9a9890'),
 }
 via = {s: copies[s].get('toowoomba', {'clean': 0, 'bad': 0, 'moved': 0}) for s in FIELD}
 HIT_ALL = sorted([s for s in FIELD if via[s]['bad']], key=lambda s: (-via[s]['bad'], s))
@@ -155,6 +155,22 @@ CUT_BAD_B = sum(via[s]['bad'] for s in FIELD if GROUP[s] == 'B')
 B_RUNS = runs([s for s in FIELD if GROUP[s] == 'B'])
 STEP1_RUNS = runs([s for s in FIELD if GROUP[s] in 'ADC'])
 STEP1_N = sum(len(addrs(s)) for s in FIELD if GROUP[s] in 'ADC')
+
+
+def clean_other(sid):
+    """Clean copies of a station heard through a repeater other than Toowoomba."""
+    return sum(v['clean'] for k, v in copies[sid].items() if k not in ('toowoomba', 'own', 'unknown'))
+
+
+def ratio(sid):
+    return clean_other(sid) / max(via[sid]['clean'], 1)
+
+
+B_MIN = min(ratio(s) for s in FIELD if GROUP[s] == 'B')
+C_LOW = min((s for s in FIELD if GROUP[s] == 'C'), key=ratio)
+C_GLORIOUS_ONLY = [s for s in FIELD if GROUP[s] == 'C' and
+                   [k for k in ('mt_glorious', 'mt_petersen', 'schultz') if (margins[s].get(k) or -99) >= USABLE]
+                   == ['mt_glorious']]
 for s in FIELD:
     assert s in margins, s
 
@@ -472,21 +488,34 @@ RING = ' class="test-ring"'
 
 
 def fig_test():
-    """The smallest test, as a timeline: two weeks as now, two to four weeks out, then back in."""
-    W, H, y, h = 720, 76, 6, 46
-    phases = [(2, 'Weeks 1–2 · as now', 'Count at 4063: about 70', '#e9e7e1', '#0b0b0b'),
-              (3, 'Weeks 3–6 · 4062–4064 out of Toowoomba', 'Count again', GROUPS['B'][2], '#ffffff'),
-              (2, 'Weeks 7–8 · put back', 'Count again', '#e9e7e1', '#0b0b0b')]
-    total, x, out = sum(p[0] for p in phases), 0.0, []
-    out.append(f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-label="The smallest test, week by week">')
-    for wk, top, sub, fill, ink in phases:
-        w = (W - 8) * wk / total - 4
-        out.append(f'<rect x="{x + 2:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="5" fill="{fill}"/>'
-                   f'<text x="{x + 12:.1f}" y="{y + 21}" font-size="12" font-weight="600" fill="{ink}">{html.escape(top)}</text>'
-                   f'<text x="{x + 12:.1f}" y="{y + 39}" font-size="11" fill="{ink}">{html.escape(sub)}</text>')
-        x += w + 4
-    out.append(f'<text x="2" y="{H - 8}" font-size="10.5" fill="#52514e">Each time, count bad readings and moved '
-               f'reports at 4062–4064 in the network\'s own record and in the off-air capture. Nothing else changes.</text></svg>')
+    """The plan at a glance: one test, then the fix in up to two steps."""
+    W, H, y, h = 720, 112, 4, 98
+    boxes = [('The test', 'McGarrigal Rd only', '3 addresses out, 2 to 4 weeks',
+              'Shows where the damage starts', 'Risk: very low', '#f6f4ee', GROUPS['B'][2]),
+             ('Step 1 · the fix', f'{len([x for x in FIELD if GROUP[x] == "B"])} orange stations',
+              f'{RANGE_N - STEP1_N} addresses out',
+              f'Stops {CUT_BAD_B} of {too["bad"]} damaged copies', 'Risk: low', '#f6f4ee', GROUPS['B'][2]),
+             ('Step 2 · optional, later', f'{len([x for x in FIELD if GROUP[x] == "C"])} grey stations',
+              f'{STEP1_N - KEEP_N} more addresses out',
+              f'Stops {CUT_BAD - CUT_BAD_B} more damaged copies', 'Risk: moderate', '#f6f4ee', GROUPS['C'][2])]
+    arrows = ['if the test points at Toowoomba', 'only after a few weeks of Step 1']
+    gap, bw = 46, (W - 2 * 46) / 3
+    out = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-label="The plan: one test, then the fix">']
+    for i, (top, who, what, gain, risk, fill, edge) in enumerate(boxes):
+        x = i * (bw + gap)
+        out.append(f'<rect x="{x + 1:.1f}" y="{y}" width="{bw - 2:.1f}" height="{h}" rx="6" fill="{fill}" '
+                   f'stroke="{edge}" stroke-width="2"/>'
+                   f'<rect x="{x + 1:.1f}" y="{y}" width="8" height="{h}" rx="3" fill="{edge}"/>'
+                   f'<text x="{x + 18:.1f}" y="{y + 20}" font-size="12.5" font-weight="700" fill="#0b0b0b">{top}</text>'
+                   f'<text x="{x + 18:.1f}" y="{y + 38}" font-size="11.5" fill="#0b0b0b">{who}</text>'
+                   f'<text x="{x + 18:.1f}" y="{y + 54}" font-size="11" fill="#52514e">{what}</text>'
+                   f'<text x="{x + 18:.1f}" y="{y + 72}" font-size="11" fill="#0b0b0b">{gain}</text>'
+                   f'<text x="{x + 18:.1f}" y="{y + 89}" font-size="11" font-weight="600" fill="#0b0b0b">{risk}</text>')
+        if i < 2:
+            ax = x + bw + 4
+            out.append(f'<path d="M{ax:.1f},{y + h / 2} h{gap - 14} m-7,-6 l7,6 l-7,6" fill="none" stroke="#52514e" '
+                       f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    out.append('</svg>')
     return ''.join(out)
 
 
@@ -577,7 +606,7 @@ VERDICTS = [
      f'{pct(TOO_MOVED_SHARE)} of Toowoomba\'s damaged copies changed address, so they land on another sensor.', ''),
     ('The damage happens on the long hops into Toowoomba', 'Still open',
      'Many stations are 40–55 km away with weak modelled links.',
-     'The smallest test (page 3): moved reports onto 4063 stop if the damage is on the hop in.'),
+     'The test (page 3): bad readings at 4063 stop if the damage happens on the way into Toowoomba.'),
     ('Toowoomba\'s damage carries on through Mt Glorious', 'Still open',
      'Mt Glorious\'s damage rate is about the same for stations it can and cannot hear direct.',
      'One report compared as heard from both repeaters on the same day.'),
@@ -708,7 +737,8 @@ page = f"""<!doctype html>
     <p><strong>The short answer: {pct(rate["toowoomba"])} of the {term('Copy', 'copies')} heard from Toowoomba arrive
       {term('Damaged copy', 'damaged')}, about {rate["toowoomba"] / OTHER_REP_RATE:.0f} times the rate of the other
       repeaters. It touches {len(HIT_ALL)} of the {len(FIELD)} stations it passes. Most of those stations have a better way
-      in, so its pass range could shrink from {RANGE_N} addresses to {KEEP_N}. This is a lead, not a proof.</strong></p>
+      in, so its pass range could shrink from {RANGE_N} addresses to {STEP1_N} at low risk. This is a lead, not a
+      proof.</strong></p>
     <ul>
       <li><strong>{too["bad"]} of {TOO_N} copies damaged</strong>, {pct(TOO_MOVED_SHARE)} of them
         {term('Moved report', 'moved')} to another address. The other repeaters: {pct(OTHER_REP_RATE, 1)}; the
@@ -718,7 +748,7 @@ page = f"""<!doctype html>
       <li><strong>Worst hit, half or more of their Toowoomba copies damaged:</strong> {worst} (Figure 2).</li>
       <li><strong>{len([s for s in FIELD if GROUP[s] in "AD"])} stations may need Toowoomba</strong> to be heard at all;
         the other {len([s for s in FIELD if GROUP[s] in "BC"])} have a good way in through another repeater (Figure 3).</li>
-      <li><strong>One small change would settle it:</strong> McGarrigal Rd (4062–4064) out of Toowoomba's pass range for
+      <li><strong>One small test would settle it:</strong> McGarrigal Rd (4062–4064) out of Toowoomba's pass range for
         two to four weeks (page 3).</li>
     </ul>
   </div>
@@ -752,46 +782,62 @@ page = f"""<!doctype html>
 </section>
 
 <section class="sheet">
-  <h2>The smallest test that settles it</h2>
-  <p><b>One change:</b> take McGarrigal Rd (4062–4064) out of Toowoomba's pass range for two to four weeks, then put
-    it back. Toowoomba drops any report whose address is outside its range, so this splits damage on the hop into
-    Toowoomba from damage in its own sending or after it.</p>
+  <h2>The plan: one test, then the fix</h2>
+  <p>Only the first box is a test. It changes one station and tells us where the damage happens. If it points at
+    Toowoomba, the fix is to narrow Toowoomba's pass range, in one safe step and a second, optional one.</p>
   <figure class="scroll">{inline(fig_test())}</figure>
+
+  <h2>The test: take McGarrigal Rd out of Toowoomba's pass range</h2>
   <div class="two">
-    <div><p><b>Why this station</b></p><ul class="tight">
-      <li>One station, three addresses: the smallest change there is.</li>
-      <li>The best measured: about 5 bad readings a day at 4063 (investigation 08), so about 70 in two weeks to compare.</li>
-      <li>Nothing is lost: it still reaches Mt Glorious through Schultz Lookout ({margins[TEST]["schultz"]:+.0f} dB) and
-        Mt Petersen ({margins[TEST]["mt_petersen"]:+.0f} dB). Its link to Toowoomba is weak ({margins[TEST]["toowoomba"]:+.0f} dB).</li>
+    <div><p><b>What changes</b></p><ul class="tight">
+      <li>Toowoomba stops passing 4062–4064, McGarrigal Rd's three addresses. Nothing else changes.</li>
+      <li>Leave it for two weeks, or four if the weather stays settled: the off-air capture hears Toowoomba mostly on
+        unusual days (Figure 5).</li>
+    </ul>
+    <p><b>Why it settles it</b></p><ul class="tight">
+      <li>Most bad readings at 4063 look like other stations' reports whose address was damaged into 4063.</li>
+      <li>Toowoomba only sends on addresses in its range. If the damage happens on the way into Toowoomba, those
+        reports now stop there.</li>
+      <li>We already have the before: about 5 bad readings a day at 4063 (investigation 08).</li>
     </ul></div>
-    <div><p><b>Check before and during</b></p><ul class="tight">
-      <li>McGarrigal Rd's own readings still reach every receiving base.</li>
-      <li>Most of all the base near Gatton, the one base that hears Toowoomba well. It also hears Mt Petersen
-        ({m[("mt_petersen_al", "base_gatton")]:+.0f} dB), Schultz Lookout ({m[("schultz_lookout_aler", "base_gatton")]:+.0f} dB)
-        and Mt Glorious ({m[("mt_glorious_al_rptr", "base_gatton")]:+.0f} dB).</li>
+    <div><p><b>Why it is safe</b></p><ul class="tight">
+      <li>McGarrigal Rd was heard clean {clean_other(TEST):,} times through other repeaters, and {via[TEST]["clean"]}
+        through Toowoomba.</li>
+      <li>Its link to Toowoomba is weak ({margins[TEST]["toowoomba"]:+.0f} dB). Schultz Lookout
+        ({margins[TEST]["schultz"]:+.0f} dB) carries it well.</li>
+    </ul>
+    <p><b>What to watch</b></p><ul class="tight">
+      <li>Bad readings at 4063, in the network's own record and in the off-air capture.</li>
+      <li>McGarrigal Rd's own readings still reaching every receiving base, most of all the base near Gatton.</li>
     </ul></div>
   </div>
-  {table(['While it is out, moved reports onto 4063…', 'It suggests', 'Next'], [
-      ('Stop, and come back once it is put back', 'The damage happens on the hop into Toowoomba',
-       'Shrink Toowoomba\'s pass range in two steps (below)'),
-      ('Carry on at about the same rate', 'The damage is in Toowoomba\'s own sending, or after it',
-       'Look at the repeater and its new site before relying on a smaller range'),
-      ('Fall, but not to none', 'Some of each', 'Shrink the range, and look at the site'),
+  {table(['If bad readings at 4063…', 'It means', 'Next'], [
+      ('Drop to almost none', 'The damage happens on the way into Toowoomba',
+       'Leave McGarrigal Rd out and go to Step 1 (it is part of it)'),
+      ('Stay about the same', 'The damage happens in Toowoomba\'s own sending, or after it',
+       'Put it back. Look at the repeater and its new site; a smaller range will not help'),
+      ('Fall, but not to none', 'Some of each', 'Step 1, and look at the site'),
   ], 'tally outcome')}
 
   <h2>Figure 4 · The tightest safe pass range for Toowoomba</h2>
   <figure class="scroll">{inline(fig_strip())}
     <figcaption>Every address in Toowoomba's {term('Pass ranges on record', 'pass range on record')}, coloured by the
       suggestion (hover a box for the station).</figcaption></figure>
-  <h2>What Toowoomba's pass range should be, once the test agrees</h2>
-  {table(['Stage', 'Toowoomba passes', 'Addresses', 'Damaged copies no longer sent'], [
-      ('Now, on record', chips([(4000, 4099), (6526, 6527)]), str(RANGE_N), '—'),
-      (f'{dot("B")}Step 1 · after the test', chips(STEP1_RUNS), str(STEP1_N), f'{CUT_BAD_B} of {too["bad"]}'),
-      (f'{dot("C")}Step 2 · once the bases agree', chips(KEEP_RUNS), str(KEEP_N), f'{CUT_BAD} of {too["bad"]}'),
+  <h2>The fix: Toowoomba's pass range, step by step</h2>
+  {table(['Stage', 'Toowoomba passes', 'Addresses', 'Damaged copies no longer sent', 'Risk'], [
+      ('Now, on record', chips([(4000, 4099), (6526, 6527)]), str(RANGE_N), '—', '—'),
+      (f'{dot("B")}Step 1 · after the test', chips(STEP1_RUNS), str(STEP1_N), f'{CUT_BAD_B} of {too["bad"]}', 'Low'),
+      (f'{dot("C")}Step 2 · optional, later', chips(KEEP_RUNS), str(KEEP_N), f'{CUT_BAD} of {too["bad"]}', 'Moderate'),
   ], 'tally steps')}
-  <p class="small">Step 1 takes out the orange stations (weak link to Toowoomba, good link elsewhere); step 2 the grey
-    (good links to both). Blue and purple stay. Of the {RANGE_N} addresses on record, {ALL_N} are in use. A smaller
-    range also drops damaged reports whose address lands outside it.</p>
+  <ul class="tight small">
+    <li><b>Step 1 is low risk.</b> Each orange station was heard clean through another repeater at least
+      {B_MIN:.0f} times for every once through Toowoomba, so almost nothing good is lost.</li>
+    <li><b>Step 2 gains more but costs a backup.</b> The grey stations lose their second way in, and
+      {len(C_GLORIOUS_ONLY)} of them ({', '.join(short(x) for x in C_GLORIOUS_ONLY)}) would rely on Mt Glorious alone.
+      {short(C_LOW)} gets {via[C_LOW]["clean"] / (via[C_LOW]["clean"] + clean_other(C_LOW)):.0%} of its clean repeated
+      copies through Toowoomba. Take it only after a few weeks of Step 1, and only for stations still heard well.</li>
+    <li>Blue and purple stations stay in every step. Of the {RANGE_N} addresses on record, {ALL_N} are in use.</li>
+  </ul>
 
 </section>
 
