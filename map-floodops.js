@@ -15,8 +15,9 @@
 // After core.js, before init.js — index.html holds the order. Reaches back to
 // core.js for `state`, esc, escAttr and termHtml, to datastore.js for
 // dbSelect, to group-plots.js for gaugesOf, to map-rain.js for the rain each
-// gauge counted and its time-lapse, and to app.js for rerenderMapLegend and
-// refreshMapLayers. All from inside its own functions, behind typeof, so its
+// gauge counted and its time-lapse, to app.js for rerenderMapLegend,
+// refreshMapLayers, and showStationCard, isPhoneNav and stnCardFromPopup (a
+// mark opens its station's card), and to map-leader.js for reveal. All from inside its own functions, behind typeof, so its
 // place among the modules is free. map-views.js turns it on (its `floodOps`
 // knob) for the FloodOps views; app.js attaches it, lists its controls and its
 // legend.
@@ -800,6 +801,28 @@ const MapFloodOps = (function () {
   }
   const CLASS_W = ['minor', 'moderate', 'major'];
 
+  // ── A mark opens its station's card ─────────────────────────────────────
+  // A FloodOps mark sits over the station's own pin (its pane is above the
+  // pins), so a click on it never reached the pin and opened only the popup.
+  // It now opens the station card too, as a pin does (app.js
+  // onStationPinClick), and the popup stays up beside it with what the card
+  // does not say: the rate of rise, when a rise or a peak could get here, the
+  // flood levels. On a phone, as with a pin, the sheet follows the tap only
+  // when it is already open; otherwise the popup's Details pill opens it.
+  const phone = () => (typeof isPhoneNav === 'function' ? isPhoneNav() : small());
+  function openCard(st) {
+    if (!st || st.id == null || typeof showStationCard !== 'function') return;
+    if (phone() && !(typeof state !== 'undefined' && state.stnCard && state.stnCard.id)) return;
+    showStationCard(st.id);
+    if (typeof MapLeader !== 'undefined' && MapLeader.reveal) MapLeader.reveal();
+  }
+  function cardPill(st) {
+    if (!st || st.id == null || !phone() || typeof stnCardFromPopup !== 'function') return '';
+    const label = typeof pillText === 'function' ? pillText('ℹ️', 'Details &amp; actions') : 'Details &amp; actions';
+    return `<div class="mn-popup-actions pill-row pill-list"><button type="button" class="pill mn-popup-details" onclick="stnCardFromPopup('${escAttr(String(st.id))}', event)"
+      title="Open the station card — the full details and every action">${label}</button></div>`;
+  }
+
   function popupHtml(x, now) {
     const m = model, s = x.s;
     const rows = [];
@@ -828,7 +851,7 @@ const MapFloodOps = (function () {
       }
     }
     rows.push(`<span class="fo-pop-note">${esc(NOT_FORECAST)}</span>`);
-    return `<div class="fo-pop">${rows.map(r => `<div>${r}</div>`).join('')}</div>`;
+    return `<div class="fo-pop">${rows.map(r => `<div>${r}</div>`).join('')}${cardPill(x.st)}</div>`;
   }
 
   function paint() {
@@ -904,9 +927,10 @@ const MapFloodOps = (function () {
         const prio = x.s.k === 'rising' ? 10 + x.s.rate : a ? 5 : p ? 3 : 1;
         const mk = L.marker([lat, lon], {
           pane: MARK_PANE, icon: arrowIcon(x, { ring, label: label ? `${yet ? '◌ ' : ''}${label}` : '' }),
-          keyboard: true, title: `${x.stop.name}: FloodOps`, riseOnHover: true, foPrio: prio,
+          keyboard: true, title: `${x.stop.name}: FloodOps and its station card`, riseOnHover: true, foPrio: prio,
         });
         mk.bindPopup(() => popupHtml(x, Date.now()), { className: 'fo-popup', maxWidth: 300, autoPanPadding: [24, 24] });
+        mk.on('click', () => openCard(x.st));
         marks.addLayer(mk);
       }
     }
@@ -942,7 +966,8 @@ const MapFloodOps = (function () {
         });
         mk.bindPopup(() => `<div class="fo-pop"><div><b>${esc(y.st.name || y.st.id)}</b> — ${y.kind} gauge</div><div>${
           quiet ? `${term('Gone quiet')}: last heard ${y.lastHeard ? esc(when(y.lastHeard, Date.now())) : 'before these readings'}`
-            : `${term('Broken readings')}: ${y.n} of the last 6 hours`}</div></div>`, { className: 'fo-popup', maxWidth: 280 });
+            : `${term('Broken readings')}: ${y.n} of the last 6 hours`}</div>${cardPill(y.st)}</div>`, { className: 'fo-popup', maxWidth: 280 });
+        mk.on('click', () => openCard(y.st));
         marks.addLayer(mk);
       }
     }
