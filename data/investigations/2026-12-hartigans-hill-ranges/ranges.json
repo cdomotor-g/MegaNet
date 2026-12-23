@@ -1,0 +1,7 @@
+{
+  "repeater": "murwillumbah_hartigans_hill",
+  "read": "2026-12-23",
+  "before": [[3450, 3459], [7148, 7183], [7185, 7199]],
+  "now": [[7091, 7183], [7185, 7200], [3450, 3490], [7470, 7475], [7560, 7584], [2201, 2226], [2342, 2407]],
+  "worst": ["boat_harbour_rous_r", "kynnumboon", "tyalgum_br_tya", "banora_sewerage_tre", "cudgera_ck_potts"]
+}
