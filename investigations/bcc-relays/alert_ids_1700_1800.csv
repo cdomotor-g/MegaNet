@@ -1,0 +1,21 @@
+alert_id,location_id,name,type,unit,lat,lon,in_1767_1797
+1702,540122,"Pineapple St, Carseldine",Stream Height AHD,m,-27.352887,153.032022,
+1706,540128,"Old Cleveland Rd, Carindale",Rainfall,mm,-27.501018,153.105435,
+1707,540128,"Old Cleveland Rd, Carindale",Stream Height AHD,m,-27.501018,153.105435,
+1710,540804,"Royal Pde, Ashgrove",Stream Height AHD,m,-27.44655,152.97014,
+1722,540061,"Fortrose St, Kenmore",Stream Height AHD,m,-27.511376,152.926662,
+1727,540097,Oxley Ck at New Beith,Stream Height AHD,m,-27.730453,152.946878,
+1736,540029,"Inala/Durack Bowls Club, Inala",Rainfall,mm,-27.588438,152.987051,
+1739,540225,"Wynnum Sewage Treatment Plant, Lytton",Rainfall,mm,-27.418952,153.163377,
+1742,540297,"Pullenvale Hall, Pullenvale",Rainfall,mm,-27.523464,152.88626,
+1745,540296,"Pinjarra & Moggill Rds, Pinjarra Hills",Stream Height AHD,m,-27.549567,152.890822,
+1747,540470,"Dulcie St, Salisbury",Rainfall,mm,-27.549406,153.037578,
+1749,540281,"Anzac Park, Toowong",Rainfall,mm,-27.48022,152.979381,
+1752,540802,"Queens Parade, Brighton",Rainfall,mm,-27.2989,153.056,
+1755,540282,"Harman Rec. Res., Manly",Rainfall,mm,-27.460602,153.182091,
+1761,540466,"Upper Kedron Rec. Res.,Upper Kedron",Rainfall,mm,-27.41044,152.922531,
+1763,540636,"Trouts Road, Everton Park",Stream Height AHD,m,-27.392514,152.996723,
+1764,540201,Moggill (BCC) AL,Stream Height AHD,m,-27.587144,152.864111,
+1765,540682,Jindalee (BCC) AL,Stream Height AHD,m,-27.531969,152.928725,
+1792,540847,"Kentia St, Carseldine",Rainfall,mm,-27.357101,153.005109,yes
+1793,540847,"Kentia St, Carseldine",Stream Height AHD,m,-27.357101,153.005109,yes

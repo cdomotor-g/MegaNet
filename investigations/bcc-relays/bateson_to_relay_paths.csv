@@ -1,0 +1,33 @@
+site,site_source,dist_km,bearing_deg,base_ground_m,site_ground_m,base_ant_agl_m,site_ant_agl_m,freq_mhz,fspl_db,worst_clearance_m,worst_clearance_f1,worst_at_km,worst_ground_m,knife_edge_db,total_loss_db
+Mt Coot-tha,stations.json mt_coot_tha_al,18.39,116.9,525.0,258.2,6,15,151.55,101.3,-51.4,-0.76,2.73,541.5,14.4,115.7
+Mt Coot-tha,stations.json mt_coot_tha_al,18.39,116.9,525.0,258.2,6,15,151.575,101.3,-51.4,-0.76,2.73,541.5,14.4,115.7
+Mt Coot-tha,stations.json mt_coot_tha_al,18.39,116.9,525.0,258.2,6,30,151.55,101.3,-49.1,-0.72,2.73,541.5,14.1,115.4
+Mt Coot-tha,stations.json mt_coot_tha_al,18.39,116.9,525.0,258.2,6,30,151.575,101.3,-49.1,-0.72,2.73,541.5,14.1,115.4
+Mt Coot-tha,stations.json mt_coot_tha_al,18.39,116.9,525.0,258.2,10,15,151.55,101.3,-48.0,-0.71,2.73,541.5,13.9,115.3
+Mt Coot-tha,stations.json mt_coot_tha_al,18.39,116.9,525.0,258.2,10,15,151.575,101.3,-48.0,-0.71,2.73,541.5,13.9,115.3
+Mt Coot-tha,stations.json mt_coot_tha_al,18.39,116.9,525.0,258.2,10,30,151.55,101.3,-45.7,-0.67,2.73,541.5,13.6,115.0
+Mt Coot-tha,stations.json mt_coot_tha_al,18.39,116.9,525.0,258.2,10,30,151.575,101.3,-45.7,-0.67,2.73,541.5,13.6,115.0
+The Summit,stations.json the_summit_alert,18.5,116.3,525.0,278.6,6,15,151.55,101.4,-43.3,-0.63,2.76,536.3,13.2,114.6
+The Summit,stations.json the_summit_alert,18.5,116.3,525.0,278.6,6,15,151.575,101.4,-43.3,-0.63,2.76,536.3,13.2,114.6
+The Summit,stations.json the_summit_alert,18.5,116.3,525.0,278.6,6,30,151.55,101.4,-41.0,-0.6,2.76,536.3,12.9,114.3
+The Summit,stations.json the_summit_alert,18.5,116.3,525.0,278.6,6,30,151.575,101.4,-41.0,-0.6,2.76,536.3,12.9,114.3
+The Summit,stations.json the_summit_alert,18.5,116.3,525.0,278.6,10,15,151.55,101.4,-39.9,-0.58,2.76,536.3,12.8,114.2
+The Summit,stations.json the_summit_alert,18.5,116.3,525.0,278.6,10,15,151.575,101.4,-39.9,-0.58,2.76,536.3,12.8,114.2
+The Summit,stations.json the_summit_alert,18.5,116.3,525.0,278.6,10,30,151.55,101.4,-37.6,-0.55,2.76,536.3,12.4,113.8
+The Summit,stations.json the_summit_alert,18.5,116.3,525.0,278.6,10,30,151.575,101.4,-37.6,-0.55,2.76,536.3,12.4,113.8
+Constitution Hill,stations.json constitution_hill_al,19.96,120.0,525.0,262.9,6,15,151.55,102.1,-68.9,-0.97,2.97,559.2,16.1,118.2
+Constitution Hill,stations.json constitution_hill_al,19.96,120.0,525.0,262.9,6,15,151.575,102.1,-68.9,-0.97,2.97,559.2,16.1,118.2
+Constitution Hill,stations.json constitution_hill_al,19.96,120.0,525.0,262.9,6,30,151.55,102.1,-66.6,-0.94,2.97,559.2,15.9,118.0
+Constitution Hill,stations.json constitution_hill_al,19.96,120.0,525.0,262.9,6,30,151.575,102.1,-66.6,-0.94,2.97,559.2,15.9,118.0
+Constitution Hill,stations.json constitution_hill_al,19.96,120.0,525.0,262.9,10,15,151.55,102.1,-65.5,-0.93,2.97,559.2,15.8,117.8
+Constitution Hill,stations.json constitution_hill_al,19.96,120.0,525.0,262.9,10,15,151.575,102.1,-65.5,-0.93,2.97,559.2,15.8,117.8
+Constitution Hill,stations.json constitution_hill_al,19.96,120.0,525.0,262.9,10,30,151.55,102.1,-63.2,-0.89,2.97,559.2,15.5,117.6
+Constitution Hill,stations.json constitution_hill_al,19.96,120.0,525.0,262.9,10,30,151.575,102.1,-63.2,-0.89,2.97,559.2,15.5,117.6
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),25.64,110.5,525.0,25.4,6,15,151.55,104.2,-30.7,-0.4,3.39,492.4,10.8,115.1
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),25.64,110.5,525.0,25.4,6,15,151.575,104.2,-30.7,-0.4,3.39,492.4,10.8,115.1
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),25.64,110.5,525.0,25.4,6,30,151.55,104.2,-28.7,-0.38,3.39,492.4,10.5,114.8
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),25.64,110.5,525.0,25.4,6,30,151.575,104.2,-28.7,-0.38,3.39,492.4,10.5,114.8
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),25.64,110.5,525.0,25.4,10,15,151.55,104.2,-27.2,-0.36,3.39,492.4,10.3,114.6
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),25.64,110.5,525.0,25.4,10,15,151.575,104.2,-27.2,-0.36,3.39,492.4,10.3,114.6
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),25.64,110.5,525.0,25.4,10,30,151.55,104.2,-25.2,-0.33,3.39,492.4,10.0,114.3
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),25.64,110.5,525.0,25.4,10,30,151.575,104.2,-25.2,-0.33,3.39,492.4,10.0,114.3
