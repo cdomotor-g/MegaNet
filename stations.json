@@ -106499,20 +106499,36 @@
         "tx_mhz": null,
         "pass_ranges": [
           {
-            "low": 3450,
-            "high": 3459
-          },
-          {
-            "low": 7148,
+            "low": 7091,
             "high": 7183
           },
           {
             "low": 7185,
-            "high": 7199
+            "high": 7200
+          },
+          {
+            "low": 3450,
+            "high": 3490
+          },
+          {
+            "low": 7470,
+            "high": 7475
+          },
+          {
+            "low": 7560,
+            "high": 7584
+          },
+          {
+            "low": 2201,
+            "high": 2226
+          },
+          {
+            "low": 2342,
+            "high": 2407
           }
         ],
         "exclusions": [],
-        "notes": "North Coast ERTS pass-range diagram, 01/10/2019. Feeds Mullumbimby (Chincogan) and Tweed Heads (Duranbah)."
+        "notes": "Pass ranges read off the repeater's own settings, 23 Dec 2026 (were the North Coast ERTS diagram of 01/10/2019). Feeds Mullumbimby (Chincogan) and Tweed Heads (Duranbah)."
       },
       "site": {
         "db_id": 1199,
