@@ -1,0 +1,102 @@
+alert_id,in_bcc_list,in_1767_1797,floodnet_stations
+1700,,,the_summit_alert (Repeater)
+1701,,,the_summit_alert (Repeater)
+1702,yes,,zillmere_pineapple_st_al (Water Level); zillmere_pineapple_st_al (water_level)
+1703,,,zillmere_pineapple_st_al (Battery); zillmere_pineapple_st_al (battery)
+1704,,,the_summit_alert (battery); the_summit_alert (Battery)
+1705,,,the_summit_alert (Battery)
+1706,yes,,carindale_al (Rainfall); carindale_al (Rainfall Increment); carindale_al (rainfall)
+1707,yes,,carindale_al (water_level); carindale_al (Water Level)
+1708,,,carindale_al (Battery); carindale_al (battery)
+1709,,,
+1710,yes,,ashgrove_royal_pde_al (water_level); ashgrove_royal_pde_al (Water Level)
+1711,,,ashgrove_royal_pde_al (Battery); ashgrove_royal_pde_al (battery)
+1712,,,
+1713,,,
+1714,,,
+1715,,,
+1716,,,
+1717,,,gold_ck_res_al (water_level); gold_ck_res_al (Water Level)
+1718,,,gold_ck_res_al (Rainfall Increment); gold_ck_res_al (Rainfall); gold_ck_res_al (rainfall)
+1719,,,
+1720,,,
+1721,,,misty_morn_al (battery); misty_morn_al (Battery)
+1722,yes,,misty_morn_al (water_level); misty_morn_al (Water Level)
+1723,,,
+1724,,,
+1725,,,hawthorne_al (Battery); hawthorne_al (battery)
+1726,,,new_beith_al (battery); new_beith_al (Battery)
+1727,yes,,new_beith_al (Water Level); new_beith_al (water_level)
+1728,,,st_lucia_al (Battery); st_lucia_al (battery)
+1729,,,
+1730,,,lake_manchester_al (Rainfall Increment); lake_manchester_al (Rainfall); lake_manchester_al (rainfall)
+1731,,,lake_manchester_al (water_level); lake_manchester_al (Water Level)
+1732,,,wynnum_bowls_al (battery); wynnum_bowls_al (Battery)
+1733,,,
+1734,,,frank_sleeman_park_al (battery); frank_sleeman_park_al (Battery)
+1735,,,inala_al (battery); inala_al (Battery)
+1736,yes,,inala_al (Rainfall Increment); inala_al (rainfall); inala_al (Rainfall)
+1737,,,muriel_ave_al (battery); muriel_ave_al (Battery)
+1738,,,lytton_al (battery); lytton_al (Battery)
+1739,yes,,lytton_al (Rainfall Increment); lytton_al (Rainfall); lytton_al (rainfall)
+1740,,,marshall_rd_al (battery); marshall_rd_al (Battery)
+1741,,,hendra_al (Battery); hendra_al (battery)
+1742,yes,,pullenvale_al (Rainfall); pullenvale_al (rainfall); pullenvale_al (Rainfall Increment)
+1743,,,cannery_ck_al (battery); cannery_ck_al (Battery)
+1744,,,pullen_pullen_creek_al (Battery); pullen_pullen_creek_al (battery)
+1745,yes,,pullen_pullen_creek_al (water_level); pullen_pullen_creek_al (Water Level)
+1746,,,salisbury_al (Battery); salisbury_al (battery)
+1747,yes,,salisbury_al (rainfall); salisbury_al (Rainfall Increment); salisbury_al (Rainfall)
+1748,,,toowong_al (battery); toowong_al (Battery)
+1749,yes,,toowong_al (Rainfall Increment); toowong_al (Rainfall); toowong_al (rainfall)
+1750,,,albany_creek_al (Battery); albany_creek_al (battery)
+1751,,,manly_al (battery); manly_al (Battery)
+1752,yes,,brighton_queens_pde_al (rainfall); brighton_queens_pde_al (Rainfall Increment); brighton_queens_pde_al (Rainfall)
+1753,,,brighton_queens_pde_al (battery); brighton_queens_pde_al (Battery)
+1754,,,jindalee_boat_ramp_park_al_b (battery); jindalee_boat_ramp_park_al_b (Battery)
+1755,yes,,manly_al (Rainfall Increment); manly_al (Rainfall); manly_al (rainfall)
+1756,,,moggill_aitchenson (Battery)
+1757,,,everton_park_trouts_rd_al (battery); everton_park_trouts_rd_al (Battery)
+1758,,,
+1759,,,wakerley_alert (Rainfall); wakerley_alert (rainfall); wakerley_alert (Rainfall Increment)
+1760,,,wakerley_alert (Water Level); wakerley_alert (water_level)
+1761,yes,,upper_kedron_al (Rainfall Increment); upper_kedron_al (Rainfall); upper_kedron_al (rainfall)
+1762,,,upper_kedron_al (Battery); upper_kedron_al (battery)
+1763,yes,,everton_park_trouts_rd_al (Water Level); everton_park_trouts_rd_al (water_level)
+1764,yes,,moggill_aitchenson (Water Level)
+1765,yes,,jindalee_boat_ramp_park_al_b (Water Level); jindalee_boat_ramp_park_al_b (water_level)
+1766,,,thomson_river_d_s_of_thomson_dam (Battery); thomson_river_d_s_of_thomson_dam (battery)
+1767,,yes,
+1768,,yes,thomson_river_d_s_of_thomson_dam (Water Level); thomson_river_d_s_of_thomson_dam (water_level)
+1769,,yes,
+1770,,yes,
+1771,,yes,
+1772,,yes,
+1773,,yes,
+1774,,yes,
+1775,,yes,
+1776,,yes,
+1777,,yes,
+1778,,yes,
+1779,,yes,
+1780,,yes,
+1781,,yes,
+1782,,yes,
+1783,,yes,
+1784,,yes,
+1785,,yes,
+1786,,yes,
+1787,,yes,
+1788,,yes,
+1789,,yes,
+1790,,yes,
+1791,,yes,
+1792,yes,yes,
+1793,yes,yes,
+1794,,yes,
+1795,,yes,
+1796,,yes,
+1797,,yes,
+1798,,,
+1799,,,
+1800,,,brisbane_port_office_al (battery); brisbane_port_office_al (Battery)

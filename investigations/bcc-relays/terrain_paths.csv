@@ -1,0 +1,33 @@
+site,bearing_deg,dist_km,base_ground_m,site_ground_m,base_mast_m,site_mast_m,freq_mhz,min_clearance_m,min_clearance_over_F1,worst_point_km_from_base,worst_terrain_m,knife_edge_v,diffraction_loss_db,free_space_loss_db,total_loss_db,line_of_sight,fresnel60_clear,position_source
+Mt Coot-tha (BCC ABQ-2 / Mt Coot-tha AL),116.9,18.39,524.8,253.8,5,5,151.55,-55.1,-0.82,2.7,545.1,1.15,14.9,101.4,116.2,False,False,stations.json mt_coot_tha_al
+Mt Coot-tha (BCC ABQ-2 / Mt Coot-tha AL),116.9,18.39,524.8,253.8,5,5,151.575,-55.1,-0.82,2.7,545.1,1.15,14.9,101.4,116.2,False,False,stations.json mt_coot_tha_al
+Mt Coot-tha (BCC ABQ-2 / Mt Coot-tha AL),116.9,18.39,524.8,253.8,10,10,151.55,-50.4,-0.74,2.73,544.8,1.05,14.2,101.4,115.6,False,False,stations.json mt_coot_tha_al
+Mt Coot-tha (BCC ABQ-2 / Mt Coot-tha AL),116.9,18.39,524.8,253.8,10,10,151.575,-50.4,-0.74,2.73,544.8,1.05,14.2,101.4,115.6,False,False,stations.json mt_coot_tha_al
+Mt Coot-tha (BCC ABQ-2 / Mt Coot-tha AL),116.9,18.39,524.8,253.8,15,15,151.55,-45.4,-0.67,2.73,544.8,0.95,13.6,101.4,114.9,False,False,stations.json mt_coot_tha_al
+Mt Coot-tha (BCC ABQ-2 / Mt Coot-tha AL),116.9,18.39,524.8,253.8,15,15,151.575,-45.4,-0.67,2.73,544.8,0.95,13.6,101.4,114.9,False,False,stations.json mt_coot_tha_al
+Mt Coot-tha (BCC ABQ-2 / Mt Coot-tha AL),116.9,18.39,524.8,253.8,10,20,151.55,-48.7,-0.72,2.7,545.1,1.02,14.0,101.4,115.4,False,False,stations.json mt_coot_tha_al
+Mt Coot-tha (BCC ABQ-2 / Mt Coot-tha AL),116.9,18.39,524.8,253.8,10,20,151.575,-48.7,-0.72,2.7,545.1,1.02,14.0,101.4,115.4,False,False,stations.json mt_coot_tha_al
+"The Summit (ACMA BCC/Telstra site, Mt Coot-tha)",116.3,18.41,524.8,287.5,5,5,151.55,-46.2,-0.68,2.73,540.7,0.96,13.7,101.4,115.0,False,False,"data/acma-sites.json site 12750; Flood-Net the_summit_alert is at -27.4636,152.9472"
+"The Summit (ACMA BCC/Telstra site, Mt Coot-tha)",116.3,18.41,524.8,287.5,5,5,151.575,-46.2,-0.68,2.73,540.7,0.96,13.7,101.4,115.0,False,False,"data/acma-sites.json site 12750; Flood-Net the_summit_alert is at -27.4636,152.9472"
+"The Summit (ACMA BCC/Telstra site, Mt Coot-tha)",116.3,18.41,524.8,287.5,10,10,151.55,-41.2,-0.61,2.73,540.7,0.86,13.0,101.4,114.3,False,False,"data/acma-sites.json site 12750; Flood-Net the_summit_alert is at -27.4636,152.9472"
+"The Summit (ACMA BCC/Telstra site, Mt Coot-tha)",116.3,18.41,524.8,287.5,10,10,151.575,-41.2,-0.61,2.73,540.7,0.86,13.0,101.4,114.3,False,False,"data/acma-sites.json site 12750; Flood-Net the_summit_alert is at -27.4636,152.9472"
+"The Summit (ACMA BCC/Telstra site, Mt Coot-tha)",116.3,18.41,524.8,287.5,15,15,151.55,-36.2,-0.53,2.73,540.7,0.75,12.2,101.4,113.6,False,False,"data/acma-sites.json site 12750; Flood-Net the_summit_alert is at -27.4636,152.9472"
+"The Summit (ACMA BCC/Telstra site, Mt Coot-tha)",116.3,18.41,524.8,287.5,15,15,151.575,-36.2,-0.53,2.73,540.7,0.75,12.2,101.4,113.6,False,False,"data/acma-sites.json site 12750; Flood-Net the_summit_alert is at -27.4636,152.9472"
+"The Summit (ACMA BCC/Telstra site, Mt Coot-tha)",116.3,18.41,524.8,287.5,10,20,151.55,-39.7,-0.59,2.73,540.7,0.83,12.8,101.4,114.1,False,False,"data/acma-sites.json site 12750; Flood-Net the_summit_alert is at -27.4636,152.9472"
+"The Summit (ACMA BCC/Telstra site, Mt Coot-tha)",116.3,18.41,524.8,287.5,10,20,151.575,-39.7,-0.59,2.73,540.7,0.83,12.8,101.4,114.1,False,False,"data/acma-sites.json site 12750; Flood-Net the_summit_alert is at -27.4636,152.9472"
+Brisbane Square (BCC Site 266 George St),110.5,25.64,524.8,26.2,5,5,151.55,-33.4,-0.47,2.91,506.6,0.66,11.6,104.2,115.8,False,False,data/acma-sites.json site 138388
+Brisbane Square (BCC Site 266 George St),110.5,25.64,524.8,26.2,5,5,151.575,-33.4,-0.47,2.91,506.6,0.66,11.6,104.2,115.8,False,False,data/acma-sites.json site 138388
+Brisbane Square (BCC Site 266 George St),110.5,25.64,524.8,26.2,10,10,151.55,-28.4,-0.4,2.91,506.6,0.56,10.8,104.2,115.0,False,False,data/acma-sites.json site 138388
+Brisbane Square (BCC Site 266 George St),110.5,25.64,524.8,26.2,10,10,151.575,-28.4,-0.4,2.91,506.6,0.56,10.8,104.2,115.0,False,False,data/acma-sites.json site 138388
+Brisbane Square (BCC Site 266 George St),110.5,25.64,524.8,26.2,15,15,151.55,-23.4,-0.33,2.91,506.6,0.46,10.0,104.2,114.2,False,False,data/acma-sites.json site 138388
+Brisbane Square (BCC Site 266 George St),110.5,25.64,524.8,26.2,15,15,151.575,-23.4,-0.33,2.91,506.6,0.46,10.0,104.2,114.2,False,False,data/acma-sites.json site 138388
+Brisbane Square (BCC Site 266 George St),110.5,25.64,524.8,26.2,10,20,151.55,-27.3,-0.38,2.91,506.6,0.54,10.6,104.2,114.8,False,False,data/acma-sites.json site 138388
+Brisbane Square (BCC Site 266 George St),110.5,25.64,524.8,26.2,10,20,151.575,-27.3,-0.38,2.91,506.6,0.54,10.6,104.2,114.8,False,False,data/acma-sites.json site 138388
+Constitution Hill,120.0,19.96,524.8,262.4,5,5,151.55,-72.6,-1.03,2.97,563.3,1.45,16.5,102.1,118.6,False,False,stations.json constitution_hill_al (repeater)
+Constitution Hill,120.0,19.96,524.8,262.4,5,5,151.575,-72.6,-1.03,2.97,563.3,1.45,16.5,102.1,118.6,False,False,stations.json constitution_hill_al (repeater)
+Constitution Hill,120.0,19.96,524.8,262.4,10,10,151.55,-67.6,-0.96,2.97,563.3,1.35,16.0,102.1,118.1,False,False,stations.json constitution_hill_al (repeater)
+Constitution Hill,120.0,19.96,524.8,262.4,10,10,151.575,-67.6,-0.96,2.97,563.3,1.35,16.0,102.1,118.1,False,False,stations.json constitution_hill_al (repeater)
+Constitution Hill,120.0,19.96,524.8,262.4,15,15,151.55,-62.6,-0.89,2.97,563.3,1.25,15.5,102.1,117.5,False,False,stations.json constitution_hill_al (repeater)
+Constitution Hill,120.0,19.96,524.8,262.4,15,15,151.575,-62.6,-0.89,2.97,563.3,1.25,15.5,102.1,117.5,False,False,stations.json constitution_hill_al (repeater)
+Constitution Hill,120.0,19.96,524.8,262.4,10,20,151.55,-66.1,-0.94,2.97,563.3,1.32,15.8,102.1,117.9,False,False,stations.json constitution_hill_al (repeater)
+Constitution Hill,120.0,19.96,524.8,262.4,10,20,151.575,-66.1,-0.94,2.97,563.3,1.32,15.8,102.1,117.9,False,False,stations.json constitution_hill_al (repeater)
