@@ -2,7 +2,7 @@ This is a living tracking issue, not a task to complete. It's the single point o
 
 **Maintenance:** kept up to date whenever any issue in this repo is opened, closed, or edited — see `CLAUDE.md`'s Git workflow section. If this looks stale, that's a bug in that process — flag it. **Since revision 29 the roadmap lives at `roadmap/roadmap-113.md` in the repo; `.github/workflows/roadmap-sync.yml` publishes an excerpt of it into this issue on every push that touches it — edit the file, not this box, or the next sync overwrites the edit.** The issue box holds the allocation, priority and sequencing views; the rest of the roadmap, including the full revision history, is in the file.
 
-Snapshot taken: **2026-12-18** (revision 267 — see "What changed" at the bottom of [the file](https://github.com/cdomotor-g/MegaNet/blob/main/roadmap/roadmap-113.md)).
+Snapshot taken: **2026-12-25** (revision 268 — see "What changed" at the bottom of [the file](https://github.com/cdomotor-g/MegaNet/blob/main/roadmap/roadmap-113.md)).
 
 ---
 
@@ -456,6 +456,7 @@ Two new Leaflet overlay layers for the Stations map, both from QLD Globe/QSpatia
 > ~~**⚠️** These were originally listed as "independent — no sequencing dependency." They are logically independent but **mechanically serialised**~~ — **resolved the easy way: one agent did both in sequence**, #121 read #120's pane comment instead of picking a z-index blind, and the `MemMeter` third of the table had already been obsoleted by #144 (layers are counted generically off `liveMaps()`).
 
 ## Standalone issues
+- **#306** `[Standalone]` `[Sonnet5/Low]` — **OPEN, opened revision 268** — apply migration `0136` to the live database (the `public_row_stamp` trigger on `meganet.council_sensor`, which `0135` left off), then `core.js` `DB_SCHEMA_VERSION` 135 → 136. *Pickable now; nothing depends on it.*
 - **#305** `[Standalone]` `[Human]` — **OPEN, opened revision 267** — ⚡ lightning on the map. A test layer is built on branch `claude/project-thread-0vvgwc` (not on the live site): strikes near the map centre coloured by age over the last hour, a 100 km ring, stations with a strike within 10 km in 15 minutes, demo strikes when no feed is set; a new `/api/lightning` Worker route asks Xweather (Vaisala GLD360) with keys as secrets and edge-caches a minute. Feed comparison on the issue: Xweather picked (free test plan, self-serve, allows a credit); Blitzortung forbids commercial use and embedding; Bureau GPATS can't be republished. The owner signs up, sets `XWEATHER_CLIENT_ID` / `XWEATHER_CLIENT_SECRET`, OKs the new outside service and says yes to merge. **Unblocks:** an agent merging it (Sonnet5/Low): rebase, stamp, browser check, docs note.
 - **#302** `[Standalone]` `[Opus5/High]` — **OPEN, opened revision 264** — hold a reading that arrives by a route its station is never heard on (legacy direct on a channel, or inside ALERT2 from source *N*), learned per station from 30 days, until another copy, a known route or a person backs it up; a station with no known routes is flagged, not held, so a real one coming back in a flood is never lost. Catches a good concentrator's occasional bad copy (Bohle River's 2722 = 1517 via 11762, 26 Nov), which `0126` does not. Weighs distance, value plausibility, sensors arriving together and all-ones bit patterns too. A replay of a week of live readings before it is turned on. Depends on nothing; better with #269's sites (distance).
 - **#301** `[Standalone]` `[Sonnet5/Med]` — **OPEN, opened revision 264** — a daily Station Health finding `concentrator-noisy` for an ALERT2 source that relays noise: 500+ reports a day, under 80 % on the register (random gives 63 %, real 95–98 %), over 1,000 addresses; a warning if not held, a note if it is. Worked out in the daily reception roll-up, not a new scan. Holding stays a person's call. Builds on `0126`; *pickable now*.
@@ -767,7 +768,7 @@ Two new Leaflet overlay layers for the Stations map, both from QLD Globe/QSpatia
 |---|---|
 | High | ~~#293~~ (*closed at revision 258: weed records and storm tide gauges; NSW weeds dropped*) · **#287** (inspection form: the transmitter's ACMA label — *pickable now; not alongside #283 or #284*) · **#283** (ACMA licences: land mobile and area-wide licences drawn too — *pickable now*) · **#217** (transmitter drift as a finding — *live; a week of legacy offsets to look at*) · **#238** (QLDTraffic on the map — flooded and closed roads, damaged bridges; *its flood cameras shipped at revision 192*) |
 | Med | **#301** (noisy-concentrator finding — *pickable now*) · **#297** (a shared view link carries More map layers — *pickable now*) · ~~#294~~ (*closed at revision 260: pipe layers*) · ~~#296~~ (*closed at revision 259: more map layers in 3-D and Views*) · **#284** (licensing state on the Stations list and in exports — *pickable now*) · **#266** (how-to: Flood-Net on your phone — *pickable now*) · **#282** (Supabase's API errors and advice, Cloudflare's Workers and R2 on the Admin tab — *waits on #281*) · **#267** (how-to: map layers and the site's look — *pickable now*) · **#254** (a route kept on the phone for no signal) · **#177** (NSW road parcels) · **#187** (ACMA transmitters in 3-D — its drawings half shipped at revision 147) · **#201** (place a field photo on the map) · **#205** (tides and soils on the card beyond Queensland) · **#220** (maintenance due list) · **#228** (accessibility follow-ups) |
-| Low | — |
+| Low | **#306** (apply `0136` to the live database — *pickable now*) |
 
 *(The Low row held #99 and is now empty — it closed at `30cf03b`. #138 was in the High row until `532b290`. #150 takes its place there — rated High for its Part A only, and Part A is three problems rather than one: label placement, the pointer/hit-area work, and a keyboard path that constraint 6 makes an obligation rather than a nicety. Its Part B is deliberately not rated, because the issue's stop rule says to file it rather than absorb it. #151 joins the Med row: it is a ~30-line change and would read as Low on size alone, but it lands in #136's region of `app.js` and its only real decision is a text-contrast judgement that constraint 6 makes binding — the same reason #137's sizing was wrong, in miniature.)*
 
@@ -901,6 +902,10 @@ Two new Leaflet overlay layers for the Stations map, both from QLD Globe/QSpatia
 ---
 
 ## What changed
+
+### Revision 268 — 2026-12-25: 🩺 CI doctor: the database job was red — #306 opened
+
+- `0135` failed on a database built from nothing (no radio system for its two new stations); its station steps now wait for the register. That had hidden a second failure: `council_sensor` lacked the public-row stamp trigger, added in `0136`. **#306** opened to apply `0136` to the live database.
 
 ### Revision 267 — 2026-12-18: ⚡ lightning test layer — #305 opened
 

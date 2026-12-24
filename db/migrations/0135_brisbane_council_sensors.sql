@@ -22,6 +22,10 @@
 --
 -- Only rows still as the comparison found them are changed, so an editor's
 -- later choice stands. Idempotent and forward-only.
+--
+-- On a database built from nothing the register is not loaded yet (0022), so
+-- there is no radio system for a new station to use: the list is kept with no
+-- station links, and the station changes are left to the register load.
 
 -- ── 1 · The Council's list ───────────────────────────────────────────────────
 create table if not exists meganet.council_sensor (
@@ -75,7 +79,8 @@ select v.id, (select coalesce(pg_catalog.max(ord), 0) from meganet.station) + v.
         'auto_rain_gauge',
         'Added from Brisbane City Council''s open data (sensor E1602, Council location 16021603, "Kenmore District Kindergarten, Kenmore"), 23 Dec 2026. No Bureau number on file.')
   ) as v (n, id, name, num, lat, lon, catch, ids, kind, note)
- where not exists (select 1 from meganet.station s where s.id = v.id)
+ where exists (select 1 from meganet.rm_system where id = 1)
+   and not exists (select 1 from meganet.station s where s.id = v.id)
    and not exists (select 1 from meganet.station s where v.num <> '' and s.station_number = v.num and s.deleted_at is null);
 
 insert into meganet.sensor (station_id, sensor_id, type, ord, alert_id, updated_by)
@@ -236,7 +241,7 @@ do $$
 declare n integer;
 begin
   select count(*) into n from meganet.council_sensor where council = 'Brisbane City Council' and station_id is not null;
-  if n < 98 then
+  if n < 98 and exists (select 1 from meganet.rm_system where id = 1) then
     raise exception '0135 did not take: % of 98 Council sensors linked to a station', n;
   end if;
 end
