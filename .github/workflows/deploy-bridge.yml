@@ -69,8 +69,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       APP: ${{ inputs.app_name }}
+      # FLY_API_TOKEN is given only to the steps that run flyctl (below), not to
+      # the whole job, so the third-party step that installs flyctl never has it.
 
     steps:
       - name: Refuse to run without the secrets, and say which are missing
@@ -111,7 +112,9 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      # Pinned to a commit (release 1.5), not a branch: a branch runs whatever its
+      # owner last put there. Moving to a newer release is a deliberate edit here.
+      - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be
 
       - name: Create the app if this is the first run
         # `apps create` fails when the app already exists, which is the normal
@@ -123,6 +126,8 @@ jobs:
         # JSON key for the name has been both `Name` and `name` across flyctl
         # versions, and a grep that silently stops matching would try to create
         # the app on every run.
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           if flyctl status --app "$APP" >/dev/null 2>&1; then
             echo "App $APP already exists — leaving it alone."
@@ -146,6 +151,7 @@ jobs:
         # step above. flyctl accepts NAME=value pairs, and the shell expands
         # each one safely because it is quoted here rather than pasted.
         env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           V_URL:   ${{ vars.MQTT_URL }}
           V_USER:  ${{ vars.MQTT_USERNAME }}
           S_PASS:  ${{ secrets.MQTT_PASSWORD }}
@@ -166,6 +172,7 @@ jobs:
         # builders rather than this runner, which is what Fly's own CI guidance
         # recommends and keeps the runner out of the Docker business entirely.
         env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           REGION: ${{ inputs.region }}
         run: |
           flyctl deploy . \
@@ -178,6 +185,8 @@ jobs:
 
       - name: Say what is running, and what to look for
         if: always()
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           echo "### MQTT bridge deploy" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
