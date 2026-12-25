@@ -1194,6 +1194,16 @@ const Inspections = (function () {
     const drafts = readDrafts();
     const keys = Object.keys(drafts);
     if (!keys.length) return '';
+    // Signed out, the drafts stay on this device but are neither listed nor
+    // opened: a form's remarks and codes are for a signed-in member. Signing
+    // in again brings them back.
+    if (!dbCanWrite()) {
+      return `
+      <div class="panel">
+        <div class="panel-header"><h3>Drafts on this device</h3></div>
+        <p class="small insp-muted">Sign in to see the drafts saved on this device. They are kept, and locked until a member signs in.</p>
+      </div>`;
+    }
     return `
       <div class="panel">
         <div class="panel-header"><h3>Drafts on this device</h3></div>
@@ -2248,6 +2258,9 @@ const Inspections = (function () {
   function writeDraft(announce) {
     const s = S();
     if (!s.doc || !s.draftKey) return;
+    // A saved record opened and left alone is not a draft: nothing is stored
+    // until something in it has been changed (or Save draft is pressed).
+    if (!announce && !s.dirty && String(s.draftKey).startsWith('db:')) return;
     const all = readDrafts();
     all[s.draftKey] = {
       doc: s.doc,
@@ -2540,6 +2553,7 @@ const Inspections = (function () {
   }
 
   function resume(key) {
+    if (!dbCanWrite()) { repaint(); return; }   // locked until a member signs in
     const all = readDrafts();
     const d = all[key];
     if (!d) return;
@@ -2593,6 +2607,21 @@ const Inspections = (function () {
 
   // ── Init ───────────────────────────────────────────────────────────────────
 
+  // auth.js calls this on every sign-in and sign-out. Signing out puts away
+  // what is on screen — a pending change is kept as a (locked) draft, the form
+  // is closed — so nothing of a member's visit stays readable afterwards.
+  function authChanged() {
+    const s = S();
+    if (!dbCanWrite()) {
+      if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; writeDraft(false); }
+      s.doc = null; s.draftKey = null; s.stamp = null; s.suggestion = null;
+      s.dirty = false; s.msg = null; s.recent = null;
+    } else {
+      s.recent = null;
+    }
+    repaint();
+  }
+
   function init() {
     // Registered from init(), never from the top level: constraint 5 on #113,
     // and checked by `npm run toplevel`. Keyed by name, so re-entering the tab
@@ -2604,7 +2633,7 @@ const Inspections = (function () {
   }
 
   return {
-    render, init, set, setExtra, search, pick, setConfig, close, save,
+    render, init, authChanged, set, setExtra, search, pick, setConfig, close, save,
     saveDraft: () => writeDraft(true),
     open, resume, discard, retry, refresh, raiseMaintenance, step, stepTo,
     addSerial, removeSerial, addValue, removeValue, addFade, removeFade,

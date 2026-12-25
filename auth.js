@@ -1063,6 +1063,8 @@ const Auth = (function () {
   function tabsAuthChanged() {
     for (const mod of [typeof FieldPhotos !== 'undefined' ? FieldPhotos : null,
                        typeof FieldCamera !== 'undefined' ? FieldCamera : null,
+                       typeof Inspections !== 'undefined' ? Inspections : null,
+                       typeof Maintenance !== 'undefined' ? Maintenance : null,
                        typeof LevelStore  !== 'undefined' ? LevelStore  : null,
                        typeof LevelSurvey !== 'undefined' ? LevelSurvey : null,
                        typeof TwoPeg      !== 'undefined' ? TwoPeg      : null,
