@@ -57,6 +57,9 @@ export const MAINT_DOCS_URL = 'https://github.com/cdomotor-g/MegaNet/blob/main/d
 // is not live, per address.
 export const MAINT_RATE = Object.freeze({ binding: 'MAINT_RATE_LIMIT', limit: 60, period: 60 });
 export const MAINT_AUTH_FAIL = Object.freeze({ binding: 'MAINT_AUTH_FAIL', limit: 10, period: 60 });
+// Looser than the wrong keys: how often one address may make the Worker ask the
+// database about a key it has not met this minute, live or not.
+export const MAINT_LOOKUP = Object.freeze({ binding: 'MAINT_LOOKUP', limit: 60, period: 60 });
 // The database's own (0129): records written a day, unless an administrator
 // set another; and how many rows a list gives at most.
 export const MAINT_DAY_DEFAULT = 50;
@@ -154,11 +157,15 @@ async function keyFor(request, env, deps, ipKey) {
   const h = await sha256Hex(token);
   const hit = keyCache.get(h);
   if (hit && hit.until > deps.now()) return { tok: hit.tok, why: hit.tok ? null : 'that key is not live — revoked, expired or never issued' };
-  if (!(await under(MAINT_AUTH_FAIL, ipKey, env, deps))) return { tok: null, limited: true };
+  // Each look-up counts against MAINT_LOOKUP; only one that finds no live key
+  // counts against MAINT_AUTH_FAIL, so a good key is never refused as a wrong one.
+  if (!(await under(MAINT_LOOKUP, ipKey, env, deps))) return { tok: null, limited: 'busy' };
   const tok = await rpc(env, deps, 'maint_check', { p_hash: h });
   if (keyCache.size > 500) keyCache.clear();
   keyCache.set(h, { tok: tok || null, until: deps.now() + AUTH_TTL_MS });
-  return { tok: tok || null, counted: true, why: tok ? null : 'that key is not live — revoked, expired or never issued' };
+  if (tok) return { tok, counted: true };
+  if (!(await under(MAINT_AUTH_FAIL, ipKey, env, deps))) return { tok: null, limited: 'wrong' };
+  return { tok: null, counted: true, why: 'that key is not live — revoked, expired or never issued' };
 }
 
 // ── Rate limits ──────────────────────────────────────────────────────────────
@@ -455,6 +462,10 @@ export async function handleMaint(request, env, ctx, deps = {}) {
     const ipKey = `ip:${await sha256Hex(`floodnet-maint|${ip}`)}`;
     const { tok, why, limited, counted } = await keyFor(request, env, deps, ipKey);
     if (!tok) {
+      if (limited === 'busy') {
+        return json({ error: 'too many requests from this address just now — wait a minute and try again', retry_after: MAINT_LOOKUP.period },
+          429, { 'Retry-After': String(MAINT_LOOKUP.period) });
+      }
       if (limited || (bearer(request) && !counted && !(await under(MAINT_AUTH_FAIL, ipKey, env, deps)))) {
         return json({ error: `${MAINT_AUTH_FAIL.limit} wrong keys a minute from one address at most`, retry_after: MAINT_AUTH_FAIL.period },
           429, { 'Retry-After': String(MAINT_AUTH_FAIL.period) });

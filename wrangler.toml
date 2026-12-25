@@ -219,6 +219,17 @@ namespace_id = "1110"
   limit = 10
   period = 60
 
+# How often one address may make the Worker ask the database about a key it has
+# not met this minute. Looser than the wrong keys above, which now count only
+# a look-up that found no live key. UPLOAD_LOOKUP in worker/upload.js.
+[[ratelimits]]
+name = "PHOTO_UPLOAD_LOOKUP"
+namespace_id = "1114"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
 # The maintainer API (/api/maint/*, worker/maint.js, 0129): every request per
 # maintainer key, and requests carrying a key that is not live, per address.
 # MAINT_RATE and MAINT_AUTH_FAIL in worker/maint.js hold the same numbers, and
@@ -239,6 +250,15 @@ namespace_id = "1112"
 
   [ratelimits.simple]
   limit = 10
+  period = 60
+
+# As PHOTO_UPLOAD_LOOKUP: key look-ups per address. MAINT_LOOKUP in worker/maint.js.
+[[ratelimits]]
+name = "MAINT_LOOKUP"
+namespace_id = "1115"
+
+  [ratelimits.simple]
+  limit = 60
   period = 60
 
 # The administrators' notifications (worker/push.js, 0066): every minute the

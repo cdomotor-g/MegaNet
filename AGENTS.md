@@ -228,7 +228,7 @@ Full documentation: [`docs/agent-api.md`](docs/agent-api.md).
   its tables to `READABLE_RELATIONS`. Each sender has a `fnp_…` key made on
   the Admin tab; only its SHA-256 is stored or sent anywhere. Never log,
   commit or quote a key (tests use made-up ones). Its limits
-  (`UPLOAD_RATE`, `UPLOAD_AUTH_FAIL`) match `wrangler.toml`
+  (`UPLOAD_RATE`, `UPLOAD_AUTH_FAIL`, `UPLOAD_LOOKUP`) match `wrangler.toml`
   (`npm run agentdocs`); its checks are `npm run photoupload` and
   `tools/check_photo_upload.sql`.
 - **Maintainer API:** `/api/maint/v1/*` and `/api/maint/mcp`
@@ -239,7 +239,7 @@ Full documentation: [`docs/agent-api.md`](docs/agent-api.md).
   decides every key's scope (`maint_*` functions, service_role only); the
   Worker only picks which to ask. `fnm_…` keys are made on the Admin tab and
   only their SHA-256 is stored or sent; never log, commit or quote one. Its
-  limits (`MAINT_RATE`, `MAINT_AUTH_FAIL`) match `wrangler.toml`
+  limits (`MAINT_RATE`, `MAINT_AUTH_FAIL`, `MAINT_LOOKUP`) match `wrangler.toml`
   (`npm run agentdocs`); its checks are `npm run maintapi` and
   `tools/check_maint_api.sql`.
 - **Migrations to the live database:** run `gh workflow run db-migrate.yml

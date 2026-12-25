@@ -15,7 +15,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { repo } from './lib/paths.mjs';
-import { handleMaint, isMaintPath, routeOf, statusOfCode, MAINT_RATE, MAINT_AUTH_FAIL, MAINT_TOOLS, _test } from '../worker/maint.js';
+import { handleMaint, isMaintPath, routeOf, statusOfCode, MAINT_RATE, MAINT_AUTH_FAIL, MAINT_LOOKUP, MAINT_TOOLS, _test } from '../worker/maint.js';
 import worker from '../worker/index.js';
 import * as api from '../worker/api.js';
 
@@ -131,6 +131,16 @@ check('the database\'s refusals become HTTP statuses',
   check(`more than ${MAINT_AUTH_FAIL.limit} wrong keys a minute from one address → 429`, last.status === 429 && last.res.headers.get('Retry-After'));
   r = await call('GET', '/api/maint/v1/stations', { key: KEY_RW, ip: '198.51.100.7' });
   check('…while a good key from another address still works', r.status === 200, r.status);
+  for (let i = 0; i < MAINT_AUTH_FAIL.limit + 5; i++) {
+    _test.clearKeys();
+    r = await call('GET', '/api/maint/v1/stations', { key: KEY_RW, ip: '198.51.100.12' });
+  }
+  check('a live key looked up again and again from one address is never refused as a wrong key', r.status === 200, r.status);
+  for (let i = 0; i < MAINT_AUTH_FAIL.limit + 3; i++) await call('GET', '/api/maint/v1/stations', { key: 'fnm_' + (i + 500).toString(16).padStart(64, '0'), ip: '198.51.100.13' });
+  _test.clearKeys();
+  r = await call('GET', '/api/maint/v1/stations', { key: KEY_RW, ip: '198.51.100.13' });
+  check('…and a live key still gets in from an address that has sent wrong ones', r.status === 200, r.status);
+  check('the look-up allowance is looser than the wrong-key one', MAINT_LOOKUP.limit > MAINT_AUTH_FAIL.limit);
 }
 {
   const { call, p } = fresh();

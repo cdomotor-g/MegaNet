@@ -65,6 +65,9 @@ export const UPLOAD_TYPES = Object.freeze({
 // carrying a key that is not live, per address.
 export const UPLOAD_RATE = Object.freeze({ binding: 'PHOTO_UPLOAD_RATE_LIMIT', limit: 30, period: 60 });
 export const UPLOAD_AUTH_FAIL = Object.freeze({ binding: 'PHOTO_UPLOAD_AUTH_FAIL', limit: 10, period: 60 });
+// Looser than the wrong keys: how often one address may make the Worker ask the
+// database about a key it has not met this minute, live or not.
+export const UPLOAD_LOOKUP = Object.freeze({ binding: 'PHOTO_UPLOAD_LOOKUP', limit: 60, period: 60 });
 export const UPLOAD_DAY_DEFAULT = 500;
 
 const KEY_RE = /^fnp_[0-9a-f]{64}$/;
@@ -164,21 +167,25 @@ async function rpc(env, deps, fn, args) {
 
 const keyCache = new Map();   // sha256(key) → { tok, until }
 
-// A key not remembered costs the database a look-up, so it counts against the
-// address's UPLOAD_AUTH_FAIL allowance before the database is asked: a stream
-// of made-up keys is refused here, not looked up one by one. A live key is
-// looked up at most once a minute, so a real sender never notices.
+// A key not remembered costs the database a look-up, so each look-up counts
+// against the address's UPLOAD_LOOKUP allowance before the database is asked: a
+// stream of made-up keys is refused here, not looked up one by one. Only a
+// look-up that finds no live key then counts against UPLOAD_AUTH_FAIL, so a
+// real sender with a good key is never turned away as a wrong-key sender, however
+// busy it or its address is. A live key is looked up at most once a minute.
 async function keyFor(request, env, deps, ipKey) {
   const token = bearer(request);
   if (!token || !KEY_RE.test(token)) return { tok: null, why: token ? 'that is not a photo upload key (they start fnp_)' : 'send your key as Authorization: Bearer fnp_…' };
   const h = await sha256Hex(token);
   const hit = keyCache.get(h);
   if (hit && hit.until > deps.now()) return { tok: hit.tok, why: hit.tok ? null : 'that key is not live — revoked, expired or never issued' };
-  if (!(await under(UPLOAD_AUTH_FAIL, ipKey, env, deps))) return { tok: null, limited: true };
+  if (!(await under(UPLOAD_LOOKUP, ipKey, env, deps))) return { tok: null, limited: 'busy' };
   const tok = await rpc(env, deps, 'photo_upload_check', { p_hash: h });
   if (keyCache.size > 500) keyCache.clear();
   keyCache.set(h, { tok: tok || null, until: deps.now() + AUTH_TTL_MS });
-  return { tok: tok || null, counted: true, why: tok ? null : 'that key is not live — revoked, expired or never issued' };
+  if (tok) return { tok, counted: true };
+  if (!(await under(UPLOAD_AUTH_FAIL, ipKey, env, deps))) return { tok: null, limited: 'wrong' };
+  return { tok: null, counted: true, why: 'that key is not live — revoked, expired or never issued' };
 }
 
 // ── Rate limits ──────────────────────────────────────────────────────────────
@@ -357,6 +364,10 @@ export async function handleUpload(request, env, ctx, deps = {}) {
     const ipKey = `ip:${await sha256Hex(`floodnet-upload|${ip}`)}`;
     const { tok, why, limited, counted } = await keyFor(request, env, deps, ipKey);
     if (!tok) {
+      if (limited === 'busy') {
+        return json({ error: 'too many requests from this address just now — wait a minute and try again', retry_after: UPLOAD_LOOKUP.period },
+          429, { 'Retry-After': String(UPLOAD_LOOKUP.period) });
+      }
       if (limited || (bearer(request) && !counted && !(await under(UPLOAD_AUTH_FAIL, ipKey, env, deps)))) {
         return json({ error: `${UPLOAD_AUTH_FAIL.limit} wrong keys a minute from one address at most`, retry_after: UPLOAD_AUTH_FAIL.period },
           429, { 'Retry-After': String(UPLOAD_AUTH_FAIL.period) });

@@ -16,7 +16,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { repo } from './lib/paths.mjs';
-import { handleUpload, isUploadPath, cleanName, hintsOf, INBOX, UPLOAD_MAX_BYTES, UPLOAD_RATE, UPLOAD_AUTH_FAIL, _test } from '../worker/upload.js';
+import { handleUpload, isUploadPath, cleanName, hintsOf, INBOX, UPLOAD_MAX_BYTES, UPLOAD_RATE, UPLOAD_AUTH_FAIL, UPLOAD_LOOKUP, _test } from '../worker/upload.js';
 import worker from '../worker/index.js';
 import * as api from '../worker/api.js';
 
@@ -170,12 +170,22 @@ check('half a position is refused at the door', threw);
   }
   check(`more than ${UPLOAD_AUTH_FAIL.limit} wrong keys a minute from one address → 429`, last.status === 429 && last.headers.get('Retry-After') === '60', last.status);
   _test.clearWindows();
-  const asked0 = db.asked.length;
-  for (let i = 0; i < UPLOAD_AUTH_FAIL.limit + 5; i++) {
-    last = await call(req('GET', '/api/upload/v1/whoami', { key: 'fnp_' + String(i).padStart(64, 'f'), ip: '198.51.100.8' }));
+  const asked1 = db.asked.length;
+  for (let i = 0; i < UPLOAD_LOOKUP.limit + 5; i++) {
+    last = await call(req('GET', '/api/upload/v1/whoami', { key: 'fnp_' + String(i).padStart(64, 'e'), ip: '198.51.100.9' }));
   }
-  check(`made-up keys from one address: the database is asked at most ${UPLOAD_AUTH_FAIL.limit} times a minute`,
-    last.status === 429 && db.asked.length - asked0 === UPLOAD_AUTH_FAIL.limit, `${last.status} ${db.asked.length - asked0}`);
+  check(`made-up keys from one address: the database is asked at most ${UPLOAD_LOOKUP.limit} times a minute`,
+    last.status === 429 && db.asked.length - asked1 === UPLOAD_LOOKUP.limit, `${last.status} ${db.asked.length - asked1}`);
+  _test.clearWindows();
+  for (let i = 0; i < UPLOAD_AUTH_FAIL.limit + 5; i++) {
+    _test.clearKeys();
+    last = await call(req('GET', '/api/upload/v1/whoami', { key: KEY_A, ip: '198.51.100.10' }));
+  }
+  check('a live key looked up again and again from one address is never refused as a wrong key', last.status === 200, last.status);
+  _test.clearWindows();
+  for (let i = 0; i < UPLOAD_AUTH_FAIL.limit + 5; i++) await call(req('GET', '/api/upload/v1/whoami', { key: 'fnp_' + String(i).padStart(64, 'd'), ip: '198.51.100.11' }));
+  last = await call(req('GET', '/api/upload/v1/whoami', { key: KEY_A, ip: '198.51.100.11' }));
+  check('…and a live key still gets in from an address that has sent wrong ones', last.status === 200, last.status);
   check('no response carries the key', !JSON.stringify(r.body).includes(KEY_A));
 }
 
