@@ -256,13 +256,16 @@ On the Pi, `journalctl -u meganet-sdr -f` is the running commentary.
 - `node sdr-pi/relay.js --serial /dev/ttyUSB0` — any serial port;
 - `node sdr-pi/relay.js --tcp 7355` — PuTTY's *Raw* or *Telnet* connection type to
   that computer's address and port instead of a COM port (a Telnet session is asked to
-  leave the echo to the Pi); log it the same way;
+  leave the echo to the Pi); log it the same way. It listens on that computer only
+  (`127.0.0.1`), up to four connections at once; `--tcp-host 0.0.0.0` opens it to the
+  network, where **anyone who can reach the port can retune or stop the receiver** —
+  there is no password, so do that only on a network you trust;
 - `node sdr-pi/relay.js --stdio` — this terminal;
 - `--source rtl_sdr` — librtlsdr's own `rtl_sdr` instead of Flood-Net's driver;
 - `--file capture_240k.iq8` — a recording, through the same decoder.
 
 `node sdr-pi/relay.js --help` lists the rest. The console takes only the commands
-above — there is no shell behind it — and TCP is off unless `--tcp` is given.
+above — there is no shell behind it — and TCP is off unless `--tcp` is given (and then this computer only, unless `--tcp-host` says otherwise).
 
 ## Hardware bring-up — for whoever has a Pi and a stick
 

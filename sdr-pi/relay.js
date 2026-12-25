@@ -57,13 +57,17 @@ const r3 = v => (v == null || !isFinite(v) ? null : Math.round(v * 1000) / 1000)
 
 // ── options ──────────────────────────────────────────────────────────────────
 
+// The network console serves a few people at a time at most.
+const TCP_MAX_CONNECTIONS = 4;
+
 const USAGE = `Flood-Net SDR Pi — an RTL-SDR decoding ALERT, on a serial port for PuTTY.
 
   --serial PATH|auto  talk on this serial port (repeatable). auto: ${AUTO_SERIAL.join(' and ')}
                       when present — the USB-C gadget and the GPIO UART
   --baud N            the UART's speed (default 115200; a USB gadget ignores it)
   --tcp PORT          also listen on TCP, for PuTTY's Raw or Telnet connection
-  --tcp-host ADDR     address to listen on (default 0.0.0.0)
+  --tcp-host ADDR     address to listen on (default 127.0.0.1: this computer only). The console has
+                      no password: 0.0.0.0 or a network address lets anyone on that network use it
   --stdio             talk on this process's stdin and stdout
   --source usb|rtl_sdr|file
                       usb (default): rtlsdr.js through node-usb; rtl_sdr: the
@@ -83,7 +87,7 @@ const USAGE = `Flood-Net SDR Pi — an RTL-SDR decoding ALERT, on a serial port 
 `;
 
 function parseArgs(argv) {
-  const o = { serial: [], baud: 115200, tcp: null, tcpHost: '0.0.0.0', stdio: false, source: 'usb', file: null,
+  const o = { serial: [], baud: 115200, tcp: null, tcpHost: '127.0.0.1', stdio: false, source: 'usb', file: null,
     fileRate: null, speed: 1, loop: false, exitAfterFile: false, set: {}, state: null, stations: null,
     rtlSdr: 'rtl_sdr', title: true, help: false };
   const want = (i, flag) => {
@@ -1110,10 +1114,14 @@ class Relay {
       sock.on('close', () => this.links.delete(link));
       this.greet(link);
     });
+    srv.maxConnections = TCP_MAX_CONNECTIONS;
     srv.on('error', e => this.log('TCP: ' + e.message));
     srv.listen(this.opts.tcp, this.opts.tcpHost, () => {
       this.tcpPort = srv.address().port;
       this.log('Listening on TCP ' + this.opts.tcpHost + ':' + this.tcpPort);
+      if (!/^(127\.|::1$|localhost$)/.test(String(this.opts.tcpHost))) {
+        this.log('Warning: the console has no password, and ' + this.opts.tcpHost + ' is open to the network: anyone who can reach this port can retune or stop the receiver.');
+      }
       if (this.deps.onListening) this.deps.onListening(this.tcpPort);
     });
     this.server = srv;

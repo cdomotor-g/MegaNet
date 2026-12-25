@@ -14,6 +14,8 @@
 #
 #   --link usb|uart|both|none  how the PC reaches it (default: usb on a Pi 4 or 5, uart otherwise)
 #   --tcp PORT                 also listen on TCP, for PuTTY over a network (Raw or Telnet)
+#   --tcp-host ADDR            where --tcp listens (default 127.0.0.1, this Pi only). The console has
+#                              no password: 0.0.0.0 lets anyone on the network retune or stop it
 #   --dir PATH                 where the repository goes (default /opt/meganet)
 #   --update                   fetch the latest Flood-Net and restart the service
 #   --uninstall                take everything this added off again (the repository stays)
@@ -26,6 +28,7 @@ REPO_URL="https://github.com/cdomotor-g/MegaNet.git"
 DIR=/opt/meganet
 LINK=auto
 TCP=""
+TCP_HOST=""
 MODE=install
 DRY=0
 MODEL=""
@@ -60,6 +63,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --link) LINK=${2:?--link needs usb, uart, both or none}; shift 2 ;;
     --tcp) TCP=${2:?--tcp needs a port}; shift 2 ;;
+    --tcp-host) TCP_HOST=${2:?--tcp-host needs an address}; shift 2 ;;
     --dir) DIR=${2:?--dir needs a path}; DIR_SET=1; shift 2 ;;
     --update) MODE=update; shift ;;
     --uninstall) MODE=uninstall; shift ;;
@@ -75,6 +79,7 @@ done
 
 case "$LINK" in auto|usb|uart|both|none) ;; *) die "--link is usb, uart, both or none" ;; esac
 if [ -n "$TCP" ] && ! [[ "$TCP" =~ ^[0-9]+$ ]]; then die "--tcp needs a port number"; fi
+if [ -n "$TCP_HOST" ] && ! [[ "$TCP_HOST" =~ ^[0-9A-Fa-f:.]+$ ]]; then die "--tcp-host needs an address such as 127.0.0.1 or 0.0.0.0"; fi
 if [ "$DRY" = 0 ] && [ "$(id -u)" -ne 0 ]; then die "Run it as root: sudo bash $0 $*"; fi
 
 [ -n "$MODEL" ] || MODEL=$( { tr -d '\000' < /proc/device-tree/model; } 2>/dev/null || echo "not a Raspberry Pi")
@@ -258,6 +263,8 @@ fi
 # ── the service ─────────────────────────────────────────────────────────────────
 ARGS="--serial auto"
 [ -n "$TCP" ] && ARGS="$ARGS --tcp $TCP"
+[ -n "$TCP" ] && [ -n "$TCP_HOST" ] && ARGS="$ARGS --tcp-host $TCP_HOST"
+[ -n "$TCP" ] && [ "$TCP_HOST" = 0.0.0.0 ] && warn "The console has no password, and 0.0.0.0 lets anyone on the network retune or stop the receiver. Leave --tcp-host off to keep it to this Pi."
 [ "$LINK" = none ] && [ -z "$TCP" ] && warn "No link and no --tcp: the service will run with nowhere to talk. Re-run with --link or --tcp."
 say "The service (meganet-sdr.service), from boot"
 put "$UNIT" <<EOF

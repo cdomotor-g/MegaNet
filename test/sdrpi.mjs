@@ -63,6 +63,8 @@ function check(name, pass, detail = '') {
   if (!pass || VERBOSE) console.log(`  ${pass ? '✓' : '✗'} ${name}${detail ? ' — ' + detail : ''}`);
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+check('the network console listens on this computer only unless told otherwise',
+  parseArgs(['--tcp', '7355']).tcpHost === '127.0.0.1' && parseArgs(['--tcp', '7355', '--tcp-host', '0.0.0.0']).tcpHost === '0.0.0.0');
 const read = buf => { const r = new P.Reader(); return r.feed(buf).concat(r.flush()); };
 const recs = (items, type) => items.filter(i => i.type === type);
 const finals = items => items.filter(i => i.kind === 'final').map(i => (i.ok ? 'OK' : 'ERR ' + i.reason.split(' ')[0]));
