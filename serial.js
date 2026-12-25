@@ -1264,6 +1264,11 @@ const Serial = (function () {
     const lines = conn.entries.map(e => (conn.timestamps ? fmtTime(e.ts) + '  ' : '') + e.raw).join('\n');
     dlText('serial-' + slug(conn.name) + '.log', header + lines + '\n');
   }
+  function toggleNoSave(id, val) {
+    const conn = byId(id);
+    if (!conn) return;
+    SerialLog.hold(conn, val);
+  }
   function toggleFlag(id, flag, val) {
     const conn = byId(id);
     if (!conn) return;
@@ -1552,6 +1557,10 @@ const Serial = (function () {
     if (isOpen) tb += '<button class="ghost" onclick="Serial.closeConn(\'' + conn.id + '\')">Close</button>';
     if (following) tb += '<button class="ghost" onclick="Serial.stopFollow(\'' + conn.id + '\')">Stop following</button>';
     tb += '<button class="ghost" onclick="Serial.removeConn(\'' + conn.id + '\')">Remove</button>';
+    if (conn.rec || conn.noSave) {
+      tb += '<label class="ser-check" title="' + esc(SerialLog.WORDS.hold) + '"><input type="checkbox"' + (conn.noSave ? ' checked' : '')
+          + ' onchange="Serial.toggleNoSave(\'' + conn.id + '\',this.checked)"> don\'t save this session</label>';
+    }
     tb += '<label class="ser-check"><input type="checkbox"' + (conn.timestamps ? ' checked' : '')
         + ' onchange="Serial.toggleFlag(\'' + conn.id + '\',\'timestamps\',this.checked)"> timestamps</label>';
     tb += '<label class="ser-check"><input type="checkbox"' + (conn.autoscroll ? ' checked' : '')
@@ -1751,7 +1760,7 @@ const Serial = (function () {
 
   return {
     render, init, addConnection, addDemo, choosePort, useKnownPort, openConn, closeConn, removeConn, reopenConn,
-    togglePause, clearLog, saveLog, toggleFlag, togglePlot, sendData, resync, openInPackets,
+    togglePause, clearLog, saveLog, toggleFlag, toggleNoSave, togglePlot, sendData, resync, openInPackets,
     setName, setSetting, setMode, setKind, renderList,
     // following a log file instead of a port
     setSource, setFromStart, chooseLog, readOnce, onFile, dragOver, dragLeave, drop, dropAnywhere, guardDragOver,

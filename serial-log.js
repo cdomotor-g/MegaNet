@@ -70,6 +70,7 @@ const SerialLog = (function () {
     replay: 'Plays the session back into a card of its own, as it arrived, at the speed you pick — nothing is sent to the device or to Flood-Net.',
     jsonl: 'The whole session with the time of everything in it — the file to keep, and the one Open a log file… replays.',
     txt: 'The session as plain text, one line each with its time — for reading, searching or sending to somebody.',
+    hold: 'Stops this session being saved. From the moment you tick it, nothing typed into the device and nothing it sends back is kept on this computer — so a password or a code you type stays off it. Untick it to start saving again.',
   };
 
   const supported = typeof indexedDB !== 'undefined';
@@ -131,6 +132,7 @@ const SerialLog = (function () {
     const rec = { sid: s.id, conn, s, buf: [], saving: null, joinAt: 0, files: null, mkey: null, tstate: null, mirroring: false };
     conn.rec = rec;
     live.set(s.id, rec);
+    if (conn.noSave) { rec.held = true; rec.buf.push({ t: now, k: 'note', d: 'Saving was switched off here — what follows is not kept' }); }
     hook();
     keep();
     flush(rec);
@@ -138,9 +140,22 @@ const SerialLog = (function () {
     paintSoon();
   }
 
+  // The card's "don't save" switch: while it is on, nothing of the session is
+  // kept — typed text, the device's answers, the card's notes — and the saved
+  // session says only that saving was off for a stretch, and when.
+  function hold(conn, on) {
+    const rec = conn && conn.rec;
+    on = !!on;
+    if (conn) conn.noSave = on;
+    if (!rec || !!rec.held === on) return;
+    const t = Date.now();
+    if (on) { rec.buf.push({ t, k: 'note', d: 'Saving was switched off here — what follows is not kept' }); rec.held = true; }
+    else { rec.held = false; rec.buf.push({ t, k: 'note', d: 'Saving was switched back on' }); }
+  }
+
   function rx(conn, u8) {
     const rec = conn && conn.rec;
-    if (!rec || !u8 || !u8.length) return;
+    if (!rec || rec.held || !u8 || !u8.length) return;
     const t = Date.now(), b = rec.buf, last = b[b.length - 1];
     if (last && last.k === 'rx' && t - rec.joinAt < JOIN_MS && last.d.length + u8.length <= JOIN_MAX) {
       const d = new Uint8Array(last.d.length + u8.length);
@@ -149,8 +164,8 @@ const SerialLog = (function () {
     } else b.push({ t, k: 'rx', d: u8.slice() });
     rec.joinAt = t;
   }
-  function tx(conn, text) { const rec = conn && conn.rec; if (rec) rec.buf.push({ t: Date.now(), k: 'tx', d: String(text) }); }
-  function note(conn, text) { const rec = conn && conn.rec; if (rec) rec.buf.push({ t: Date.now(), k: 'note', d: String(text) }); }
+  function tx(conn, text) { const rec = conn && conn.rec; if (rec && !rec.held) rec.buf.push({ t: Date.now(), k: 'tx', d: String(text) }); }
+  function note(conn, text) { const rec = conn && conn.rec; if (rec && !rec.held) rec.buf.push({ t: Date.now(), k: 'note', d: String(text) }); }
 
   function end(conn, why) {
     const rec = conn && conn.rec;
@@ -594,7 +609,8 @@ const SerialLog = (function () {
 
   function wordsHtml() {
     const pairs = [['Recording', WORDS.recording], ['Saved', WORDS.saved], ['Cut short', WORDS.cut], ['Recording elsewhere', WORDS.other],
-      ['Length', WORDS.length], ['Size', WORDS.size], ['Folder', WORDS.folder], ['Replay', WORDS.replay], ['.jsonl', WORDS.jsonl], ['.txt', WORDS.txt]];
+      ['Length', WORDS.length], ['Size', WORDS.size], ['Folder', WORDS.folder], ['Replay', WORDS.replay], ['.jsonl', WORDS.jsonl], ['.txt', WORDS.txt],
+      ["Don't save", WORDS.hold]];
     return '<details class="slog-words"><summary>What the words on this panel mean</summary><dl>'
       + pairs.map(([w, m]) => '<dt>' + esc(w) + '</dt><dd>' + esc(m) + '</dd>').join('') + '</dl></details>';
   }
@@ -609,6 +625,7 @@ const SerialLog = (function () {
       + '</div></div>'
       + '<p class="sub">Every COM-port session on this tab is saved on this computer as it happens — what the device sent, what was sent to it, and when — '
       + 'about once a second, so a power cut or a crash loses at most the last second. There is nothing to press: it starts when a port opens and stops when it closes. '
+      + '<strong>What you type into a device is saved too — a password or a code included.</strong> Tick ' + termHtml("Don't save", WORDS.hold) + ' on a card before typing one. '
       + 'Sessions stay in this browser on this computer until you delete them, and are not sent anywhere. '
       + termHtml('Replay', WORDS.replay) + ' plays one back into a card of its own, to see what went on in the field.</p>'
       + (cut ? '<p class="slog-recovered txt-warn" role="status">' + cut + ' session' + (cut === 1 ? '' : 's') + ' did not close normally (a power cut, a crash or the browser being killed). '
@@ -721,7 +738,7 @@ const SerialLog = (function () {
   function replayFile() { if (view && view.log) SerialReplay.open(view.log); }
 
   return {
-    init, start, rx, tx, note, end, flushAll: () => Promise.all(Array.from(live.values()).map(flush)),
+    init, start, rx, tx, note, hold, end, flushAll: () => Promise.all(Array.from(live.values()).map(flush)),
     askFolder, allowFolder, chooseFolder, forgetFolder, show, filter, closeView, download, remove, replay, openFile, onFile, replayFile, ackRecovered,
     // for serial-replay.js and the tests
     load, sessions, parse, toJsonl, toText, fileBase, recording: () => live.size, WORDS,
