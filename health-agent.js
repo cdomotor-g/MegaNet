@@ -27,7 +27,7 @@
 //   context_at         the context lens: the network at one moment
 //   station_readings   its transmissions in the window, with the corrupted
 //                      copies beside them
-//   station_history    up to 30 days from the datastore, a line a day — for
+//   station_history    up to 30 days from the datastore's daily roll-up, a line a day — for
 //                      the trend the window is too short to show
 //   stations_near      what the stations around it are doing
 //   receivers, repeaters, find_station
@@ -474,25 +474,27 @@ Refer to every station as [[station_id]] (its id, not its name) so the app can l
         const kinds = new Map();
         const idx = SensorValues.index();
         ids.forEach(a => { const c = (idx.get(a) || []).find(x => x.station === st); kinds.set(a, c ? c.kind : null); });
-        const rows = [];
-        for (let off = 0; off < 6000; off += 1000) {
-          const page = await dbSelect(`reading?alert_id=in.(${ids.join(',')})&reading_ts=gte.${encodeURIComponent(new Date(t0).toISOString())}`
-            + `&select=alert_id,reading_ts,value_raw&order=reading_ts.asc,addr.asc,value_raw.asc&limit=1000&offset=${off}`);
-          rows.push(...page);
-          if (page.length < 1000) break;
-        }
+        // From the daily roll-up, never the raw readings: a month of raw rows
+        // for station after station spends the database's small disk budget
+        // (CLAUDE.md, "Querying the live database"). The roll-up keeps every
+        // day, a row per address, so this is a few dozen rows however long.
+        const rows = await dbSelect(`reading_daily?alert_id=in.(${ids.join(',')})&bucket=gte.${encodeURIComponent(new Date(t0).toISOString().slice(0, 10))}`
+          + `&select=alert_id,bucket,n,raw_min,raw_max,raw_last,last_ts&order=bucket.asc,alert_id.asc&limit=1000`);
         const byDay = new Map();
         rows.forEach(r => {
-          const d = new Date(r.reading_ts); const p = n => String(n).padStart(2, '0');
-          const k = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}|${r.alert_id}`;
+          const k = `${r.bucket}|${r.alert_id}`;
           let x = byDay.get(k);
-          if (!x) byDay.set(k, x = { day: k.split('|')[0], address: r.alert_id, kind: kinds.get(r.alert_id), n: 0, min: Infinity, max: -Infinity, last: null });
-          const v = Number(r.value_raw);
-          x.n++; if (v < x.min) x.min = v; if (v > x.max) x.max = v; x.last = v;
+          if (!x) byDay.set(k, x = { day: r.bucket, address: r.alert_id, kind: kinds.get(r.alert_id), n: 0, min: Infinity, max: -Infinity, last: null, lastAt: '' });
+          x.n += Number(r.n) || 0;
+          if (r.raw_min != null && Number(r.raw_min) < x.min) x.min = Number(r.raw_min);
+          if (r.raw_max != null && Number(r.raw_max) > x.max) x.max = Number(r.raw_max);
+          if (r.raw_last != null && String(r.last_ts || '') >= x.lastAt) { x.last = Number(r.raw_last); x.lastAt = String(r.last_ts || ''); }
         });
-        const lines = [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.address - b.address)).map(x => Object.assign(x,
-          x.kind === 'battery' ? { min_v: r1(x.min / 10), max_v: r1(x.max / 10) } : {}));
-        return { station: st.name, days, readings: rows.length, note: 'Raw counts per day per address; for a battery min_v/max_v are volts, but a corrupted copy can set a day\'s min or max — trust a run of days, not one.', daily: lines };
+        const lines = [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.address - b.address)).map(x => {
+          const o = { day: x.day, address: x.address, kind: x.kind, n: x.n, min: isFinite(x.min) ? x.min : null, max: isFinite(x.max) ? x.max : null, last: x.last };
+          return x.kind === 'battery' && o.min != null ? Object.assign(o, { min_v: r1(o.min / 10), max_v: r1(o.max / 10) }) : o;
+        });
+        return { station: st.name, days, readings: lines.reduce((a, x) => a + x.n, 0), note: 'Raw counts per UTC day per address, from the daily roll-up (the newest hours may not be in it yet); for a battery min_v/max_v are volts, but a corrupted copy can set a day\'s min or max — trust a run of days, not one.', daily: lines };
       }
       case 'stations_near': {
         const { S, error } = stationOrError(A, inp.station_id);
