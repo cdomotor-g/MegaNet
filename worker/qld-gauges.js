@@ -21,9 +21,15 @@
 // (the national sea-level datum), and the feed does not say where each gauge's
 // zero sits, so these heights are never to be set beside Flood-Net's.
 //
-// Readings are logged and sent hourly (the State's guide), so an answer is kept
-// FRESH_S in the edge cache; if the portal will not answer, the last good
-// answer is served for up to KEEP_S, marked stale. CORS is open (`*`).
+// Readings are logged and sent hourly (the State's guide), so a gauge's reading
+// is kept FRESH_S in the edge cache; if the portal will not answer, the last
+// good reading is served for up to KEEP_S, marked stale. CORS is open (`*`).
+//
+// The cache is per gauge, not per list: whatever list is asked, only the gauges
+// not held fresh go to the State, one call for the lot, and a list asked for
+// by two visitors at once is one call. A visitor who has to make the Worker ask
+// the State is held to QLD_GAUGES_RATE_LIMIT asks a minute per address
+// (wrangler.toml); a cached answer costs nothing and is never held back.
 
 const PREFIX = '/api/qld-gauges';
 export const DOC_URL = 'https://floodwarning.net/docs/agent-api.md';
@@ -33,6 +39,9 @@ export const SITES_MAX = 100;
 export const FRESH_S = 20 * 60;
 export const KEEP_S = 6 * 60 * 60;
 export const TIMEOUT_MS = 15000;
+// The binding's numbers — wrangler.toml's QLD_GAUGES_RATE_LIMIT holds the same,
+// and test/agent-docs.mjs checks. Asks that go to the State, per address.
+export const QLD_GAUGES_RATE = Object.freeze({ binding: 'QLD_GAUGES_RATE_LIMIT', limit: 6, period: 60 });
 export const SOURCE = Object.freeze({
   by: 'State of Queensland (Water Monitoring Information Portal)',
   licence: 'CC BY 4.0',
@@ -105,6 +114,19 @@ function json(body, status, headers = {}) {
   });
 }
 
+const INFLIGHT = new Map();   // the sites being asked of the State now → the promise of their readings
+
+// Holds the visitor to the allowance, when the binding is there. Never throws:
+// a binding that errs lets the ask through rather than taking the layer down.
+async function allowed(request, env) {
+  const b = env && env[QLD_GAUGES_RATE.binding];
+  if (!b || typeof b.limit !== 'function') return true;
+  try {
+    const out = await b.limit({ key: `ip:${request.headers.get('CF-Connecting-IP') || 'unknown'}` });
+    return !(out && out.success === false);
+  } catch (_) { return true; }
+}
+
 export async function handleQldGauges(request, env, ctx, deps = {}) {
   const doFetch = deps.fetch || ((...a) => fetch(...a));
   const now = deps.now ? deps.now() : Date.now();
@@ -121,39 +143,84 @@ export async function handleQldGauges(request, env, ctx, deps = {}) {
 
   const cache = deps.cache !== undefined ? deps.cache
     : (typeof caches !== 'undefined' && caches.default ? caches.default : null);
-  const key = `https://floodwarning.net${PREFIX}?sites=${sites.join(',')}`;
-  let kept = null;
-  if (cache) {
-    try {
-      const hit = await cache.match(new Request(key));
-      if (hit) kept = await hit.json();
-    } catch (_) { kept = null; }
-  }
-  const age = kept ? (now - kept.fetchedAt) / 1000 : Infinity;
-  const body = g => ({ source: SOURCE, asOf: new Date(g.fetchedAt).toISOString(), stale: g.stale || undefined, gauges: g.gauges });
-  const ok = (g, cc) => new Response(request.method === 'HEAD' ? null : JSON.stringify(body(g)), {
-    status: 200, headers: { ...OPEN, 'Content-Type': 'application/json', 'Cache-Control': cc } });
-  if (kept && age < FRESH_S) return ok(kept, `public, max-age=${Math.max(60, Math.round(FRESH_S - age))}`);
+  const keyOf = site => `https://floodwarning.net${PREFIX}?site=${site}`;
 
-  const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(), deps.timeoutMs || TIMEOUT_MS);
-  try {
-    const res = await doFetch(upstreamUrl(sites), {
-      headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' }, redirect: 'manual', signal: abort.signal });
-    if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
-    const j = await res.json();
-    if (!j || j.error_num !== 0 || !j.return) throw new Error('the portal answered with an error');
-    const fresh = { fetchedAt: now, gauges: readGauges(j, sites) };
-    if (cache) {
-      const put = cache.put(new Request(key), new Response(JSON.stringify(fresh), {
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${KEEP_S}` } })).catch(() => {});
-      if (ctx && ctx.waitUntil) ctx.waitUntil(put);
+  // What is kept for each site: { fetchedAt, gauge } — gauge null when the State
+  // had no reading for it, so a site it does not know is not asked about again.
+  const kept = new Map();
+  if (cache) {
+    await Promise.all(sites.map(async site => {
+      try {
+        const hit = await cache.match(new Request(keyOf(site)));
+        if (hit) kept.set(site, await hit.json());
+      } catch (_) { /* a miss */ }
+    }));
+  }
+  const ageOf = e => (now - e.fetchedAt) / 1000;
+  const missing = sites.filter(s => { const e = kept.get(s); return !e || !(ageOf(e) < FRESH_S); });
+
+  // The answer for the sites, from `from` (site → entry); `stale` when any was kept past its fresh time.
+  const answer = (from, stale, cc) => {
+    const gauges = {};
+    let oldest = Infinity;
+    for (const site of sites) {
+      const e = from.get(site);
+      if (!e) continue;
+      if (e.gauge) gauges[site] = e.gauge;
+      if (e.fetchedAt < oldest) oldest = e.fetchedAt;
     }
-    return ok(fresh, `public, max-age=${FRESH_S}`);
+    const b = { source: SOURCE, asOf: new Date(isFinite(oldest) ? oldest : now).toISOString(), stale: stale || undefined, gauges };
+    return new Response(request.method === 'HEAD' ? null : JSON.stringify(b), {
+      status: 200, headers: { ...OPEN, 'Content-Type': 'application/json', 'Cache-Control': cc } });
+  };
+  if (!missing.length) {
+    const youngest = Math.min(...sites.map(s => ageOf(kept.get(s))));
+    return answer(kept, false, `public, max-age=${Math.max(60, Math.round(FRESH_S - youngest))}`);
+  }
+
+  // Past its fresh time, a kept reading is still served for KEEP_S when the State cannot be asked.
+  const canServeKept = () => missing.every(s => kept.get(s) && ageOf(kept.get(s)) < KEEP_S);
+  if (!(await allowed(request, env))) {
+    if (canServeKept()) return answer(kept, true, 'public, max-age=60');
+    return json({ error: 'too many asks from this address just now — wait a minute and try again', retry_after: QLD_GAUGES_RATE.period },
+      429, { 'Retry-After': String(QLD_GAUGES_RATE.period) });
+  }
+
+  const askKey = missing.join(',');
+  let pending = INFLIGHT.get(askKey);
+  if (!pending) {
+    pending = (async () => {
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), deps.timeoutMs || TIMEOUT_MS);
+      try {
+        const res = await doFetch(upstreamUrl(missing), {
+          headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' }, redirect: 'manual', signal: abort.signal });
+        if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
+        const j = await res.json();
+        if (!j || j.error_num !== 0 || !j.return) throw new Error('the portal answered with an error');
+        const got = readGauges(j, missing);
+        const fresh = new Map(missing.map(site => [site, { fetchedAt: now, gauge: got[site] || null }]));
+        if (cache) {
+          const puts = [...fresh].map(([site, e]) => cache.put(new Request(keyOf(site)), new Response(JSON.stringify(e), {
+            headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${KEEP_S}` } })).catch(() => {}));
+          if (ctx && ctx.waitUntil) ctx.waitUntil(Promise.all(puts));
+        }
+        return fresh;
+      } finally {
+        clearTimeout(timer);
+      }
+    })();
+    INFLIGHT.set(askKey, pending);
+    const clear = () => { if (INFLIGHT.get(askKey) === pending) INFLIGHT.delete(askKey); };
+    pending.then(clear, clear);
+  }
+  try {
+    const fresh = await pending;
+    const all = new Map(kept);
+    fresh.forEach((e, site) => all.set(site, e));
+    return answer(all, false, `public, max-age=${FRESH_S}`);
   } catch (_) {
-    if (kept && age < KEEP_S) return ok({ ...kept, stale: true }, 'public, max-age=60');
+    if (canServeKept()) return answer(kept, true, 'public, max-age=60');
     return json({ error: 'the State’s Water Monitoring Information Portal did not answer' }, 502);
-  } finally {
-    clearTimeout(timer);
   }
 }

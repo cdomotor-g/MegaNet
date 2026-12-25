@@ -4,10 +4,12 @@
 // Run:  npm run qldgauges
 
 import worker from '../worker/index.js';
-import { handleQldGauges, isQldGaugesPath, parseSites, readingTime, readGauges, upstreamUrl, UPSTREAM, SITES_MAX, FRESH_S } from '../worker/qld-gauges.js';
+import { handleQldGauges, isQldGaugesPath, parseSites, readingTime, readGauges, upstreamUrl, UPSTREAM, SITES_MAX, FRESH_S, QLD_GAUGES_RATE } from '../worker/qld-gauges.js';
 
 const results = [];
 const check = (what, ok, detail = '') => results.push({ ok: !!ok, what, detail });
+const settle = () => new Promise(r => setTimeout(r, 0));   // the edge cache's put finishes after the answer goes out
+const limiter = (allow) => ({ limit: async () => ({ success: allow() }) });
 const J = v => JSON.stringify(v);
 const ORIGIN = 'https://floodwarning.net';
 
@@ -64,6 +66,50 @@ check('a reading with no value is left out', J(Object.keys(readGauges(portal, ['
   s.tick(FRESH_S + 5);
   const st = await (await ask('/api/qld-gauges?sites=130105B,144003A', s)).json();
   check('the portal down: the last good answer, marked stale', st.stale === true && st.gauges['130105B'].m === 1.016, J(st));
+}
+{
+  // Per gauge, not per list: a different list that shares gauges asks only for the new ones.
+  const s = stand();
+  await ask('/api/qld-gauges?sites=130105B,144003A', s);
+  await settle();
+  const r = await ask('/api/qld-gauges?sites=144003A,130105B,999999Z', s);
+  const b = await r.json();
+  check('another list that shares gauges asks the portal only for the new one',
+    s.calls.length === 2 && /"site_list":"999999Z"/.test(s.calls[1].u) && !/130105B/.test(s.calls[1].u) && b.gauges['130105B'].m === 1.016 && !('999999Z' in b.gauges), J(s.calls.map(c => c.u.slice(-120))));
+  await settle();
+  await ask('/api/qld-gauges?sites=999999Z,130105B', s);
+  check('a gauge the State has no reading for is remembered too, and not asked again', s.calls.length === 2, String(s.calls.length));
+}
+{
+  // Two visitors asking for the same gauges at once make one call.
+  const s = stand();
+  let release; const gate = new Promise(r => { release = r; });
+  s.deps.answer = async () => { await gate; return new Response(J(portal), { status: 200 }); };
+  const a = ask('/api/qld-gauges?sites=130105B,144003A', s), b2 = ask('/api/qld-gauges?sites=130105B,144003A', s);
+  await new Promise(r => setTimeout(r, 20));
+  release();
+  const [ra, rb] = await Promise.all([a, b2]);
+  check('two asks for the same gauges at once make one call to the portal', s.calls.length === 1 && ra.status === 200 && rb.status === 200, String(s.calls.length));
+}
+{
+  // The allowance applies only when the portal has to be asked.
+  const s = stand();
+  let ok = true;
+  const env = { [QLD_GAUGES_RATE.binding]: limiter(() => ok) };
+  const go = (path) => handleQldGauges(new Request(`${ORIGIN}${path}`), env, {}, s.deps);
+  let r = await go('/api/qld-gauges?sites=130105B');
+  check('within the allowance: answered', r.status === 200);
+  await settle();
+  ok = false;
+  r = await go('/api/qld-gauges?sites=130105B');
+  check('over the allowance, a gauge already held fresh is still answered', r.status === 200 && s.calls.length === 1);
+  r = await go('/api/qld-gauges?sites=144003A');
+  const body = await r.json();
+  check('over the allowance and the portal would have to be asked: 429, in words, with a wait', r.status === 429 && r.headers.get('Retry-After') === String(QLD_GAUGES_RATE.period) && /wait a minute/.test(body.error) && s.calls.length === 1, J(body));
+  s.tick(FRESH_S + 5);
+  r = await go('/api/qld-gauges?sites=130105B');
+  const st2 = await r.json();
+  check('over the allowance with a reading kept past its fresh time: that reading, marked stale', r.status === 200 && st2.stale === true && s.calls.length === 1, J(st2));
 }
 {
   const s = stand();

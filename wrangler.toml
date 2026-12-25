@@ -261,6 +261,18 @@ namespace_id = "1115"
   limit = 60
   period = 60
 
+# The State's river gauges (worker/qld-gauges.js, /api/qld-gauges): asks that
+# make the Worker go to the State's portal, per address — a cached answer is
+# never counted. QLD_GAUGES_RATE in worker/qld-gauges.js holds the same numbers,
+# and test/agent-docs.mjs checks that they agree.
+[[ratelimits]]
+name = "QLD_GAUGES_RATE_LIMIT"
+namespace_id = "1116"
+
+  [ratelimits.simple]
+  limit = 6
+  period = 60
+
 # The administrators' notifications (worker/push.js, 0066): every minute the
 # Worker's scheduled() asks the database which devices have something to hear
 # and sends it through Apple's, Google's, Mozilla's or Microsoft's push
