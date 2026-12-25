@@ -991,7 +991,7 @@ const BaseStations = (function () {
     const SOUND = { auto: 'automatic', live: 'real audio only', synth: 're-made bursts', beep: 'beeps', off: 'off' };
     const SCREEN = { auto: 'dashboard on a monitor', on: 'dashboard always', off: 'text console' };
     return `<h3>Settings</h3>
-      <p class="small">Sent to the station as one request, and changed there through the checks its own page uses. Never from here: its ingest token, where readings go, its web page's password, its SSH keys, or what it lets Flood-Net do.</p>
+      <p class="small">Sent to the station as one request, and changed there through the checks its own page uses. Never from here: its ingest token, where readings go, its web page's password, or what it lets Flood-Net do. The team SSH keys, below, are a separate list a station fetches by itself.</p>
       ${fold('station', 'This station', (f.name || 'no name') + ' · ' + (f.enabled ? 'sending readings' + (f.receptions ? ' and every frame' : '') : 'not sending'), `<div class="bs-form">
         ${inp('name', 'Name of the base station', ' maxlength="80"')}
         ${chk('enabled', 'Send readings to Flood-Net')}
@@ -2976,7 +2976,7 @@ const BaseStations = (function () {
     const live = ks.filter(k => !k.removed_at), gone = ks.filter(k => k.removed_at);
     return `<div class="panel">
       <div class="panel-header"><h2 id="bs-keys-h">Team SSH keys</h2></div>
-      <p class="small">Every base station has a maintenance login, <code>alert</code>, with no password: SSH keys open it, one per person. These are the team's — <strong>public keys only</strong>; nothing here can open a station by itself. A station installs them only if its owner turned that on, and they work only from a private network (the site's LAN, a VPN). Take someone's key off when they move on: stations that take the list drop it within a minute, or an hour if they are not checking in.</p>
+      <p class="small">Every base station has a maintenance login, <code>alert</code>, with no password: SSH keys open it, one per person. These are the team's — <strong>public keys only</strong>. A station installs them only if its owner turned that on at the station, and then <strong>anyone holding a listed key can log in as <code>alert</code>, which can run any command as the station's administrator</strong>, from a private network (the site's LAN, a VPN) or from anywhere if its owner allowed that. Only Flood-Net administrators can add a key. Take someone's key off when they move on: stations that take the list drop it within a minute, or an hour if they are not checking in.</p>
       ${keysErr ? `<p class="small txt-bad">${esc(keysErr)}</p>` : ''}
       ${keyMsg ? `<p class="small ${keyMsg.cls}">${esc(keyMsg.text)}</p>` : ''}
       <div class="adm-tok-form">

@@ -503,11 +503,14 @@ Every base station running the reference agent has the same maintenance login,
 station up can put keys on it from its SD card, and its owner can tell it to
 follow a list kept somewhere else — a team's GitHub accounts, or **this list**.
 
-- **Public keys only.** Nothing here can log in to anything by itself, and the
-  list is never pushed: a station fetches it, with its own ingest token, only if
-  its owner turned that on. The tab shows which stations take it.
-- **They work only from a private network** (the site's LAN, a VPN, carrier-grade
-  NAT as Tailscale uses) unless the station's owner says otherwise — so a station
+- **Public keys only, but a listed key is a real login.** The list is never
+  pushed: a station fetches it, with its own ingest token, only if its owner
+  turned that on. A station that does take it lets anyone holding a listed key
+  log in as `alert`, which has passwordless sudo: root-level control of that
+  station. Only a Flood-Net administrator can add a key. The tab shows which
+  stations take it.
+- **They work only from a private network** (the site's LAN, a VPN; carrier-grade
+  NAT such as Tailscale's 100.64.0.0/10 is left out) unless the station's owner says otherwise — so a station
   that ends up with a public address is not opened to the internet by a list
   somebody else keeps.
 - **One key per person, with whose it is.** When somebody moves on, take their
