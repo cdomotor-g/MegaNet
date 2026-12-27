@@ -1,0 +1,71 @@
+# The standby, rehearsed: the whole of standby/ brought up on a runner, filled
+# from the newest real backup and archive, and the website's own Worker run
+# against it with the database's host made unreachable (standby/test.mjs).
+#
+# Monthly, when the standby or what fills it changes, and by hand. It reads the
+# backup and the archive and touches nothing live. Its log is public, so it
+# prints counts and timings only. docs/standby.md is the guide.
+
+name: Standby rehearsal
+
+on:
+  schedule:
+    - cron: '41 19 1 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'standby/**'
+      - 'worker/standby.js'
+      - 'tools/backup/restore-db.sh'
+      - '.github/workflows/standby-test.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: standby-test
+  cancel-in-progress: true
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      C: docker compose -f standby/compose.yml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: This run's own keys
+        run: |
+          [ -n "$SUPABASE_SECRET_KEY" ] || { echo "::error::SUPABASE_SECRET_KEY is not set."; exit 1; }
+          key=$(openssl rand -hex 32); echo "::add-mask::$key"
+          { echo "DB_PASSWORD=$(openssl rand -hex 32)"; echo "STANDBY_KEY=$key"; echo "FILL_KEY=$SUPABASE_SECRET_KEY"; } > standby/.env
+          echo "STANDBY_KEY=$key" >> "$GITHUB_ENV"
+      - name: Bring it up
+        run: $C up -d --build --quiet-pull db rest gateway
+      - name: Fill it from the newest backup
+        run: $C run --rm filler fill
+      - name: What it holds
+        run: |
+          $C run --rm filler check
+          $C exec -T db psql -U postgres -At -c "select 'size ' || pg_size_pretty(pg_database_size('floodnet'))"
+      - name: The host goes down
+        run: |
+          token=$($C exec -T db psql -U postgres -d floodnet -At -c "select meganet.create_ingest_token('rehearsal')->>'token'")
+          echo "::add-mask::$token"
+          INGEST_TOKEN="$token" node standby/test.mjs outage
+      - name: Its own timetable
+        run: |
+          for m in 05 07 09 11 13 14; do $C run --rm filler due $m; done | tee due.txt
+          ! grep -q ERROR due.txt
+      - name: A refill keeps what it took itself
+        run: |
+          $C run --rm filler fill
+          node standby/test.mjs after-refill
+      - name: If it broke, what its parts said
+        if: failure()
+        run: $C ps -a; $C logs --tail 20 gateway

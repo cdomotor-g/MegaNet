@@ -16,6 +16,9 @@
 # rows point at (the accounts themselves are not in this backup), and the
 # pgcrypto and uuid-ossp extensions.
 #
+# KEEP_PRIVILEGES=1 restores the grants too. The standby needs them (standby/);
+# a scratch copy only the owner opens does not.
+#
 # Leaves the joined dump at $WORK/meganet.dump, for pg_restore by hand.
 set -euo pipefail
 
@@ -79,9 +82,10 @@ if [ -n "$want" ]; then
   fi
 fi
 
+grants=(--no-privileges); [ -z "${KEEP_PRIVILEGES:-}" ] || grants=()
 errors=0
 section() { # name
-  if pg_restore --dbname="$RESTORE_URL" --no-owner --no-privileges --section="$1" meganet.dump 2> "restore-$1.log"; then
+  if pg_restore --dbname="$RESTORE_URL" --no-owner "${grants[@]}" --section="$1" meganet.dump 2> "restore-$1.log"; then
     echo "  $1: clean"
   else
     n=$(grep -c '^pg_restore: error' "restore-$1.log" || true)

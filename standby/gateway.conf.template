@@ -1,0 +1,40 @@
+# The standby's only door. 8080 is what the tunnel reaches and asks for the key;
+# 8081 is not published and is for the standby's own bridge. Neither passes on a
+# sign-in: whoever asks is the public.
+
+server_tokens off;
+client_max_body_size 10m;
+proxy_http_version 1.1;
+proxy_set_header Connection "";
+proxy_set_header Host $host;
+proxy_set_header Authorization "";
+proxy_set_header apikey "";
+proxy_set_header X-Standby-Key "";
+proxy_read_timeout 30s;
+# Names are looked up as they are needed, so the door opens before the rest.
+resolver 127.0.0.11 valid=10s;
+
+map_hash_bucket_size 256;
+map $http_x_standby_key $has_key { default 0; "${STANDBY_KEY}" 1; }
+
+server {
+  listen 8080;
+  location = /healthz { access_log off; return 200 "ok\n"; }
+  location /rest/v1/ {
+    if ($has_key = 0) { return 401; }
+    set $rest http://rest:3000;
+    rewrite ^/rest/v1(/.*)$ $1 break;
+    proxy_pass $rest;
+  }
+  location / { return 404; }
+}
+
+server {
+  listen 8081;
+  location /rest/v1/ {
+    set $rest http://rest:3000;
+    rewrite ^/rest/v1(/.*)$ $1 break;
+    proxy_pass $rest;
+  }
+  location / { return 404; }
+}

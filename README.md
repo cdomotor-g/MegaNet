@@ -854,6 +854,9 @@ back.
 Everything else in the schema is backed up weekly into R2 (Oceania) and test-restored by
 `.github/workflows/backup-r2.yml`; `docs/backup.md` says what is in it and how to get it back.
 
+A standby that can answer the map and take readings while the database's host is down is
+written and rehearsed monthly, and is off: `docs/standby.md`.
+
 ### Proving it
 
 ```sh

@@ -5,7 +5,7 @@
 // where the bytes live.
 //
 //   PUT  /api/archive/<table>/<yyyy>/<mm>/<dd>.v<n>.ndjson.gz   the secret key only, create-only
-//   GET  (same path)                                             the secret key or an editor
+//   GET  (same path)                                             the secret key, an editor, or the standby (worker/standby.js)
 //   HEAD (same path)                                             the same
 //
 // The writer is tools/archive/archive-to-r2.mjs, run by
@@ -18,6 +18,7 @@
 // it was archived is written again as the next version, beside the first.
 
 import { whoIs } from './photos.js';
+import { isStandby } from './standby.js';
 
 const PREFIX = '/api/archive/';
 const TABLES = ['reading', 'reading_raw', 'reception'];
@@ -71,7 +72,7 @@ async function put(request, env, key) {
 }
 
 async function get(request, env, key) {
-  const who = await whoIs(request);
+  const who = (await isStandby(request, env)) ? 'service' : await whoIs(request);
   if (who !== 'service' && who !== 'editor') return json({ error: 'the archive is for editors' }, 401);
   const obj = request.method === 'HEAD' ? await env.ARCHIVE.head(key) : await env.ARCHIVE.get(key);
   if (!obj) return json({ error: 'not archived' }, 404);

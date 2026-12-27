@@ -9,6 +9,7 @@ node_modules
 wrangler.toml
 .assetsignore
 worker
+standby
 
 # The historical inspection workbook and everything derived from it. Remarks and
 # notes in it carry gate combinations, logger security codes and key numbers —

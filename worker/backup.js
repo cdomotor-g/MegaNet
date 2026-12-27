@@ -10,17 +10,20 @@
 // one made by the connector would land wherever the connector runs.
 //
 //   PUT  /api/backup/db/<yyyy-mm-dd>/<file>   the secret key only, create-only
-//   GET  (same path)                          the secret key only
-//   HEAD (same path)                          the secret key only
-//   GET  /api/backup/db/                      the secret key only: the dates held, newest first
+//   GET  (same path)                          the secret key, or the standby's (worker/standby.js)
+//   HEAD (same path)                          the same
+//   GET  /api/backup/db/                      the same: the dates held, newest first
 //
 //   <file> is meganet.dump.partNN (NN 01..99) or manifest.json.
 //
 // Nothing is ever overwritten or deleted here, so a stolen secret key can add a
-// backup but cannot take one away. The secret key only, even to read: a dump
-// is the whole database, and no editor needs it in a browser.
+// backup but cannot take one away. No editor may read one: a dump is the whole
+// database, and nobody needs it in a browser. The standby may, and only read:
+// it fills itself from these, including while the project cannot be asked who
+// anybody is.
 
 import { whoIs } from './photos.js';
+import { isStandby } from './standby.js';
 
 const PREFIX = '/api/backup/';
 const KEY_PREFIX = '_meganet/backup/';
@@ -99,7 +102,8 @@ async function dates(env) {
 export async function handleBackup(request, env) {
   const url = new URL(request.url);
   if (!env.PHOTOS) return json({ error: 'the backup bucket is not bound', unbound: true }, 503);
-  if ((await whoIs(request)) !== 'service') return json({ error: 'the backup is for the project\'s secret key only' }, 401);
+  const reading = request.method === 'GET' || request.method === 'HEAD';
+  if (!(reading && await isStandby(request, env)) && (await whoIs(request)) !== 'service') return json({ error: 'the backup is for the project\'s secret key only' }, 401);
   try {
     if (url.pathname === PREFIX + 'db/' && request.method === 'GET') return await dates(env);
     const key = backupKey(url.pathname);

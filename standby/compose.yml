@@ -1,0 +1,101 @@
+# Flood-Net's standby: a small copy of the database that can answer the map and
+# take readings while the database's host is down. docs/standby.md is the guide.
+#
+#   cp standby/.env.example standby/.env    # and fill it in
+#   docker compose -f standby/compose.yml up -d --build
+#
+# Nothing here is reachable from outside except through the tunnel, and the
+# gateway behind it answers only requests carrying STANDBY_KEY.
+
+name: floodnet-standby
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in standby/.env}
+      # Sorts text the way the live database does (docs/backup.md).
+      POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=en-US --locale=en_US.UTF-8
+    command: postgres -c shared_buffers=${DB_SHARED_BUFFERS:-1GB} -c max_wal_size=4GB -c timezone=UTC
+    shm_size: 256mb
+    volumes: ['db:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres', '-h', '127.0.0.1']
+      interval: 5s
+      retries: 40
+
+  # Fills the database from the weekly backup and the archive, refills it when a
+  # newer backup is kept, and runs the hourly summaries. Never sends mail.
+  filler:
+    build: { context: .., dockerfile: standby/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${DB_PASSWORD}
+      # FILL_KEY is only for the rehearsal on GitHub, which reads the backup with
+      # the project's own key before the website knows this one.
+      STANDBY_KEY: ${FILL_KEY:-${STANDBY_KEY:?set STANDBY_KEY in standby/.env}}
+      BACKUP_URL: ${BACKUP_URL:-https://floodwarning.net/api/backup}
+      ARCHIVE_URL: ${ARCHIVE_URL:-https://floodwarning.net/api/archive}
+      FILL_DAYS: ${FILL_DAYS:-30}
+    volumes: ['work:/work']
+
+  # The same program Supabase puts in front of its database, as the public:
+  # it has no key to check a sign-in with, so nobody is ever more than that.
+  rest:
+    image: postgrest/postgrest:v18.0
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${DB_PASSWORD}@db:5432/floodnet
+      PGRST_DB_SCHEMAS: meganet
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_POOL: 10
+      PGRST_OPENAPI_MODE: disabled
+
+  gateway:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    depends_on: [rest]
+    environment:
+      STANDBY_KEY: ${STANDBY_KEY}
+      NGINX_ENVSUBST_FILTER: STANDBY_KEY
+    volumes: ['./gateway.conf.template:/etc/nginx/templates/default.conf.template:ro']
+    ports: ['127.0.0.1:8080:8080']   # this computer only
+
+  # How the website reaches the box, with no port opened on the router:
+  #   docker compose -f standby/compose.yml --profile tunnel up -d
+  tunnel:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:2026.12.2
+    restart: unless-stopped
+    depends_on: [gateway]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+
+  # A second listener on the message broker, writing only to this database:
+  #   docker compose -f standby/compose.yml --profile mqtt up -d --build
+  # Its client id is its own. Sharing the live bridge's would knock that one off.
+  bridge:
+    profiles: [mqtt]
+    build: { context: .., dockerfile: bridge/Dockerfile }
+    restart: unless-stopped
+    depends_on: [gateway]
+    environment:
+      MQTT_URL: ${MQTT_URL:-}
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      MQTT_CLIENT_ID: floodnet-standby
+      BRIDGE_ID: floodnet-standby
+      MEGANET_API_URL: http://gateway:8081/rest/v1
+      MEGANET_API_KEY: none
+      MEGANET_INGEST_TOKEN: ${MEGANET_INGEST_TOKEN:-}
+
+volumes:
+  db:
+  work:

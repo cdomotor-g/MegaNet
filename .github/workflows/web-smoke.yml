@@ -2233,6 +2233,15 @@ jobs:
         working-directory: test
         run: npm run backupstore
 
+      # What the proxy does when the database's host is down (worker/standby.js):
+      # untouched with no standby set, nobody's sign-in sent to it, a device told
+      # 200 only when its readings are safe twice, and the journal emptied only
+      # into the database.
+      - name: The standby takes over only when it should, and loses nothing
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run standby
+
       # The other server-side door, and the one that carries the traffic.
       # worker/index.js forwards /api/db/* to Supabase so the browser never names
       # a hostname the Bureau's filter has not categorised — a route with no

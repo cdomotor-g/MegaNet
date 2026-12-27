@@ -140,7 +140,7 @@
 // workflow when GitHub's schedule has let its snapshot go stale
 // (worker/health-snapshot.js keepFresh). Nothing a request carries reaches it.
 
-import { isApiPath, handleApi } from './api.js';
+import { isApiPath, handleApi, PUBLISHABLE_KEY } from './api.js';
 import { isPhotoPath, handlePhotos } from './photos.js';
 import { isArchivePath, handleArchive } from './archive.js';
 import { isBackupPath, handleBackup } from './backup.js';
@@ -160,6 +160,7 @@ import { isUploadPath, handleUpload } from './upload.js';
 import { isMaintPath, handleMaint } from './maint.js';
 import { isTermPath, handleTerminal } from './terminal.js';
 import { runPush } from './push.js';
+import { withStandby, replayJournal } from './standby.js';
 
 export { BriefingLedger } from './briefing.js';
 export { TerminalRelay } from './terminal.js';
@@ -534,7 +535,7 @@ function dbProxyGuardHeaders(headers) {
   return headers;
 }
 
-async function dbProxy(request, target) {
+async function dbProxy(request, target, signal) {
   // A socket: fetch() completes the upgrade upstream, and the response it
   // hands back — status 101, the socket on it — is returned as it stands,
   // which is how a Worker pairs the browser's socket with the project's.
@@ -554,6 +555,7 @@ async function dbProxy(request, target) {
     // chase — following it here would put this file's identity on the next hop.
     redirect: 'manual',
   };
+  if (signal) init.signal = signal;
   // Streamed rather than buffered, which is what makes an attachment upload not
   // land in the Worker's memory on its way past.
   if (request.method !== 'GET' && request.method !== 'HEAD') init.body = request.body;
@@ -613,7 +615,14 @@ export default {
     // secret and no Access identity, and it must keep working when the gate is
     // switched off, which is the state that made it necessary.
     const target = dbProxyTarget(url.pathname, url.search);
-    if (target) return dbProxy(request, target);
+    // With no standby configured this is dbProxy and nothing more; with one, what
+    // happens while the database's host is down (worker/standby.js).
+    if (target) {
+      return withStandby(request, target, env, ctx, {
+        direct: (req, signal) => dbProxy(req, target, signal),
+        probe: { url: `${SUPABASE_URL}/rest/v1/app_meta?select=key&limit=1`, headers: { apikey: PUBLISHABLE_KEY, 'Accept-Profile': 'meganet' } },
+      });
+    }
 
     // The read-only station API and MCP server (worker/api.js): public data,
     // the publishable key only, GET upstream only, rate limited.
@@ -744,6 +753,9 @@ export default {
   // anything; with one, it reads the changelog and the list and sends what is
   // due. Logged as counts only — never an address.
   async scheduled(controller, env, ctx) {
+    ctx.waitUntil(replayJournal(env, { upstream: SUPABASE_URL, headers: { apikey: PUBLISHABLE_KEY } }).then(out => {
+      if (out.waiting) console.log(`[standby] ${JSON.stringify(out)}`);
+    }, err => console.log(`[standby] ${(err && err.message) || err}`)));
     ctx.waitUntil(runPush(env).then(out => {
       if (out.error || out.due) console.log(`[push] ${JSON.stringify(out)}`);
     }, err => console.log(`[push] ${(err && err.message) || err}`)));
