@@ -575,7 +575,7 @@ const BaseStations = (function () {
   function selfChecksHtml(s) {
     const c = checksOf(s);
     if (!c) return s.version && cmpVersion(s.version, CHECKS_FROM) < 0 ? '<span class="qs-dim">this version does not check itself</span>' : '<span class="qs-dim">not reported yet</span>';
-    return c.items.filter(i => SELF_CHECKS[i.key]).map(i => {
+    return c.items.filter(i => i && Object.hasOwn(SELF_CHECKS, i.key)).map(i => {
       const [name, meaning] = SELF_CHECKS[i.key];
       const [mark, cls, word] = i.ok === true ? ['✓', 'txt-ok', 'passed'] : i.ok === false ? ['✗', 'txt-bad', 'failed'] : ['…', 'qs-dim', 'not yet'];
       return `<span class="term-chip ${cls}" title="${esc(name + ' ' + word + ': ' + (i.say || '') + '. ' + meaning)}">${mark} ${esc(name)}</span>`;
@@ -601,7 +601,7 @@ const BaseStations = (function () {
     const h = Math.floor((now() - at) / 3600000);
     const needs = cmpVersion(b.version, CHECKS_FROM) >= 0, ck = checksOf(s);
     if (needs && ck && ck.result === 'fail') {
-      const bad = ck.items.filter(i => i.ok === false && SELF_CHECKS[i.key]).map(i => SELF_CHECKS[i.key][0].toLowerCase());
+      const bad = ck.items.filter(i => i && i.ok === false && Object.hasOwn(SELF_CHECKS, i.key)).map(i => SELF_CHECKS[i.key][0].toLowerCase());
       return ['txt-bad', termHtml('Checks failed', BETA_WORDS.failed) + (bad.length ? ': ' + esc(bad.join(', ')) : ''), false];
     }
     const passed = !needs || (ck && ck.result === 'pass');
