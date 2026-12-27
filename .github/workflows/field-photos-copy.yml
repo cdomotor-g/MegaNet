@@ -1,0 +1,56 @@
+# The field photos' second copy, and a test that it reads back.
+#
+# The photos live in Cloudflare R2 (worker/photos.js) and nowhere else. Once a
+# week this copies whatever is new into a private Supabase Storage bucket in
+# Sydney (`field-photos-copy`), so losing either company loses no photo, then
+# reads some back out of the copy and compares them.
+# tools/field-photos/copy-photos.mjs is the run; docs/field-photos.md ("The
+# second copy") has how to get photos back.
+#
+# Monday 4:07 am Brisbane, after the database's weekly backup. A red run means
+# a photo is damaged or missing in R2, or the copy did not finish.
+#
+# Needs only SUPABASE_SECRET_KEY, which the photo syncs already use.
+
+name: Field photos second copy
+
+on:
+  schedule:
+    - cron: '7 18 * * 0'
+  workflow_dispatch:
+    inputs:
+      verify:
+        description: 'How many files to read back and compare: a number, or all'
+        default: '60'
+      dry_run:
+        description: 'Only count what would be copied'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: field-photos-copy
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      VERIFY: ${{ inputs.verify || '60' }}
+      DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+    steps:
+      - name: The secret key
+        run: |
+          [ -n "$SUPABASE_SECRET_KEY" ] || { echo "::error::SUPABASE_SECRET_KEY is not set."; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # No npm install: the copy uses nothing but fetch.
+      - name: Copy and test
+        working-directory: tools/field-photos
+        run: node copy-photos.mjs

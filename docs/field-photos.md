@@ -1198,6 +1198,37 @@ Check it: open a photo on the Field Photos tab and look at the image's address
 (right-click → *Open image in new tab*): it starts
 `https://floodwarning.net/api/photos/field-photos/…`.
 
+### The second copy
+
+R2 is one company and one bucket, so every photo is also kept in a second
+place: a private Supabase Storage bucket, **`field-photos-copy`**, in the
+project's own region (Sydney). It is inside the Pro plan's 100 GB, so it costs
+nothing extra at today's size (about 5 GB).
+
+- **When:** Mondays 4:07 am Brisbane, by the **Field photos second copy**
+  workflow (`tools/field-photos/copy-photos.mjs`), or by hand from GitHub →
+  **Actions** → **Field photos second copy** → **Run workflow**.
+- **What:** every photo Flood-Net shows, original and thumbnail, under the same
+  path as in R2. An original is checked against its record before it is copied,
+  so a photo damaged in R2 is reported and never copied. Nothing in the copy is
+  ever replaced or deleted: a photo removed from Flood-Net stays in it, which
+  is the way back from a wrong delete. To remove one for good, delete it from
+  the bucket by hand as well.
+- **The restore test:** each run reads 60 files back out of the copy and
+  compares them with the record. Run it by hand with *all* to check every one.
+- **Who can open it:** nobody through the app. The bucket has no rule for any
+  sign-in, so only the project's secret key (or its owner, in the Supabase
+  dashboard) reads it.
+
+To get photos back: Supabase dashboard → **Storage** → `field-photos-copy` →
+`photo/`, and download by the name in the photo's record (`storage_path`). To
+put a lost photo back into R2, upload that file into the `field-photos` bucket
+under the same path and run **Field photos into R2**, which carries it across.
+
+What it does not cover: losing Supabase loses this copy *and* the records that
+say which station each photo belongs to. The records are in the weekly database
+backup, which is in R2 with the photos (`docs/backup.md`).
+
 ## What the network has to allow
 
 | Host | For | Notes |

@@ -7,6 +7,9 @@ accounts have saved, the rollups, the health tables, and every function,
 policy and grant. Before it, the only copy of those was Supabase's own daily
 backup, kept seven days, inside the same project it would be restoring.
 
+The field photos have their own second copy, in Supabase Storage:
+[field-photos.md](field-photos.md), "The second copy".
+
 ## What runs
 
 `.github/workflows/backup-r2.yml`, every Sunday at 17:23 UTC (Monday 3:23 am
