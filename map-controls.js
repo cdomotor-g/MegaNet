@@ -382,7 +382,8 @@ function addBaseLayers(map, opts = {}) {
   // were drawn on; Signs' is the street map, the most contrast a base has,
   // or Dark in the dark theme. Every read is guarded — private browsing, a
   // full quota or a hand-edited value must still give a map.
-  const pick = {};
+  // No prototype: a name from a shared link such as 'constructor' must not count.
+  const pick = Object.create(null);
   const dark = state.theme === 'dark';
   const first = { instrument: 'Dark', signs: dark ? 'Dark' : 'OpenStreetMap' }[state.look]
              || (dark ? 'Dark' : 'Light');
