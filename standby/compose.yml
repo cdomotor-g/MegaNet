@@ -62,7 +62,7 @@ services:
     restart: unless-stopped
     depends_on: [rest]
     environment:
-      STANDBY_KEY: ${STANDBY_KEY}
+      STANDBY_KEY: ${STANDBY_KEY:?set STANDBY_KEY}
       NGINX_ENVSUBST_FILTER: STANDBY_KEY
     volumes: ['./gateway.conf.template:/etc/nginx/templates/default.conf.template:ro']
     ports: ['127.0.0.1:8080:8080']   # this computer only
