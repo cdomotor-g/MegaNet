@@ -79,6 +79,7 @@ const NavViews = (function () {
   // are, so that a sign-out on a shared machine takes them away with it.
   let layout = null;
   let owner = null;
+  let loaded = null;   // whose views the database has answered with
   let saveTimer = null;
   let save = { state: '', text: '' };   // '' | 'saving' | 'saved' | 'failed'
   let editing = null;                   // the view open in the Views tab's editor
@@ -273,7 +274,7 @@ const NavViews = (function () {
     const email = typeof Auth !== 'undefined' && Auth.email ? (Auth.email() || '').toLowerCase() : '';
     if (!signedIn()) {
       const had = !!layout;
-      layout = null; owner = null; save = { state: '', text: '' };
+      layout = null; owner = null; loaded = null; save = { state: '', text: '' };
       writeLS(CACHE_KEY, null);
       if (had && typeof renderTabs === 'function') renderTabs();
       repaint();
@@ -286,6 +287,7 @@ const NavViews = (function () {
       const fresh = prefs ? sanitize(prefs.nav_views) : null;
       layout = fresh;
       owner = email || owner;
+      loaded = email || owner;
       cache();
     } catch (err) {
       // A database without 0062 answers 404: the views are this device's
@@ -315,6 +317,14 @@ const NavViews = (function () {
   async function flush() {
     saveTimer = null;
     if (!signedIn() || !layout) return;
+    // A save replaces every view the account keeps, so never before they have
+    // been read: what is here may be only the built-ins or an older copy.
+    const me = Auth.email ? (Auth.email() || '').toLowerCase() : '';
+    if (!loaded || loaded !== me) {
+      save = { state: 'failed', text: 'Not saved — your saved views have not loaded from your account yet. Reload the page and try again.' };
+      paintSave();
+      return;
+    }
     try {
       await dbRpc('save_my_views', { p_views: layout });
       save = { state: 'saved', text: 'Saved to your account — on every device you sign in on.' };
