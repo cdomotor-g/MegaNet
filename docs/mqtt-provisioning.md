@@ -11,6 +11,18 @@ it went wrong at the step that broke rather than at the end.
 the reason the bridge deploys from a GitHub Actions button rather than a command
 line — see [`.github/workflows/deploy-bridge.yml`](../.github/workflows/deploy-bridge.yml).
 
+> **HiveMQ Cloud Serverless, the broker this page sets up, retires on
+> 31 December 2026.** After that nothing can connect to it, and HiveMQ deletes
+> the cluster in the first week of January 2027. Don't start a new one from Part 1.
+> The replacement isn't chosen yet. What it must do: TLS on 8883, a user and
+> topic permissions for each device, and QoS 1 messages kept for the bridge while
+> it is away. EMQX Serverless keeps them for 2 hours only (its limits page,
+> December 2026); Mosquitto keeps them as long as
+> [`mosquitto.conf.example`](../bridge/deploy/mosquitto.conf.example) says.
+> A move changes the address and sign-in in every device, and `MQTT_URL`,
+> `MQTT_USERNAME` and `MQTT_PASSWORD` for the bridge, then a run of **Deploy the
+> MQTT bridge**. The topics and `MQTT_CLIENT_ID` stay as they are.
+
 Budget about an hour. Nothing here is irreversible.
 
 ---

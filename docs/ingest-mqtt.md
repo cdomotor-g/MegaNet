@@ -343,8 +343,8 @@ beats running two.
 
 | Option | Notes |
 | --- | --- |
-| **HiveMQ Cloud free** | ~100 connections, TLS, managed, per-credential topic permissions. Zero ops. |
-| **EMQX Serverless free** | Similar shape, generous free allowance. |
+| **HiveMQ Cloud free** | **Retires 31 December 2026.** ~100 connections, TLS, managed, per-credential topic permissions. Zero ops. |
+| **EMQX Serverless free** | Keeps queued messages for 2 hours only (December 2026). Similar shape, generous free allowance. |
 | **Mosquitto on a small VPS / Fly.io** | ~$5/mo, total control, about an afternoon including TLS via Let's Encrypt. `bridge/deploy/mosquitto.conf.example`. |
 | **The employer's broker** | If one exists, ask. Best answer if the corporate move happens. |
 

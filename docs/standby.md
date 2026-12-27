@@ -98,6 +98,8 @@ Stations that report by MQTT reach the database through the broker, not the
 website, so `drill` does not copy them. Give the box its own broker sign-in and
 its own ingest token in `standby/.env`, then add `--profile mqtt`. Never reuse
 the live bridge's client id: the broker would keep dropping the live one.
+Nothing here is tied to one broker: `MQTT_URL` and the sign-in are all that change
+when HiveMQ Cloud Serverless retires (31 December 2026).
 
 ## Switch it on
 
