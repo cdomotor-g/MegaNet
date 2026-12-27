@@ -35,4 +35,5 @@ if [ -n "${DATABASE_URL:-}" ]; then
 fi
 errs=$(cat errors.txt 2>/dev/null || echo 0)
 echo "restore errors: $errs"
+[ "$errs" = 0 ] || fail=1
 [ "$fail" = 0 ] && echo "RESTORE TEST PASSED" || { echo "::error::RESTORE TEST FAILED"; exit 1; }
