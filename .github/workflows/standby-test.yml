@@ -53,6 +53,8 @@ jobs:
         run: |
           $C run --rm filler check
           $C exec -T db psql -U postgres -At -c "select 'size ' || pg_size_pretty(pg_database_size('floodnet'))"
+          # The archive is two days behind at most, three on a day it has yet to run.
+          [ "$($C exec -T db psql -U postgres -d floodnet -At -c "select max(received_at) > now() - interval '4 days' from meganet.reading")" = t ]
       - name: The host goes down
         run: |
           token=$($C exec -T db psql -U postgres -d floodnet -At -c "select meganet.create_ingest_token('rehearsal')->>'token'")
@@ -60,7 +62,7 @@ jobs:
           INGEST_TOKEN="$token" node standby/test.mjs outage
       - name: Its own timetable
         run: |
-          for m in 05 07 09 11 13 14; do $C run --rm filler due $m; done | tee due.txt
+          for m in 05 07 09 11 13 14 25; do $C run --rm -e HOUR=16 filler due $m; done | tee due.txt
           ! grep -q ERROR due.txt
       - name: A refill keeps what it took itself
         run: |
@@ -68,4 +70,4 @@ jobs:
           node standby/test.mjs after-refill
       - name: If it broke, what its parts said
         if: failure()
-        run: $C ps -a; $C logs --tail 20 gateway
+        run: $C ps -a; $C logs --tail 15 rest gateway

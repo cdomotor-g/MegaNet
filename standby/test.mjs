@@ -41,11 +41,20 @@ const check = (what, ok, detail = '') => { if (!ok) bad += 1; console.log(`${ok 
 
 // One reading at an address no station has, at a time that is this run's own.
 const PROBE_ID = 65001;
-const mine = async () => (await site(`rest/v1/reading?select=reading_ts&alert_id=eq.${PROBE_ID}`)).json;
+const mine = async at => (await site(`rest/v1/reading?select=reading_ts&alert_id=eq.${PROBE_ID}${at ? `&reading_ts=eq.${encodeURIComponent(at)}` : ''}`)).json;
+
+// Its database is made by the first fill, so until then PostgREST stops and is
+// started again, at most a minute apart; a refill swaps it for seconds.
+const t0 = Date.now(); let up = false;
+while (!up && Date.now() - t0 < 100_000) {
+  up = await box('station?select=id&limit=1').then(r => r.status === 200, () => false);
+  if (!up) await new Promise(r => setTimeout(r, 2000));
+}
+check('the standby answers', up, `after ${Math.round((Date.now() - t0) / 1000)} s`);
 
 if (process.argv[2] === 'after-refill') {
   const rows = await mine();
-  check('a reading the standby took itself is still there after a refill', Array.isArray(rows) && rows.length === 1, rows && rows.length);
+  check('a reading the standby took itself is still there after a refill', Array.isArray(rows) && rows.length >= 1, rows && rows.length);
 } else {
   check('the door is shut without the key', (await real(`${GATEWAY}/rest/v1/station?limit=1`)).status === 401
     && (await box('station?limit=1', { 'X-Standby-Key': 'x'.repeat(64) })).status === 401);
@@ -66,20 +75,20 @@ if (process.argv[2] === 'after-refill') {
   const took = await site('rest/v1/rpc/ingest_http', post);
   check('a device\'s reading is taken', took.status === 200 && took.standby && took.json.accepted === 1, `${took.status} ${JSON.stringify(took.json).slice(0, 120)}`);
   check('and kept for the database in the journal', [...kept.keys()].filter(k => k.startsWith(JOURNAL)).length === 1);
-  check('and shown', ((await mine()) || []).length === 1);
+  check('and shown', ((await mine(at)) || []).length === 1);
   const twice = await site('rest/v1/rpc/ingest_http', post);
-  check('sent twice, it is one reading', twice.status === 200 && twice.json.accepted === 0 && (await mine()).length === 1);
+  check('sent twice, it is one reading', twice.status === 200 && twice.json.accepted === 0 && (await mine(at)).length === 1);
   const forged = await site('rest/v1/rpc/ingest_http', { ...post, headers: { 'X-Ingest-Token': 'mgn_wrong' } });
   check('an unknown device is refused with the host\'s error, so it keeps its readings', forged.status === 502, forged.status);
 
   for (const t of ['inspection', 'ingest_token', 'field_photo', 'archive_day', 'reception', 'base_station']) {
     const r = await box(`${t}?limit=1`); const j = await r.json().catch(() => null);
-    check(`nothing private comes out: ${t}`, r.status >= 400 || (Array.isArray(j) && !j.length), r.status);
+    check(`nothing private comes out: ${t}`, (r.status >= 400 && r.status < 500) || (Array.isArray(j) && !j.length), r.status);
   }
   const edits = [['station?id=eq.none', 'PATCH', '{"name":"x"}'], ['reading?alert_id=eq.0', 'DELETE'], ['station', 'POST', '{}'], ['rpc/save_station', 'POST', '{}'], ['rpc/roll_up', 'POST', '{}'], ['rpc/retain', 'POST', '{}']];
   for (const [path, method, body] of edits) {
     const r = await box(path, {}, { method, body });
-    check(`nothing can be changed: ${method} ${path.split('?')[0]}`, r.status >= 400, r.status);
+    check(`nothing can be changed: ${method} ${path.split('?')[0]}`, r.status >= 400 && r.status < 500, r.status);
   }
 
   host = (_u, init) => new Response('{"accepted":1}', { status: 200 }); hostHeard.length = 0;

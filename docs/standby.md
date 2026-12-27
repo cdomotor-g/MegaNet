@@ -21,9 +21,10 @@ Bureau data may be kept.
 | The website itself (Cloudflare) being down | ❌ nothing here helps |
 
 What it shows can be behind: station edits are up to a week old (the weekly
-backup), and the readings start from the archive, which stops two days ago. The
-gap closes by itself once the box has been running in `drill` for a few days,
-because from then on every accepted reading is copied to it as it arrives.
+backup), and a freshly filled box's readings stop two or three days ago, where
+the nightly archive does. That gap closes once it has run in `drill` for three
+days: each accepted reading is copied to it as it arrives, and the archive's
+newer days are loaded every night.
 Radio reception history is not in it.
 
 ## How it fits together
