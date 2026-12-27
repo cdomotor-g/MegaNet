@@ -193,7 +193,9 @@ const PhotoMeta = (function () {
 
   const TIFF_SIZE = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8];
 
-  function readTiff(b, start, end) {
+  // `budget` is how many values the whole file may still decode: many entries
+  // can point at one large value, and each would otherwise be copied out.
+  function readTiff(b, start, end, budget = { left: 500000 }) {
     if (start + 8 > end) return null;
     const le = b[start] === 0x49 && b[start + 1] === 0x49;
     const be = b[start] === 0x4d && b[start + 1] === 0x4d;
@@ -262,6 +264,10 @@ const PhotoMeta = (function () {
         const total = size * count;
         const vo = total <= 4 ? e + 8 : start + u32(e + 8);
         if (vo < start || vo + total > end) continue;
+        if (type !== 1 && type !== 7) {          // those two are not copied
+          if (count > budget.left) continue;
+          budget.left -= count;
+        }
         const v = value(type, count, vo);
         if (v !== null && v !== undefined) out.set(tag, v);
       }
@@ -276,6 +282,11 @@ const PhotoMeta = (function () {
       exif: typeof exifOff === 'number' ? ifd(exifOff) : new Map(),
       gps:  typeof gpsOff === 'number' ? ifd(gpsOff) : new Map(),
     };
+  }
+
+  // A file may name the same large packet many times over; a real one is small.
+  function addXmp(out, text) {
+    if ((out.xmp || '').length < 1000000) out.xmp = (out.xmp || '') + text();
   }
 
   // ── The containers ─────────────────────────────────────────────────────────
@@ -309,7 +320,7 @@ const PhotoMeta = (function () {
       if (len < 2 || end > b.length) break;
       if (m === 0xe1) {
         if (startsWith(b, seg, 'Exif\0')) out.tiffs.push([seg + 6, end]);
-        else if (startsWith(b, seg, XMP_NS)) out.xmp = (out.xmp || '') + utf8(b, seg + XMP_NS.length, end);
+        else if (startsWith(b, seg, XMP_NS)) addXmp(out, () => utf8(b, seg + XMP_NS.length, end));
       } else if ((m >= 0xc0 && m <= 0xcf) && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
         if (seg + 5 <= end) { out.height = u16be(b, seg + 1); out.width = u16be(b, seg + 3); }
       }
@@ -396,13 +407,11 @@ const PhotoMeta = (function () {
           p += 2;                               // data_reference_index
           const base = readN(b, p, baseSize); p += baseSize;
           const ne = u16be(b, p); p += 2;
+          // Only the first extent is ever used (where(), below), so the rest
+          // are stepped over: their sizes may be zero, and ne up to 65,535.
           const extents = [];
-          for (let e = 0; e < ne && p < k.end; e++) {
-            p += idxSize;
-            const off = readN(b, p, offSize); p += offSize;
-            const len = readN(b, p, lenSize); p += lenSize;
-            extents.push([off, len]);
-          }
+          if (ne && p < k.end) extents.push([readN(b, p + idxSize, offSize), readN(b, p + idxSize + offSize, lenSize)]);
+          p += ne * (idxSize + offSize + lenSize);
           locs.set(id, { method, base, extents });
         }
       } else if (k.type === 'idat') {
@@ -435,7 +444,7 @@ const PhotoMeta = (function () {
         if (at < w[1]) out.tiffs.push([at, w[1]]);
       } else if (it.type === 'mime' && /rdf\+xml|xmp/i.test(it.contentType)) {
         const w = where(id);
-        if (w) out.xmp = (out.xmp || '') + utf8(b, w[0], w[1]);
+        if (w) addXmp(out, () => utf8(b, w[0], w[1]));
       }
     }
   }
@@ -452,7 +461,7 @@ const PhotoMeta = (function () {
           let q = p + 2;
           q = cstring(b, q, end).next;          // language tag
           q = cstring(b, q, end).next;          // translated keyword
-          out.xmp = (out.xmp || '') + utf8(b, q, end);
+          addXmp(out, () => utf8(b, q, end));
         }
       } else if (type === 'IEND') break;
       o = end + 4;
@@ -471,7 +480,7 @@ const PhotoMeta = (function () {
       } else if (type === 'EXIF') {
         out.tiffs.push([startsWith(b, d, 'Exif\0') ? d + 6 : d, end]);
       } else if (type === 'XMP ') {
-        out.xmp = (out.xmp || '') + utf8(b, d, end);
+        addXmp(out, () => utf8(b, d, end));
       }
       o = d + len + (len & 1);
     }
@@ -744,8 +753,9 @@ const PhotoMeta = (function () {
     } catch (_) { /* a truncated or odd file reads as far as it goes */ }
 
     const facts = {};
-    for (const [s, e] of out.tiffs) {
-      try { const t = readTiff(b, s, e); if (t) fromTiff(t, facts); } catch (_) { /* next */ }
+    const budget = { left: 500000 };
+    for (const [s, e] of out.tiffs.slice(0, 8)) {
+      try { const t = readTiff(b, s, e, budget); if (t) fromTiff(t, facts); } catch (_) { /* next */ }
     }
     try { fromXmp(out.xmp, facts); } catch (_) { /* no XMP facts */ }
 
