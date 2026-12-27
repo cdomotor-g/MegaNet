@@ -471,10 +471,7 @@ const NetworkReview = (function () {
 
   function exportCsv() {
     if (!matrix) return;
-    const q = v => {
-      const t = v == null ? '' : String(v);
-      return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
-    };
+    const q = v => csvEscape(v);
     const head = ['station', 'station_number'];
     for (const h of matrix.hubs) head.push(`${h.name} margin_db`, `${h.name} km`);
     head.push('best_margin_db', `paths_at_least_${G()}_db`, 'measured_margin_from_db', 'measured_margin_to_db', 'measured_visits', 'flags');

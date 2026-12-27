@@ -278,10 +278,7 @@ const NetworkHistory = (function () {
   // ── the CSV ──
   function exportCsv() {
     if (!run || !run.stations.length) return;
-    const q = v => {
-      const t = v == null ? '' : String(v);
-      return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
-    };
+    const q = v => csvEscape(v);
     const f1 = v => (v == null || !isFinite(v) ? '' : v.toFixed(1));
     const lines = [
       `# Flood-Net — the fade-margin model against every attenuator test since ${SINCE.slice(0, 4)}: ${run.model === 'cover' ? 'land-cover model' : `field-calibrated model, ${run.allowance} dB allowance`}, ${run.ground === 'lidar' ? 'LiDAR at the ends and obstacles' : '~30 m terrain'}`,

@@ -2005,10 +2005,7 @@ ${hubsFieldHtml()}
 
   function csvText() {
     if (!found || !results.length) return '';
-    const q = v => {
-      const s = String(v == null ? '' : v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
+    const q = v => csvEscape(v);
     const f1 = v => (v == null || !isFinite(v) ? '' : v.toFixed(1));
     const w = weights();
     const rows = [
