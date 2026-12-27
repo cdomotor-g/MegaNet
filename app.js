@@ -1208,13 +1208,14 @@ function markHits(text, terms, res) {
 // there is no leading run to point at, and pointing at part of it would claim
 // a match that was never made.
 function markAlertId(id, nums, ranges) {
+  // An address is digits, but a loaded station file may say anything.
   const str = String(id);
   if (ranges && ranges.some(([low, high]) => Number(id) >= low && Number(id) <= high)) {
-    return `<mark class="hit">${str}</mark>`;
+    return `<mark class="hit">${esc(str)}</mark>`;
   }
   let len = 0;
   for (const t of nums) if (t.length > len && str.startsWith(t)) len = t.length;
-  return len ? `<mark class="hit">${str.slice(0, len)}</mark>${str.slice(len)}` : str;
+  return len ? `<mark class="hit">${esc(str.slice(0, len))}</mark>${esc(str.slice(len))}` : esc(str);
 }
 
 // Names, station numbers and ALERT addresses as flat strings, built once per

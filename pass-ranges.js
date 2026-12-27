@@ -230,10 +230,10 @@ function passRangeFoundText() {
 // because exclusions belong to the repeater rather than to a range — so an
 // address inside this range that survives passRangeCoversId cannot have been
 // excluded, and one that was excluded fails it everywhere. Range bounds are
-// numbers, so there is nothing here to escape.
+// numbers in the database, but a loaded file may hold anything, so escaped.
 function passRangesHtml(repeater, searchIds, ranges = []) {
   return (repeater.pass_ranges || []).map(p => {
-    const label = `${p.low}–${p.high}`;
+    const label = esc(`${p.low}–${p.high}`);
     const hit = searchIds.some(id => id >= p.low && id <= p.high && passRangeCoversId(repeater, id))
       // A searched window marks the ranges it overlaps — but on the same terms
       // as a single address, asked of every address on file inside the overlap.
