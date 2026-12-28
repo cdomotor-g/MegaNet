@@ -14,14 +14,9 @@ line — see [`.github/workflows/deploy-bridge.yml`](../.github/workflows/deploy
 > **HiveMQ Cloud Serverless, the broker this page sets up, retires on
 > 31 December 2026.** After that nothing can connect to it, and HiveMQ deletes
 > the cluster in the first week of January 2027. Don't start a new one from Part 1.
-> The replacement isn't chosen yet. What it must do: TLS on 8883, a user and
-> topic permissions for each device, and QoS 1 messages kept for the bridge while
-> it is away. EMQX Serverless keeps them for 2 hours only (its limits page,
-> December 2026); Mosquitto keeps them as long as
-> [`mosquitto.conf.example`](../bridge/deploy/mosquitto.conf.example) says.
-> A move changes the address and sign-in in every device, and `MQTT_URL`,
-> `MQTT_USERNAME` and `MQTT_PASSWORD` for the bridge, then a run of **Deploy the
-> MQTT bridge**. The topics and `MQTT_CLIENT_ID` stay as they are.
+> The replacement isn't chosen yet: the choices, and the steps for each, are in
+> [Moving off HiveMQ](#moving-off-hivemq-december-2026) at the end of this page.
+> The topics and `MQTT_CLIENT_ID` stay as they are.
 
 Budget about an hour. Nothing here is irreversible.
 
@@ -487,3 +482,81 @@ the credentials sheet that passes between them. With Sparkplug turned off the
 device publishes JSON under a free-form topic prefix, so it can be pointed at
 this scheme exactly; what it cannot do is name the payload's keys, which is one
 parser in `bridge/` and the page says which.
+
+---
+
+## Moving off HiveMQ, December 2026
+
+Checked on 28 December 2026 (UTC). Nothing here has been done yet. What a new
+broker must do: TLS on 8883, a user and topic permissions for each device, and
+QoS 1 messages kept for the bridge while it is away.
+
+| | Where it runs | Cost | Holds messages for the bridge | Catch |
+|---|---|---|---|---|
+| **Mosquitto on Fly.io** | Singapore | About US$3 a month on top of the bridge | As long as [`mosquitto.conf.example`](../bridge/deploy/mosquitto.conf.example) says | We run it, so we update it. The two apps together pass US$5, the level below which Fly has been waiving the bill |
+| **EMQX Serverless** | Its maker names Singapore for Asia-Pacific (2023 post; check the list when creating) | Free to 1 million session minutes and 1 GB a month | 2 hours, 1,000 messages | A new account. It allows every topic until a deny rule is added |
+| **HiveMQ Migration licence** | A server of our own | The licence is free: 100 connections for 12 months, then 25 | As configured | It is only a licence. HiveMQ asks for 4 CPUs and 4 GB of memory for its broker, and we have no such server |
+
+**Fly.io is closing Sydney.** It moves what runs there, `meganet-bridge`
+included, to Singapore from 1 February 2027, finishing by the end of March. So a
+new broker goes straight to `sin`. The bridge can move at the same time (type
+`sin` as the region when running **Deploy the MQTT bridge**, then check that the
+old machine is gone) or wait for Fly to do it.
+
+**Give the broker a name we own**, such as `mqtt.floodwarning.net`, where the
+broker allows it. Then the next move is one DNS change and no visit to a device.
+Fly allows it. EMQX Serverless is reached by its own hostname.
+
+### What changes in an ELPRO 115E-2
+
+Only the broker row on its MQTT page. Everything else stays as
+[the blanks sheet](elpro115e_blanks_sheet.md) has it.
+
+| Field | New value |
+|---|---|
+| **IP/Name** | The new hostname, with no `mqtts://` and no `:8883` |
+| **User name** | `station-elpro_test`, unchanged |
+| **Password** | The one set at the new broker. Setting the same one there means only the hostname changes |
+| **Port** | `8883`, unchanged |
+| **TLS** | Ticked, unchanged |
+| **CA certificate** | Fly: try it as it is first, because Fly and HiveMQ both use Let's Encrypt. EMQX: use the CA file its **Overview** page offers |
+| **Client ID**, topic prefix, queue | Unchanged. Sparkplug stays **OFF** |
+
+### Steps: Mosquitto on Fly.io
+
+1. Write the broker's Dockerfile, its Fly settings and a deploy button, and test
+   them on a GitHub runner. **Not written yet.**
+2. In GitHub → **Settings** → **Secrets and variables** → **Actions**, add a
+   password for the bridge and one for the ELPRO.
+3. Run the broker's deploy, then add the DNS name in Cloudflare (DNS only, not
+   proxied) and its certificate in Fly.
+4. Change `MQTT_URL` and `MQTT_PASSWORD`, and run **Deploy the MQTT bridge**.
+5. Type the new hostname into the ELPRO, and press save.
+
+### Steps: EMQX Serverless
+
+1. Sign up, create a **Serverless** deployment, pick the nearest region, and set
+   the spend limit to 0.
+2. **Access Control → Authentication:** add `meganet-bridge` and
+   `station-elpro_test`, each with its own password.
+3. **Access Control → Authorization:** allow `meganet-bridge` to **subscribe** to
+   `meganet/v1/#`, and `station-elpro_test` to **publish** to
+   `meganet/v1/elpro_test/#`. Then, for **All Users**, **deny** `#` for both.
+   Without that last rule any user can write any station's readings.
+4. Change `MQTT_URL` (`mqtts://<hostname>:8883`) and `MQTT_PASSWORD`, and run
+   **Deploy the MQTT bridge**.
+5. Type the new hostname into the ELPRO, and press save.
+
+### Check, whichever it is
+
+`meganet.bridge_health` shows `connected` true, and `last_message_at` moves on
+within a few minutes of the ELPRO saving. Move the bridge first, then the ELPRO:
+a message sent to the new broker before the bridge has ever connected there is
+held for nobody.
+
+Sources: HiveMQ's [end of life page](https://docs.hivemq.com/hivemq-cloud/serverless-end-of-life.html)
+and [system requirements](https://docs.hivemq.com/hivemq/latest/user-guide/system-requirements.html);
+Fly's [region notice](https://fly.io/changelog/2027-region-consolidation.md),
+[services](https://docs.fly.io/networking/services) and
+[pricing](https://docs.fly.io/about/pricing); EMQX's
+[migration walkthrough](https://www.emqx.com/en/blog/migrate-hivemq-cloud-serverless-to-emqx-cloud).
