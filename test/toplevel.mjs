@@ -222,6 +222,15 @@ const ACCEPTED = {
          + 'never runs it. Constrains nothing below it.',
     },
   ],
+  'base-station-setup.js': [
+    {
+      match: "if (typeof module !== 'undefined' && module.exports) module.exports = BsSetup;",
+      why: 'The Add a base station guide\'s CommonJS registration: test/base-station-setup.mjs '
+         + 'requires this same file and walks its steps with a pretend SD card and a pretend '
+         + 'database. Guarded so the browser, where `module` is undefined, never runs it. '
+         + 'Constrains nothing below it.',
+    },
+  ],
   'quansheng-flash.js': [
     {
       match: "if (typeof module !== 'undefined' && module.exports) module.exports = QsFlash;",

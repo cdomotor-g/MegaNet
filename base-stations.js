@@ -2998,13 +2998,18 @@ const BaseStations = (function () {
 
   // ── the tab ──────────────────────────────────────────────────────────────
 
+  // Base-station-setup.js's guide, SD card to online. Its panel is the empty
+  // #bss-panel at the top of the tab, which it draws and keeps for itself.
+  const addBtn = cls => (typeof BsSetup === 'undefined' ? ''
+    : `<button id="bss-open"${cls ? ` class="${cls}"` : ''} onclick="BsSetup.open()">➕ Add a base station</button>`);
+
   function outsideHtml() {
     return `<div class="panel">
       <div class="panel-header"><h2>Base stations</h2></div>
       <p class="small">Every base station's health on one list — whether it is checking in, its receivers, its uplink, its power and temperature — and, for an administrator, asking one of them to change a setting, restart, install an update or show its log, without going to site.</p>
       <p class="small">A base station is never reached from here: it checks in with Flood-Net about once a minute, and what is asked waits for that. It can only be asked for a short list of things, never its token or its passwords, and its owner can turn this off on the station itself.</p>
-      ${typeof Auth !== 'undefined' && Auth.isSignedIn() ? '<p class="small">This needs an administrator.</p>'
-        : '<div class="button-group"><button class="primary" onclick="Auth.open()">🔑 Sign in</button></div>'}
+      ${typeof Auth !== 'undefined' && Auth.isSignedIn() ? `<p class="small">This needs an administrator.</p><div class="button-group">${addBtn('')}</div>`
+        : `<div class="button-group"><button class="primary" onclick="Auth.open()">🔑 Sign in</button>${addBtn('')}</div>`}
     </div>`;
   }
 
@@ -3018,7 +3023,7 @@ const BaseStations = (function () {
     const body = !isAdmin() ? outsideHtml() : `
       <div class="panel">
         <div class="panel-header"><h2 id="bs-list-h">Base stations</h2>
-          <button class="exp-btn-sm" onclick="BaseStations.load()">Refresh</button></div>
+          <div class="button-group">${addBtn('primary exp-btn-sm')}<button class="exp-btn-sm" onclick="BaseStations.load()">Refresh</button></div></div>
         <div id="bs-kpis">${list ? kpisHtml() : ''}</div>
         <div id="bs-msg">${msgHtml()}</div>
         <div id="bs-list">${list ? listHtml() : ''}</div>
@@ -3040,7 +3045,7 @@ const BaseStations = (function () {
           <button class="pill" onclick="switchTab('admin')">🛠️ Ingest tokens (Admin)</button>
         </div>
       </div>`;
-    return `<div class="page" style="--page-max:1200px"><h2 class="sr-only">Base Stations</h2><div class="stack">${body}</div></div>`;
+    return `<div class="page" style="--page-max:1200px"><h2 class="sr-only">Base Stations</h2><div class="stack"><div id="bss-panel" class="bss-host"></div>${body}</div></div>`;
   }
 
   function repaint() {
@@ -3048,7 +3053,9 @@ const BaseStations = (function () {
     const el = document.getElementById('main-content');
     if (!el) return;
     // Typing in either form survives: it is mirrored, and focus is put back.
-    keepFocus(el, () => { el.innerHTML = render(); });
+    // The guide's panel is moved across whole: what is typed there is its own.
+    const guide = document.getElementById('bss-panel');
+    keepFocus(el, () => { el.innerHTML = render(); const to = document.getElementById('bss-panel'); if (guide && to) to.replaceWith(guide); });
     paintIn();
     paintWf();
     paintSt();
@@ -3239,6 +3246,7 @@ const BaseStations = (function () {
   }
 
   function init() {
+    if (typeof BsSetup !== 'undefined') BsSetup.init();
     if (!isAdmin()) return;
     stop();
     load();
@@ -3253,6 +3261,13 @@ const BaseStations = (function () {
   }
 
   // ── what an administrator does ───────────────────────────────────────────
+
+  // The list as the guide just fetched it, so both say the same thing.
+  function take(r) { if (r) { setNow(r.now); list = r; error = null; repaintLive(); } }
+  function show(id) {
+    if (openId !== id) open(id);
+    else document.getElementById('bs-detail-h')?.scrollIntoView({ block: 'start' });
+  }
 
   function open(id) {
     if (openId === id) { close(); return; }
@@ -3401,7 +3416,7 @@ const BaseStations = (function () {
     if (state.activeTab === 'basestations') { repaint(); init(); }
   }
 
-  return { render, init, load, open, close, ask, askFrom, cancel, field, stick, resetForm, saveSettings,
+  return { render, init, load, open, close, show, take, ask, askFrom, cancel, field, stick, resetForm, saveSettings,
            keyField, addKey, removeKey, mailSet, authChanged, termOpen, termClose, wfWindow, chWindow, stWindow, stSave, inWindow, inSave, inGroup, inFor, inAll, inBreakSave, inOpen, inOpenAll, inOpenSave, inStation, inSortBy, sub, fold,
            // Pure, for test/basestations.mjs.
            _liveness: liveness, _flags: flags, _recoverHtml: recoverHtml, _lostHtml: lostHtml, _patchFrom: patchFrom, _formFrom: formFrom, _stickNowHtml: stickNowHtml, _parseChans: parseChans, _checksHtml: checksHtml, _decodersFor: decodersFor, _cmpVersion: cmpVersion, _lastInstall: lastInstall, _newestBeta: newestBeta, _betaVerdict: betaVerdict, _channelOf: channelOf, _selfChecksHtml: selfChecksHtml, _wfLoad: loadWf,

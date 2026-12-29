@@ -474,6 +474,11 @@ jobs:
         working-directory: test
         run: npm run qsflash
 
+      - name: Add a base station — the guide, with a pretend SD card and a pretend database
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run bssetup
+
       - name: RTL-SDR driver — a simulated V2, V3 and V4
         if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
         working-directory: test

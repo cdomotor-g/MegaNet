@@ -20,6 +20,33 @@ station's software. The database side is
 the waterfall) and [`db/README.md`](../db/README.md); `tools/check_base_stations.sql` holds the
 functions to the contract described here.
 
+## Adding one — SD card to online
+
+**➕ Add a base station**, at the top of the tab, is a guide in five steps
+(`base-station-setup.js`). [floodwarning.net/#add-base-station](https://floodwarning.net/#add-base-station)
+opens it directly.
+
+| Step | What happens | Where |
+|---|---|---|
+| 1. Pi | say which Raspberry Pi it is | anywhere |
+| 2. Flash | **Open Raspberry Pi Imager** starts Imager on RPi ALERT's list of images | a computer, Imager 2.0.3 or newer |
+| 3. Settings | name, station, channels, Wi-Fi and web page password, written to the card's **bootfs** drive as `rpi-alert.conf` | Chrome or Edge on a computer; any other browser downloads the file |
+| 4. Start | card, receiver, network, power | at the Pi |
+| 5. Online | the Pi asks for its token, an administrator checks the code and approves, and the guide says when it has checked in | anywhere, a phone included |
+
+**Flood-Net cannot flash the card itself.** No web page may write a whole drive:
+a browser's USB access leaves out storage devices, and its file access stops at
+files. So Imager writes the image, and Flood-Net does what is on either side of it.
+
+**The passwords stay in the browser.** They go into the file on the card (or the
+download) and nowhere else: not to Flood-Net, not into the page's markup, not
+into storage. Closing the guide or signing out forgets them. The Pi wipes them
+from the card once it has read them.
+
+What the file says is decided by RPi ALERT, not here: `vendor/rpi-alert/card.js`
+is a copy of its set-up page's own code, tested there against the Pi's reader.
+`tools/vendor/sync-rpi-alert.sh` refreshes it.
+
 ## Flood-Net never connects to a base station
 
 ```

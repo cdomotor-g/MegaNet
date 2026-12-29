@@ -1077,6 +1077,7 @@ const Auth = (function () {
                        typeof Tasks       !== 'undefined' ? Tasks       : null,
                        typeof SortBenchmarks !== 'undefined' ? SortBenchmarks : null,
                        typeof BaseStations !== 'undefined' ? BaseStations : null,
+                       typeof BsSetup     !== 'undefined' ? BsSetup     : null,
                        typeof NetworkReview !== 'undefined' ? NetworkReview : null,
                        typeof Alert2Plan !== 'undefined' ? Alert2Plan : null,
                        typeof StationHistory !== 'undefined' ? StationHistory : null,

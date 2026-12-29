@@ -17034,6 +17034,51 @@ tr.rx-sel th, tr.rx-sel td { background: color-mix(in srgb, var(--accent) 10%, t
 .qsf-key dt { font-weight: 600; margin-top: .3rem; }
 .qsf-key dd { margin: 0 0 0 .8rem; }
 .qsf-log pre { max-height: 14rem; overflow: auto; font-size: .8rem; white-space: pre-wrap; }
+
+/* Add a base station (base-station-setup.js): a strip of five steps, one open
+   at a time. .qsf-say and .qsf-key are the radio updater's, above. */
+.bss-host:empty { display: none; }
+.bss-strip { list-style: none; margin: .75rem 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
+.bss-strip button { width: 100%; min-height: 2.75rem; display: grid; justify-items: center; gap: .15rem; padding: .45rem .2rem; font-size: .8rem; color: var(--muted);
+                    border: 0; border-bottom: 3px solid var(--border); border-radius: var(--r-md) var(--r-md) 0 0; background: none; }
+.bss-ic { font-size: 1.35rem; line-height: 1.3; }
+.bss-strip .now button { border-bottom-color: var(--accent); color: var(--text); font-weight: 700; }
+.bss-strip .done button { border-bottom-color: var(--ok); }
+.bss-strip .done .bss-ic { color: var(--ok); font-weight: 700; }
+.bss-title { margin: 0 0 .5rem; font-size: 1.15rem; }
+.bss-title:focus { outline: none; }
+.bss-pis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: .5rem; }
+.bss-pi { display: flex; gap: .5rem; align-items: flex-start; padding: .6rem .7rem; border: 1px solid var(--ctl-border); border-radius: var(--r-md); cursor: pointer; }
+.bss-pi input { width: auto; margin-top: .2rem; }
+.bss-pi span span { display: block; color: var(--muted); }
+.bss-pi.is-on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.bss-go { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-size: 1.05rem; padding: .7rem 1.1rem; }
+.bss-press, .bss-do, .bss-track { list-style: none; margin: .75rem 0; padding: 0; }
+.bss-press { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .5rem; }
+.bss-press li { display: grid; grid-template-columns: 1.8rem 1fr; gap: .55rem; padding: .55rem .65rem; border: 1px solid var(--border); border-radius: var(--r-md); }
+.bss-press li > span > .small:first-child { display: block; color: var(--muted); }
+.bss-key { width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--border); font-size: .85rem; }
+.bss-do { display: grid; gap: .5rem; }
+.bss-do li { display: grid; grid-template-columns: 2rem 1fr; gap: .5rem; align-items: center; }
+.bss-do li > span:first-child { font-size: 1.35rem; }
+.bss-list { padding-left: 1.2rem; }
+.bss-list li { margin: .4rem 0; }
+.bss-form label > span:first-child { color: var(--muted); }
+.bss-form input, .bss-form select { color: var(--text); }
+.bss-latlon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.bss-latlon[hidden] { display: none; }
+.bss-cmd, .bss-file { overflow: auto; max-height: 16rem; font-size: .8rem; padding: .5rem; border: 1px solid var(--border); border-radius: var(--r-md); user-select: all; }
+.bss-file { user-select: auto; }
+.bss-nav { margin-top: 1rem; }
+.bss-phone code { overflow-wrap: anywhere; }
+.bss-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.bss-track li { padding: .5rem; text-align: center; border-radius: var(--r-md); border: 1px solid var(--border); color: var(--muted); }
+.bss-track li.now { border-color: var(--accent); color: var(--text); font-weight: 700; }
+.bss-track li.done { border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.bss-track li span { margin-right: .3rem; }
+.bss-req { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: flex-start; margin: .5rem 0; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: var(--r-md); }
+.bss-req.is-mine { border-color: var(--accent); }
+.bss-req .button-group { margin-top: .4rem; }
 .qs-meter { display: block; height: 4px; margin-top: 2px; border-radius: 2px; background: var(--border); overflow: hidden; min-width: 48px; }
 .qs-meter i { display: block; height: 100%; width: var(--w, 0%); background: var(--m, var(--accent)); }
 .m-strong { --m: var(--rssi-strong); } .m-good { --m: var(--rssi-good); } .m-fair { --m: var(--rssi-fair); }

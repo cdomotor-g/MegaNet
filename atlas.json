@@ -482,6 +482,8 @@
         "health.js",
         "health-*.js",
         "base-stations.js",
+        "base-station-setup.js",
+        "vendor/rpi-alert/",
         "backbone.js",
         "investigations.js",
         "methodology.js",
@@ -843,6 +845,32 @@
         "date": "2026-11-08"
       },
       "on_change": "Match WINDOWS in base-stations.js (and sdr-pi.js where the rule is shared) to the new RATES and USABLE; run cd test && npm run basestations && npm run sdrpi; bump the version stamp."
+    },
+    {
+      "id": "rpi-alert-card",
+      "from": "rpi-alert",
+      "provider": "setup-site",
+      "into": "network-health",
+      "what": "What goes on a base station's SD card (site/card.js), copied byte for byte into vendor/rpi-alert/, which the Base Stations tab's Add a base station guide (base-station-setup.js) uses to write rpi-alert.conf the same way the set-up page does.",
+      "how": "vendored",
+      "watch": [
+        "site/card.js"
+      ],
+      "since": {
+        "file": "vendor/rpi-alert/SOURCE",
+        "pattern": "commit:\\s+([0-9a-f]{40})"
+      },
+      "on_change": "Run tools/vendor/sync-rpi-alert.sh: it copies the file, moves the commit in vendor/rpi-alert/SOURCE and runs npm run bssetup; bump the version stamp."
+    },
+    {
+      "id": "rpi-alert-image-list",
+      "from": "rpi-alert",
+      "provider": "setup-site",
+      "into": "network-health",
+      "what": "os_list.json, the list Raspberry Pi Imager opens on from the Add a base station guide; the guide also reads it for the version and the direct download.",
+      "how": "live",
+      "url": "https://cdomotor-g.github.io/RPi_ALERT/os_list.json",
+      "on_change": "Nothing while it stays an Imager repository (imager.devices, os_list[].name, url, devices) and the image names keep -arm64. and -armhf.; if the names change, bring stepFlash() in base-station-setup.js into line and run npm run bssetup."
     },
     {
       "id": "rpi-alert-security-review",

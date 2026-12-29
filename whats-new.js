@@ -25,6 +25,10 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 323, date: '2026-12-29', items: [
+      '📡 <strong>Add a base station, from a blank SD card to online.</strong> <em>➕ Add a base station</em>, at the top of the Base Stations tab, walks you through it in five steps: which Raspberry Pi, flashing the card, its name, station, channels and Wi-Fi, starting it, and approving it. '
+        + 'Flood-Net opens Raspberry Pi Imager with the right image listed, writes the settings onto the card for you, and shows the station come online. The card steps need Chrome or Edge on a computer; approving works on a phone.',
+    ] },
     { n: 322, date: '2026-12-22', items: [
       '💬 <strong>Tooltips on or off, in one press.</strong> A new <em>💬 Tooltips</em> button in the banner, beside Share, turns every tooltip in Flood-Net off, or back on: the notes that pop up when you rest the pointer on a button, a word or the map. '
         + 'Your choice is kept on this device for next time. On a phone it is in the <em>⋯</em> menu, and Search (Ctrl+K) finds it too. The 💬 on the Stations map still turns just the map’s notes off.',

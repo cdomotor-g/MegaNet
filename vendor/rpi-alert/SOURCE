@@ -1,0 +1,13 @@
+card.js is a verbatim copy of site/card.js from https://github.com/cdomotor-g/RPi_ALERT
+(MIT, see LICENSE here): what goes on a base station's SD card, shared with the RPi ALERT
+set-up page, so a card set up in Flood-Net and one set up there are the same card.
+Do not edit it: change it there, where agent/test/card.test.js reads the card back through
+the Pi's own reader, and run tools/vendor/sync-rpi-alert.sh.
+
+repository: https://github.com/cdomotor-g/RPi_ALERT
+commit:     db3c3e37747357c4b67f15b4fa955134632cbc29 (2026-12-29)
+
+card.js   which image suits which Pi, the link that opens Raspberry Pi Imager on RPi ALERT's
+          list, the text of rpi-alert.conf, and writing it to the card's bootfs drive (pure)
+
+Flood-Net loads it only when the guide opens (base-station-setup.js), not with the page.

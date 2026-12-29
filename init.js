@@ -192,6 +192,11 @@ if (typeof window !== 'undefined') Workbench.restoreFromUrl();
 // for Workbench's reason, and after it: the two never share a URL.
 if (typeof window !== 'undefined') AdminTokens.restoreFromUrl();
 
+// The guide to a new base station (base-station-setup.js): #add-base-station
+// opens it on the Base Stations tab — the link a phone hands to the computer
+// with the SD card. After the first render for Workbench's reason.
+if (typeof window !== 'undefined') BsSetup.restoreFromUrl();
+
 // SoRT's scope builder (0095): #tasks=… opens the Tasks tab on a review of the
 // jobs a forum agreed, nothing made until somebody who may hand out tasks
 // presses Create (tasks.js). After the first render for Workbench's reason;
