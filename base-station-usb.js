@@ -401,7 +401,7 @@ const BsUsb = (function () {
       + li('🔘', '<b>Hold the Pi\'s power button down.</b>')
       + li('🔌', 'Still holding it, run a USB-C <b>data</b> cable from the Pi\'s power socket to this computer. Then let go.')
       + '</ol>'
-      + (windows ? '<p class="small">Windows needs Raspberry Pi\'s USB driver first. Raspberry Pi Imager 2.1 or newer brings it: install that once, or open it with the Pi plugged in like this and say yes when it offers the driver.</p>' : '')
+      + (windows ? '<p class="small">Windows needs Raspberry Pi\'s USB driver first. The installer of Raspberry Pi Imager 2.1 or newer puts it on: run that once, and say yes when Windows asks about the driver.</p>' : '')
       + '<div class="button-group">' + btn(s.dev || s.steps.length ? '🔗 Choose the Pi again' : '🔗 Connect to the Pi', 'connect()', s.cards ? '' : 'primary', s.busy) + '</div>'
       + '<p class="small">It restarts twice on the way, so the browser may ask you to choose it up to three times.</p>';
     if (s.cards) {
