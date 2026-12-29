@@ -1,0 +1,14 @@
+xz-decompress.min.js is a verbatim copy of dist/package/xz-decompress.min.js from the npm
+package xz-decompress. Do not edit it.
+
+package:    https://www.npmjs.com/package/xz-decompress
+repository: https://github.com/httptoolkit/xz-decompress
+version:    0.2.3
+integrity:  sha512-O8v6HG8T0PrKBcpyWA13GkSYWFvncwzuzcLx5A7++l3HsE3atmoetXjIxrZ/JV/nbvSZ7WS4+3XvREZuVn+rEA==
+sha256:     d83649874b6198df07340a88377613ccd2267aebb9f18b3be26c6904a81bac52 (this file)
+
+Unpacks a .img.xz as it is read, in WebAssembly. As a classic script it makes one global,
+window['xz-decompress'].XzReadableStream.
+
+Flood-Net loads it only when the USB cable experiment writes an image
+(base-station-usb.js), not with the page. test/base-station-usb.mjs checks the sha256.

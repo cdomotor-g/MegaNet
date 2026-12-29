@@ -3045,7 +3045,7 @@ const BaseStations = (function () {
           <button class="pill" onclick="switchTab('admin')">🛠️ Ingest tokens (Admin)</button>
         </div>
       </div>`;
-    return `<div class="page" style="--page-max:1200px"><h2 class="sr-only">Base Stations</h2><div class="stack"><div id="bss-panel" class="bss-host"></div>${body}</div></div>`;
+    return `<div class="page" style="--page-max:1200px"><h2 class="sr-only">Base Stations</h2><div class="stack"><div id="bss-panel" class="bss-host"></div><div id="bsu-panel" class="bss-host"></div>${body}</div></div>`;
   }
 
   function repaint() {
@@ -3053,9 +3053,9 @@ const BaseStations = (function () {
     const el = document.getElementById('main-content');
     if (!el) return;
     // Typing in either form survives: it is mirrored, and focus is put back.
-    // The guide's panel is moved across whole: what is typed there is its own.
-    const guide = document.getElementById('bss-panel');
-    keepFocus(el, () => { el.innerHTML = render(); const to = document.getElementById('bss-panel'); if (guide && to) to.replaceWith(guide); });
+    // The guide's panel, and the USB experiment's, are moved across whole: what is typed there is theirs.
+    const kept = ['bss-panel', 'bsu-panel'].map(id => document.getElementById(id));
+    keepFocus(el, () => { el.innerHTML = render(); kept.forEach(x => { const to = x && document.getElementById(x.id); if (to) to.replaceWith(x); }); });
     paintIn();
     paintWf();
     paintSt();
@@ -3247,6 +3247,7 @@ const BaseStations = (function () {
 
   function init() {
     if (typeof BsSetup !== 'undefined') BsSetup.init();
+    if (typeof BsUsb !== 'undefined') BsUsb.init();
     if (!isAdmin()) return;
     stop();
     load();

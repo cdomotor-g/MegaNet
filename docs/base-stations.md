@@ -34,9 +34,20 @@ opens it directly.
 | 4. Start | card, receiver, network, power | at the Pi |
 | 5. Online | the Pi asks for its token, an administrator checks the code and approves, and the guide says when it has checked in | anywhere, a phone included |
 
-**Flood-Net cannot flash the card itself.** No web page may write a whole drive:
-a browser's USB access leaves out storage devices, and its file access stops at
-files. So Imager writes the image, and Flood-Net does what is on either side of it.
+**Flood-Net cannot flash a card in a card reader.** No web page may write a whole
+drive: a browser's USB access leaves out storage devices, and its file access stops
+at files. So Imager writes the image, and Flood-Net does what is on either side of it.
+
+**There is an experiment that needs no card reader, for a Pi 5 only**
+(`base-station-usb.js`, a fold at the end of step 2 when a Pi 5 is chosen). A Pi 5
+plugged in with its power button held is not a drive: it waits to be sent something
+to start. Flood-Net sends it Raspberry Pi's own small Linux (fetched from their
+GitHub at fixed commits, refused if its SHA-256 differs), which writes the image to
+the card in the Pi and then the settings. **It has only ever run against a pretend
+Pi, in `test/base-station-usb.mjs`.** On Windows it needs the USB driver that
+Raspberry Pi Imager 2.1 installs. A Pi 4 needs a permanent change to its boot
+settings first and a Pi 3 B cannot do it, so neither is offered. Imager 2.1 can do
+the same job over the same cable.
 
 **The passwords stay in the browser.** They go into the file on the card (or the
 download) and nowhere else: not to Flood-Net, not into the page's markup, not

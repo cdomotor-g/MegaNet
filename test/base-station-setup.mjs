@@ -187,6 +187,10 @@ start(4);
 check('somebody who is not an administrator is told who can', /administrator/.test(BsSetup._html('phone')) && !BsSetup._html('phone').includes('Auth.open'));
 signedIn = false;
 check('signed out: a sign-in button', BsSetup._html('phone').includes('Auth.open()'));
+globalThis.BsUsb = {};
+const fold = (pi, dev) => { BsSetup._with({ step: 1, pi }); return BsSetup._html(dev).includes('BsSetup.usb()'); };
+check('the USB cable experiment is offered for a Pi 5 on a computer, and nowhere else', fold('pi5', 'card') && !fold('pi5', 'phone') && !fold('pi4', 'card') && !fold('pi3', 'card'));
+delete globalThis.BsUsb;
 
 const failed = results.filter(r => !r.pass);
 console.log(failed.length ? `\nFAIL — ${failed.length} of ${results.length} checks.` : `PASS — ${results.length} checks of the Add a base station guide.`);

@@ -110,7 +110,7 @@ const BsSetup = (function () {
     const x = o || {};
     const secret = SECRETS.includes(k);
     return '<label' + (x.full ? ' class="full"' : '') + '><span>' + label + '</span><input id="bss-' + k + '" name="' + k + '"'
-      + (secret ? ' type="password" autocomplete="new-password" data-secret="' + k + '"' : ' value="' + esc(v[k]) + '" autocomplete="off"')
+      + (secret ? ' type="password" autocomplete="new-password" data-secret="' + k + '"' : ' type="text" value="' + esc(v[k]) + '" autocomplete="off"')
       + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + (x.max ? ' maxlength="' + x.max + '"' : '')
       + (x.mode ? ' inputmode="' + x.mode + '"' : '') + ' spellcheck="false" oninput="BsSetup.field(\'' + k + '\', this.value)">'
       + (x.note ? '<span class="small">' + x.note + '</span>' : '') + '</label>';
@@ -159,6 +159,8 @@ const BsSetup = (function () {
       + (img ? '<li>Or <a href="' + esc(img.url) + '" rel="noopener">download the ' + term('image') + '</a>' + (img.image_download_size ? ' (' + Math.round(img.image_download_size / 1e6) + ' MB)' : '') + ' and choose <b>Use custom</b> in Imager\'s list of systems.</li>'
         : s.listErr ? '<li>The image itself is on <a href="' + esc(lib.SITE) + '" target="_blank" rel="noopener">the RPi ALERT set-up page</a>.</li>' : '')
       + '</ul></details>'
+      + (dev !== 'phone' && s.pi === 'pi5' && typeof BsUsb !== 'undefined' ? '<details class="qsf-key" data-fold="usb"><summary>No card reader? An experiment for a Pi 5</summary>'
+        + '<p>The card can stay in the Pi and be flashed over its USB-C cable. It has never been tried on a real Pi, so only with a spare one. ' + btn('🧪 Try it', 'usb()') + '</p></details>' : '')
       + next('The card is written');
   }
 
@@ -184,7 +186,7 @@ const BsSetup = (function () {
       + '<form class="bss-form" autocomplete="off" onsubmit="return false">'
       + '<div class="form-grid">'
       + box(v, 'name', 'Name of this base station', { ph: 'e.g. Mt Stuart base', max: 80, full: true })
-      + '<label class="full"><span>The station it is at</span><input id="bss-station" list="bss-stations" placeholder="Station name or number" autocomplete="off" spellcheck="false" value="'
+      + '<label class="full"><span>The station it is at</span><input type="text" id="bss-station" list="bss-stations" placeholder="Station name or number" autocomplete="off" spellcheck="false" value="'
       + esc(v.station ? v.station.shown : '') + '" onfocus="BsSetup.fillStations()" oninput="BsSetup.station(this.value)"><datalist id="bss-stations"></datalist><span class="small" id="bss-station-note">' + esc(stationNote()) + '</span></label>'
       + '<div class="full bss-latlon" id="bss-latlon"' + (v.station ? ' hidden' : '') + '>'
       + box(v, 'latitude', '…or its latitude', { ph: '-27.4698', mode: 'text', max: 14 }) + box(v, 'longitude', 'and longitude', { ph: '153.0251', mode: 'text', max: 14 }) + '</div>'
@@ -364,6 +366,7 @@ const BsSetup = (function () {
     const p = document.getElementById('bss-problems'), f = document.getElementById('bss-file');
     if (p) p.innerHTML = problemsHtml();
     if (f) f.textContent = fileShown();
+    if (typeof BsUsb !== 'undefined') BsUsb.settingsChanged();
   }
 
   // ── onto the card ────────────────────────────────────────────────────────
@@ -469,6 +472,15 @@ const BsSetup = (function () {
     if (typeof AdminTokens !== 'undefined') AdminTokens.restoreFromUrl();
     if (typeof Toast !== 'undefined') Toast.done('An older base station has this name. Choose here to replace it, then come back to Base Stations.');
   }
+
+  // The USB cable experiment (base-station-usb.js) has a panel of its own and
+  // puts these settings on the card itself, when they are complete.
+  function usb() { if (typeof BsUsb !== 'undefined') BsUsb.open(); }
+  function usbSettings() {
+    const ok = !!(s.open && s.v && lib && !problems().length);
+    return { ok, name: ok ? s.v.station_name : '', file: lib ? lib.FILE : '', text: () => fileText() };
+  }
+  function usbWrote() { if (!s.open) return; s.wrote = 'card'; s.wroteAt = Date.now(); s.say = null; paint(); }
 
   function openStation(id) { if (typeof BaseStations !== 'undefined') BaseStations.show(id); }
 
@@ -621,10 +633,10 @@ const BsSetup = (function () {
     open();
   }
 
-  return { open, close, go, init, authChanged, restoreFromUrl, setPi, openedImager, field, station, fillStations, write, download,
+  return { open, close, go, init, authChanged, restoreFromUrl, usb, setPi, openedImager, field, station, fillStations, write, download,
            approve, openStation, another, copyLink, isOpen: () => s.open,
            // Pure, or handed their state, for test/base-station-setup.mjs.
-           _deviceOf: deviceOf, _findStation: findStation, _html: html, _poll: poll, _fileText: fileText,
+           _settings: usbSettings, _wrote: usbWrote, _deviceOf: deviceOf, _findStation: findStation, _html: html, _poll: poll, _fileText: fileText,
            _with: (x, c) => { if (c) lib = c; s = Object.assign(fresh(), { open: true }, x); begin(); return s; } };
 })();
 

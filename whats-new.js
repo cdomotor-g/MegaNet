@@ -25,6 +25,9 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 324, date: '2026-12-29', items: [
+      '🧪 <strong>An experiment: flash a Pi 5 with no card reader.</strong> In <em>➕ Add a base station</em>, choose Pi 5, and the end of step 2 offers to flash the card while it is still in the Pi, over its USB-C cable. It has not been tried on a real Pi yet, so use a spare one. It needs Chrome or Edge on a computer.',
+    ] },
     { n: 323, date: '2026-12-29', items: [
       '📡 <strong>Add a base station, from a blank SD card to online.</strong> <em>➕ Add a base station</em>, at the top of the Base Stations tab, walks you through it in five steps: which Raspberry Pi, flashing the card, its name, station, channels and Wi-Fi, starting it, and approving it. '
         + 'Flood-Net opens Raspberry Pi Imager with the right image listed, writes the settings onto the card for you, and shows the station come online. The card steps need Chrome or Edge on a computer; approving works on a phone.',

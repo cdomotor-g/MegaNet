@@ -479,6 +479,11 @@ jobs:
         working-directory: test
         run: npm run bssetup
 
+      - name: Base station over USB — a pretend Pi 5, flashed and read back
+        if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
+        working-directory: test
+        run: npm run bsusb
+
       - name: RTL-SDR driver — a simulated V2, V3 and V4
         if: ${{ !cancelled() && steps.syntax.outcome == 'success' }}
         working-directory: test

@@ -231,6 +231,14 @@ const ACCEPTED = {
          + 'Constrains nothing below it.',
     },
   ],
+  'base-station-usb.js': [
+    {
+      match: "if (typeof module !== 'undefined' && module.exports) module.exports = BsUsb;",
+      why: 'The USB cable experiment\'s CommonJS registration: test/base-station-usb.mjs requires '
+         + 'this same file and flashes a pretend Pi 5 with it. Guarded so the browser, where '
+         + '`module` is undefined, never runs it. Constrains nothing below it.',
+    },
+  ],
   'quansheng-flash.js': [
     {
       match: "if (typeof module !== 'undefined' && module.exports) module.exports = QsFlash;",
