@@ -17046,7 +17046,6 @@ tr.rx-sel th, tr.rx-sel td { background: color-mix(in srgb, var(--accent) 10%, t
 .bss-strip .done button { border-bottom-color: var(--ok); }
 .bss-strip .done .bss-ic { color: var(--ok); font-weight: 700; }
 .bss-title { margin: 0 0 .5rem; font-size: 1.15rem; }
-.bss-title:focus { outline: none; }
 .bss-pis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: .5rem; }
 .bss-pi { display: flex; gap: .5rem; align-items: flex-start; padding: .6rem .7rem; border: 1px solid var(--ctl-border); border-radius: var(--r-md); cursor: pointer; }
 .bss-pi input { width: auto; margin-top: .2rem; }
