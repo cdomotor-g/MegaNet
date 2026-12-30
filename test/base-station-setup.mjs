@@ -189,7 +189,7 @@ signedIn = false;
 check('signed out: a sign-in button', BsSetup._html('phone').includes('Auth.open()'));
 globalThis.BsUsb = {};
 const fold = (pi, dev) => { BsSetup._with({ step: 1, pi }); return BsSetup._html(dev).includes('BsSetup.usb()'); };
-check('the USB cable experiment is offered for a Pi 5 on a computer, and nowhere else', fold('pi5', 'card') && !fold('pi5', 'phone') && !fold('pi4', 'card') && !fold('pi3', 'card'));
+check('the USB cable experiment is offered for a Pi 5 or a Pi 4 on a computer, and nowhere else', fold('pi5', 'card') && fold('pi4', 'card') && !fold('pi5', 'phone') && !fold('pi4', 'phone') && !fold('pi3', 'card'));
 delete globalThis.BsUsb;
 
 const failed = results.filter(r => !r.pass);

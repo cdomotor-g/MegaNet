@@ -25,6 +25,9 @@ const WhatsNew = (() => {
 
   // Newest first. `html` is trusted markup — it is written here, not typed in.
   const ENTRIES = [
+    { n: 325, date: '2026-12-31', items: [
+      '🧪 <strong>The no-card-reader experiment now takes a Pi 4 B too.</strong> In <em>➕ Add a base station</em>, choose Pi 4, and the end of step 2 shows how a Pi 4 that is already running can have its card flashed over its USB-C cable. Nothing in the Pi is changed for good: until you press Erase, unplugging it and plugging it in again brings it back as it was. It has not been tried on a real Pi yet, so use a spare one.',
+    ] },
     { n: 324, date: '2026-12-29', items: [
       '🧪 <strong>An experiment: flash a Pi 5 with no card reader.</strong> In <em>➕ Add a base station</em>, choose Pi 5, and the end of step 2 offers to flash the card while it is still in the Pi, over its USB-C cable. It has not been tried on a real Pi yet, so use a spare one. It needs Chrome or Edge on a computer.',
     ] },

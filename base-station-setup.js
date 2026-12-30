@@ -159,7 +159,7 @@ const BsSetup = (function () {
       + (img ? '<li>Or <a href="' + esc(img.url) + '" rel="noopener">download the ' + term('image') + '</a>' + (img.image_download_size ? ' (' + Math.round(img.image_download_size / 1e6) + ' MB)' : '') + ' and choose <b>Use custom</b> in Imager\'s list of systems.</li>'
         : s.listErr ? '<li>The image itself is on <a href="' + esc(lib.SITE) + '" target="_blank" rel="noopener">the RPi ALERT set-up page</a>.</li>' : '')
       + '</ul></details>'
-      + (dev !== 'phone' && s.pi === 'pi5' && typeof BsUsb !== 'undefined' ? '<details class="qsf-key" data-fold="usb"><summary>No card reader? An experiment for a Pi 5</summary>'
+      + (dev !== 'phone' && (s.pi === 'pi5' || s.pi === 'pi4') && typeof BsUsb !== 'undefined' ? '<details class="qsf-key" data-fold="usb"><summary>No card reader? An experiment for a ' + (s.pi === 'pi5' ? 'Pi 5' : 'Pi 4 that already runs') + '</summary>'
         + '<p>The card can stay in the Pi and be flashed over its USB-C cable. It has never been tried on a real Pi, so only with a spare one. ' + btn('🧪 Try it', 'usb()') + '</p></details>' : '')
       + next('The card is written');
   }
@@ -475,7 +475,7 @@ const BsSetup = (function () {
 
   // The USB cable experiment (base-station-usb.js) has a panel of its own and
   // puts these settings on the card itself, when they are complete.
-  function usb() { if (typeof BsUsb !== 'undefined') BsUsb.open(); }
+  function usb() { if (typeof BsUsb !== 'undefined') BsUsb.open(s.pi); }
   function usbSettings() {
     const ok = !!(s.open && s.v && lib && !problems().length);
     return { ok, name: ok ? s.v.station_name : '', file: lib ? lib.FILE : '', text: () => fileText() };

@@ -1164,6 +1164,19 @@ See `meganet_agent.py` (`_run_turn` and the loop in `run_agent`) for the full,
 commented implementation, including `pause_turn` handling and returning tool
 results as *only* `tool_result` blocks (required for programmatic tool calls).
 
+## `pi4-usb.sh` — ready a running Pi 4 to be flashed over USB (experiment)
+
+Run on the Pi itself, from Flood-Net's *Add a base station* guide. It puts Raspberry
+Pi's flashing system beside what is on the card and starts it once, on `go`. What it
+does and why it can be undone is in its own header and `docs/base-stations.md`.
+Checked by `npm run bsusb`; never yet run on a real Pi.
+
+```
+sudo bash pi4-usb.sh         # fetch, check, put on the card; restarts nothing
+sudo bash pi4-usb.sh go      # restart into it, once
+sudo bash pi4-usb.sh undo    # take it off again
+```
+
 ## `install-rtlsdr-driver.cmd` — the WinUSB driver for an RTL-SDR stick, on Windows
 
 The Serial Monitor's RTL-SDR card reaches the stick over WebUSB, and on Windows a

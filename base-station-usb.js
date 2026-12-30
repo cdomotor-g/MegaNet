@@ -1,16 +1,16 @@
 // MegaNet — base-station-usb.js
 //
-//   BsUsb   EXPERIMENT: flash a Raspberry Pi 5's SD card through the Pi's own
-//           USB-C port, from the browser, with no card reader and no Raspberry
-//           Pi Imager. A panel of its own under the Add a base station guide,
-//           which does not depend on it.
+//   BsUsb   EXPERIMENT: flash a Raspberry Pi 5's or Pi 4 B's SD card through the
+//           Pi's own USB-C port, from the browser, with no card reader and no
+//           Raspberry Pi Imager. A panel of its own under the Add a base station
+//           guide, which does not depend on it.
 //
 // It has never been run against a real Pi. Everything here is checked only
 // against the pretend Pi in test/base-station-usb.mjs, and the panel says so.
 //
-// How it goes. A Pi 5 powered up with its button held waits on USB instead of
-// starting (vendor 0a5c, product 2712). It is not a disk, so WebUSB may talk
-// to it. Three devices appear in turn, all of them the same Pi:
+// How it goes on a Pi 5. One powered up with its button held waits on USB
+// instead of starting (vendor 0a5c, product 2712). It is not a disk, so WebUSB
+// may talk to it. Three devices appear in turn, all of them the same Pi:
 //   1. its boot ROM, which takes a small loader (bootcode5.bin);
 //   2. that loader, which asks for files by name: we serve Raspberry Pi's
 //      bootfiles.bin, config.txt and boot.img, a small Linux;
@@ -24,8 +24,12 @@
 // in this repository: they are fetched from Raspberry Pi's own, at fixed
 // commits, and refused unless their SHA-256 is the one below.
 //
-// Only a Pi 5. A Pi 4 needs a one-off change to its boot settings that cannot
-// be undone, and a Pi 3 B cannot do it at all, so neither is offered.
+// A Pi 4 B has no button to hold. Raspberry Pi's own way to have one wait on USB
+// blows a fuse in it, for good, so that is not offered. Instead a Pi 4 that is
+// already running puts Raspberry Pi's Linux on its card beside its own and is
+// told to start it once (tools/pi4-usb.sh, their "tryboot"). It then turns up
+// here as device 3, and the rest is the same. So it needs a card that works.
+// A Pi 3 B cannot do any of it.
 // Only an SD card: a Pi with other drives attached keeps them out of the list.
 //
 // The settings file holds passwords. It goes from the guide's memory down the
@@ -45,11 +49,12 @@ const BsUsb = (function () {
       sha: '905c806284ddf83a4e09befe7a0f32b0f478e468c2507b18e294e9d26493276b' },
   ];
   const XZ_LIB = 'vendor/xz-decompress/xz-decompress.min.js';
-  const BROADCOM = 0x0a5c, PI5 = 0x2712;
+  const BROADCOM = 0x0a5c, PI5 = 0x2712, PI4 = 0x2711;
   const OTHERS = { 0x2711: 'a Pi 4, 400 or Compute Module 4', 0x2764: 'a Pi 2, 3 or Compute Module 3', 0x2763: 'a Pi Zero, 1 A+ or Compute Module 1' };
   const GADGET = { vendorId: 0x18d1, productId: 0x4e40 };
   const FILTERS = [{ vendorId: BROADCOM, productId: PI5 }].concat(Object.keys(OTHERS).map(k => ({ vendorId: BROADCOM, productId: Number(k) })), [GADGET]);
   const CHUNK = 16384;
+  const PI4_GET = 'curl -fsSLO https://floodwarning.net/tools/pi4-usb.sh\nsudo bash pi4-usb.sh';
   const MOUNT = '/mnt/bootfs';
   const SEGMENT_MAX = 32 * 1024 * 1024;
   const BLOCK = 4096;
@@ -379,7 +384,7 @@ const BsUsb = (function () {
 
   let s = fresh();
   let filesOnce = null;
-  function fresh() { return { open: false, file: null, say: null, busy: false, writing: false, dev: null, fb: null, cards: null, part: 0, stop: false, steps: [] }; }
+  function fresh() { return { open: false, model: 'pi5', file: null, say: null, busy: false, writing: false, dev: null, fb: null, cards: null, part: 0, stop: false, steps: [] }; }
   const usb = () => (typeof navigator !== 'undefined' && navigator.usb) || null;
   const btn = (label, onclick, cls, off) => '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + (off ? ' disabled' : '') + ' onclick="BsUsb.' + onclick + '">' + label + '</button>';
   const gb = n => (n / 1e9).toFixed(n < 1e10 ? 1 : 0) + ' GB';
@@ -389,21 +394,27 @@ const BsUsb = (function () {
     const windows = typeof navigator !== 'undefined' && /Windows/.test(navigator.userAgent);
     const ready = typeof BsSetup !== 'undefined' ? BsSetup._settings() : null;
     const li = (icon, t) => '<li><span aria-hidden="true">' + icon + '</span><span>' + t + '</span></li>';
-    let h = '<div class="panel bss" aria-labelledby="bsu-h"><div class="panel-header"><h2 id="bsu-h" tabindex="-1">🧪 Flash a Pi 5 over its USB cable</h2>'
+    let h = '<div class="panel bss" aria-labelledby="bsu-h"><div class="panel-header"><h2 id="bsu-h" tabindex="-1">🧪 Flash a Pi over its USB cable</h2>'
       + btn('Close', 'close()', 'exp-btn-sm', s.busy) + '</div>'
-      + '<p class="qsf-say warn"><b>Experiment.</b> This has never been tried on a real Pi. Use a spare Pi 5 and a card you can lose. The guide above is the way to set up a real base station.</p>'
-      + '<p class="small"><b>Pi 5 only.</b> A Pi 3 B, 3 B+, 2 or 1 B cannot do this. A Pi 4 needs a permanent change to it first, so it is left out.</p>';
+      + '<p class="qsf-say warn"><b>Experiment.</b> This has never been tried on a real Pi. Use a spare Pi and a card you can lose. The guide above is the way to set up a real base station.</p>'
+      + '<p class="small"><b>Pi 5 and Pi 4 B only.</b> A Pi 3 B, 3 B+, 2 or 1 B cannot do this.</p>';
     if (!canUsb) return h + '<p class="qsf-say">This needs Chrome or Edge on a computer.</p></div>';
     h += '<h3>1. The image</h3><p>Download the <b>arm64</b> image from <a href="https://github.com/cdomotor-g/RPi_ALERT/releases/latest" target="_blank" rel="noopener">the RPi ALERT releases</a>, then choose it. It can stay as .img.xz.</p>'
       + '<p><input type="file" id="bsu-file" aria-label="Card image" accept=".xz,.img" onchange="BsUsb.pick(this.files[0])"' + (s.busy ? ' disabled' : '') + '>' + (s.file ? ' ✓ ' + esc(s.file.name) + ' (' + Math.round(s.file.size / 1e6) + ' MB)' : '') + '</p>'
-      + '<h3>2. The Pi</h3><ol class="bss-do">'
-      + li('💾', 'The microSD card in the <b>Pi</b>, and no power or cable yet.')
-      + li('🔘', '<b>Hold the Pi\'s power button down.</b>')
-      + li('🔌', 'Still holding it, run a USB-C <b>data</b> cable from the Pi\'s power socket to this computer. Then let go.')
+      + '<h3>2. The Pi</h3><div class="button-group" role="group" aria-label="Which Pi">' + ['pi5', 'pi4'].map(m => '<button type="button" aria-pressed="' + (s.model === m) + '"' + (s.busy ? ' disabled' : '') + ' onclick="BsUsb.model(\'' + m + '\')">' + (m === 'pi5' ? 'Pi 5' : 'Pi 4 B') + '</button>').join('') + '</div>'
+      + '<ol class="bss-do">'
+      + (s.model === 'pi5' ? li('💾', 'The microSD card in the <b>Pi</b>, and no power or cable yet.')
+        + li('🔘', '<b>Hold the Pi\'s power button down.</b>')
+        + li('🔌', 'Still holding it, run a USB-C <b>data</b> cable from the Pi\'s power socket to this computer. Then let go.')
+        : li('💾', 'This Pi has to <b>work already</b>, with a card that starts it and a network. A blank card needs the guide above.')
+        + li('🔌', 'Shut it down. Unplug its power and everything in its USB ports. Then run a USB-C <b>data</b> cable from its power socket to this computer, and let it start.')
+        + li('⌨️', 'In a terminal on the Pi, run these. They put Raspberry Pi\'s flashing system beside what is there and restart nothing:<pre class="bss-cmd">' + esc(PI4_GET) + '</pre>')
+        + li('🔁', 'When it says Ready, run this. The Pi stops receiving and starts the flashing system, once:<pre class="bss-cmd">sudo bash pi4-usb.sh go</pre>')
+        + li('↩️', 'Changed your mind, or it never shows up? Unplug it and plug it in again, and it starts as before. Only <b>Erase</b>, below, cannot be undone.'))
       + '</ol>'
       + (windows ? '<p class="small">Windows needs Raspberry Pi\'s USB driver first. The installer of Raspberry Pi Imager 2.1 or newer puts it on: run that once, and say yes when Windows asks about the driver.</p>' : '')
       + '<div class="button-group">' + btn(s.dev || s.steps.length ? '🔗 Choose the Pi again' : '🔗 Connect to the Pi', 'connect()', s.cards ? '' : 'primary', s.busy) + '</div>'
-      + '<p class="small">It restarts twice on the way, so the browser may ask you to choose it up to three times.</p>';
+      + (s.model === 'pi5' ? '<p class="small">It restarts twice on the way, so the browser may ask you to choose it up to three times.</p>' : '');
     if (s.cards) {
       h += '<h3>3. Write it</h3>' + (s.cards.length ? '<p>' + (ready && ready.ok ? '✓ The guide\'s settings for <b>' + esc(ready.name) + '</b> go on too.' : 'The guide\'s step 3 is not filled in, so only the image goes on. Fill it in first to put the settings on as well.') + '</p>'
         + '<div class="button-group">' + s.cards.map((c, i) => btn('Erase the ' + (c.size ? gb(c.size) + ' ' : '') + 'card in the Pi and flash it…', 'write(' + i + ')', 'primary', s.busy || !s.file)).join('') + '</div>'
@@ -447,7 +458,7 @@ const BsUsb = (function () {
   // or null when the browser has to be asked for the next device.
   async function advance(u, dev, tell, files, ms) {
     for (let hop = 0; dev && hop < 6; hop++) {
-      if (dev.vendorId === BROADCOM && dev.productId !== PI5) throw new Error('that is ' + (OTHERS[dev.productId] || 'not a Pi 5') + ', and this works only on a Pi 5');
+      if (dev.vendorId === BROADCOM && dev.productId !== PI5) throw new Error('that is ' + (OTHERS[dev.productId] || 'not a Pi 5') + (dev.productId === PI4 ? ', waiting in a way this does not use. Unplug it and follow the steps for a Pi 4' : ', and this works only on a Pi 5 or a Pi 4 B'));
       await openDev(dev);
       if (dev.vendorId === GADGET.vendorId) { tell('The Pi is ready.'); return { dev, fb: await fastboot(dev) }; }
       const f = await files();
@@ -471,7 +482,8 @@ const BsUsb = (function () {
     if (!u || s.busy) return;
     let dev;
     try { dev = await u.requestDevice({ filters: FILTERS }); }
-    catch (_) { say('No Pi was chosen. If none was listed, it is not waiting yet: unplug it, hold its button, and plug it in again.', ''); paint(); return; }
+    catch (_) { say(s.model === 'pi4' ? 'No Pi was chosen. If none was listed, give it two minutes. If it is still not there, unplug it and plug it in again: it starts as before.'
+      : 'No Pi was chosen. If none was listed, it is not waiting yet: unplug it, hold its button, and plug it in again.', ''); paint(); return; }
     if (s !== mine) return;
     s.busy = true; s.cards = null; s.fb = null; s.dev = dev; paint();
     try {
@@ -490,7 +502,7 @@ const BsUsb = (function () {
 
   function pick(f) {
     s.file = f || null;
-    if (f && /armhf/i.test(f.name)) { s.file = null; say('That is the 32-bit image. A Pi 5 takes the one with arm64 in its name.', 'bad'); }
+    if (f && /armhf/i.test(f.name)) { s.file = null; say('That is the 32-bit image. This takes the one with arm64 in its name.', 'bad'); }
     else s.say = null;
     paint();
   }
@@ -538,14 +550,16 @@ const BsUsb = (function () {
   // The guide's boxes changed, and this panel says whether they are complete.
   function settingsChanged() { if (s.open && s.cards && !s.busy) paint(); }
 
-  function open() {
+  function model(m) { if (s.busy) return; s.model = m; s.say = null; paint(); }
+  function open(m) {
+    if (m === 'pi4' || m === 'pi5') s.model = m;
     s.open = true; paint();
     const h = document.getElementById('bsu-h');
     if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start' }); }
   }
   function close() { if (s.busy) return; const d = s.dev; s = fresh(); if (d && d.opened) d.close().catch(() => {}); paint(); }
 
-  return { open, close, settingsChanged, connect, pick, write, stop, init: paint,
+  return { open, close, model, settingsChanged, connect, pick, write, stop, init: paint,
     _untar: untar, _pack: pack, _bootFiles: bootFiles, _advance: advance, _fastboot: fastboot, _cards: cards, _sparse: sparse, _flash: flash, _putSettings: settings,
     _html: html, _with: x => { s = Object.assign(fresh(), x); return s; }, FILES };
 })();

@@ -38,16 +38,26 @@ opens it directly.
 drive: a browser's USB access leaves out storage devices, and its file access stops
 at files. So Imager writes the image, and Flood-Net does what is on either side of it.
 
-**There is an experiment that needs no card reader, for a Pi 5 only**
-(`base-station-usb.js`, a fold at the end of step 2 when a Pi 5 is chosen). A Pi 5
+**There is an experiment that needs no card reader, for a Pi 5 or a Pi 4 B**
+(`base-station-usb.js`, a fold at the end of step 2 when one is chosen). A Pi 5
 plugged in with its power button held is not a drive: it waits to be sent something
 to start. Flood-Net sends it Raspberry Pi's own small Linux (fetched from their
 GitHub at fixed commits, refused if its SHA-256 differs), which writes the image to
 the card in the Pi and then the settings. **It has only ever run against a pretend
 Pi, in `test/base-station-usb.mjs`.** On Windows it needs the USB driver that
-Raspberry Pi Imager 2.1 installs. A Pi 4 needs a permanent change to its boot
-settings first and a Pi 3 B cannot do it, so neither is offered. Imager 2.1 can do
-the same job over the same cable.
+Raspberry Pi Imager 2.1 installs. A Pi 3 B cannot do it. Imager 2.1 can do the same
+job for a Pi 5 over the same cable.
+
+**A Pi 4 B gets there another way, and has to be working already.** Raspberry Pi's own
+way to make one wait on USB blows a fuse in it for good, so it is not used.
+`tools/pi4-usb.sh`, run on the Pi, puts Raspberry Pi's flashing system (fixed commit,
+SHA-256 checked) in a folder of its own on the boot partition, with a `tryboot.txt`.
+`sudo bash pi4-usb.sh go` then starts it **once** (`reboot "0 tryboot"`), from memory,
+and the Pi shows up on the computer ready to be written. Any later start is the usual
+one, so unplugging it and plugging it in again puts it back; `undo` takes the files off.
+Its USB-C socket is also its power socket, so it must be running from the computer's
+cable before `go`. After flashing, the receiver makes a new code and needs approving
+again, and its old token should be revoked. The script is tested on a pretend card only.
 
 **The passwords stay in the browser.** They go into the file on the card (or the
 download) and nowhere else: not to Flood-Net, not into the page's markup, not

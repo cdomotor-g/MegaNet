@@ -1,5 +1,5 @@
-// The experiment that flashes a Pi 5's card over its USB-C cable
-// (base-station-usb.js), against a pretend Pi 5.
+// The experiment that flashes a Pi's card over its USB-C cable
+// (base-station-usb.js, tools/pi4-usb.sh), against a pretend Pi 5 and Pi 4.
 //
 // The pretend Pi is all three devices the real one is in turn — its boot ROM,
 // the loader that asks for files, and the small Linux that speaks fastboot —
@@ -15,13 +15,20 @@
 // too small, a cut-short file and Stop write nothing they should not; the
 // panel says it is an experiment, says which models, and shows no password.
 //
+// For a Pi 4, the script it runs on itself is run here for real, on a pretend
+// boot partition with the commands that need a Pi stood in for: what it adds is
+// whole, everything that was there is untouched, undo leaves no trace, and it
+// refuses the wrong Pi, a wrong download, a full card and someone else's
+// tryboot.txt. Then a Pi that turns up already in fastboot is flashed.
+//
 // Node only, and xz. Run:  npm run bsusb   (-v to list what passed)
 
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { REPO_ROOT } from './lib/paths.mjs';
 
@@ -213,7 +220,7 @@ function pi(o = {}) {
         return view(b);
       } });
   }
-  P.first = o.phone ? gadget() : boot(0);
+  P.first = o.phone || o.running ? gadget() : boot(0);
   P.list = [P.first];
   P.getDevices = async () => P.list.slice();
   return P;
@@ -280,6 +287,74 @@ const made = o => Object.assign(pi(o), { told: [], wait: o && o.askAgain ? 5 : 2
   check('an unpacked .img works too', same(P.card.subarray(0, img.length), img));
 }
 
+// ── a Pi 4, which readies itself and arrives already in fastboot ────────────
+
+{
+  const P = made({ running: true }), got = await start(P), list = await BsUsb._cards(got.fb);
+  check('a Pi already in fastboot needs no start-up files sent', got.fb && !P.asked.length && P.told.join() === 'The Pi is ready.', P.told.join(' | '));
+  await BsUsb._flash(got.fb, list[0], file(packed), go());
+  await BsUsb._putSettings(got.fb, list[0], 'rpi-alert.conf', 'station_name = a');
+  check('and its card is flashed and set up the same way', same(P.card.subarray(0, img.length), img) && P.conf.toString() === 'station_name = a' && !P.errors.length, P.errors.join('; '));
+}
+
+const SCRIPT = fs.readFileSync(path.join(REPO_ROOT, 'tools/pi4-usb.sh'), 'utf8');
+check('the Pi 4 script pins Raspberry Pi\'s system to a commit and a SHA-256', /^URL=https:\/\/raw\.githubusercontent\.com\/raspberrypi\/[\w-]+\/[0-9a-f]{40}\/\S+$/m.test(SCRIPT) && /^SHA=[0-9a-f]{64}$/m.test(SCRIPT));
+check('and changes nothing for good', !/program_|rpi-eeprom|vcmailbox|otp|flashrom|boot_order/i.test(SCRIPT.replace(/^\s*#.*$/gm, '')));
+
+const PARTS = { 'zImage': 300000, 'rootfs.cpio.zst': 500000, 'cmdline.txt': 90, 'config.txt': 500, 'start4cd.elf': 900, 'bcm2711-rpi-4-b.dtb': 5000, 'bcm2711-rpi-400.dtb': 5000,
+  'overlays/README': 3000, 'overlays/overlay_map.dtb': 600, 'overlays/dwc2.dtbo': 800, 'overlays/disable-bt.dtbo': 1000, 'overlays/disable-wifi.dtbo': 400 };
+const tree = d => { const out = {}; const walk = r => { for (const e of fs.readdirSync(path.join(d, r), { withFileTypes: true })) { const p = path.join(r, e.name); if (e.isDirectory()) { out[p + '/'] = ''; walk(p); } else out[p] = crypto.createHash('sha256').update(fs.readFileSync(path.join(d, p))).digest('hex'); } }; walk(''); return out; };
+function pretendCard(o = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pi4-usb-')), at = n => path.join(dir, n);
+  for (const d of ['bin', 'boot/overlays', 'src/overlays', 'tmp']) fs.mkdirSync(at(d), { recursive: true });
+  for (const n of Object.keys(PARTS)) fs.writeFileSync(at('src/' + n), crypto.randomBytes(PARTS[n]));
+  for (const n of ['config.txt', 'cmdline.txt', 'kernel8.img', 'start4.elf', 'rpi-alert.conf', 'overlays/README', 'overlays/dwc2.dtbo']) fs.writeFileSync(at('boot/' + n), 'the usual ' + n);
+  for (const n of Object.keys(o.boot || {})) fs.writeFileSync(at('boot/' + n), o.boot[n]);
+  fs.writeFileSync(at('model'), (o.model || 'Raspberry Pi 4 Model B Rev 1.5') + '\0');
+  fs.writeFileSync(at('usb.img'), 'the flashing system');
+  const sha = crypto.createHash('sha256').update(o.wrong ? 'another' : 'the flashing system').digest('hex');
+  const line = (t, k, v) => { if (!new RegExp('^' + k + '=', 'm').test(t)) throw new Error('no ' + k); return t.replace(new RegExp('^' + k + '=.*$', 'm'), k + '="' + v + '"'); };
+  let text = SCRIPT; for (const [k, v] of [['SHA', sha], ['MODEL', at('model')], ['BOOT', at('boot')]]) text = line(text, k, v);
+  fs.writeFileSync(at('pi4-usb.sh'), text);
+  const stand = (n, body) => fs.writeFileSync(at('bin/' + n), '#!/bin/sh\n' + body + '\n', { mode: 0o755 });
+  stand('id', 'echo ' + (o.user || 0)); stand('mountpoint', 'exit 0'); stand('sync', 'exit 0');
+  stand('df', 'echo head; echo "/dev/x 500000 1 ' + (o.free || 400000) + ' 1% /boot/firmware"');
+  stand('curl', o.offline ? 'exit 6' : 'while [ $# -gt 1 ]; do [ "$1" = -o ] && out=$2; shift; done; cp "' + at('usb.img') + '" "$out"');
+  stand('mount', 'for a; do last=$a; done; cp -r "' + at('src') + '/." "$last/"');
+  stand('umount', 'exit 0');
+  stand('reboot', 'printf "%s|" "$@" >> "' + at('reboots') + '"');
+  const run = (...a) => { const r = spawnSync('bash', [at('pi4-usb.sh'), ...a], { env: { ...process.env, PATH: at('bin') + ':' + process.env.PATH, TMPDIR: at('tmp') }, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
+  return { at, run, tree: () => tree(at('boot')), was: tree(at('boot')), reboots: () => (fs.existsSync(at('reboots')) ? fs.readFileSync(at('reboots'), 'utf8') : ''), end: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+{
+  const t = pretendCard(), early = t.run('go');
+  check('go before it is ready restarts nothing', early.code && /not ready/.test(early.out) && !t.reboots());
+  const r = t.run(), now = t.tree(), added = Object.keys(now).filter(k => !(k in t.was));
+  check('it readies a Pi 4 and says so', r.code === 0 && /Ready\./.test(r.out), r.out);
+  check('every file that was on the card is untouched', Object.keys(t.was).every(k => now[k] === t.was[k]));
+  check('it adds one folder and tryboot.txt, nothing else', added.every(k => k === 'tryboot.txt' || k.startsWith('floodnet-usb/')) && added.includes('tryboot.txt'), added.join(' '));
+  const conf = fs.readFileSync(t.at('boot/tryboot.txt'), 'utf8'), src = tree(t.at('src'));
+  const named = [(/^kernel=(.+)$/m.exec(conf) || [])[1], (/^initramfs (\S+) followkernel$/m.exec(conf) || [])[1], 'cmdline.txt', 'bcm2711-rpi-4-b.dtb', 'overlays/README', ...[...conf.matchAll(/^dtoverlay=([\w-]+)/gm)].map(m => 'overlays/' + m[1] + '.dtbo')];
+  check('everything tryboot.txt names is in the folder, whole', /^os_prefix=floodnet-usb\/$/m.test(conf) && named.length === 8 && named.every(n => src[n] && now['floodnet-usb/' + n] === src[n]), named.join(' '));
+  check('its USB socket is set to be a device', /^dtoverlay=dwc2,dr_mode=peripheral$/m.test(conf) && /^arm_64bit=1$/m.test(conf));
+  check('readying it restarts nothing, and leaves nothing in /tmp', !t.reboots() && !fs.readdirSync(t.at('tmp')).length);
+  check('running it twice comes to the same', t.run().code === 0 && JSON.stringify(t.tree()) === JSON.stringify(now));
+  check('go restarts it once, in the one-time way', t.run('go').code === 0 && t.reboots() === '0 tryboot|', t.reboots());
+  check('undo leaves the card as it was', t.run('undo').code === 0 && JSON.stringify(t.tree()) === JSON.stringify(t.was));
+  t.end();
+}
+for (const [what, o, re, arg] of [
+  ['a Pi 3', { model: 'Raspberry Pi 3 Model B Rev 1.2' }, /only on a Raspberry Pi 4/], ['a Pi 400', { model: 'Raspberry Pi 400 Rev 1.0' }, /only on a Raspberry Pi 4/],
+  ['anyone but root', { user: 1000 }, /sudo/], ['a download that is not the one expected', { wrong: true }, /not the file expected/], ['no internet', { offline: true }, /could not be fetched/],
+  ['a full card', { free: 20000 }, /60 MB/], ['a tryboot.txt something else made', { boot: { 'tryboot.txt': 'theirs' } }, /something else made/], ['a card with an autoboot.txt', { boot: { 'autoboot.txt': '[all]' } }, /autoboot/],
+  ['a word it does not know', {}, /use it with/, 'please'],
+]) {
+  const t = pretendCard(o), r = t.run(...(arg ? [arg] : []));
+  check('the script refuses ' + what + ', and changes nothing', r.code !== 0 && re.test(r.out) && JSON.stringify(t.tree()) === JSON.stringify(t.was) && !t.reboots(), r.out);
+  t.end();
+}
+{ const t = pretendCard({ boot: { 'tryboot.txt': 'theirs' } }); t.run('undo'); check('undo leaves someone else\'s tryboot.txt alone', fs.readFileSync(t.at('boot/tryboot.txt'), 'utf8') === 'theirs'); t.end(); }
+
 // ── what it must refuse ─────────────────────────────────────────────────────
 
 for (const [product, re] of [[0x2711, /Pi 4/], [0x2764, /Pi 2, 3/], [0x2763, /Zero/]]) {
@@ -317,7 +392,13 @@ check('it draws nothing until it is opened', BsUsb._html(true) === '');
 BsUsb._with({ open: true });
 const plain = BsUsb._html(true);
 check('it says it is an experiment nobody has run on a real Pi', /Experiment/.test(plain) && /never been tried on a real Pi/.test(plain));
-check('it says which models', /Pi 5 only/.test(plain) && /3 B/.test(plain) && /A Pi 4/.test(plain));
+check('it says which models', /Pi 5 and Pi 4 B only/.test(plain) && /A Pi 3 B/.test(plain));
+check('it opens on a Pi 5, with its button to hold', /Hold the Pi's power button/.test(plain) && !/pi4-usb/.test(plain));
+BsUsb._with({ open: true, model: 'pi4' });
+const four = BsUsb._html(true);
+check('a Pi 4 gets its own steps, and no button to hold', /tools\/pi4-usb\.sh/.test(four) && /pi4-usb\.sh go/.test(four) && !/power button/.test(four));
+check('and is told it must work already, how to go back, and what cannot be undone', /work already/.test(four) && /starts as before/.test(four) && /cannot be undone/.test(four));
+BsUsb._with({ open: true });
 check('a browser with no USB gets no buttons to press', !/connect\(\)/.test(BsUsb._html(false)) && /Chrome or Edge/.test(BsUsb._html(false)));
 check('there is nothing to erase before a Pi answers', !/Erase/.test(plain));
 BsUsb._with({ open: true, cards: [{ dev: 'mmcblk0', size: 31.9e9 }] });
