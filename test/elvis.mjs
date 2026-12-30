@@ -231,9 +231,12 @@ try {
       stored.asked === 0, `${stored.asked} request(s)`);
   }
 
+  // Read at the Elevation row: the rest of a gauge's card says "modelled" of
+  // other things (flood levels, radio paths), which says nothing about this height.
+  const elevation = (card.b.match(/Elevation\s*-?[\d.]+ m AHD(\s*\(?modelled)?/) || [])[0] || '';
   check('a station that WAS surveyed keeps its own figure and asks nothing',
-    card.b.includes(`${card.surveyed} m AHD`) && !/modelled/.test(card.b),
-    `${card.surveyed} | ${card.b.slice(0, 200)}`);
+    elevation.includes(`${card.surveyed} m AHD`) && !/modelled/.test(elevation),
+    `${card.surveyed} | ${elevation || 'no Elevation row'}`);
 
   check('no pageerror', errors.length === 0, errors.join(' | '));
 } finally {
