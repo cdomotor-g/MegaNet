@@ -1,5 +1,5 @@
 -- 0115_base_station_names.sql — Base stations by the names people call them,
--- for anybody: "18 Bateson", not "rpi-83071968".
+-- for anybody: "Test Bench", not "rpi-83071968".
 --
 -- Forward-only, idempotent, no begin/commit — see db/README.md:
 --
@@ -13,8 +13,8 @@
 -- receiver says whose it is when it checks in (meganet.ingest_point_report,
 -- 0045): the base station's name is its ingest token's label. That table is
 -- the editors' to read, because it also holds where the receiver is and what
--- it is made of, so only a signed-in editor's Message Log could say "18
--- Bateson", and the agent API's /readings/heard — written for somebody
+-- it is made of, so only a signed-in editor's Message Log could say "Test
+-- Bench", and the agent API's /readings/heard — written for somebody
 -- following their own base station — had to be asked for a code.
 --
 -- The owner's decision (11 November 2026): the names are public. A reading's

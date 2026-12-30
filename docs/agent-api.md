@@ -644,34 +644,34 @@ first looks as if yours never heard it. This route lists those too.
 
 | Parameter | Meaning |
 |---|---|
-| `receiver` | **required** — a base station by its name, `18 Bateson` (every receiver it has had; [`/base-stations`](#get-apiv1base-stations) lists them, capitals do not matter), or one receiver by the code a reading's `path` carries without the stick and frequency: the path `serial-monitor/rpi-6dfef7f4-sdr1-152.400` is receiver `rpi-6dfef7f4` |
+| `receiver` | **required** — a base station by its name, `Test Bench` (every receiver it has had; [`/base-stations`](#get-apiv1base-stations) lists them, capitals do not matter), or one receiver by the code a reading's `path` carries without the stick and frequency: the path `serial-monitor/rpi-6dfef7f4-sdr1-152.400` is receiver `rpi-6dfef7f4` |
 | `since` | readings that **arrived after** this instant, ISO 8601 (no zone means UTC). Default 15 minutes ago; at most 7 days ago. Pass the last answer's `next_since` |
 | `limit` | at most 2,000 readings a call (default 500) |
 
 ```sh
-curl -s 'https://floodwarning.net/api/v1/readings/heard?receiver=18%20Bateson'
+curl -s 'https://floodwarning.net/api/v1/readings/heard?receiver=Test%20Bench'
 ```
 
 ```json
 {
-  "receiver": "18 Bateson", "base_station": "18 Bateson",
+  "receiver": "Test Bench", "base_station": "Test Bench",
   "receivers": ["serial-monitor/rpi-6dfef7f4", "serial-monitor/rpi-83071968"],
   "since": "2026-11-10T02:00:00.000000Z", "until": "2026-11-10T02:14:50.000000Z",
   "count": 2, "limit": 500, "more": false,
   "next_since": "2026-11-10T02:14:50.000000Z",
-  "next": "https://floodwarning.net/api/v1/readings/heard?receiver=18+Bateson&since=2026-11-10T02%3A14%3A50.000000Z",
+  "next": "https://floodwarning.net/api/v1/readings/heard?receiver=Test+Bench&since=2026-11-10T02%3A14%3A50.000000Z",
   "readings": [
     { "t": "2026-11-10T02:03:11+00:00", "received_at": "2026-11-10T02:03:12.4+00:00",
       "addr": "a:6128", "alert_id": 6128, "station_id": "loudoun_br_al", "station_name": "Loudoun Br AL",
       "value_raw": 412, "quality": 0, "heard": "first",
-      "via": ["serial-monitor/rpi-6dfef7f4-sdr1-152.400"], "base_station": "18 Bateson",
+      "via": ["serial-monitor/rpi-6dfef7f4-sdr1-152.400"], "base_station": "Test Bench",
       "path": "serial-monitor/rpi-6dfef7f4-sdr1-152.400", "freq_mhz": 152.4, "level_dbfs": -41.2, "snr_db": 17.5 },
     { "t": "2026-11-10T02:09:40+00:00", "received_at": "2026-11-10T02:09:41.1+00:00",
       "addr": "a:6039", "alert_id": 6039, "station_id": "abergowrie_br_al", "station_name": "Abergowrie Br AL",
       "value_raw": 233, "quality": 0, "heard": "copy",
       "via": ["serial-monitor/rpi-6dfef7f4-sdr1-152.400"],
       "base_station": "IRM Salisbury", "path": "serial-monitor/rpi-1a0b7cd6-sdr1-152.400", "dup_count": 1,
-      "copy_paths": ["serial-monitor/rpi-6dfef7f4-sdr1-152.400"], "copy_base_stations": ["18 Bateson"], "last_copy_at": "2026-11-10T02:09:43.8+00:00" }
+      "copy_paths": ["serial-monitor/rpi-6dfef7f4-sdr1-152.400"], "copy_base_stations": ["Test Bench"], "last_copy_at": "2026-11-10T02:09:43.8+00:00" }
   ]
 }
 ```
@@ -712,7 +712,7 @@ beside a reading's `path` there, on a station's raw readings and at
 
 ```json
 { "count": 2, "base_stations": [
-  { "name": "18 Bateson", "station_id": "18_bateson", "last_seen_at": "2026-11-11T02:10:25+00:00",
+  { "name": "Test Bench", "station_id": "test_bench", "last_seen_at": "2026-11-11T02:10:25+00:00",
     "receivers": [ { "receiver": "serial-monitor/rpi-6dfef7f4", "last_seen_at": "2026-10-05T21:43:07+00:00" },
                    { "receiver": "serial-monitor/rpi-83071968", "last_seen_at": "2026-11-11T02:10:25+00:00" } ] },
   { "name": "IRM Salisbury", "last_seen_at": "2026-11-11T02:05:21+00:00",
@@ -762,21 +762,21 @@ curl -s 'https://floodwarning.net/api/v1/stations/hillcrest_wine_glass/reception
   "next": "https://floodwarning.net/api/v1/stations/hillcrest_wine_glass/receptions?since=2026-11-11T06%3A00%3A00.000Z",
   "summary": {
     "by_sender": [ { "how": "repeater", "station_id": "hillcrest_wine_glass", "station_name": "Hillcrest AL (Wine Glass)",
-                     "receptions": 1, "alert_ids": [4160], "base_stations": ["18 Bateson"] },
+                     "receptions": 1, "alert_ids": [4160], "base_stations": ["Test Bench"] },
                    { "how": "station", "station_id": "waller_rd_al", "station_name": "Waller Rd AL",
-                     "receptions": 1, "alert_ids": [4160], "base_stations": ["18 Bateson"] } ],
-    "by_base_station": [ { "base_station": "18 Bateson", "receptions": 2, "decoded": 2, "copies": 1, "snr_db_median": 15.2 } ],
+                     "receptions": 1, "alert_ids": [4160], "base_stations": ["Test Bench"] } ],
+    "by_base_station": [ { "base_station": "Test Bench", "receptions": 2, "decoded": 2, "copies": 1, "snr_db_median": 15.2 } ],
     "relayed_by_this_station": [ { "alert_id": 4160, "station_id": "waller_rd_al", "station_name": "Waller Rd AL",
-                                   "receptions": 1, "last_heard_at": "2026-11-11T02:03:12.9+00:00", "base_stations": ["18 Bateson"] } ]
+                                   "receptions": 1, "last_heard_at": "2026-11-11T02:03:12.9+00:00", "base_stations": ["Test Bench"] } ]
   },
   "receptions": [
-    { "heard_at": "2026-11-11T02:03:11.4+00:00", "base_station": "18 Bateson",
+    { "heard_at": "2026-11-11T02:03:11.4+00:00", "base_station": "Test Bench",
       "path": "serial-monitor/rpi-83071968-sdr1-151.525", "protocol": "alert", "alert_id": 4160,
       "station_id": "waller_rd_al", "station_name": "Waller Rd AL",
       "value_raw": 412, "ok": true, "copy": false, "freq_mhz": 151.525, "level_dbfs": -38.1, "snr_db": 21.3,
       "cfo_hz": 112, "format": "ABF",
       "sent_by": { "how": "station", "station_id": "waller_rd_al", "station_name": "Waller Rd AL" } },
-    { "heard_at": "2026-11-11T02:03:12.9+00:00", "base_station": "18 Bateson",
+    { "heard_at": "2026-11-11T02:03:12.9+00:00", "base_station": "Test Bench",
       "path": "serial-monitor/rpi-83071968-sdr1-151.525", "protocol": "alert", "alert_id": 4160,
       "station_id": "waller_rd_al", "station_name": "Waller Rd AL",
       "value_raw": 412, "ok": true, "copy": true, "freq_mhz": 151.525, "level_dbfs": -44.6, "snr_db": 9.1,
@@ -2205,9 +2205,9 @@ answer) is not listed.
   reading's copies. Nothing else changed.
 - **11 November 2026 — Base stations go by name.** A reading now says which
   base station took it in by the name people call it — `base_station`, e.g.
-  `18 Bateson`, beside `path` on `/readings/heard`, a station's raw readings and
+  `Test Bench`, beside `path` on `/readings/heard`, a station's raw readings and
   `/readings/latest` — and `/readings/heard` takes that name:
-  `receiver=18 Bateson` lists what every receiver the base has had took in, and
+  `receiver=Test Bench` lists what every receiver the base has had took in, and
   `copy_base_stations` names the bases its later copies came by. A new route,
   `GET /api/v1/base-stations` (the `list_base_stations` tool), lists the base
   stations by name with their receivers' codes. The codes still work, and no
@@ -2453,7 +2453,7 @@ grants, and changes nothing if they are not as written. Apply it with the
 check from anywhere — the answer should have a `count`, not an `error`:
 
 ```sh
-curl -s 'https://floodwarning.net/api/v1/stations/18_bateson/receptions' | jq '{count, error}'
+curl -s 'https://floodwarning.net/api/v1/stations/test_bench/receptions' | jq '{count, error}'
 ```
 
 ### Apply 0085, for Station Health per station

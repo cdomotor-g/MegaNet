@@ -48,7 +48,7 @@ Full documentation: [`docs/agent-api.md`](docs/agent-api.md).
     hourly ≤ 31, daily ≤ 731; ≤ 5,000 rows)
   - `get_receiver_readings` — `GET /api/v1/readings/heard?receiver=&since=`:
     everything one base station took in since a time — `receiver` is its name
-    (`18 Bateson`; `list_base_stations`, `GET /api/v1/base-stations`, lists
+    (`Test Bench`; `list_base_stations`, `GET /api/v1/base-stations`, lists
     them) or one receiver's code (`rpi-6dfef7f4`) — in arrival order, the readings another receiver posted
     first included (`heard`: `first` or `copy`). To follow one, call again
     with `since` = `next_since` (500 readings a call, up to 2,000).

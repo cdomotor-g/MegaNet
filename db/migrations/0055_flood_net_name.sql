@@ -16,12 +16,12 @@
 -- Every statement is a no-op the second time: the replaces find nothing left to
 -- replace, and the function is the same text again.
 
--- ── 1. The Bateson test rig's note (0026) ────────────────────────────────────
+-- ── 1. The Test Bench rig's note (0026) ────────────────────────────────────
 -- On its station card, and in stations.json once the weekly snapshot runs.
 
 update meganet.station
    set notes = pg_catalog.replace(notes, 'MegaNet', 'Flood-Net')
- where id = 'bateson_test'
+ where id = 'test_bench_rig'
    and notes like '%MegaNet%';
 
 -- ── 2. stations.json's meta.description ──────────────────────────────────────

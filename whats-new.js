@@ -429,7 +429,7 @@ const WhatsNew = (() => {
         + 'the Elevation profile card — where you can type your own power, antenna and height.',
     ] },
     { n: 267, date: '2026-11-11', items: [
-      '📡 <strong>Base stations go by name.</strong> <em>18 Bateson</em>, not <em>rpi-83071968</em>: the <em>Heard by</em> box '
+      '📡 <strong>Base stations go by name.</strong> <em>Test Bench</em>, not <em>rpi-83071968</em>: the <em>Heard by</em> box '
         + 'on Field Data offers and takes base stations by name, a chart point\'s Paths say the name (the code is on hover), '
         + 'and the Message Log\'s Base station filter and Path column show names to everybody, signed in or not. One name '
         + 'covers every receiver a base station has had. The API does the same.',

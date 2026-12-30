@@ -92,7 +92,7 @@ card, in the Bureau's systems and on the paperwork the site already generates.
 **Sites with no bureau number publish under their station id.** Repeaters,
 radars, base stations and the test rig have no bureau number and never will — 18
 of 3,174 stations, and not one of them a gauging station. The base station in
-[`logger/`](../logger/README.md) is one of them: it publishes as `18_bateson`,
+[`logger/`](../logger/README.md) is one of them: it publishes as `test_bench`,
 which is its `stations.json` id, because an ingest point is not a gauging
 station and never acquires a number. This is still one rule
 rather than two identifiers: a site has a bureau number or it has not, and

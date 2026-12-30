@@ -116,7 +116,7 @@ const BaseStations = (function () {
   const LIMITS = [['0', 'No limit']].concat(WINDOWS.map(([v, t]) => [v, t.replace(' — the lightest', '')]));
   const WIDTH = Object.fromEntries(LIMITS.slice(1));
   const WINDOW_WORDS = {
-    window: ['Window', 'The slice of the band a stick hears at once. Every channel\'s decoder works through all of it, so a wider window costs the Pi more — and hears weak bursts a little better: a stick\'s 8-bit samples spread their noise across the window, so less of it is left in each channel (at 18 Bateson, 960 kHz\'s noise floor was 5–6 dB under 288 kHz\'s). Automatic takes the narrowest that holds the stick\'s channels.'],
+    window: ['Window', 'The slice of the band a stick hears at once. Every channel\'s decoder works through all of it, so a wider window costs the Pi more — and hears weak bursts a little better: a stick\'s 8-bit samples spread their noise across the window, so less of it is left in each channel (at Test Bench, 960 kHz\'s noise floor was 5–6 dB under 288 kHz\'s). Automatic takes the narrowest that holds the stick\'s channels.'],
     min: ['No narrower than', 'With the window on Automatic: the narrowest it may take. Wider shows more of the band on the waterfall, and costs the Pi more.'],
     max: ['No wider than', 'With the window on Automatic: the widest it may take. Keeps a stick\'s work down whatever channels it has; a channel the window cannot hold is not decoded, and the stick says so below.'],
     chans: ['Channels', 'The frequencies a stick decodes at once, its own first. A stick with none of its own decodes the channels set for every stick — listening to one far from the others is what makes a window wide.'],
@@ -806,7 +806,7 @@ const BaseStations = (function () {
   const DECODERS_19 = [['light', 'Light — about half of Lean\'s work again'], ['compare-light', 'Compare light — Lean sent, Light checked on every burst']];
   const decodersFor = s => (cmpVersion(s.version || '0', '0.19.0') >= 0 ? DECODERS.concat(DECODERS_19) : DECODERS);
   const DECODER_MEANING = 'How the station reads a burst. Lean filters each carrier guess once, about a third of the Full decoder\'s work, '
-    + 'and read the same in 99.9% of 11,628 bursts at 18 Bateson. Compare runs both on every burst and counts where they differ — '
+    + 'and read the same in 99.9% of 11,628 bursts at Test Bench. Compare runs both on every burst and counts where they differ — '
     + 'the readings sent are still the chosen one\'s — so it costs more than either. Light (RPi ALERT 0.19) filters the burst down to 48 kHz first: '
     + 'about half of Lean\'s work again, as many true readings in every test; Compare light sends Lean\'s readings and checks Light against them.';
 
@@ -1147,7 +1147,7 @@ const BaseStations = (function () {
   // filter rolls off there and a signal just past one edge folds back in at
   // the other, so the station keeps its channels out of it (RPi ALERT's
   // sdr-plan.js USABLE). Its edge fills only what no stick hears in its
-  // middle, darkened and hatched — at 18 Bateson (October 2026), 151.575 just
+  // middle, darkened and hatched — at Test Bench (October 2026), 151.575 just
   // past the top of a 240 kHz window showed as "packets" on 151.337.
 
   const WF_HOURS = [1, 6, 24];

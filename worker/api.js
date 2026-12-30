@@ -3174,7 +3174,7 @@ export const HEARD_PARAMS = ['receiver', 'since', 'limit'];
 // ── Base stations by name ────────────────────────────────────────────────────
 // A receiver's code — "rpi-83071968" — is what a reading's path carries and
 // nobody says aloud. meganet.base_station_name (0115) gives each receiver the
-// base station's name, "18 Bateson", and that is what this API says and takes
+// base station's name, "Test Bench", and that is what this API says and takes
 // wherever a path is. One base station can have several receivers: a Pi that
 // was replaced keeps the readings it took in. Until 0115 is applied, or when
 // the read fails, there are simply no names — the codes still work.
@@ -3262,13 +3262,13 @@ const isoMicros = us => new Date(Math.floor(us / 1000)).toISOString()
 
 function parseReceiver(v) {
   if (v === undefined) {
-    throw bad(`"receiver" is required: the base station whose readings to list, by its name — e.g. receiver=18 Bateson; ${API_PREFIX}/base-stations lists them — `
+    throw bad(`"receiver" is required: the base station whose readings to list, by its name — e.g. receiver=Test Bench; ${API_PREFIX}/base-stations lists them — `
       + 'or one receiver by the code a reading\'s path carries, without the stick and frequency — e.g. receiver=rpi-6dfef7f4 '
       + 'for the path "serial-monitor/rpi-6dfef7f4-sdr1-152.400".');
   }
   const s = String(v).trim();
   if (!/^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,119}$/.test(s) || /[/ .-]$/.test(s)) {
-    throw bad('"receiver" must be 2–120 letters, digits, spaces and . _ / - — a base station\'s name ("18 Bateson"), or a '
+    throw bad('"receiver" must be 2–120 letters, digits, spaces and . _ / - — a base station\'s name ("Test Bench"), or a '
       + 'receiver as a reading\'s path names it, e.g. rpi-6dfef7f4 or serial-monitor/rpi-6dfef7f4.');
   }
   // A stick's own path is taken for its receiver.
@@ -4517,7 +4517,7 @@ export function openApiDocument(origin = PUBLIC_ORIGIN) {
       '/api/v1/readings/heard': op('getReceiverReadings', 'Get what a receiver heard',
         'Every reading one receiver took in since a time, in the order it arrived — whether its copy was the one stored or another receiver posted the reading first and this one\'s copy was counted on it. Made for polling: call again with since=next_since.',
         [
-          { ...q('receiver', 'A base station by name — "18 Bateson", every receiver it has had; /api/v1/base-stations lists them — or one receiver by the code a reading\'s path carries without the stick and frequency: "rpi-6dfef7f4" for the path "serial-monitor/rpi-6dfef7f4-sdr1-152.400".', { type: 'string', minLength: 2, maxLength: 120 }), required: true },
+          { ...q('receiver', 'A base station by name — "Test Bench", every receiver it has had; /api/v1/base-stations lists them — or one receiver by the code a reading\'s path carries without the stick and frequency: "rpi-6dfef7f4" for the path "serial-monitor/rpi-6dfef7f4-sdr1-152.400".', { type: 'string', minLength: 2, maxLength: 120 }), required: true },
           q('since', `Readings that arrived after this instant, ISO 8601 (default ${LIMITS.heardSinceDefaultMin} minutes ago; at most ${LIMITS.heardSinceMaxDays} days ago). Pass the last answer's next_since.`, { type: 'string' }),
           limitParam(LIMITS.heardMax, LIMITS.heardDefault),
         ], ok('The readings the receiver heard, in arrival order, and next_since for the next call.')),
@@ -5052,9 +5052,9 @@ export const MCP_TOOLS = Object.freeze([
   {
     name: 'get_receiver_readings',
     title: 'Get what a receiver heard',
-    description: `Every reading one base station took in since a time — asked for by its name ("18 Bateson"; list_base_stations lists them) or by one receiver's code ("rpi-6dfef7f4"), in the order it arrived: each says whether this receiver's copy was the one stored (heard "first") or another receiver posted the reading first and this one's copy was counted on it ("copy"). To follow a receiver live, call again with since set to the answer's next_since. ${LIMITS.heardDefault} readings a call by default, up to ${LIMITS.heardMax}; since defaults to ${LIMITS.heardSinceDefaultMin} minutes ago and may be at most ${LIMITS.heardSinceMaxDays} days ago.`,
+    description: `Every reading one base station took in since a time — asked for by its name ("Test Bench"; list_base_stations lists them) or by one receiver's code ("rpi-6dfef7f4"), in the order it arrived: each says whether this receiver's copy was the one stored (heard "first") or another receiver posted the reading first and this one's copy was counted on it ("copy"). To follow a receiver live, call again with since set to the answer's next_since. ${LIMITS.heardDefault} readings a call by default, up to ${LIMITS.heardMax}; since defaults to ${LIMITS.heardSinceDefaultMin} minutes ago and may be at most ${LIMITS.heardSinceMaxDays} days ago.`,
     inputSchema: { type: 'object', properties: {
-      receiver: { type: 'string', minLength: 2, maxLength: 120, description: 'A base station by name, e.g. "18 Bateson" (list_base_stations lists them), or one receiver\'s code as a reading\'s path carries it, e.g. "rpi-6dfef7f4".' },
+      receiver: { type: 'string', minLength: 2, maxLength: 120, description: 'A base station by name, e.g. "Test Bench" (list_base_stations lists them), or one receiver\'s code as a reading\'s path carries it, e.g. "rpi-6dfef7f4".' },
       since: { type: 'string', maxLength: 40, description: 'Readings that arrived after this instant, ISO 8601. Pass the last answer\'s next_since.' },
       limit: limitArg(LIMITS.heardMax, LIMITS.heardDefault),
     }, required: ['receiver'], additionalProperties: false },
@@ -5191,7 +5191,7 @@ export const MCP_TOOLS = Object.freeze([
   {
     name: 'list_base_stations',
     title: 'List the base stations',
-    description: 'The base stations that post what they hear to Flood-Net, by the name people call them ("18 Bateson") — the name get_receiver_readings takes as receiver, and a reading\'s base_station gives — each with its receivers\' codes, the register station it stands at and when it last checked in.',
+    description: 'The base stations that post what they hear to Flood-Net, by the name people call them ("Test Bench") — the name get_receiver_readings takes as receiver, and a reading\'s base_station gives — each with its receivers\' codes, the register station it stands at and when it last checked in.',
     inputSchema: { type: 'object', additionalProperties: false },
     route: () => ['/base-stations', {}],
   },

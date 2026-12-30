@@ -192,7 +192,7 @@ const SensorValues = (() => {
   // ── base stations by name ───────────────────────────────────────────────────
   // A host is a code — "serial-monitor/rpi-83071968" — which nobody says
   // aloud. Each receiver says whose it is, and the base station's name is
-  // public (meganet.base_station_name, 0115): "18 Bateson". Wherever the app
+  // public (meganet.base_station_name, 0115): "Test Bench". Wherever the app
   // shows or asks for a receiver it says the name, and keeps the code for the
   // hover. One base station can have several hosts: a Pi that was replaced
   // keeps the readings it took in. Until 0115 is applied the editors' own
@@ -248,7 +248,7 @@ const SensorValues = (() => {
     const hit = host && baseByHost.get(host);
     return hit ? { name: hit.name, host, rest: p.slice(host.length).replace(/^-/, ''), stationId: hit.stationId } : null;
   }
-  // A path as a person reads it: "18 Bateson sdr1-151.550", or the path as kept.
+  // A path as a person reads it: "Test Bench sdr1-151.550", or the path as kept.
   function pathLabel(path) {
     const at = baseOf(path);
     return at ? at.name + (at.rest ? ' ' + at.rest : '') : String(path || '');

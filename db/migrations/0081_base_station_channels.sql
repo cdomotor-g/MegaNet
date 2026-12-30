@@ -9,7 +9,7 @@
 --
 -- Why this file exists
 -- ────────────────────
--- In October 2026 18 Bateson listened on up to ten channels at once, over two
+-- In October 2026 Test Bench listened on up to ten channels at once, over two
 -- sticks, and what it heard on each could be worked out only by hand from
 -- meganet.reception: 151.5375 MHz carried more than any other (an ALERT2 link,
 -- ~50,000 receptions a day), 152.400 went silent for two days on the weaker
@@ -23,8 +23,8 @@
 -- Four decisions.
 --
 -- **1. From the rollups, not the receptions.** reception_hourly (0071) keeps
--- who was heard by which receiver, over what, an hour a row — a week of 18
--- Bateson is ~40,000 rows where reception has ~350,000, and the same question
+-- who was heard by which receiver, over what, an hour a row — a week of Test
+-- Bench is ~40,000 rows where reception has ~350,000, and the same question
 -- of reception took 14 s on the live project (PostgREST's limit is 8), of the
 -- rollup 1 s. Up to 14 days are read by the hour; longer, up to 90, by the day
 -- (reception_daily). A rollup runs hourly, so the last hour or so may not be
@@ -33,7 +33,7 @@
 -- **2. A channel is a frequency and a protocol.** freq_max rounded to 0.1 kHz
 -- (through double precision: a real says 151.538 for 151.5375). ALERT and
 -- ALERT2 on one frequency are two rows, because they are two networks — on
--- 151.500 at 18 Bateson they were.
+-- 151.500 at Test Bench they were.
 --
 -- **3. An ID is put down to the register's nearest station.** A legacy ID is
 -- a sensor's (meganet.sensor.alert_id), an ALERT2 one a station's

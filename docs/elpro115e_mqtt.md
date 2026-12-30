@@ -376,7 +376,7 @@ shared defaults. Limits: **1,000 readings** and **256 KiB** per message
 
 **`<station>`** is the **bureau station number** for a gauging station. A base station
 is an ingest point, never has a bureau number and never will, so it publishes under its
-`stations.json` **station id** — the precedent in this repo is `18_bateson`. Either
+`stations.json` **station id** — the precedent in this repo is `test_bench`. Either
 resolves without a mapping table (`meganet.resolve_publisher()`, `0020`). Segments must
 match `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$` — letters, digits, dot, dash, underscore, no
 spaces.

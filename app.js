@@ -8650,7 +8650,7 @@ function fieldPhotosPillHtml(s) {
 // sensor at all. That looks like a dead end and is the opposite: what the tab
 // answers there is "nothing in stations.json says how to address this site,
 // here is what the datastore has actually heard from it" — see
-// ArroData.fieldOpenStation and the probe it fires. 18 Bateson is the station
+// ArroData.fieldOpenStation and the probe it fires. Test Bench is the station
 // this was built against: no station number, no ALERT ids, no sensor rows,
 // and four channels reporting into meganet.reading under a station id nobody
 // could have guessed from the map.

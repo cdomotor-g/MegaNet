@@ -28,7 +28,7 @@ Data", 0 unreachable**.
   terrarium tile in EGM96 for these ends, and 71% of them have something better
   in the right datum.
 
-- **`elvis-audit.csv`** — the 840 that *do* carry a surveyed height, worst
+- **`elvis-audit.csv`** — 839 of the 840 that *do* carry a surveyed height, worst
   disagreement first, with the `reading` column saying what each one most likely
   means. 123 of them disagree by ≥ 15 m and were ring-sampled.
 

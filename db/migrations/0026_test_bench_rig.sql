@@ -1,11 +1,11 @@
--- 0026_bateson_test_rig.sql — The workshop base station's own sensors, and the
+-- 0026_test_bench_rig.sql — The workshop base station's own sensors, and the
 -- address MegaNet reserves for proving the whole path end to end.
 --
 -- What this is for
 -- ────────────────
 -- `logger/base-station-http.CR300` has always been a relay: everything it posts
 -- arrived over the air with an ALERT address already on it. The base station at
--- 18 Bateson now also has sensors bolted to the logger's own terminals — a
+-- Test Bench now also has sensors bolted to the logger's own terminals — a
 -- tipping bucket on the pulse input, two SDI-12 level sensors on C1, and the
 -- supply voltage the logger already measures. Those readings have no ALERT
 -- address, because there is no packet and no transmitting node, only a cable.
@@ -48,7 +48,7 @@
 --
 -- The identifiers, and why these ones
 -- ───────────────────────────────────
---   id              `bateson_test`  — the rig, not the site
+--   id              `test_bench_rig`  — the rig, not the site
 --   station_number  `999998`        — outside the Bureau's range, one below the
 --                                     115E-2's 999999. Real numbers are five or
 --                                     six digits and none is either of these; a
@@ -61,16 +61,16 @@
 --                                     string and a person can find one from the
 --                                     other without a mapping table.
 --
--- Why this is a SECOND row, when `18_bateson` already exists
+-- Why this is a SECOND row, when `test_bench` already exists
 -- ──────────────────────────────────────────────────────────
--- `18_bateson` is in stations.json: a surveyed field station in the network
+-- `test_bench` is in stations.json: a surveyed field station in the network
 -- document, with coordinates, a radio system and a role. This rig is a base
 -- station and a bench at that address, and **its readings are not network
 -- data** — rain measured in a workshop must never be able to be read as gauged
 -- rainfall. Two rows keep those two facts apart, which is the same separation
 -- 0021 drew and for the same reason.
 --
--- It also keeps this file honest about the loader. `18_bateson` is
+-- It also keeps this file honest about the loader. `test_bench` is
 -- document-managed, so sensor rows added to it here would be deleted by the
 -- next `load_stations_doc()` (0022 restated that prune four times over), and a
 -- station_number set here would be overwritten by the document's empty one. The
@@ -81,12 +81,12 @@
 -- What this row is NOT
 -- ────────────────────
 -- It has no lat/lon, on the same reasoning 0021 used and for one more: the site
--- it stands at is already on the map as `18_bateson`, so coordinates here would
--- draw a second pin at the same house for a bench. The Message Log and Field
+-- it stands at is already on the map as `test_bench`, so coordinates here would
+-- draw a second pin on the same site for a bench. The Message Log and Field
 -- Data need an address and a station, not a position.
 --
 -- Retiring it: `update meganet.station set deleted_at = now() where id =
--- 'bateson_test';` — 0004's soft delete, which stops the document carrying it
+-- 'test_bench_rig';` — 0004's soft delete, which stops the document carrying it
 -- and stops `resolve_station()` matching it, without deleting the readings it
 -- explains.
 
@@ -122,25 +122,25 @@ on conflict (code) do update set key = excluded.key, label = excluded.label;
 insert into meganet.station
   (id, ord, name, station_number, roles, rm_system_id, document_managed, enabled, notes)
 select
-  'bateson_test',
+  'test_bench_rig',
   coalesce(max(s.ord), 0) + 1,
-  '18 Bateson workshop test rig',
+  'Test Bench workshop test rig',
   '999998',
   array['base']::text[],
   null,
   false,
   true,
-  'The base station at 18 Bateson and the sensors wired to its logger — a '
+  'The base station at Test Bench and the sensors wired to its logger — a '
   || 'tipping bucket, two SDI-12 level sensors and the supply voltage. Not a '
   || 'gauging station and not network data: it is where MegaNet''s ingest path '
   || 'is exercised live. Local channels post as station_number 999998 with a '
   || 'channel (s:999998/rain and so on); alert_id 8101 is the logger''s ALERT2 '
   || 'self-test, which builds a real frame and feeds it to its own decoder. '
   || 'See logger/README.md and docs/live-end-to-end-test.md. No lat/lon on '
-  || 'purpose — the site itself is on the map as 18_bateson. Not in '
+  || 'purpose — the site itself is on the map as test_bench. Not in '
   || 'stations.json, so document_managed is false and a stations load leaves '
   || 'it alone (0022). Retire with update meganet.station set '
-  || 'deleted_at = now() where id = ''bateson_test''.'
+  || 'deleted_at = now() where id = ''test_bench_rig''.'
 from meganet.station s
 on conflict (id) do update
   set name             = excluded.name,
@@ -176,11 +176,11 @@ on conflict (id) do update
 -- as Rainfall — a synthetic address that looks like a rain gauge in the Bit
 -- Flipper is a trap laid for whoever reads it next.
 insert into meganet.sensor (station_id, sensor_id, type, ord, alert_id) values
-  ('bateson_test', 'rain',            'Rainfall',    1, null),
-  ('bateson_test', 'level_1',         'Water Level', 2, null),
-  ('bateson_test', 'level_2',         'Water Level', 3, null),
-  ('bateson_test', 'battery',         'Battery',     4, null),
-  ('bateson_test', 'alert2_selftest', 'Self-test',   5, 8101)
+  ('test_bench_rig', 'rain',            'Rainfall',    1, null),
+  ('test_bench_rig', 'level_1',         'Water Level', 2, null),
+  ('test_bench_rig', 'level_2',         'Water Level', 3, null),
+  ('test_bench_rig', 'battery',         'Battery',     4, null),
+  ('test_bench_rig', 'alert2_selftest', 'Self-test',   5, 8101)
 on conflict (station_id, sensor_id, type) do update
   set alert_id   = excluded.alert_id,
       ord        = excluded.ord,
@@ -197,11 +197,11 @@ on conflict (station_id, sensor_id, type) do update
 -- unresolving every reading the rig has ever sent.
 do $$
 begin
-  if meganet.resolve_station(null, '999998') is distinct from 'bateson_test' then
+  if meganet.resolve_station(null, '999998') is distinct from 'test_bench_rig' then
     raise exception '0026 did not take: resolve_station(null, ''999998'') = %',
       coalesce(meganet.resolve_station(null, '999998'), '(null)');
   end if;
-  if meganet.resolve_station(8101, null) is distinct from 'bateson_test' then
+  if meganet.resolve_station(8101, null) is distinct from 'test_bench_rig' then
     raise exception '0026 did not take: resolve_station(8101) = %',
       coalesce(meganet.resolve_station(8101, null), '(null)');
   end if;
@@ -209,8 +209,8 @@ begin
     raise exception '0026 did not take: protocol ''wired'' is missing';
   end if;
   if not exists (
-    select 1 from meganet.station where id = 'bateson_test' and not document_managed) then
-    raise exception '0026 did not take: bateson_test is missing or is document-managed';
+    select 1 from meganet.station where id = 'test_bench_rig' and not document_managed) then
+    raise exception '0026 did not take: test_bench_rig is missing or is document-managed';
   end if;
 end
 $$;
@@ -224,7 +224,7 @@ $$;
 --          r.source, r.path, r.received_at
 --     from meganet.reading r
 --     join meganet.protocol p on p.code = r.protocol
---    where r.station_id = 'bateson_test'
+--    where r.station_id = 'test_bench_rig'
 --    order by r.received_at desc
 --    limit 20;
 --

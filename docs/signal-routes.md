@@ -45,7 +45,7 @@ says how many addresses a repeater relayed but not which, and is the service
 key's — so the tab works it again from the receptions. One step of the server's
 is not repeated: `0078` sets corrupted copies aside first; here a flipped
 reading counts under the address it arrived as, a few a day. On 25 October
-2026, on 18 Bateson's 151.525 MHz receiver, both found Mt Glorious AL RPTR's
+2026, on Test Bench's 151.525 MHz receiver, both found Mt Glorious AL RPTR's
 carrier at +338 Hz and Toowoomba AL's at +101/+102 Hz, and three unexplained
 copies.
 

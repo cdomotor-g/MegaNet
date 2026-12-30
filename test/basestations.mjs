@@ -205,7 +205,7 @@ const wfRows = [], wfBursts = [];
 }
 
 // What station 11 heard over a week, channel by channel (0081), modelled on
-// what 18 Bateson heard in October 2026 and moved to Mt Stuart: a busy ALERT
+// what Test Bench heard in October 2026 and moved to Mt Stuart: a busy ALERT
 // channel the register expects, with an ALERT2 network beside it and IDs that
 // are the register's stations 2,200 km away; an ALERT2 link whose bursts the
 // legacy decoder also tries; a council's channel the register lacks but the

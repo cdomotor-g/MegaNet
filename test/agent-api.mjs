@@ -309,7 +309,7 @@ T.link_fade_margin.push({ station_a_id: la, station_b_id: lb, kind: 'field', mar
 
 // Latest readings (#230): besides RICH, a station in a radio network RICH is
 // not in, a rain gauge whose clock runs half an hour fast, the ELPRO test rig
-// (placed nowhere), 18 Bateson reporting by station-number address, two addresses no
+// (placed nowhere), Test Bench reporting by station-number address, two addresses no
 // station can be named for, and the deleted twin, whose readings must not
 // bring it back.
 const firstAlert = s => (s.sensors || []).find(x => x.alert_id != null);
@@ -318,16 +318,16 @@ const NETWORKED = live.find(s => (s.radio_network_ids || []).length && s.basin &
 const RAINY = NETWORKED && live.find(s => JSON.stringify(api.stationKinds(s)) === '["rain"]' && s.lat != null && firstAlert(s)
   && s.basin !== RICH.basin && s.basin !== NETWORKED.basin && !(s.radio_network_ids || []).includes(NETWORKED.radio_network_ids[0]));
 const ELPRO = live.find(s => s.id === 'elpro_test');
-// 18 Bateson: since 0119 the workshop rig's channels are the site's own, so a
+// Test Bench: since 0119 the workshop rig's channels are the site's own, so a
 // placed station that reports on a station-number address.
-const BATESON = live.find(s => s.id === '18_bateson');
+const TEST_BENCH = live.find(s => s.id === 'test_bench');
 // …and a second ELPRO channel, last heard hours before the first: a station's
 // latest_at is the newest of its channels, which only differing channels show.
 const ELPRO_SECOND = ELPRO && firstAlert(ELPRO)
   && (ELPRO.sensors || []).filter(x => x.alert_id != null && x.alert_id !== firstAlert(ELPRO).alert_id)[0];
-const latestFixtures = NETWORKED && RAINY && ELPRO && BATESON && ELPRO_SECOND && ELPRO.lat == null && BATESON.lat != null;
+const latestFixtures = NETWORKED && RAINY && ELPRO && TEST_BENCH && ELPRO_SECOND && ELPRO.lat == null && TEST_BENCH.lat != null;
 check('the latest-readings fixtures exist in stations.json', latestFixtures,
-  `networked ${NETWORKED && NETWORKED.id}, rain-only ${RAINY && RAINY.id}, rigs ${ELPRO && ELPRO.id} ${BATESON && BATESON.id}`);
+  `networked ${NETWORKED && NETWORKED.id}, rain-only ${RAINY && RAINY.id}, rigs ${ELPRO && ELPRO.id} ${TEST_BENCH && TEST_BENCH.id}`);
 if (!latestFixtures) {
   console.log('\nFAIL — stations.json no longer has a station of every kind the latest-readings checks are about; see the predicates above.\n');
   process.exit(1);
@@ -338,14 +338,14 @@ const plainReading = (addr, stationId, t, valueRaw, extra = {}) => ({ alert_id: 
 const NETWORKED_ADDR = `a:${firstAlert(NETWORKED).alert_id}`;
 const RAINY_ADDR = `a:${firstAlert(RAINY).alert_id}`;
 const ELPRO_ADDR = `a:${firstAlert(ELPRO).alert_id}`;
-const BATESON_ADDR = 's:999998/level_1';
+const TEST_BENCH_ADDR = 's:999998/level_1';
 T.reading.push(
   plainReading(`a:${ELPRO_SECOND.alert_id}`, ELPRO.id, NOW - 3 * hour, 17),
   plainReading(NETWORKED_ADDR, NETWORKED.id, NOW - 3 * hour, 640), plainReading(NETWORKED_ADDR, NETWORKED.id, NOW - 2 * hour, 650),
   plainReading(RAINY_ADDR, RAINY.id, NOW - 26 * hour, 11), plainReading(RAINY_ADDR, RAINY.id, NOW + 30 * 60000, 12),
   plainReading(ELPRO_ADDR, ELPRO.id, NOW - 9 * 60000, 248, { path: 'meganet/v1/elpro_test/logger' }),
-  plainReading(BATESON_ADDR, BATESON.id, NOW - 70 * 60000, 1.21, { alert_id: null, station_number: '999998', channel: 'level_1', unit: 'm', value: 1.21 }),
-  plainReading(BATESON_ADDR, BATESON.id, NOW - 10 * 60000, 1.234, { alert_id: null, station_number: '999998', channel: 'level_1', unit: 'm', value: 1.234 }),
+  plainReading(TEST_BENCH_ADDR, TEST_BENCH.id, NOW - 70 * 60000, 1.21, { alert_id: null, station_number: '999998', channel: 'level_1', unit: 'm', value: 1.21 }),
+  plainReading(TEST_BENCH_ADDR, TEST_BENCH.id, NOW - 10 * 60000, 1.234, { alert_id: null, station_number: '999998', channel: 'level_1', unit: 'm', value: 1.234 }),
   plainReading('a:7', null, NOW - 40 * 60000, 3),
   plainReading('a2:1001/0', null, NOW - 5 * 60000, 248, { alert_id: null }),
   plainReading('a:65000', deletedTwin.id, NOW - 60000, 1));
@@ -1102,7 +1102,7 @@ const RP_BASE_NEAR = RP_FIRST && basesNear(RP_FIRST)[0];
 // A repeater with a base station in reach — Toowoomba AL, else the first.
 const RP_REPEATER = [byIdLive.get('toowoomba_al'), ...live].find(st => st && st.repeater && (st.roles || []).includes('repeater')
   && !isBaseSt(st) && placed(st) && basesNear(st).length);
-const RP_BASE = [byIdLive.get('18_bateson'), ...BASES].find(Boolean);
+const RP_BASE = [byIdLive.get('test_bench'), ...BASES].find(Boolean);
 check('the radio path fixtures exist in stations.json', RP_FIELD && RP_FIRST && RP_BASE_NEAR && RP_REPEATER && RP_BASE,
   `field ${RP_FIELD && RP_FIELD.id} via ${RP_FIRST && RP_FIRST.id} to ${RP_BASE_NEAR && RP_BASE_NEAR.id}; repeater ${RP_REPEATER && RP_REPEATER.id}`);
 
@@ -1636,11 +1636,11 @@ const ageless = row => JSON.parse(JSON.stringify(row, (k, v) => (/^minutes_since
   check('a clock running ahead is the newest reading still, and its minutes since are negative', rainy
     && rainy.channels[0].value_raw === 12 && rainy.channels[0].minutes_since < 0 && rainy.minutes_since_latest < 0,
     JSON.stringify(rainy && rainy.channels));
-  const bateson = row(BATESON.id);
-  const bc = bateson && bateson.channels[0];
-  check('a satellite address is a channel like any other: its channel name, value and unit', bc && bateson.channels.length === 1
-    && bc.addr === BATESON_ADDR && bc.channel === 'level_1' && bc.value_raw === 1.234 && bc.value === 1.234 && bc.unit === 'm'
-    && !('sensor_types' in bc) && bateson.lat != null, JSON.stringify(bateson));
+  const bench = row(TEST_BENCH.id);
+  const bc = bench && bench.channels[0];
+  check('a satellite address is a channel like any other: its channel name, value and unit', bc && bench.channels.length === 1
+    && bc.addr === TEST_BENCH_ADDR && bc.channel === 'level_1' && bc.value_raw === 1.234 && bc.value === 1.234 && bc.unit === 'm'
+    && !('sensor_types' in bc) && bench.lat != null, JSON.stringify(bench));
   const elpro = row(ELPRO.id);
   check('…and a rig with no position is still a row, its ALERT address named by its sensor', elpro && elpro.lat === null
     && JSON.stringify(elpro.channels[0].sensor_types) === JSON.stringify([firstAlert(ELPRO).type])

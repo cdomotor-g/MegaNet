@@ -1,4 +1,4 @@
-"""Which frequency does 18 Bateson hear each BCC-linked station on? Uses the public read-only agent API
+"""Which frequency does Test Bench hear each BCC-linked station on? Uses the public read-only agent API
 (floodwarning.net/api/v1/stations/{id}/receptions, 6 h per call). Writes rx_by_frequency.csv (per station x frequency)
 and rx_summary_by_frequency.csv. Run: python rx_by_frequency.py"""
 import csv, json, os, time, urllib.request, urllib.parse, datetime, collections
@@ -14,7 +14,7 @@ for k, sid in enumerate(ids):
     except Exception as e:
         print('ERR', sid, e); time.sleep(2); continue
     for r in d.get('receptions', []):
-        if r.get('base_station') != '18 Bateson' or r.get('freq_mhz') is None: continue
+        if r.get('base_station') != 'Test Bench' or r.get('freq_mhz') is None: continue
         a = agg[(sid, round(r['freq_mhz'], 3))]; a['n'] += 1
         if r.get('snr_db') is not None: a['snr'].append(r['snr_db'])
         if r.get('level_dbfs') is not None: a['lvl'].append(r['level_dbfs'])

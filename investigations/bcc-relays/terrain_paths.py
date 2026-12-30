@@ -1,6 +1,6 @@
-"""Radio path / clearance from the 18 Bateson base to the BCC relay sites, on Copernicus GLO-30 (30 m DSM).
+"""Radio path / clearance from the Test Bench base to the BCC relay sites, on Copernicus GLO-30 (30 m DSM).
 Elevation is sampled from tiles downloaded in full from AWS Open Data (copernicus-dem-30m), so no
-site position was sent to any service. Base position is from stations.json (id 18_bateson).
+site position was sent to any service. Base position is from stations.json (id test_bench), a rough spot and not where the receiver is.
 Usage: python terrain_paths.py <dir with Copernicus_*_S28_00_E152_00_DEM.tif and ..._E153_00_DEM.tif>
 Writes terrain_paths.csv, terrain_profiles.csv.  Modelled, not measured."""
 import sys, os, math, csv, json
@@ -16,7 +16,7 @@ def elev(lat, lon):
     z = G[r0:r0+2, c0:c0+2].astype(float)
     return float(z[0,0]*(1-fr)*(1-fc) + z[0,1]*(1-fr)*fc + z[1,0]*fr*(1-fc) + z[1,1]*fr*fc)
 st = json.load(open(os.path.join(here, '..', '..', 'stations.json'), encoding='utf-8'))['stations']
-base = [s for s in st if s['id'] == '18_bateson'][0]
+base = [s for s in st if s['id'] == 'test_bench'][0]
 BASE = (base['lat'], base['lon'])
 SITES = [  # name, lat, lon, source
  ('Mt Coot-tha (BCC ABQ-2 / Mt Coot-tha AL)', -27.464722, 152.945278, 'stations.json mt_coot_tha_al'),
@@ -53,7 +53,7 @@ def analyse(lat2, lon2, h1, h2, fmhz):
     return dict(dist_km=D/1000, z1=z[0], z2=z[-1], min_clear_m=float(clr[i]), min_f1_ratio=float(ratio[i]), at_km=d[i]/1000,
         worst_edge_m=float(zt[j]), v=float(v[j]), diff_loss_db=L_ke, fspl_db=fspl, los_clear=bool(clr[1:-1].min() > 0),
         f60_clear=bool(np.all(ratio[1:-1] >= 0.6)), prof=(d, z, zt, los)), (lats, lons)
-print('Bateson DEM elevation %.1f m (stations.json elevation_ahd %s)' % (elev(*BASE), base.get('elevation_ahd')))
+print('Test Bench DEM elevation %.1f m (stations.json elevation_ahd %s)' % (elev(*BASE), base.get('elevation_ahd')))
 rows = []; prof = []
 for name, la, lo, src in SITES:
     for h1, h2 in [(5, 5), (10, 10), (15, 15), (10, 20)]:

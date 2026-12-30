@@ -9,7 +9,7 @@
 //      words into letters. Each account's May edit names the allowlist entry
 //      that lets it in, and a token's receivers are a count that opens, in
 //      place, into a row a device with its channels enumerated.
-//   2. **The card** — 18 Bateson's month, as 0080 records it from the live
+//   2. **The card** — Test Bench's month, as 0080 records it from the live
 //      readings of 17, 21 and 24 Oct 2026 (three nine-minute dropouts at about
 //      3 am, the 72 minutes without readings on the 19th) and a restart, a new
 //      address and a route change: uptime, dropouts, the longest gap,
@@ -60,7 +60,7 @@ const EVENTS = [
   { id: 2, kind: 'restart', started_at: '2026-10-12T02:10:00Z', ended_at: '2026-10-12T02:16:30Z', seconds: 390, detail: { source: 'checkins', up_s: 180 } },
 ];
 const station = (over = {}) => ({
-  id: 11, label: '18 Bateson', host_station_id: '18_bateson', app: 'RPi ALERT', version: '0.14.2', mode: 'manage', idle_s: 60,
+  id: 11, label: 'Test Bench', host_station_id: 'test_bench', app: 'RPi ALERT', version: '0.14.2', mode: 'manage', idle_s: 60,
   first_seen_at: '2026-10-06T00:37:23Z', last_seen_at: '2026-10-23T19:09:40Z', checkins: 27911, state: 'online', up_s: 124277,
   net: { route: 'direct', family: 'v4', at: NOW, v4: { addr: '168.140.x.x', since: '2026-10-23T17:54:36Z' }, v6: { addr: '2406:2d40::/32', since: '2026-10-14T00:00:00Z' } },
   events: EVENTS, ...over,
@@ -76,17 +76,17 @@ const USERS = [
   { id: 'u2', email: 'field.tech@contractor.example', display_name: 'Field Tech', role: 'editor', status: 'approved', created_at: '2026-10-02T00:00:00Z', confirmed_at: '2026-10-02T00:00:00Z', may_edit: true },
 ];
 const ALLOW = [{ id: 1, entry: '@bom.gov.au', role: 'editor', note: 'Any Bureau address', created_at: '2026-08-01T00:00:00Z' }];
-// 18 Bateson's Pi as it reports itself: two RTL-SDR sticks, a receiver a
+// Test Bench's Pi as it reports itself: two RTL-SDR sticks, a receiver a
 // channel each, and a Quansheng on a cable — the list that made its row a
 // screen tall before the receivers folded into a drilldown.
-const rx = (dev, mhz, over = {}) => ({ point_id: `rpi-83071968-${dev}-${mhz}`, name: `18 Bateson — ${dev} · ${mhz}`, receiver: 'rtl-sdr',
+const rx = (dev, mhz, over = {}) => ({ point_id: `rpi-83071968-${dev}-${mhz}`, name: `Test Bench — ${dev} · ${mhz}`, receiver: 'rtl-sdr',
   location_source: 'station', location_approx: true, last_seen_at: NOW, ...over });
 const RECEIVERS = [
   ...['151.5375', '151.425', '151.337', '151.500', '151.525', '152.400'].map(f => rx('RTL-SDR', f)),
   ...['151.575', '151.550', '152.400', '152.250'].map(f => rx('RTL-SDR 2', f)),
-  { point_id: 'q-1', name: '18 Bateson — Quansheng', receiver: 'quansheng', location_source: 'gps', location_approx: false, last_seen_at: NOW },
+  { point_id: 'q-1', name: 'Test Bench — Quansheng', receiver: 'quansheng', location_source: 'gps', location_approx: false, last_seen_at: NOW },
 ];
-const TOKENS = [{ id: 11, label: '18 Bateson', host_station: '18_bateson', created_at: '2026-10-06T00:00:00Z', created_by: 'boss@bom.gov.au', last_used_at: NOW, revoked_at: null,
+const TOKENS = [{ id: 11, label: 'Test Bench', host_station: 'test_bench', created_at: '2026-10-06T00:00:00Z', created_by: 'boss@bom.gov.au', last_used_at: NOW, revoked_at: null,
   receivers: RECEIVERS }];
 
 async function main() {
@@ -215,9 +215,9 @@ async function main() {
       });
       check('…which a click opens: a line a device, how many receivers, its channels lowest first, and the total',
         opened.hidden === false && opened.expanded === 'true' && J(opened.devices) === J([
-          ['18 Bateson — Quansheng', '1', '—'],
-          ['18 Bateson — RTL-SDR', '6', '151.337 151.425 151.500 151.525 151.5375 152.400'],
-          ['18 Bateson — RTL-SDR 2', '4', '151.550 151.575 152.250 152.400'],
+          ['Test Bench — Quansheng', '1', '—'],
+          ['Test Bench — RTL-SDR', '6', '151.337 151.425 151.500 151.525 151.5375 152.400'],
+          ['Test Bench — RTL-SDR 2', '4', '151.550 151.575 152.250 152.400'],
         ]) && opened.total === '11', J(opened));
       check('…opened in place, so the label being typed above is kept', opened.typed === 'Typed, not yet made', J(opened));
       await page.click('#adm-tokens .adm-rcv-btn');
@@ -384,7 +384,7 @@ async function main() {
     });
     vlog(J(card));
     check('the station, online, with where it calls from — the blocks only, and which way',
-      /18 Bateson/.test(card.head) && /Online/.test(card.head) && /168\.140\.x\.x/.test(card.head)
+      /Test Bench/.test(card.head) && /Online/.test(card.head) && /168\.140\.x\.x/.test(card.head)
         && /2406:2d40::\/32/.test(card.head) && /straight to the database/.test(card.head), card.head);
     check('uptime over the month since it was first seen, and how long without a check-in',
       card.tiles['Uptime, 30 days']?.v === '99.8%' && /33 min without a check-in/.test(card.tiles['Uptime, 30 days']?.sub), J(card.tiles['Uptime, 30 days']));

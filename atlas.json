@@ -255,7 +255,7 @@
             "recommended": true
           },
           {
-            "what": "Decide whether a CR300 base is still wanted: 18 Bateson now runs an RPi ALERT Pi 4 and posts daily, and the CR300's first token was revoked; if not, an agent narrows or closes #157",
+            "what": "Decide whether a CR300 base is still wanted: Test Bench now runs an RPi ALERT Pi 4 and posts daily, and the CR300's first token was revoked; if not, an agent narrows or closes #157",
             "by": "human",
             "effort": "10 min",
             "pros": "may retire the whole checklist",

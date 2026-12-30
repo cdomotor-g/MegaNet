@@ -131,7 +131,7 @@ const AdminTokens = (function () {
 
   const LOCATION = { gps: 'GPS', browser: 'the browser', manual: 'typed in', station: 'its station', heard: 'the stations it hears' };
 
-  // "18 Bateson — RTL-SDR · 151.5375" is the device and the channel; a name
+  // "Test Bench — RTL-SDR · 151.5375" is the device and the channel; a name
   // with no " · " is a device of its own.
   function splitName(p) {
     const n = String(p.name || p.point_id || '');

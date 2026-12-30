@@ -19,7 +19,7 @@
 // asked for, in this browser's time zone, so "3 am" is the station's 3 am for
 // anybody looking from the same place.
 //
-// Why it exists: on 24 Oct 2026 a phone on 18 Bateson's Wi-Fi got no answer at
+// Why it exists: on 24 Oct 2026 a phone on Test Bench's Wi-Fi got no answer at
 // 03:51, and the explanation — nine minutes without a check-in, a new Starlink
 // address after, the same at about that hour on the 17th and the 21st — took
 // three logs side by side. The day chart puts the three nights in a column;

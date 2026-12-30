@@ -206,7 +206,7 @@ filter rolls off there, and a signal just past one edge folds back in at the
 other, which is why the station keeps its channels out of it. Where another
 stick hears the same frequency in the middle of its own window, that is what is
 drawn; where only an edge reaches, the picture is darkened and hatched, and the
-tip says so. At 18 Bateson in October 2026, 151.575 just past the top of a
+tip says so. At Test Bench in October 2026, 151.575 just past the top of a
 240 kHz window showed as "packets" on 151.337 at its bottom edge — the same
 bursts, minute for minute, and no station of its own.
 
@@ -385,7 +385,7 @@ frequency gets a word:
 | **Listed on a stick, outside its window** / **…which is not receiving** | set, but not decoded |
 
 and notes under it: IDs that are the register's stations more than 400 km away
-(another network using the same IDs — 18 Bateson hears IDs the register gives to
+(another network using the same IDs — Test Bench hears IDs the register gives to
 Victorian gauges), IDs the register does not have, ALERT2 sources none of which
 are in the register, legacy ALERT on an ALERT2 link (each burst a wasted decode
 attempt), a channel heard earlier that no stick listens to now. Beside them:
@@ -528,7 +528,7 @@ The card shows each station's uptime since it was first seen, its dropouts
 and restarts, the longest gap, how long it has been connected and its network;
 a row a day, midnight to midnight in the browser's time zone, with each gap
 where it fell; and the gaps by hour of the day, which says so in words when
-they cluster — 18 Bateson's three nine-minute dropouts at about 3 am on 17, 21
+they cluster — Test Bench's three nine-minute dropouts at about 3 am on 17, 21
 and 24 Oct 2026 look like its Starlink dish's overnight update. The **Connection
 log** under it lists every event with when it was lost and when it came back.
 `tools/check_base_station_links.sql` proves the record against Postgres and

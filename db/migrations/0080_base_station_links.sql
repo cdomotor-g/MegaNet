@@ -12,7 +12,7 @@
 -- ────────────────────
 -- base_station (0049) holds what a station said at its last check-in and
 -- nothing about the time between. On 24 Oct 2026 a phone on the same Wi-Fi as
--- 18 Bateson got no answer from Flood-Net at 03:51, and finding out why took
+-- Test Bench got no answer from Flood-Net at 03:51, and finding out why took
 -- the auth log, Supabase's edge log and the station's readings side by side: no
 -- check-in from 03:45 to 03:54, its public address different after, and the
 -- same nine minutes at about the same hour on the 17th and the 21st. Edge logs
@@ -50,7 +50,7 @@
 -- **4. The route.** Through floodwarning.net (worker/index.js forwards
 -- /api/db/* — the Worker's subrequest carries Cloudflare's CF-Worker header and
 -- comes from Cloudflare's Workers range) or straight to Supabase. A change is a
--- `route` event: on 23 Oct 2026 18 Bateson's readings moved from one to the
+-- `route` event: on 23 Oct 2026 Test Bench's readings moved from one to the
 -- other with no gap, and read without it, the edge log looked like an outage.
 --
 -- **5. The time before this file, from the readings.** A station's receptions

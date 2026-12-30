@@ -71,8 +71,8 @@ check('the vector is 3 s of 240 ksps u8 IQ', iq.length === 240000 * 2 * 3, `${iq
     asBinary.readings.length === 0, show(asBinary.readings));
 }
 
-// ── Two real ALERT Binary bursts, 18 Bateson, 151.500 MHz ───────────────────
-// Recorded by RPi ALERT's Recordings at the 18 Bateson base station (an
+// ── Two real ALERT Binary bursts, Test Bench, 151.500 MHz ───────────────────
+// Recorded by RPi ALERT's Recordings at the Test Bench base station (an
 // RTL-SDR at 240 ksps, centred on the channel: the burst and 0.4 s either
 // side, as its decoder read it) and fetched over the base-station request
 // queue: 1957 = 29 on 2026-10-19, about 16 dB over the noise, and 5304 = 41

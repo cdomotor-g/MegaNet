@@ -25177,10 +25177,10 @@
 "distance_km": 108.39
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 111.41
+"distance_km": 95.26
 }
 ],
 "routes": [
@@ -28182,10 +28182,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -28378,10 +28378,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -28574,10 +28574,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -28773,10 +28773,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -28969,10 +28969,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -29073,24 +29073,24 @@
 ]
 },
 {
-"route": "Upper Springbrook AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Upper Springbrook AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "upper_springbrook_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 109.6,
+"distance_km": 104.48,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
 "weakest_hop": {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "margin_db": 4.1,
 "band": "bad",
 "stale": false
@@ -29106,7 +29106,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -31185,10 +31185,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -31390,10 +31390,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -31580,10 +31580,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -31758,10 +31758,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -31862,18 +31862,18 @@
 ]
 },
 {
-"route": "Upper Tallebudgera AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Upper Tallebudgera AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "upper_tallebudgera_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 109.53,
+"distance_km": 104.41,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -31895,7 +31895,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -34192,10 +34192,10 @@
 "distance_km": 108.39
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 111.41
+"distance_km": 95.26
 }
 ],
 "routes": [
@@ -34416,10 +34416,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -34622,10 +34622,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -34813,10 +34813,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -34992,10 +34992,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -35096,18 +35096,18 @@
 ]
 },
 {
-"route": "Currumbin Ck AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Currumbin Ck AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "currumbin_ck_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 111.78,
+"distance_km": 106.66,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -35129,7 +35129,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -38910,10 +38910,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -39106,10 +39106,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -39296,10 +39296,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -39474,10 +39474,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -39578,18 +39578,18 @@
 ]
 },
 {
-"route": "Springbrook National Park AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Springbrook National Park AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "springbrook_national_park_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 105.01,
+"distance_km": 99.89,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -39611,7 +39611,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -39757,10 +39757,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -39953,10 +39953,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -40143,10 +40143,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -40321,10 +40321,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -40425,18 +40425,18 @@
 ]
 },
 {
-"route": "Natural Bridge AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Natural Bridge AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "natural_bridge_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 104.42,
+"distance_km": 99.3,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -40458,7 +40458,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -40607,10 +40607,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -40831,10 +40831,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -41028,10 +41028,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -41219,10 +41219,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -41398,10 +41398,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -41502,18 +41502,18 @@
 ]
 },
 {
-"route": "Tallebudgera Ck Dam AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Tallebudgera Ck Dam AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "tallebudgera_ck_dam_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 107.29,
+"distance_km": 102.17,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -41535,7 +41535,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -43730,10 +43730,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -43938,10 +43938,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -44116,10 +44116,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -44172,18 +44172,18 @@
 ]
 },
 {
-"route": "Binna Burra AL \u2192 Mt Tamborine AL \u2192 18 Bateson",
+"route": "Binna Burra AL \u2192 Mt Tamborine AL \u2192 Test Bench",
 "stations": [
 "binna_burra_al",
 "mt_tamborine_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 103.18,
+"distance_km": 87.32,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -44205,7 +44205,7 @@
 },
 {
 "from": "mt_tamborine_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 3.4,
 "band": "bad",
@@ -44321,10 +44321,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -44505,10 +44505,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -44609,24 +44609,24 @@
 ]
 },
 {
-"route": "Binna Burra AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Binna Burra AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "binna_burra_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 103.33,
+"distance_km": 98.21,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
 "weakest_hop": {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "margin_db": 4.1,
 "band": "bad",
 "stale": false
@@ -44642,7 +44642,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -44789,10 +44789,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -45012,10 +45012,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -45208,10 +45208,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -45398,10 +45398,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -45576,10 +45576,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -45680,18 +45680,18 @@
 ]
 },
 {
-"route": "Nicolls Bridge AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Nicolls Bridge AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "nicolls_bridge_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 110.42,
+"distance_km": 105.3,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -45713,7 +45713,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -46898,10 +46898,10 @@
 "distance_km": 85.54
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 1,
-"distance_km": 99.91
+"distance_km": 82.9
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -47161,10 +47161,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -47387,10 +47387,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -47604,10 +47604,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -47803,10 +47803,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -47999,10 +47999,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -48103,18 +48103,18 @@
 ]
 },
 {
-"route": "Mt Nimmel AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Mt Nimmel AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "mt_nimmel_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 102.18,
+"distance_km": 97.06,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -48136,7 +48136,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -48903,10 +48903,10 @@
 "distance_km": 85.54
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 99.91
+"distance_km": 82.9
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -49081,10 +49081,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -49185,18 +49185,18 @@
 ]
 },
 {
-"route": "Darlington AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Darlington AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "darlington_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 107.86,
+"distance_km": 102.74,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -49218,7 +49218,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -49418,10 +49418,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -49641,10 +49641,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -49831,10 +49831,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -50009,10 +50009,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -50113,18 +50113,18 @@
 ]
 },
 {
-"route": "Currumbin Ck (Robert Neumann Pk) AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Currumbin Ck (Robert Neumann Pk) AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "currumbin_ck_robert_neumann_pk_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 110.41,
+"distance_km": 105.29,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -50146,7 +50146,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -50910,10 +50910,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -51118,10 +51118,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -51296,10 +51296,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -51352,18 +51352,18 @@
 ]
 },
 {
-"route": "Numinbah AL \u2192 Mt Tamborine AL \u2192 18 Bateson",
+"route": "Numinbah AL \u2192 Mt Tamborine AL \u2192 Test Bench",
 "stations": [
 "numinbah_al",
 "mt_tamborine_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 99.13,
+"distance_km": 83.27,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -51385,7 +51385,7 @@
 },
 {
 "from": "mt_tamborine_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 3.4,
 "band": "bad",
@@ -51501,10 +51501,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -51685,10 +51685,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -51789,18 +51789,18 @@
 ]
 },
 {
-"route": "Numinbah AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Numinbah AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "numinbah_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 100.43,
+"distance_km": 95.31,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -51822,7 +51822,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -51956,10 +51956,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -52183,10 +52183,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -52374,10 +52374,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -52565,10 +52565,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -52744,10 +52744,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -52848,18 +52848,18 @@
 ]
 },
 {
-"route": "Little Nerang Dam AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Little Nerang Dam AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "little_nerang_dam_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 100.95,
+"distance_km": 95.83,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -52881,7 +52881,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -53046,10 +53046,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -53303,10 +53303,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -53508,10 +53508,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -53698,10 +53698,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -53876,10 +53876,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -53980,18 +53980,18 @@
 ]
 },
 {
-"route": "Bonogin (Parkmeadows Crt) AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Bonogin (Parkmeadows Crt) AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "bonogin_parkmeadows_crt_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 102.6,
+"distance_km": 97.48,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -54013,7 +54013,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -55466,10 +55466,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -55675,10 +55675,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -55854,10 +55854,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -55910,18 +55910,18 @@
 ]
 },
 {
-"route": "Numinbah Valley AL \u2192 Mt Tamborine AL \u2192 18 Bateson",
+"route": "Numinbah Valley AL \u2192 Mt Tamborine AL \u2192 Test Bench",
 "stations": [
 "numinbah_valley_al",
 "mt_tamborine_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 97.39,
+"distance_km": 81.53,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -55943,7 +55943,7 @@
 },
 {
 "from": "mt_tamborine_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 3.4,
 "band": "bad",
@@ -56060,10 +56060,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -56245,10 +56245,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -56349,18 +56349,18 @@
 ]
 },
 {
-"route": "Numinbah Valley AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Numinbah Valley AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "numinbah_valley_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 99.02,
+"distance_km": 93.9,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -56382,7 +56382,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -57377,10 +57377,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -57601,10 +57601,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -57798,10 +57798,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -57989,10 +57989,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -58168,10 +58168,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -58272,18 +58272,18 @@
 ]
 },
 {
-"route": "Coplicks Br AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Coplicks Br AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "coplicks_br_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 106.44,
+"distance_km": 101.32,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -58305,7 +58305,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -59370,10 +59370,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -59579,10 +59579,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -59779,10 +59779,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -59970,10 +59970,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -60149,10 +60149,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -60253,18 +60253,18 @@
 ]
 },
 {
-"route": "Neranwood AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Neranwood AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "neranwood_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 98.97,
+"distance_km": 93.85,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -60286,7 +60286,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -60420,10 +60420,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -60644,10 +60644,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -60835,10 +60835,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -61014,10 +61014,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -61118,18 +61118,18 @@
 ]
 },
 {
-"route": "Tugun AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Tugun AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "tugun_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 112.02,
+"distance_km": 106.9,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -61151,7 +61151,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -61289,10 +61289,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -61512,10 +61512,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -61708,10 +61708,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -61898,10 +61898,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -62076,10 +62076,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -62180,18 +62180,18 @@
 ]
 },
 {
-"route": "Bonogin Ck (Hardys Rd) AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Bonogin Ck (Hardys Rd) AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "bonogin_ck_hardys_rd_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 101,
+"distance_km": 95.88,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -62213,7 +62213,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -62345,10 +62345,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -62568,10 +62568,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -62758,10 +62758,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -62936,10 +62936,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -63040,18 +63040,18 @@
 ]
 },
 {
-"route": "Schuster Park South AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Schuster Park South AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "schuster_park_south_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 106.8,
+"distance_km": 101.68,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -63073,7 +63073,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -63211,10 +63211,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -63434,10 +63434,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -63630,10 +63630,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -63820,10 +63820,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -63998,10 +63998,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -64102,18 +64102,18 @@
 ]
 },
 {
-"route": "Bonogin AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Bonogin AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "bonogin_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 100.88,
+"distance_km": 95.76,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -64135,7 +64135,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -64267,10 +64267,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -64490,10 +64490,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -64680,10 +64680,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -64858,10 +64858,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -64962,18 +64962,18 @@
 ]
 },
 {
-"route": "Schuster Park North AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Schuster Park North AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "schuster_park_north_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 106.24,
+"distance_km": 101.12,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -64995,7 +64995,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -65127,10 +65127,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -65329,10 +65329,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -65555,10 +65555,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -65754,10 +65754,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -65938,10 +65938,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -66042,18 +66042,18 @@
 ]
 },
 {
-"route": "Beechmont AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Beechmont AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "beechmont_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 96.4,
+"distance_km": 91.28,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -66075,7 +66075,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -66856,10 +66856,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -67079,10 +67079,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -67269,10 +67269,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -67447,10 +67447,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -67551,18 +67551,18 @@
 ]
 },
 {
-"route": "Palm Beach (Sarawak Ave) AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Palm Beach (Sarawak Ave) AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "palm_beach_sarawak_ave_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 108.79,
+"distance_km": 103.67,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -67584,7 +67584,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -67712,10 +67712,10 @@
 "distance_km": 85.54
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 99.91
+"distance_km": 82.9
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -67958,10 +67958,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -68062,18 +68062,18 @@
 ]
 },
 {
-"route": "Foxley AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Foxley AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "foxley_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 108.12,
+"distance_km": 103.0,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -68095,7 +68095,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -68249,10 +68249,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -68473,10 +68473,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -68670,10 +68670,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -68861,10 +68861,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -69040,10 +69040,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -69144,18 +69144,18 @@
 ]
 },
 {
-"route": "Oyster Ck AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Oyster Ck AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "oyster_ck_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 104.81,
+"distance_km": 99.69,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -69177,7 +69177,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -69998,10 +69998,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -70225,10 +70225,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -70443,10 +70443,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -70643,10 +70643,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -70741,18 +70741,18 @@
 ]
 },
 {
-"route": "Mudgeeraba AL \u2192 Mt Tamborine AL \u2192 18 Bateson",
+"route": "Mudgeeraba AL \u2192 Mt Tamborine AL \u2192 Test Bench",
 "stations": [
 "mudgeeraba_al",
 "mt_tamborine_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 97.47,
+"distance_km": 81.61,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -70774,7 +70774,7 @@
 },
 {
 "from": "mt_tamborine_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 3.4,
 "band": "bad",
@@ -70822,10 +70822,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -70926,18 +70926,18 @@
 ]
 },
 {
-"route": "Mudgeeraba AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Mudgeeraba AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "mudgeeraba_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 98.78,
+"distance_km": 93.66,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -70959,7 +70959,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -71087,10 +71087,10 @@
 "distance_km": 23.1
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 40.32
+"distance_km": 25.65
 },
 {
 "id": "marburg_radar",
@@ -71209,18 +71209,18 @@
 ]
 },
 {
-"route": "Darlington School AL \u2192 Hillcrest AL (Wine Glass) \u2192 18 Bateson",
+"route": "Darlington School AL \u2192 Hillcrest AL (Wine Glass) \u2192 Test Bench",
 "stations": [
 "darlington_school_al",
 "hillcrest_wine_glass",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 99.22,
+"distance_km": 84.55,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -71242,7 +71242,7 @@
 },
 {
 "from": "hillcrest_wine_glass",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 9.1,
 "band": "ok",
@@ -71290,10 +71290,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -71394,18 +71394,18 @@
 ]
 },
 {
-"route": "Darlington School AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Darlington School AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "darlington_school_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 101.16,
+"distance_km": 96.04,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -71427,7 +71427,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -71575,10 +71575,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -71799,10 +71799,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -71990,10 +71990,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -72169,10 +72169,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -72273,18 +72273,18 @@
 ]
 },
 {
-"route": "Tallebudgera Ck Mouth AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Tallebudgera Ck Mouth AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "tallebudgera_ck_mouth_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 104.76,
+"distance_km": 99.64,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -72306,7 +72306,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -72903,10 +72903,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -73127,10 +73127,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -73342,10 +73342,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -73533,10 +73533,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -73631,18 +73631,18 @@
 ]
 },
 {
-"route": "Burleigh Waters AL \u2192 Mt Tamborine AL \u2192 18 Bateson",
+"route": "Burleigh Waters AL \u2192 Mt Tamborine AL \u2192 Test Bench",
 "stations": [
 "burleigh_waters_al",
 "mt_tamborine_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 102,
+"distance_km": 86.14,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -73664,7 +73664,7 @@
 },
 {
 "from": "mt_tamborine_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 3.4,
 "band": "bad",
@@ -73712,10 +73712,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -73816,18 +73816,18 @@
 ]
 },
 {
-"route": "Burleigh Waters AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Burleigh Waters AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "burleigh_waters_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 101.5,
+"distance_km": 96.38,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -73849,7 +73849,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -73966,10 +73966,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 1,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -74220,10 +74220,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -74443,10 +74443,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -74633,10 +74633,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -74811,10 +74811,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -74915,18 +74915,18 @@
 ]
 },
 {
-"route": "Lake Orr Weir TW AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Lake Orr Weir TW AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "lake_orr_weir_tw_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 100.36,
+"distance_km": 95.24,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -74948,7 +74948,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -75080,10 +75080,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -75303,10 +75303,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -75493,10 +75493,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -75671,10 +75671,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -75775,18 +75775,18 @@
 ]
 },
 {
-"route": "Lake Orr AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Lake Orr AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "lake_orr_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 100.36,
+"distance_km": 95.24,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -75808,7 +75808,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -75951,10 +75951,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -76166,10 +76166,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -76381,10 +76381,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -76585,10 +76585,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -76641,18 +76641,18 @@
 ]
 },
 {
-"route": "Worongary Creek AL \u2192 Mt Tamborine AL \u2192 18 Bateson",
+"route": "Worongary Creek AL \u2192 Mt Tamborine AL \u2192 Test Bench",
 "stations": [
 "worongary_creek_al",
 "mt_tamborine_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 94.37,
+"distance_km": 78.51,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -76674,7 +76674,7 @@
 },
 {
 "from": "mt_tamborine_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 3.4,
 "band": "bad",
@@ -76773,10 +76773,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -76877,18 +76877,18 @@
 ]
 },
 {
-"route": "Worongary Creek AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Worongary Creek AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "worongary_creek_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 95.46,
+"distance_km": 90.34,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -76910,7 +76910,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -77038,10 +77038,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -77240,10 +77240,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -77436,10 +77436,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -77650,10 +77650,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -77822,10 +77822,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -77926,18 +77926,18 @@
 ]
 },
 {
-"route": "Tyungun AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Tyungun AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "tyungun_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 90.41,
+"distance_km": 85.29,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -77959,7 +77959,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -78754,10 +78754,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -78969,10 +78969,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -79160,10 +79160,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -79216,18 +79216,18 @@
 ]
 },
 {
-"route": "Hinze Dam HW AL \u2192 Mt Tamborine AL \u2192 18 Bateson",
+"route": "Hinze Dam HW AL \u2192 Mt Tamborine AL \u2192 Test Bench",
 "stations": [
 "hinze_dam_hw_al",
 "mt_tamborine_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 88.72,
+"distance_km": 72.86,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -79249,7 +79249,7 @@
 },
 {
 "from": "mt_tamborine_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 3.4,
 "band": "bad",
@@ -79378,10 +79378,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -79551,10 +79551,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -79655,18 +79655,18 @@
 ]
 },
 {
-"route": "Hinze Dam HW AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Hinze Dam HW AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "hinze_dam_hw_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 91.31,
+"distance_km": 86.19,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -79688,7 +79688,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -81825,10 +81825,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -82043,10 +82043,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -82270,10 +82270,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -82476,10 +82476,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -82673,10 +82673,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -82777,18 +82777,18 @@
 ]
 },
 {
-"route": "Boobegan Ck Lock AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Boobegan Ck Lock AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "boobegan_ck_lock_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 95.33,
+"distance_km": 90.21,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -82810,7 +82810,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -83636,10 +83636,10 @@
 "distance_km": 85.54
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 99.91
+"distance_km": 82.9
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -83815,10 +83815,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -83919,18 +83919,18 @@
 ]
 },
 {
-"route": "Rudds Lane AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Rudds Lane AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "rudds_lane_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 96.72,
+"distance_km": 91.6,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -83952,7 +83952,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -84512,10 +84512,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -84715,10 +84715,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -84912,10 +84912,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -85127,10 +85127,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -85300,10 +85300,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -85404,18 +85404,18 @@
 ]
 },
 {
-"route": "Canungra Army AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Canungra Army AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "canungra_army_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 85.04,
+"distance_km": 79.92,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -85437,7 +85437,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -85593,10 +85593,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -85811,10 +85811,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -86014,10 +86014,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -86241,10 +86241,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -86432,10 +86432,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -86536,18 +86536,18 @@
 ]
 },
 {
-"route": "Carrara AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Carrara AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "carrara_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 91.16,
+"distance_km": 86.04,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -86569,7 +86569,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -86697,10 +86697,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -86915,10 +86915,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -87118,10 +87118,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -87174,18 +87174,18 @@
 ]
 },
 {
-"route": "Clearview AL \u2192 Mt Tamborine AL \u2192 18 Bateson",
+"route": "Clearview AL \u2192 Mt Tamborine AL \u2192 Test Bench",
 "stations": [
 "clearview_al",
 "mt_tamborine_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 87.3,
+"distance_km": 71.44,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -87207,7 +87207,7 @@
 },
 {
 "from": "mt_tamborine_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 3.4,
 "band": "bad",
@@ -87336,10 +87336,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -87518,10 +87518,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -87622,18 +87622,18 @@
 ]
 },
 {
-"route": "Clearview AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Clearview AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "clearview_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 87.66,
+"distance_km": 82.54,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -87655,7 +87655,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -87785,10 +87785,10 @@
 "distance_km": 61.77
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 78.33
+"distance_km": 62.1
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -87982,10 +87982,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -88086,18 +88086,18 @@
 ]
 },
 {
-"route": "Double Crossing Rd AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Double Crossing Rd AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "double_crossing_rd_a",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 84.61,
+"distance_km": 79.49,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -88119,7 +88119,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -88289,10 +88289,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -88507,10 +88507,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -88734,10 +88734,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -88922,10 +88922,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -89119,10 +89119,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -89223,18 +89223,18 @@
 ]
 },
 {
-"route": "Evandale AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Evandale AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "evandale_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 93.92,
+"distance_km": 88.8,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -89256,7 +89256,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -92536,10 +92536,10 @@
 "distance_km": 85.54
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 99.91
+"distance_km": 82.9
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -92715,10 +92715,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -92819,18 +92819,18 @@
 ]
 },
 {
-"route": "Dieckmans Bridge AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Dieckmans Bridge AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "deickmans_br_ale",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 105.32,
+"distance_km": 100.2,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -92852,7 +92852,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -92968,10 +92968,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -93024,18 +93024,18 @@
 ]
 },
 {
-"route": "Clagiraba Road AL \u2192 Mt Tamborine AL \u2192 18 Bateson",
+"route": "Clagiraba Road AL \u2192 Mt Tamborine AL \u2192 Test Bench",
 "stations": [
 "clagiraba_road_al",
 "mt_tamborine_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 81.07,
+"distance_km": 65.21,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -93057,7 +93057,7 @@
 },
 {
 "from": "mt_tamborine_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 3.4,
 "band": "bad",
@@ -93174,10 +93174,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -93383,10 +93383,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -93592,10 +93592,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -93765,10 +93765,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -93869,18 +93869,18 @@
 ]
 },
 {
-"route": "Clagiraba Road AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Clagiraba Road AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "clagiraba_road_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 83.45,
+"distance_km": 78.33,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -93902,7 +93902,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -94004,10 +94004,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 1,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -94455,10 +94455,10 @@
 "distance_km": 61.77
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 1,
-"distance_km": 78.33
+"distance_km": 62.1
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -94707,10 +94707,10 @@
 "distance_km": 61.77
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 78.33
+"distance_km": 62.1
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -94805,18 +94805,18 @@
 ]
 },
 {
-"route": "Lumeah AL \u2192 Laheys Lookout AL \u2192 18 Bateson",
+"route": "Lumeah AL \u2192 Laheys Lookout AL \u2192 Test Bench",
 "stations": [
 "lumeah_al",
 "laheys_lookout_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 93.23,
+"distance_km": 77.0,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -94838,7 +94838,7 @@
 },
 {
 "from": "laheys_lookout_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 17.1,
 "band": "good",
@@ -94886,10 +94886,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -94990,18 +94990,18 @@
 ]
 },
 {
-"route": "Lumeah AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Lumeah AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "lumeah_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 84.45,
+"distance_km": 79.33,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -95023,7 +95023,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -95139,10 +95139,10 @@
 "distance_km": 61.77
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 78.33
+"distance_km": 62.1
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -95336,10 +95336,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -95440,18 +95440,18 @@
 ]
 },
 {
-"route": "Benobble AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Benobble AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "benobble_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 80.94,
+"distance_km": 75.82,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -95473,7 +95473,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -96274,10 +96274,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -96492,10 +96492,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -96695,10 +96695,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -96922,10 +96922,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -97095,10 +97095,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -97199,18 +97199,18 @@
 ]
 },
 {
-"route": "Loder Ck Dam AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Loder Ck Dam AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "loder_ck_dam_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 88.91,
+"distance_km": 83.79,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -97232,7 +97232,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -97360,10 +97360,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -97578,10 +97578,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -97781,10 +97781,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -98008,10 +98008,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -98181,10 +98181,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -98285,18 +98285,18 @@
 ]
 },
 {
-"route": "Loder Ck AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Loder Ck AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "loder_ck_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 89.71,
+"distance_km": 84.59,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -98318,7 +98318,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -98680,10 +98680,10 @@
 "distance_km": 23.1
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 40.32
+"distance_km": 25.65
 },
 {
 "id": "marburg_radar",
@@ -98802,18 +98802,18 @@
 ]
 },
 {
-"route": "Innisplain AL \u2192 Hillcrest AL (Wine Glass) \u2192 18 Bateson",
+"route": "Innisplain AL \u2192 Hillcrest AL (Wine Glass) \u2192 Test Bench",
 "stations": [
 "innisplain_al",
 "hillcrest_wine_glass",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 96.66,
+"distance_km": 81.99,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -98835,7 +98835,7 @@
 },
 {
 "from": "hillcrest_wine_glass",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 9.1,
 "band": "ok",
@@ -98883,10 +98883,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -98987,18 +98987,18 @@
 ]
 },
 {
-"route": "Innisplain AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Innisplain AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "innisplain_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 96.93,
+"distance_km": 91.81,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -99020,7 +99020,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -99783,10 +99783,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 1,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -100035,10 +100035,10 @@
 "distance_km": 85.54
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 99.91
+"distance_km": 82.9
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -100232,10 +100232,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -100336,18 +100336,18 @@
 ]
 },
 {
-"route": "Rathdowney AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Rathdowney AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "rathdowney_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 102.19,
+"distance_km": 97.07,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -100369,7 +100369,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -100523,10 +100523,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -100725,10 +100725,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -100921,10 +100921,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -101093,10 +101093,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -101197,18 +101197,18 @@
 ]
 },
 {
-"route": "Pacific Pines AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Pacific Pines AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "pacific_pines_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 82.99,
+"distance_km": 77.87,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -101230,7 +101230,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -101372,10 +101372,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -101590,10 +101590,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -101793,10 +101793,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -102020,10 +102020,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -102193,10 +102193,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -102297,18 +102297,18 @@
 ]
 },
 {
-"route": "Biggera Ck Dam AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Biggera Ck Dam AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "biggera_ck_dam_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 87.03,
+"distance_km": 81.91,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -102330,7 +102330,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -102458,10 +102458,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -102676,10 +102676,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 },
 {
 "id": "srrc_base",
@@ -102879,10 +102879,10 @@
 "distance_km": 60.12
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 77.32
+"distance_km": 61.46
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -103106,10 +103106,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -103279,10 +103279,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -103383,18 +103383,18 @@
 ]
 },
 {
-"route": "Air Sea Rescue AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Air Sea Rescue AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "air_sea_rescue_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 89.99,
+"distance_km": 84.87,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -103416,7 +103416,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -103628,10 +103628,10 @@
 "distance_km": 61.77
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 78.33
+"distance_km": 62.1
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -103824,10 +103824,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -103928,18 +103928,18 @@
 ]
 },
 {
-"route": "North Tamborine AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "North Tamborine AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "north_tamborine_aler",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 76.23,
+"distance_km": 71.11,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -103961,7 +103961,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -104089,10 +104089,10 @@
 "distance_km": 67.97
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 86.47
+"distance_km": 71.62
 },
 {
 "id": "marburg_radar",
@@ -104292,10 +104292,10 @@
 "distance_km": 91.61
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 91.72
+"distance_km": 75.99
 }
 ],
 "routes": [
@@ -104507,10 +104507,10 @@
 "distance_km": 103.89
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 3,
-"distance_km": 104.13
+"distance_km": 88.5
 }
 ],
 "routes": [
@@ -104680,10 +104680,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -104784,18 +104784,18 @@
 ]
 },
 {
-"route": "Coombabah AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Coombabah AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "coombabah_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 82.06,
+"distance_km": 76.94,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -104817,7 +104817,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -104947,10 +104947,10 @@
 "distance_km": 61.77
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 78.33
+"distance_km": 62.1
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -105144,10 +105144,10 @@
 "distance_km": 23.1
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 40.32
+"distance_km": 25.65
 },
 {
 "id": "marburg_radar",
@@ -105272,18 +105272,18 @@
 ]
 },
 {
-"route": "Nindooinbah Dam AL \u2192 Hillcrest AL (Wine Glass) \u2192 18 Bateson",
+"route": "Nindooinbah Dam AL \u2192 Hillcrest AL (Wine Glass) \u2192 Test Bench",
 "stations": [
 "nindooinbah_dam_al",
 "hillcrest_wine_glass",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 75.82,
+"distance_km": 61.15,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -105305,7 +105305,7 @@
 },
 {
 "from": "hillcrest_wine_glass",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 9.1,
 "band": "ok",
@@ -105353,10 +105353,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -105457,18 +105457,18 @@
 ]
 },
 {
-"route": "Nindooinbah Dam AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Nindooinbah Dam AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "nindooinbah_dam_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 77.8,
+"distance_km": 72.68,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -105490,7 +105490,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",
@@ -105620,10 +105620,10 @@
 "distance_km": 85.54
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 99.91
+"distance_km": 82.9
 },
 {
 "id": "gatton_lvrc_enviromon_basestation",
@@ -105805,10 +105805,10 @@
 "distance_km": 96
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 98.56
+"distance_km": 84.21
 },
 {
 "id": "qro_turbot_st_brisbane_city",
@@ -105903,18 +105903,18 @@
 ]
 },
 {
-"route": "Round Mountain AL \u2192 Wilsons Peak \u2192 18 Bateson",
+"route": "Round Mountain AL \u2192 Wilsons Peak \u2192 Test Bench",
 "stations": [
 "round_mountain_al",
 "wilsons_peak",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 145.53,
+"distance_km": 131.18,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -105936,7 +105936,7 @@
 },
 {
 "from": "wilsons_peak",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": -2,
 "band": "bad",
@@ -105984,10 +105984,10 @@
 "distance_km": 6.65
 },
 {
-"id": "18_bateson",
-"name": "18 Bateson",
+"id": "test_bench",
+"name": "Test Bench",
 "fewest_hops": 2,
-"distance_km": 19.96
+"distance_km": 14.84
 },
 {
 "id": "srrc_base",
@@ -106088,18 +106088,18 @@
 ]
 },
 {
-"route": "Round Mountain AL \u2192 Constitution Hill AL \u2192 18 Bateson",
+"route": "Round Mountain AL \u2192 Constitution Hill AL \u2192 Test Bench",
 "stations": [
 "round_mountain_al",
 "constitution_hill_al",
-"18_bateson"
+"test_bench"
 ],
 "base": {
-"id": "18_bateson",
-"name": "18 Bateson"
+"id": "test_bench",
+"name": "Test Bench"
 },
 "hop_count": 2,
-"distance_km": 85.74,
+"distance_km": 80.62,
 "complete": true,
 "unmodelled_hops": 0,
 "stale_hops": 0,
@@ -106121,7 +106121,7 @@
 },
 {
 "from": "constitution_hill_al",
-"to": "18_bateson",
+"to": "test_bench",
 "status": "ok",
 "margin_db": 4.1,
 "band": "bad",

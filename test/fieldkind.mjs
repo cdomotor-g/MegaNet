@@ -2,7 +2,7 @@
 // offer to convert.
 //
 // This exists because of a defect that reached the screen: the two SDI-12 level
-// sensors at 18 Bateson charted as **RainAccum**, with the inspector offering
+// sensors at Test Bench charted as **RainAccum**, with the inspector offering
 // "= 0.36 mm (assumed 0.2 mm/tip)" against a river level in metres. Every layer
 // underneath was right — the logger sent `s:999998/level_1` with `unit: "m"`,
 // `meganet.ingest()` stored it as that, and the sensor row is typed
@@ -39,12 +39,12 @@ const ok = (name, cond, detail = '') => {
   console.log(`  FAIL ${name}${detail ? `\n         ${detail}` : ''}`);
 };
 
-// The rig as `db/migrations/0026_bateson_test_rig.sql` actually creates it: four
+// The rig as `db/migrations/0026_test_bench_rig.sql` actually creates it: four
 // channels with no ALERT address, one self-test address that has one, and a
 // station number. Plus an ARRO-shaped alert-less sensor, because 927 of those
 // exist and must NOT be mistaken for channels.
 const RIG = {
-  id: 'bateson_test', name: '18 Bateson workshop test rig', station_number: '999998',
+  id: 'test_bench_rig', name: 'Test Bench workshop test rig', station_number: '999998',
   sensors: [
     { sensor_id: 'rain',            type: 'Rainfall',    alert_id: null },
     { sensor_id: 'level_1',         type: 'Water Level', alert_id: null },
@@ -119,7 +119,7 @@ try {
         addr: 's:999998/level_1', reading_ts: new Date(Date.now() - i * 300000).toISOString(),
         received_at: new Date(Date.now() - i * 300000).toISOString(),
         value_raw: 1.797 + i * 0.001, value: 1.797 + i * 0.001, unit: 'm',
-        quality: 0, path: '18 Bateson', dup_count: 0, dup_paths: [],
+        quality: 0, path: 'Test Bench', dup_count: 0, dup_paths: [],
       });
     }
     window.dbSelect = async (q) => /^quality\?/.test(q) ? [{ code: 0, key: 'good' }]

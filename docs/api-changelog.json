@@ -78,7 +78,7 @@
       "id": "2026-11-11-base-station-names",
       "date": "2026-11-11",
       "title": "Base stations go by name",
-      "summary": "A reading now says which base station took it in by the name people call it: base_station, for example \"18 Bateson\", beside path on GET /api/v1/readings/heard, on a station's raw readings and on /readings/latest. /readings/heard takes that name too — receiver=18 Bateson lists what every receiver the base station has had took in — and copy_base_stations names the base stations a reading's later copies came by. A new route, GET /api/v1/base-stations (the list_base_stations tool), lists the base stations by name with their receivers' codes. A receiver's code (rpi-…) still works wherever it did, a receiver nobody has named simply has no base_station, and no field was removed or renamed.",
+      "summary": "A reading now says which base station took it in by the name people call it: base_station, for example \"Test Bench\", beside path on GET /api/v1/readings/heard, on a station's raw readings and on /readings/latest. /readings/heard takes that name too — receiver=Test Bench lists what every receiver the base station has had took in — and copy_base_stations names the base stations a reading's later copies came by. A new route, GET /api/v1/base-stations (the list_base_stations tool), lists the base stations by name with their receivers' codes. A receiver's code (rpi-…) still works wherever it did, a receiver nobody has named simply has no base_station, and no field was removed or renamed.",
       "breaking": false,
       "links": [
         {

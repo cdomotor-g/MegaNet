@@ -1,0 +1,33 @@
+site,site_source,base_ant_agl_m,site_ant_agl_m,freq_mhz,total_loss_db
+Mt Coot-tha,stations.json mt_coot_tha_al,6,15,151.55,116
+Mt Coot-tha,stations.json mt_coot_tha_al,6,15,151.575,116
+Mt Coot-tha,stations.json mt_coot_tha_al,6,30,151.55,115
+Mt Coot-tha,stations.json mt_coot_tha_al,6,30,151.575,115
+Mt Coot-tha,stations.json mt_coot_tha_al,10,15,151.55,115
+Mt Coot-tha,stations.json mt_coot_tha_al,10,15,151.575,115
+Mt Coot-tha,stations.json mt_coot_tha_al,10,30,151.55,115
+Mt Coot-tha,stations.json mt_coot_tha_al,10,30,151.575,115
+The Summit,stations.json the_summit_alert,6,15,151.55,115
+The Summit,stations.json the_summit_alert,6,15,151.575,115
+The Summit,stations.json the_summit_alert,6,30,151.55,114
+The Summit,stations.json the_summit_alert,6,30,151.575,114
+The Summit,stations.json the_summit_alert,10,15,151.55,114
+The Summit,stations.json the_summit_alert,10,15,151.575,114
+The Summit,stations.json the_summit_alert,10,30,151.55,114
+The Summit,stations.json the_summit_alert,10,30,151.575,114
+Constitution Hill,stations.json constitution_hill_al,6,15,151.55,118
+Constitution Hill,stations.json constitution_hill_al,6,15,151.575,118
+Constitution Hill,stations.json constitution_hill_al,6,30,151.55,118
+Constitution Hill,stations.json constitution_hill_al,6,30,151.575,118
+Constitution Hill,stations.json constitution_hill_al,10,15,151.55,118
+Constitution Hill,stations.json constitution_hill_al,10,15,151.575,118
+Constitution Hill,stations.json constitution_hill_al,10,30,151.55,118
+Constitution Hill,stations.json constitution_hill_al,10,30,151.575,118
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),6,15,151.55,115
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),6,15,151.575,115
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),6,30,151.55,115
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),6,30,151.575,115
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),10,15,151.55,115
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),10,15,151.575,115
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),10,30,151.55,114
+Brisbane Square,ACMA register site 138388 (BCC Site 266 George St),10,30,151.575,114

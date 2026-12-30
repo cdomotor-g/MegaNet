@@ -2370,19 +2370,19 @@ const ArroData = (function () {
   // station_id resolved at all, and the readings that prove the whole ingest
   // path works arrive under an address no registry entry could have predicted.
   //
-  // 18 Bateson is the case that made this necessary and is worth stating in
+  // Test Bench is the case that made this necessary and is worth stating in
   // full, because it is not an edge case so much as the shape of the problem.
-  // The surveyed station `18_bateson` is document-managed: no station number,
+  // The surveyed station `test_bench` is document-managed: no station number,
   // no ALERT ids, no sensor rows — so fieldAddrs() returns nothing, the picker
   // says "No ALERT addresses recorded for this station", and an operator is
   // left with a text box and no idea what to type into it. Meanwhile four
   // channels report every five minutes into meganet.reading under
   // `s:999998/rain`, `/level_1`, `/level_2` and `/battery`, filed against a
-  // *second* station row (`bateson_test`) that db/migrations/0026 created
+  // *second* station row (`test_bench_rig`) that db/migrations/0026 created
   // deliberately so that workshop rain could never be read as gauged rainfall.
   // What was missing was any way to get from one to the other without reading
   // the migration. (db/migrations/0119, 12 Nov 2026, merged the rig into
-  // 18_bateson at the owner's request, so 18 Bateson's own sensors find those
+  // test_bench at the owner's request, so Test Bench's own sensors find those
   // channels now; the probe is still how any station whose readings are filed
   // under another row gets found.)
   //
@@ -2446,7 +2446,7 @@ const ArroData = (function () {
   // with the ALERT address appended when there is one — and a `channel` is a
   // plain token the device chooses, so the dot separates them: of the 931
   // sensors with no alert_id today, 927 are dotted ARRO ids and 4 are the
-  // channels on `bateson_test`. It would misfile a channel somebody named
+  // channels on `test_bench_rig`. It would misfile a channel somebody named
   // `air.temp`, and the fix if that ever happens is to ask `meganet.reading`
   // which addresses a station has actually reported on rather than inferring it
   // from the registry — a query this tab does not make today.
@@ -2490,7 +2490,7 @@ const ArroData = (function () {
   }
 
   // The filter that finds a term. Four columns, because a reading carries its
-  // identity in four places and an operator typing "bateson", "rain", "999998"
+  // identity in four places and an operator typing "bench", "rain", "999998"
   // or "8101" means a different one each time.
   //
   // Deliberately not a search over `addr` itself. `addr` is generated — it is
@@ -2516,9 +2516,9 @@ const ArroData = (function () {
   }
 
   // The word to search for when a station's own id turns up nothing. The
-  // longest run of four or more letters in its id or its name — "bateson" for
-  // 18 Bateson, which finds bateson_test without this file having to know that
-  // bateson_test exists. Short words are skipped because "the" and "al" match
+  // longest run of four or more letters in its id or its name — "bench" for
+  // Test Bench, which finds test_bench_rig without this file having to know that
+  // test_bench_rig exists. Short words are skipped because "the" and "al" match
   // half the network; nothing at all is returned rather than a guess when a
   // station's name is all digits.
   function fieldProbeWiden(st) {
@@ -2585,8 +2585,8 @@ const ArroData = (function () {
   //      answer needs no caveat
   //   2. its registry addresses — a reading whose address never resolved to a
   //      station still belongs to it, and station_id is null on all 244 of them
-  //   3. a widened search on a word out of its name — which is how 18 Bateson
-  //      finds the rig at 18 Bateson, and is flagged as a guess wherever it is
+  //   3. a widened search on a word out of its name — which is how Test Bench
+  //      finds the rig at Test Bench, and is flagged as a guess wherever it is
   //      shown
   //
   // A typed term skips all three and searches for exactly that. Captures the
@@ -2901,7 +2901,7 @@ const ArroData = (function () {
   // /readings/heard does. A reading counts as heard by it whether its copy
   // was the one stored or a later one.
   //
-  // What is typed is a base station's name — "18 Bateson", which stands for
+  // What is typed is a base station's name — "Test Bench", which stands for
   // every receiver it has had (SensorValues.bases, 0115) — or, for a receiver
   // nobody has named, its code. `want` is the list of hosts either comes to.
   function fieldRxOf(path) { return SensorValues.hostOf(path || '') || ''; }
@@ -3058,8 +3058,8 @@ const ArroData = (function () {
         const sensor = hit?.sensor || null;
         // Whose readings these are, according to the readings. An address
         // ticked out of the datastore probe can belong to another station
-        // entirely — 18 Bateson's four channels were stored under
-        // `bateson_test` from db/migrations/0026 until 0119 merged the two —
+        // entirely — Test Bench's four channels were stored under
+        // `test_bench_rig` from db/migrations/0026 until 0119 merged the two —
         // and labelling them
         // with whichever station the picker was showing would undo exactly
         // that separation. The picked station stands when the readings name
@@ -3128,7 +3128,7 @@ const ArroData = (function () {
 
   let fieldBasesAsked = false;
   // The one word on the picker that means something particular here.
-  const AD_HEARD_BY_MEANING = 'A base station is a place whose receivers post what they hear to Flood-Net — 18 Bateson. '
+  const AD_HEARD_BY_MEANING = 'A base station is a place whose receivers post what they hear to Flood-Net — Test Bench. '
     + 'With one named here, only the readings it heard are drawn: the ones it posted first, and the ones another base '
     + 'station posted first that it also heard. Raw readings only (a window of 14 days or less). The box offers the base '
     + 'stations by name; a receiver nobody has named goes by its code.';
@@ -3267,7 +3267,7 @@ const ArroData = (function () {
                title="${escAttr(AD_HEARD_BY_MEANING)}">
           <span>${termHtml('Heard by', AD_HEARD_BY_MEANING)}</span>
           <input type="search" class="ad-field-input" id="ad-field-rx" data-keep list="ad-field-rx-list"
-                 placeholder="Any base station — or e.g. 18 Bateson"
+                 placeholder="Any base station — or e.g. Test Bench"
                  value="${esc(q.rx)}"
                  onchange="ArroData.fieldSetRx(this.value)">
           <datalist id="ad-field-rx-list">
@@ -3347,7 +3347,7 @@ const ArroData = (function () {
                title="Station id, channel, station number or ALERT address — the four things a reading carries its identity as. Leave it empty to ask about the station picked above.">
           <span>Search</span>
           <input type="search" class="ad-field-input" id="ad-probe-term" data-keep
-                 placeholder="${escAttr(st ? st.id : 'bateson, rain, 999998, 8101…')}"
+                 placeholder="${escAttr(st ? st.id : 'bench, rain, 999998, 8101…')}"
                  value="${esc(p.term)}"
                  oninput="ArroData.fieldSetProbeTerm(this.value)"
                  onchange="ArroData.fieldProbe(this.value)">
@@ -3448,7 +3448,7 @@ const ArroData = (function () {
   //
   // That answer is the probe. With no sensor to tick there is nothing to load,
   // so it asks the datastore instead and lands the operator on a list of what
-  // that station has actually reported — which for 18 Bateson is four channels
+  // that station has actually reported — which for Test Bench is four channels
   // filed under a station row the map has no pin for, and for a genuinely
   // silent station is the sentence "nothing has ever been ingested under its
   // id, its addresses, or its name". Both are answers; an empty picker was not.

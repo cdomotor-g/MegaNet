@@ -1,6 +1,6 @@
 Unit ID,Unit name,Enabled,Latitude,Longitude,Elevation,Icon,Forecolor,Style,Backcolor,Text,Locked
 1,Loudoun Br AL,1,-27.3278,150.9218,354.5,1,FFFFFF,0,0,6129.0,0
-2,18 Bateson,1,-27.39,152.7791,524.4,334,0,1,0,,0
+2,Test Bench,1,-27.54,152.82,0.0,334,0,1,0,,0
 3,Abbieglassie Al,1,-27.2919,147.4838,0.0,243,0,1,FFFFFF,1073.0,0
 4,Abercorn AL,1,-25.1292,151.1306,199.3,243,0,1,FFFFFF,748.0,0
 5,Abergowrie AL,1,-18.4889,145.9364,40.8,243,0,1,FFFFFF,6013.0,0

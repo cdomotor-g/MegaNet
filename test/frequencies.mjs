@@ -334,7 +334,7 @@ async function main() {
     // offline, so the fade margins are set by hand.
     const GP = 'grey_s_plains_rd_a';
     const FIG = { marburg_radar: 34.1, bundamba_barclay_st: 12, gatton_lvrc_enviromon_basestation: 4.2,
-                  constitution_hill: -1.7, hillcrest_wine_glass: -18, '18_bateson': -3.2,
+                  constitution_hill: -1.7, hillcrest_wine_glass: -18, 'test_bench': -3.2,
                   cogcc_bundall_base: -44.3, cogcc_ashmore_base: -45.8, cogcc_carrara_base: -48.3 };
     await page.evaluate(([id, fig]) => {
       state.mapMaxLinkKm = 100;
@@ -346,7 +346,7 @@ async function main() {
     const ids = xs => (xs || []).map(x => x.id || x);
     check('its links: the repeaters carrying it within the Max TX distance, and the base stations in range',
       lk && ['bundamba_barclay_st', 'hillcrest_wine_glass', 'constitution_hill'].every(x => ids(lk.carriers).includes(x))
-        && ['marburg_radar', 'gatton_lvrc_enviromon_basestation', '18_bateson'].every(x => ids(lk.bases).includes(x))
+        && ['marburg_radar', 'gatton_lvrc_enviromon_basestation', 'test_bench'].every(x => ids(lk.bases).includes(x))
         && !ids(lk.bases).includes('constitution_hill'), JSON.stringify(lk));
     check('…a base on record on another channel is left out; one with no RX on record is counted, unchecked',
       lk && lk.off.includes('srrc_base') && lk.off.includes('mt_stapylton_base') && lk.tx.join() === '151.5'
@@ -389,7 +389,7 @@ async function main() {
     let fw = await fold();
     check('…the base stations too weak to hear it in a fold, closed, its count on it, best first inside',
       fw && !fw.open && fw.head === 'Too weak to hear it direct 4'
-        && JSON.stringify(L.weak) === JSON.stringify(['18 Bateson · −3.2 dB Poor', 'CoGCC Bundall Base Station · −44.3 dB Poor',
+        && JSON.stringify(L.weak) === JSON.stringify(['Test Bench · −3.2 dB Poor', 'CoGCC Bundall Base Station · −44.3 dB Poor',
           'CoGCC Ashmore Base Station · −45.8 dB Poor', 'CoGCC Carrara Base Station · −48.3 dB Poor']),
       JSON.stringify([fw, L.weak]));
     await page.click('#stn-card .stn-card-links details.freq-fold > summary');

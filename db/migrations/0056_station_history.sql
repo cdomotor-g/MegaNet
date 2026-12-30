@@ -88,7 +88,7 @@
 -- trigger sees no rows); over a newer snapshot, a row per station that moved,
 -- holding what moved. A full import into an empty database writes one
 -- `created` row per station and no values: 4,871 rows on CI's database
--- (elpro_test and bateson_test are made by migrations before this one), about
+-- (elpro_test and test_bench_rig are made by migrations before this one), about
 -- 1 MB, half of it the index. An edit is one row of a few hundred bytes.
 -- Applied to a database that already has its stations, this file writes no
 -- row at all: history starts at the first change after it.

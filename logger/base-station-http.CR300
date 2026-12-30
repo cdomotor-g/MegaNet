@@ -302,7 +302,7 @@ Const MQTT_ENABLE = True
 ' gauging station -- so it is the station id. Change this and the broker's ACL
 ' together: the ACL is generated from the same column, so a mistyped segment is
 ' refused by the broker rather than filed under an identity nobody claims.
-Const MQTT_STATION = "18_bateson"
+Const MQTT_STATION = "test_bench"
 Const MQTT_DEVICE = "logger"
 
 Const MQTT_QOS = 1                 'at least once. The bridge deduplicates, so
@@ -336,7 +336,7 @@ Const MQTT_STATUS_EVERY = 900      'seconds
 ' deliberately outside the Bureau's range -- real numbers are five or six digits
 ' and none of them is 999998 -- so a workshop rig cannot collide with a gauging
 ' station and says as much on sight. **It has to match the station row created
-' by db/migrations/0026_bateson_test_rig.sql.** If it does not, the readings are
+' by db/migrations/0026_test_bench_rig.sql.** If it does not, the readings are
 ' still stored, but they resolve to nobody: the app shows a bare address where a
 ' station name should be, which is the symptom to recognise.
 Const LOCAL_ENABLE = True
@@ -348,7 +348,7 @@ Const LOCAL_NUMBER = "999998"
 ' leaving as the batch envelope's "alert2", which would be untrue of every local
 ' reading in it.
 '
-' Added as protocol code 6 by db/migrations/0026_bateson_test_rig.sql, which is
+' Added as protocol code 6 by db/migrations/0026_test_bench_rig.sql, which is
 ' applied to the live project. Against a database WITHOUT it, code_for() raises
 ' on a protocol key it does not know and the row loop catches that per reading,
 ' so every local reading comes back in `rejected` saying `unknown protocol:
@@ -379,7 +379,7 @@ Const RAIN_CONFIG = 2              'switch closure
 Const RAIN_OPTION = 0              'counts, not a rate
 
 ' The SDI-12 bus. One port, one address per sensor, "M!" for a standard measure.
-' The two addresses below are the wiring as it stands at 18 Bateson -- level 1
+' The two addresses below are the wiring as it stands at Test Bench -- level 1
 ' answers on address 1 and level 2 on address 0. Check them with a terminal
 ' (?! returns every address on the bus) before changing anything here.
 Const LOCAL_SDI_PORT = C1
@@ -528,7 +528,7 @@ Const FRAME_LOOPS = 24             'most frames or lines taken from the buffer i
 ' as "which base heard it". Public rather than Const, so it can be corrected at
 ' the logger without a recompile; the value here is the default at every program
 ' start, not a saved setting.
-Public BASE_NAME As String * 20 = "18 Bateson"
+Public BASE_NAME As String * 20 = "Test Bench"
 
 '--- is the logger alive ------------------------------------------------------
 Public Batt_volt                   'V -- station supply
@@ -2564,7 +2564,7 @@ BeginProg
   'therefore half of each reading's address in the database -- change one and the
   'readings before and after the change are two different addresses that no
   'query joins back together. They have to match the sensor rows in
-  'db/migrations/0026_bateson_test_rig.sql, and `npm run logger` is what holds
+  'db/migrations/0026_test_bench_rig.sql, and `npm run logger` is what holds
   'the two files to each other.
   '
   'LocRawDp is the decimals value_raw is rendered with. It is 0 for rain because

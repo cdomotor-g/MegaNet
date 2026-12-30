@@ -1279,7 +1279,7 @@ jobs:
 
       # The Admin tab's Base station connections (admin-links.js, 0080) and its
       # layout: every table a full-width row, the cards in two columns, tables
-      # scrolling sideways on a phone; a month of 18 Bateson's connection —
+      # scrolling sideways on a phone; a month of Test Bench's connection —
       # uptime, dropouts, the day and hour charts, the 3 am pattern in words —
       # the log and its filters, a station offline now, a database without
       # 0080, and an editor asking nothing.
@@ -1501,7 +1501,7 @@ jobs:
         run: npm run fieldkind
 
       # The picker offered a station's sensors out of stations.json and nothing
-      # else, which for 18 Bateson is an empty list beside four channels
+      # else, which for Test Bench is an empty list beside four channels
       # reporting every five minutes under another station row. This check is
       # the path between them, and the two refusals that keep it honest: a
       # widened match is never charted on its own, and a series is labelled with

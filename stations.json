@@ -1018,12 +1018,12 @@
       ]
     },
     {
-      "id": "18_bateson",
-      "name": "18 Bateson",
+      "id": "test_bench",
+      "name": "Test Bench",
       "station_number": "999998",
-      "lat": -27.39,
-      "lon": 152.7791,
-      "elevation_ahd": 524.4,
+      "lat": -27.54,
+      "lon": 152.82,
+      "elevation_ahd": null,
       "roles": [
         "base"
       ],
@@ -1039,7 +1039,7 @@
       },
       "rm_system_id": 1,
       "enabled": true,
-      "notes": "The base station at 18 Bateson, with sensors wired to its logger in the workshop: a tipping bucket (rain), two SDI-12 level sensors (level_1, level_2) and the supply voltage (battery), posted as station number 999998, plus the logger's ALERT2 self-test on address 8101. These are bench readings for testing Flood-Net, not gauged rainfall or river levels. Until 12 November 2026 they were filed under a separate station, \"18 Bateson workshop test rig\" (bateson_test).",
+      "notes": "The workshop base station, with sensors wired to its logger: a tipping bucket (rain), two SDI-12 level sensors (level_1, level_2) and the supply voltage (battery), posted as station number 999998, plus the logger's ALERT2 self-test on address 8101. These are bench readings for testing Flood-Net, not gauged rainfall or river levels. Its pin is a rough spot, not where it stands, so a distance or radio path worked out from it is only a guide. Until 12 November 2026 its readings were filed under a separate station, \"Test Bench workshop test rig\" (test_bench_rig).",
       "legacy_unit_id": 2,
       "sensors": [
         {

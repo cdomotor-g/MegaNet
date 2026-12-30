@@ -74,7 +74,7 @@ Two pages sit beside this one and are the ones to read next:
 - [`docs/live-end-to-end-test.md`](../docs/live-end-to-end-test.md) — how to prove
   the whole path works **on demand**, without waiting for a transmission. The
   program can now build a valid ALERT2 frame and feed it to its own decoder.
-- [`db/migrations/0026_bateson_test_rig.sql`](../db/migrations/0026_bateson_test_rig.sql)
+- [`db/migrations/0026_test_bench_rig.sql`](../db/migrations/0026_test_bench_rig.sql)
   — the station row the local sensors and the self-test resolve to, and the
   reasoning behind every identifier in it.
 
@@ -90,7 +90,7 @@ defaults are named for.
 **1 · `BASE_NAME`.** At the top of the diagnostics block:
 
 ```crbasic
-Public BASE_NAME As String * 20 = "18 Bateson"
+Public BASE_NAME As String * 20 = "Test Bench"
 ```
 
 This lands in every reading's `path` column and is what the Message Log tab
@@ -131,7 +131,7 @@ is no need to restart the program.
 **3 · `MQTT_STATION` — who this base station is on the wire.**
 
 ```crbasic
-Const MQTT_STATION = "18_bateson"
+Const MQTT_STATION = "test_bench"
 Const MQTT_DEVICE  = "logger"
 ```
 
@@ -142,7 +142,7 @@ instead. That is one rule rather than two identifiers: a site has a number or it
 has not, and the database resolves either without a mapping table.
 
 A base station never has a bureau number — it is an ingest point, not a gauging
-station — so it is always the id here. `18 Bateson` is `18_bateson` in
+station — so it is always the id here. `Test Bench` is `test_bench` in
 `stations.json`, which is what the shipped default says.
 
 **Change this and the broker's ACL together.** The ACL is generated from that
@@ -211,7 +211,7 @@ total is what is sent.
 
 `LOCAL_NUMBER`, `LOCAL_PROTOCOL` and the channel names in `LocName()` are one
 half of a contract whose other half is
-[`db/migrations/0026_bateson_test_rig.sql`](../db/migrations/0026_bateson_test_rig.sql).
+[`db/migrations/0026_test_bench_rig.sql`](../db/migrations/0026_test_bench_rig.sql).
 Nothing in either file enforces it, and `npm run logger` is what holds them
 together on every push — because the failure when they drift is silent on both
 sides: the logger posts happily, the endpoint accepts happily, and the readings
@@ -309,8 +309,8 @@ is almost always this page, not the program.
 Get the credentials from [`docs/mqtt-provisioning.md`](../docs/mqtt-provisioning.md)
 first — it walks through the broker signup, the two credentials and the ACL. A
 station's credential is `station-<publisher>` with **Publish** permission on
-`meganet/v1/<publisher>/#`; for this base station that is `station-18_bateson`
-and `meganet/v1/18_bateson/#`.
+`meganet/v1/<publisher>/#`; for this base station that is `station-test_bench`
+and `meganet/v1/test_bench/#`.
 
 **TLS first.** MQTT on 8883 is a TLS client connection, and the CR300 manual
 lists `MQTTConnect()` and the publish instructions among the TLS client
@@ -332,7 +332,7 @@ already asks for, and if you set it there you have already done this.
 | **MQTT Enable** | On. Off by default. |
 | **Broker / endpoint URL** | Your cluster host, e.g. `<something>.s1.eu.hivemq.cloud`. |
 | **Port** | `8883` — MQTT over TLS. Not 8884, which is the WebSocket port a browser uses and a logger cannot. |
-| **Client ID** | Unique across the whole network. `18_bateson-base` does. **Two clients sharing one id knock each other off the broker in a loop**, which on a cellular link is an expensive way to send nothing. |
+| **Client ID** | Unique across the whole network. `test_bench-base` does. **Two clients sharing one id knock each other off the broker in a loop**, which on a cellular link is an expensive way to send nothing. |
 | **Username / Password** | The station's credential, not the bridge's. The bridge's can read everything and must never be on a pole. |
 | **Clean Session** | Off (a persistent session), so messages queued for this station survive a reconnect. |
 | **Keep Alive** | The default is fine. It is how quickly the broker notices a dead connection, and therefore how quickly the Last Will fires. |
@@ -347,7 +347,7 @@ which is the day they exist for.
 
 | Setting | What to put in it | Default |
 | --- | --- | --- |
-| **Last Will Topic** | `meganet/v1/18_bateson/status` — exactly what `MqttStatusTopic` shows in the Public table | empty |
+| **Last Will Topic** | `meganet/v1/test_bench/status` — exactly what `MqttStatusTopic` shows in the Public table | empty |
 | **Last Will Message** | `{"online": false}` | empty |
 | **Last Will QoS** | `1` | `0` |
 | **Last Will Retained** | **Retain** | *Do Not Retain* |
@@ -369,7 +369,7 @@ will. Then:
 
 ```sql
 select station_key, online, since, round(minutes_since_seen) as quiet_for
-  from meganet.station_health where station_key = '18_bateson';
+  from meganet.station_health where station_key = 'test_bench';
 ```
 
 `online` should go `false` within a keep-alive or two. This is the single thing
@@ -423,7 +423,7 @@ over RS-232 — plugging DevConfig into RS-232 means unplugging the receiver.
 2. Send the program with Device Configuration Utility (**File Control**), or
    LoggerNet's Connect screen.
 3. Send `meganet_token.txt` the same way.
-3½. **If `LOCAL_ENABLE` is true, apply `db/migrations/0026_bateson_test_rig.sql`
+3½. **If `LOCAL_ENABLE` is true, apply `db/migrations/0026_test_bench_rig.sql`
    to the database this logger posts to — before step 2, ideally.** Without it
    every local reading comes back rejected (`unknown protocol: wired`) while the
    radio readings in the same batch are stored. `LastReject` says so; see
@@ -1095,7 +1095,7 @@ That is the algorithm, not the CRBasic.
 message the program builds was transcribed out of `BuildBatch` and `MakeRec`
 character for character and fed to `bridge/src/messages.js` and
 `bridge/src/topics.js` — the real parsers, not a description of them. They
-accept it: the topic parses as a v1 reading topic for `18_bateson`/`logger`, the
+accept it: the topic parses as a v1 reading topic for `test_bench`/`logger`, the
 readings arrive with their `alert_id`, `reading_ts`, numeric `value_raw` and the
 `suspect` flag intact, and the envelope carries `path` and `protocol` and
 nothing else. The HTTP body was checked to still be byte-identical to what it

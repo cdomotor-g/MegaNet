@@ -144,7 +144,7 @@ The questions that earn a scene:
    what it lost: its log's `rtl_sdr … -p <ppm>` lines (no `-p` is no
    correction) and `base_station.status -> receivers[].ppm`, and its carriers
    over the days (`reception.cfo_hz` by `point_id`'s `sdr<n>`; the times come
-   back in UTC). A stick at 18 Bateson was first taken for one that lost a
+   back in UTC). A stick at Test Bench was first taken for one that lost a
    −19 ppm correction at 10:06 Brisbane on 24 Oct; it had never had one — its
    carriers measured about +2.9 kHz from 19 Oct — and the patch of 10:33
    Brisbane (00:33 UTC) corrected it for the first time, from 10:34.

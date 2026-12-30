@@ -5,14 +5,14 @@
 // station this check is written against it was not even close (until
 // db/migrations/0119 merged the rig into it; the check puts that shape back):
 //
-//   `18_bateson` is document-managed and carries no station number, no ALERT
+//   `test_bench` is document-managed and carries no station number, no ALERT
 //   ids and no sensor rows, so `fieldAddrs()` returns an empty list, the picker
 //   says "No ALERT addresses recorded for this station", and an operator is
 //   left with a free-text box and no way to find out what to type into it.
 //
 //   Meanwhile four channels report every five minutes into `meganet.reading` —
 //   `s:999998/rain`, `/level_1`, `/level_2`, `/battery` — filed against a
-//   *second* station row, `bateson_test`, which `db/migrations/0026` created on
+//   *second* station row, `test_bench_rig`, which `db/migrations/0026` created on
 //   purpose so that rain measured in a workshop can never be read as gauged
 //   rainfall.
 //
@@ -60,7 +60,7 @@ const ok = (name, cond, detail = '') => {
 // two rows: the readings are the rig's and the map pin is the site's — the
 // general case of readings filed under a row the picked station is not.
 const RIG = {
-  id: 'bateson_test', name: '18 Bateson workshop test rig', station_number: '999998',
+  id: 'test_bench_rig', name: 'Test Bench workshop test rig', station_number: '999998',
   roles: ['base'], lat: null, lon: null, sensors: [
     { sensor_id: 'rain',    type: 'Rainfall',    alert_id: null },
     { sensor_id: 'level_1', type: 'Water Level', alert_id: null },
@@ -99,11 +99,11 @@ try {
     const now = Date.now();
     const readings = (list, n) => list.flatMap(([addr, unit], k) =>
       Array.from({ length: n }, (_, i) => ({
-        addr, station_id: 'bateson_test', unit,
+        addr, station_id: 'test_bench_rig', unit,
         reading_ts:  new Date(now - i * 300000).toISOString(),
         received_at: new Date(now - i * 300000).toISOString(),
         value_raw: 10 + i + k, value: (10 + i + k) * 0.2,
-        quality: 0, path: '18 Bateson', dup_count: 0, dup_paths: [],
+        quality: 0, path: 'Test Bench', dup_count: 0, dup_paths: [],
       })));
 
     window.dbSelect = async (q) => {
@@ -111,9 +111,9 @@ try {
       if (/^quality\?/.test(q)) return [{ code: 0, key: 'good' }];
       if (!/^reading\?/.test(q)) return [];
       // The site's own id: nothing has ever been filed against it.
-      if (/station_id=eq\.18_bateson/.test(q)) return [];
+      if (/station_id=eq\.test_bench/.test(q)) return [];
       // The widened search on a word out of its name.
-      if (/ilike\.\*bateson\*/.test(q)) return readings(CHANNELS, 6);
+      if (/ilike\.\*bench\*/.test(q)) return readings(CHANNELS, 6);
       // A search that matches nothing.
       if (/ilike\.\*nosuchthing\*/.test(q)) return [];
       // One channel, searched for by name.
@@ -125,12 +125,12 @@ try {
     };
 
     state.data.stations.push(RIG);
-    // Since db/migrations/0119 the real 18_bateson carries the rig's sensors and
+    // Since db/migrations/0119 the real test_bench carries the rig's sensors and
     // number itself, and the rig row is gone. What this check is about is a
     // station with nothing in the registry and its readings filed under another
-    // row, so 18 Bateson is put back here as it was before the merge — the
+    // row, so Test Bench is put back here as it was before the merge — the
     // shape the probe exists for, which any station can still be in.
-    const site = state.data.stations.find(s => s.id === '18_bateson');
+    const site = state.data.stations.find(s => s.id === 'test_bench');
     if (site) { site.sensors = []; site.station_number = ''; site.alert_ids = {}; }
 
     // ── the filter, on its own ────────────────────────────────────────────
@@ -142,11 +142,11 @@ try {
     log.blockBeforeAnything = !!document.querySelector('#ad-side .ad-field-probe');
 
     // ── opening the tab on the site, from the station card's door ─────────
-    A.fieldOpenStation('18_bateson');
+    A.fieldOpenStation('test_bench');
     for (let i = 0; i < 60 && A.ad.fq.probe.loading; i++) await wait(50);
     const p = A.ad.fq.probe;
     log.station   = A.ad.fq.stationId;
-    log.registry  = A.fieldAddrs(state.data.stations.find(s => s.id === '18_bateson')).length;
+    log.registry  = A.fieldAddrs(state.data.stations.find(s => s.id === 'test_bench')).length;
     log.found     = p.rows.map(r => r.addr);
     log.units     = p.rows.map(r => r.unit);
     log.owners    = [...new Set(p.rows.map(r => r.stationId))];
@@ -155,8 +155,8 @@ try {
     log.autoTicked = A.ad.fq.sensors.length;
     log.autoDrawn  = A.ad.series.length;
     log.rowsDrawn  = document.querySelectorAll('#ad-side .ad-probe-row').length;
-    log.saysWidened = /matched\s+bateson/i.test(document.getElementById('ad-side')?.textContent || '');
-    log.tagsOwner   = /bateson_test/.test(document.getElementById('ad-side')?.textContent || '');
+    log.saysWidened = /matched\s+bench/i.test(document.getElementById('ad-side')?.textContent || '');
+    log.tagsOwner   = /test_bench_rig/.test(document.getElementById('ad-side')?.textContent || '');
     log.selectable  = A.fieldSelectableAddrs().length;
 
     // ── ticking them, and charting them ───────────────────────────────────
@@ -213,11 +213,11 @@ try {
   // The station search redraws its matches as it goes, so it is rebuilt on
   // every keystroke by design — the field has to survive that.
   await page.click('#ad-field-find');
-  await page.keyboard.type('Bateson', { delay: 15 });
+  await page.keyboard.type('Bench', { delay: 15 });
   const findTyped = await focusOf('#ad-field-find');
   const findHits = await page.evaluate(() => document.querySelectorAll('#ad-side .ad-field-hit').length);
   await page.keyboard.press('Home');
-  await page.keyboard.type('18 ', { delay: 15 });
+  await page.keyboard.type('Test ', { delay: 15 });
   const findMid = await focusOf('#ad-field-find');
 
   console.log('\n  typing into the search fields');
@@ -229,25 +229,25 @@ try {
      probeAnswered.focused && probeAnswered.value === 'battery', JSON.stringify(probeAnswered));
   ok('the ask button says what it will search for', /battery/.test(askTitle), askTitle);
   ok('the station search keeps the focus while its matches redraw',
-     findTyped.focused && findTyped.value === 'Bateson' && findHits > 0,
+     findTyped.focused && findTyped.value === 'Bench' && findHits > 0,
      `${JSON.stringify(findTyped)}, ${findHits} matches`);
   ok('and keeps the caret where it was, not thrown to the end',
-     findMid.focused && findMid.value === '18 Bateson' && findMid.caret === 3, JSON.stringify(findMid));
+     findMid.focused && findMid.value === 'Test Bench' && findMid.caret === 5, JSON.stringify(findMid));
 
   console.log('\n  the block is there before anything is asked');
   ok('the datastore block is drawn on the picker', out.blockBeforeAnything);
 
-  console.log('\n  a station with nothing in the registry: 18 Bateson');
+  console.log('\n  a station with nothing in the registry: Test Bench');
   ok('stations.json offers no address at all for it', out.registry === 0, `${out.registry}`);
-  ok('the card\'s door lands the picker on it', out.station === '18_bateson', out.station);
+  ok('the card\'s door lands the picker on it', out.station === 'test_bench', out.station);
   ok('and the probe finds the four channels anyway',
      ['s:999998/rain', 's:999998/level_1', 's:999998/level_2', 's:999998/battery']
        .every(a => out.found.includes(a)) && out.found.length === 4, out.found.join(', '));
   ok('carrying the unit each reported in', out.units.join(',') === 'mm,m,m,V', out.units.join(','));
   ok('it says it widened, and names the word it widened on',
-     out.widened === 'bateson' && out.saysWidened, out.widened);
+     out.widened === 'bench' && out.saysWidened, out.widened);
   ok('and tags every row with the station row it is really filed under',
-     out.owners.join(',') === 'bateson_test' && out.tagsOwner, out.owners.join(','));
+     out.owners.join(',') === 'test_bench_rig' && out.tagsOwner, out.owners.join(','));
   ok('all four are drawn as tickable rows', out.rowsDrawn === 4, `${out.rowsDrawn}`);
 
   console.log('\n  what a widened match must NOT do');
@@ -261,7 +261,7 @@ try {
      out.selectable === 4 && out.allTicked === 4, `${out.allTicked} of ${out.selectable}`);
   ok('all four are drawn', out.series.length === 4, `${out.series.length}`);
   ok('THE RULE: each is labelled with the station its readings are filed under',
-     out.series.every(s => s.station === 'bateson_test'),
+     out.series.every(s => s.station === 'test_bench_rig'),
      out.series.map(s => `${s.label} → ${s.station}`).join(' | '));
   ok('and named apart by the channel, not four times the same',
      new Set(out.series.map(s => s.label)).size === 4,
@@ -295,9 +295,9 @@ try {
   // selects the whole raw column list rather than the four this reduces.
   const asked = out.queries.filter(q => /^reading\?/.test(q) && !/reading_ts=gte\./.test(q));
   ok('it asked the station\'s own id first — the indexed question',
-     /^reading\?station_id=eq\.18_bateson&/.test(asked[0] || ''), asked[0]);
+     /^reading\?station_id=eq\.test_bench&/.test(asked[0] || ''), asked[0]);
   ok('then widened across the four columns a reading carries identity in',
-     /or=\(station_id\.ilike\.\*bateson\*,channel\.ilike\.\*bateson\*,station_number\.ilike\.\*bateson\*\)/
+     /or=\(station_id\.ilike\.\*bench\*,channel\.ilike\.\*bench\*,station_number\.ilike\.\*bench\*\)/
        .test(asked[1] || ''), asked[1]);
   ok('a digits-only term also asks alert_id by equality, not by ilike',
      await page.evaluate(() => {

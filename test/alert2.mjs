@@ -253,7 +253,7 @@ check('tracing 7679 finds it from one concentrator only, every reading of it mis
 
 // Flood-Net's reception log: rows as reception_window() returns them.
 const row = (o, d) => Object.assign({ protocol: 'alert2', point_id: 'pi-1', point_name: 'Pi one', heard_at: '2026-10-21T21:51:04.502Z',
-  ok: true, lat: -27.39, lon: 152.78 }, o, { detail: Object.assign({ source: 33300, path: [11056, 10019], hop_limit: 3, stamp: 35421, snr_db: 24 }, d) });
+  ok: true, lat: -27.54, lon: 152.82 }, o, { detail: Object.assign({ source: 33300, path: [11056, 10019], hop_limit: 3, stamp: 35421, snr_db: 24 }, d) });
 const rows = [
   row({ alert_id: 4018, value_raw: 1263, payload_hex: 'B28FEF3C' }, { before_s: 60 }),
   row({ alert_id: 4030, value_raw: 1598, payload_hex: 'BECF3E37' }, { before_s: 55 }),
@@ -271,7 +271,7 @@ check('a row whose logged address disagrees with its bytes is flagged on its fra
   rx.stats.mismatched === 1 && rx.frames[2].warn.some(x => /4031/.test(x) && /4030/.test(x)), J(rx.frames[2].warn));
 check('the frame is timed by its stamp against when it was heard', rx.frames[1].time && rx.frames[1].time.base !== null, J(rx.frames[1].time));
 check('the receiver\'s position comes with it, and distances are measured from there',
-  rx.receiver && rx.receiver.lat === -27.39 && (r => r.ref && r.ref.kind === 'receiver')(A.resolve(rx)), J(rx.receiver));
+  rx.receiver && rx.receiver.lat === -27.54 && (r => r.ref && r.ref.kind === 'receiver')(A.resolve(rx)), J(rx.receiver));
 const rc = A.concentrators(rx, A.resolve(rx));
 // The fourth row repeats the second's bytes under the same stamp: the same record, one more copy.
 check('two paths of the same frame count once as records', rc.length === 1 && rc[0].records === 2 && rc[0].copies === 4, J(rc.map(e => [e.records, e.copies])));

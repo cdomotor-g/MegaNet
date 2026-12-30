@@ -50,7 +50,7 @@ for r in rows:
     n = r['alert_id']; lat = float(r['latitude']); lon = float(r['longitude'])
     hits = by_alert.get(n, [])
     bylid = by_num.get(r['location_id'], [])
-    near = sorted(((hav(lat, lon, s['lat'], s['lon']), s) for s in st if s.get('lat') is not None and s.get('lon') is not None and s['id'] != '18_bateson'), key=lambda t: t[0])[:1]
+    near = sorted(((hav(lat, lon, s['lat'], s['lon']), s) for s in st if s.get('lat') is not None and s.get('lon') is not None and s['id'] != 'test_bench'), key=lambda t: t[0])[:1]
     if hits:
         s, k = hits[0]
         d = hav(lat, lon, s['lat'], s['lon']) if s.get('lat') is not None else 9999

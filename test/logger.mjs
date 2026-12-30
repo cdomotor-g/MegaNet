@@ -6,7 +6,7 @@
 // can be held without one, and both of them are things a compile would not have
 // caught anyway.
 //
-// **The identity contract.** The program and `db/migrations/0026_bateson_test_rig.sql`
+// **The identity contract.** The program and `db/migrations/0026_test_bench_rig.sql`
 // agree on four values — the station number the local sensors report under,
 // the protocol key they carry, the names of the channels, and the ALERT address
 // the self-test transmits as. Nothing enforces that agreement: they are a string
@@ -64,7 +64,7 @@ function check(name, pass, detail = '') {
 }
 
 const PROG = fs.readFileSync(repo('logger', 'base-station-http.CR300'), 'latin1');
-const SQL  = fs.readFileSync(repo('db', 'migrations', '0026_bateson_test_rig.sql'), 'utf8');
+const SQL  = fs.readFileSync(repo('db', 'migrations', '0026_test_bench_rig.sql'), 'utf8');
 
 // ── Reading the CRBasic ──────────────────────────────────────────────────────
 //
@@ -107,8 +107,8 @@ function sqlStationNumber() {
   // The upsert is a `select` list, so the station number is the fourth literal
   // after the id. Anchored on the id so a second station in this file could not
   // be picked up by accident.
-  const m = SQL.match(/'bateson_test',[\s\S]{0,400}?'([0-9]{6})'/);
-  if (!m) throw new Error("could not find bateson_test's station_number in 0026");
+  const m = SQL.match(/'test_bench_rig',[\s\S]{0,400}?'([0-9]{6})'/);
+  if (!m) throw new Error("could not find test_bench_rig's station_number in 0026");
   return m[1];
 }
 
@@ -116,13 +116,13 @@ function sqlSensors() {
   const block = SQL.match(/insert into meganet\.sensor[\s\S]*?on conflict/);
   if (!block) throw new Error('could not find the sensor insert in 0026');
   const out = [];
-  const re = /\('bateson_test',\s*'([^']+)',\s*'([^']+)',\s*(\d+),\s*(null|\d+)\)/g;
+  const re = /\('test_bench_rig',\s*'([^']+)',\s*'([^']+)',\s*(\d+),\s*(null|\d+)\)/g;
   let m;
   while ((m = re.exec(block[0])) !== null) {
     out.push({ sensor_id: m[1], type: m[2], ord: Number(m[3]),
                alert_id: m[4] === 'null' ? null : Number(m[4]) });
   }
-  if (!out.length) throw new Error('no bateson_test sensor rows found in 0026');
+  if (!out.length) throw new Error('no test_bench_rig sensor rows found in 0026');
   return out;
 }
 
@@ -384,10 +384,10 @@ check('and the program refuses anything outside them',
 //
 // The rigs are the exception, and they are the point rather than a loophole.
 // stations.json used to carry only real gauges; it now also carries the two
-// rows the document does not own — bateson_test and elpro_test, which
+// rows the document does not own — test_bench_rig and elpro_test, which
 // 0021/0026 created and which reach the file because station_json filters on
 // deleted_at alone (0022 gave the *importer* a document_managed guard and
-// never gave the view one). bateson_test carries sensor 8101 because 8101 is
+// never gave the view one). test_bench_rig carries sensor 8101 because 8101 is
 // TestId's default: the rig transmitting on the self-test address is the rig
 // working.
 //
@@ -395,10 +395,10 @@ check('and the program refuses anything outside them',
 // any *gauge* claims the address — but the rig owning its own address is not
 // that danger.
 //
-// Since 0119 the Bateson rig is not a row of its own: its sensors, 8101
-// among them, are 18_bateson's — the base station the logger sits in, not a
-// gauge — so 18_bateson is the rig here.
-const RIGS = new Set(['18_bateson', 'elpro_test']);
+// Since 0119 the Test Bench rig is not a row of its own: its sensors, 8101
+// among them, are test_bench's — the base station the logger sits in, not a
+// gauge — so test_bench is the rig here.
+const RIGS = new Set(['test_bench', 'elpro_test']);
 const stations = JSON.parse(fs.readFileSync(repo('stations.json'), 'utf8'));
 const registryIds = new Set();
 const rigIds = new Set();
@@ -454,7 +454,7 @@ check('the local reading addresses by number and channel, never by alert_id',
       !('alert_id' in JSON.parse(localRec)));
 
 // The whole body, as BuildBatch wraps it for ingest_http().
-const body = '{' + DQ + 'payload' + DQ + ':{' + DQ + 'path' + DQ + ':' + DQ + '18 Bateson' + DQ + ','
+const body = '{' + DQ + 'payload' + DQ + ':{' + DQ + 'path' + DQ + ':' + DQ + 'Test Bench' + DQ + ','
            + DQ + 'protocol' + DQ + ':' + DQ + 'alert2' + DQ + ',' + DQ + 'readings' + DQ + ':['
            + radioRec + ',' + localRec + ']}}';
 let bodyOk = false;

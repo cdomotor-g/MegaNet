@@ -1,4 +1,4 @@
-"""BCC relays: radio path from 18 Bateson to four candidate relay sites, over Copernicus GLO-30 terrain.
+"""BCC relays: radio path from Test Bench to four candidate relay sites, over Copernicus GLO-30 terrain.
 
 Usage: python bcc_relays_terrain.py <dem_dir> <out_dir>
   <dem_dir> holds Copernicus_DSM_COG_10_S28_00_E152_00_DEM.tif and ..._E153_00_DEM.tif
@@ -34,7 +34,7 @@ def bearing(a, b):
     p1, p2 = math.radians(a[0]), math.radians(b[0]); dl = math.radians(b[1] - a[1])
     return (math.degrees(math.atan2(math.sin(dl) * math.cos(p2), math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl))) + 360) % 360
 
-BASE = ('18 Bateson', -27.39, 152.7791)   # stations.json 18_bateson (public station table)
+BASE = ('Test Bench', -27.54, 152.82)   # a rough spot, not where the receiver is (see investigations/bcc-relays/summary.md)
 SITES = [  # name, lat, lon, source of the position
     ('Mt Coot-tha', -27.464722, 152.945278, 'stations.json mt_coot_tha_al'),
     ('The Summit', -27.4636, 152.9472, 'stations.json the_summit_alert'),
@@ -80,7 +80,7 @@ rows = []
 base = (BASE[1], BASE[2]); gb = elev(*base)
 for name, lat, lon, src in SITES:
     site = (lat, lon); d, prof = profile(base, site); gs = elev(*site)
-    for h_base in (6, 10):                    # Assumption: Bateson antenna 6 m or 10 m above ground
+    for h_base in (6, 10):                    # Assumption: Test Bench antenna 6 m or 10 m above ground
         for h_site in (15, 30):               # Assumption: relay antenna 15 m or 30 m above ground (no height on record)
             for freq in (151.550, 151.575):
                 r = analyse(h_base, h_site, freq, d, prof, gb, gs)
@@ -97,7 +97,7 @@ for name, lat, lon, src in SITES:
     with open(os.path.join(OUT, f"profile_{name.lower().replace(' ', '_').replace('-', '_')}.csv"), 'w', newline='') as f:
         w = csv.writer(f); w.writerow(['dist_m', 'ground_m']); 
         for x, g in prof[::5]: w.writerow([round(x), round(g, 1)])
-with open(os.path.join(OUT, 'bateson_to_relay_paths.csv'), 'w', newline='') as f:
+with open(os.path.join(OUT, 'test_bench_to_relay_paths.csv'), 'w', newline='') as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 for r in rows:
     if r['base_ant_agl_m'] == 6 and r['site_ant_agl_m'] == 15 and r['freq_mhz'] == 151.575: print(r)

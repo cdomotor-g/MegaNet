@@ -47,7 +47,7 @@ on record: if they take 3 s, use the **Delay, up to 3 s** column.
   relay some of the same readings — so six different delays is the least the network
   can do with.
 - **The pairs carrying most readings** on one delay: Hillcrest (Wine Glass) & Constitution
-  Hill (315 readings, heard together at 18 Bateson, Marburg Radar and Gatton);
+  Hill (315 readings, heard together at Test Bench, Marburg Radar and Gatton);
   Molendinar, Tallai & Tallebudgera Ck Rd (about 160 each, at Constitution Hill and the
   City of Gold Coast bases); Goonellabah & Mullumbimby (143); Bowra Sugarloaf & Point
   Lookout (139); Constitution Hill & Round Mt Res (98); Mt Glorious & Toowoomba (96).
