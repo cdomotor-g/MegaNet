@@ -4155,7 +4155,10 @@ const DB_SCHEMA = 'meganet';
 // without it says the Telemetry summary is not there yet and offers the demo.
 // 126: a noisy ALERT2 concentrator's relays held back (0126), applied by
 // db-migrate.yml on 27 November 2026, bumped after.
-const DB_SCHEMA_VERSION = 135;
+// 137: the workshop base station's plain name and rough pin (0137), and the council
+// sensors' row stamp (0136), applied by db-migrate.yml on 30 December 2026, bumped
+// after; data and a trigger, no shape the app reads.
+const DB_SCHEMA_VERSION = 137;
 
 // Host without the /rest/v1, for showing the operator where they are pointed.
 //
