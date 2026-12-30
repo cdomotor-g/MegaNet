@@ -401,7 +401,7 @@ const BsUsb = (function () {
     if (!canUsb) return h + '<p class="qsf-say">This needs Chrome or Edge on a computer.</p></div>';
     h += '<h3>1. The image</h3><p>Download the <b>arm64</b> image from <a href="https://github.com/cdomotor-g/RPi_ALERT/releases/latest" target="_blank" rel="noopener">the RPi ALERT releases</a>, then choose it. It can stay as .img.xz.</p>'
       + '<p><input type="file" id="bsu-file" aria-label="Card image" accept=".xz,.img" onchange="BsUsb.pick(this.files[0])"' + (s.busy ? ' disabled' : '') + '>' + (s.file ? ' ✓ ' + esc(s.file.name) + ' (' + Math.round(s.file.size / 1e6) + ' MB)' : '') + '</p>'
-      + '<h3>2. The Pi</h3><div class="button-group" role="group" aria-label="Which Pi">' + ['pi5', 'pi4'].map(m => '<button type="button" aria-pressed="' + (s.model === m) + '"' + (s.busy ? ' disabled' : '') + ' onclick="BsUsb.model(\'' + m + '\')">' + (m === 'pi5' ? 'Pi 5' : 'Pi 4 B') + '</button>').join('') + '</div>'
+      + '<h3>2. The Pi</h3><div class="button-group bss-which" role="group" aria-label="Which Pi">' + ['pi5', 'pi4'].map(m => '<button type="button" aria-pressed="' + (s.model === m) + '"' + (s.busy ? ' disabled' : '') + ' onclick="BsUsb.model(\'' + m + '\')">' + (m === 'pi5' ? 'Pi 5' : 'Pi 4 B') + '</button>').join('') + '</div>'
       + '<ol class="bss-do">'
       + (s.model === 'pi5' ? li('💾', 'The microSD card in the <b>Pi</b>, and no power or cable yet.')
         + li('🔘', '<b>Hold the Pi\'s power button down.</b>')
