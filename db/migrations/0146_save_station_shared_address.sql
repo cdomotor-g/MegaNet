@@ -100,9 +100,7 @@ begin
         where st.alert2_station_id = v_a2 and st.deleted_at is null and st.id <> v_id) then
     -- Slots are asked for when this save gives the station the address, not on
     -- every later save of a station that already holds it (0146).
-    -- (A deleted station being brought back counts as adding it.)
-    if v_a2 is distinct from (select st0.alert2_station_id from meganet.station st0
-                               where st0.id = v_id and st0.deleted_at is null)
+    if v_a2 is distinct from (select st0.alert2_station_id from meganet.station st0 where st0.id = v_id)
        and not exists (
          select 1 from jsonb_array_elements(coalesce(p_doc -> 'sensors', '[]'::jsonb)) x
           where nullif(x.value ->> 'alert2_sensor_id', '') is not null) then
