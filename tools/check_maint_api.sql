@@ -205,6 +205,8 @@ begin
   perform pg_temp.check_that('its own station''s visit comes whole, with its measurements',
     v ->> 'id' = '00000000-0000-4000-8000-00000000a001' and v ? 'measurements' and v ? 'serials'
     and not (v ->> 'sent_by_this_key')::boolean, v::text);
+  perform pg_temp.check_that('…but not who last edited it (0145)',
+    v::text !~ 'maint-editor@example.test' and not (v ? 'updated_by'), v::text);
   v := pg_temp.as_worker(pg_catalog.format('select meganet.maint_maintenance(%s, %L)', rid, '_check_mt_a'));
   perform pg_temp.check_that('maintenance records come without the council''s contacts',
     jsonb_array_length(v) = 1 and v -> 0 ->> 'remarks' = 'gauge boards cleaned'
@@ -213,6 +215,12 @@ begin
   v := pg_temp.as_worker(pg_catalog.format('select meganet.maint_maintenance_doc(%s, %L)', rid, '00000000-0000-4000-8000-00000000b001'));
   perform pg_temp.check_that('…and so does one record',
     v ->> 'id' = '00000000-0000-4000-8000-00000000b001' and not (v ? 'council_contact_email'), v::text);
+  perform pg_temp.check_that('…and neither carries the name of who last edited it (0145)',
+    not (v ? 'updated_by') and not (v ? 'created_by')
+    and not (pg_temp.as_worker(pg_catalog.format('select meganet.maint_maintenance(%s, %L)', rid, '_check_mt_a')) -> 0 ? 'updated_by'));
+  perform pg_temp.check_that('the scrub takes an uploader out of attachments, nested, and leaves the rest',
+    meganet.maint_scrub_people('{"a": 1, "updated_by": "x", "attachments": [{"file": "p.jpg", "uploaded_by": "y"}]}'::jsonb)
+      = '{"a": 1, "attachments": [{"file": "p.jpg"}]}'::jsonb);
   perform pg_temp.check_that('a key''s write allowance is counted under a lock on the key (0144)',
     pg_get_functiondef('meganet.maint_may_write(bigint, text, text, uuid)'::regprocedure) ~* 'for update');
   perform pg_temp.check_that('a refused read is logged as refused',
