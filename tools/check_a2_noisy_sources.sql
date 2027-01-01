@@ -136,6 +136,19 @@ begin
   a := meganet.ingest(jsonb_build_array(pg_temp.rd(64809, 14, 8, '{"protocol": "alert2"}')));
   perform pg_temp.check_that('a bare array of readings, with no envelope to hold a frame, still goes in',
     pg_temp.rows_of(64809) = 1 and (a ->> 'accepted')::int = 1, a::text);
+
+  -- 0139: the hold covers every shape ingest() takes, not only an envelope.
+  a := meganet.ingest(jsonb_build_array(pg_temp.rd(64821, 16, 10, '{"protocol": "alert2", "a2_source": 64801}')));
+  perform pg_temp.check_that('a bare array: a held source''s report is held too',
+    pg_temp.rows_of(64821) = 0 and (a ->> 'held')::int = 1, a::text);
+
+  a := meganet.ingest(pg_temp.rd(64822, 17, 11, '{"protocol": "alert2", "a2_source": 64801}'));
+  perform pg_temp.check_that('a single unwrapped reading: held too',
+    pg_temp.rows_of(64822) = 0 and (a ->> 'held')::int = 1, a::text);
+
+  a := meganet.ingest(pg_temp.rd(64823, 18, 12, '{"protocol": "alert2", "a2_source": 64802}'));
+  perform pg_temp.check_that('…and a good source''s single reading is stored',
+    pg_temp.rows_of(64823) = 1 and (a ->> 'accepted')::int = 1, a::text);
 end
 $$;
 
