@@ -339,6 +339,14 @@ begin
     (r ->> 'back')::int = 0 and not exists (select 1 from _mail)
       and (select up_told_at is not null from meganet.base_station_mail where finding_id = f), r::text);
 
+  -- 0140: a status a base station made up cannot raise inside the run.
+  perform pg_temp.check_that('back_words: a huge "ended" time is ignored, not an error',
+    meganet.base_station_back_words('{"recovery": {"outages": [{"ended": 1e16, "how": "reboot"}]}}'::jsonb, now()) = ''
+      and meganet.base_station_back_words('{"recovery": {"outages": [{"ended": -1e300, "how": "reboot"}]}}'::jsonb, now()) = ''
+      and meganet.base_station_back_words(
+            jsonb_build_object('recovery', jsonb_build_object('outages', jsonb_build_array(jsonb_build_object(
+              'ended', extract(epoch from now()) * 1000, 'how', 'reboot')))), now()) ~ 'rebooting');
+
   perform pg_temp.check_that('the secret key may run the sender; a signed-in account may not',
     pg_temp.as_role('service_role', '{"role":"service_role"}', 'select meganet.send_base_station_mail()::text') !~ '^ERROR'
       and pg_temp.as_role('authenticated', pg_temp.who('admin'), 'select meganet.send_base_station_mail()::text') = 'ERROR 42501');
