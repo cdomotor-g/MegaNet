@@ -325,12 +325,13 @@ begin
   perform pg_temp.check_that('a team''s owner adds the person by their second address, and gets the kept account',
     exists (select 1 from meganet.team_member where team_id = '00000000-0000-4000-8000-0000000a9103'
              and user_id = '00000000-0000-4000-8000-0000000a9002'), r::text);
-  perform pg_temp.check_that('the owner sees both addresses on the roster',
+  perform pg_temp.check_that('the owner sees the address they typed on the roster, and not the sign-in address or the others (0143)',
     exists (select 1 from pg_catalog.jsonb_array_elements(r -> 'teams') t,
                           pg_catalog.jsonb_array_elements(t -> 'roster') p
              where t ->> 'name' = 'Check Merge Owner''s'
-               and p ->> 'email' = 'am-keep@example.invalid'
-               and p -> 'also' ? 'am-work@am-bureau.test'), r::text);
+               and p ->> 'email' = 'AM-Work@am-bureau.test'
+               and (p -> 'also') = 'null'::jsonb
+               and p::text !~ 'am-keep@example.invalid'), r::text);
 
   r := pg_temp.json_as('keep', $q$select meganet.a2plan_member_save('am-work@am-bureau.test')::text$q$);
   perform pg_temp.check_that('the ALERT2 plan''s list finds the kept account by the second address, and adds it once',
