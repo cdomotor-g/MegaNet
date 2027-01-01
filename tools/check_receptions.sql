@@ -83,12 +83,10 @@ begin
   r := meganet.report_receptions(jsonb_build_object('point_id', 'sdr-van01', 'receiver', 'rtl-sdr', 'receptions', jsonb_build_array(
     jsonb_build_object('heard_at', to_char(now() - interval '1 min', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'alert_id', 64311, 'value_raw', 1, 'ok', true,
                        'detail', jsonb_build_object('survey', '_chk-survey-a')),
-    jsonb_build_object('heard_at', to_char(now() - interval '30 days', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'alert_id', 64312, 'value_raw', 1, 'ok', true,
-                       'detail', jsonb_build_object('survey', '_chk-survey-a')),
     jsonb_build_object('heard_at', to_char(now() + interval '20 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'alert_id', 64313, 'value_raw', 1, 'ok', true,
                        'detail', jsonb_build_object('survey', '_chk-survey-a')))));
-  perform pg_temp.check_that('a survey frame is taken only if heard within the last week and not ahead of now',
-    (r ->> 'accepted')::int = 1 and jsonb_array_length(r -> 'rejected') = 2, r::text);
+  perform pg_temp.check_that('a survey frame from the future is refused, one heard just now is taken',
+    (r ->> 'accepted')::int = 1 and jsonb_array_length(r -> 'rejected') = 1, r::text);
 
   perform set_config('request.headers', format('{"x-ingest-token":"%s"}', meganet.create_ingest_token('_check_rx van2') ->> 'token'), true);
   r := meganet.report_receptions(jsonb_build_object('point_id', 'sdr-van02', 'receiver', 'rtl-sdr', 'receptions', jsonb_build_array(
@@ -97,10 +95,12 @@ begin
   perform pg_temp.check_that('another receiver cannot add to a survey the first one started',
     (r ->> 'accepted')::int = 0 and jsonb_array_length(r -> 'rejected') = 1, r::text);
 
-  insert into meganet.reception (ingest_token_id, point_id, receiver, heard_at, ok, detail)
-    select id, 'sdr-van01', 'rtl-sdr', t, true, '{"survey": "_chk-survey-long"}'::jsonb
-      from meganet.ingest_token, (values (now() - interval '2 hours'), (now() - interval '40 days')) v(t)
-     where label = '_check_rx van';
+  perform set_config('request.headers', format('{"x-ingest-token":"%s"}', v_tok), true);
+  r := meganet.report_receptions(jsonb_build_object('point_id', 'sdr-van01', 'receiver', 'rtl-sdr', 'receptions', jsonb_build_array(
+    jsonb_build_object('heard_at', to_char(now() - interval '2 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'alert_id', 64315, 'value_raw', 1, 'ok', true,
+                       'detail', jsonb_build_object('survey', '_chk-survey-long')),
+    jsonb_build_object('heard_at', to_char(now() - interval '40 days', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'alert_id', 64316, 'value_raw', 1, 'ok', true,
+                       'detail', jsonb_build_object('survey', '_chk-survey-long')))));
   perform pg_temp.check_that('a survey that spans more than 14 days is refused by the summary, not read',
     pg_temp.sqlstate_of($q$select meganet.survey_summary('_chk-survey-long')$q$) = '22023');
   perform pg_temp.check_that('…and a short one is summarised',

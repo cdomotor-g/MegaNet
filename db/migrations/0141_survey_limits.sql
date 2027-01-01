@@ -2,8 +2,7 @@
 --
 -- Forward-only, idempotent, no begin/commit — see db/README.md.
 --
--- What it does: a survey frame must be heard within the last week and not more
--- than an hour ahead; a survey id belongs to the receiver that first used it;
+-- What it does: a survey frame must not be heard more than an hour ahead; a survey id belongs to the receiver that first used it;
 -- and survey_summary() refuses a survey that spans more than 14 days.
 --
 -- report_receptions() and survey_summary() are 0047's and 0072's as they stood,
@@ -58,13 +57,10 @@ begin
       if v_at is null then raise exception 'heard_at is missing'; end if;
       if v_at < '1990-01-01' then raise exception 'heard_at % is before 1990 — a dead clock', v_at; end if;
       if v_at > pg_catalog.now() + interval '1 day' then raise exception 'heard_at % is more than a day in the future', v_at; end if;
-      -- A frame tagged with a survey: a sensible time, and one receiver's id
+      -- A frame tagged with a survey: not from the future, and one receiver's id
       -- per survey (0141).
       if pg_catalog.jsonb_typeof(r -> 'detail') = 'object' and pg_catalog.octet_length((r -> 'detail')::text) <= 2048
          and (r -> 'detail') ? 'survey' then
-        if v_at < pg_catalog.now() - interval '7 days' then
-          raise exception 'a survey frame heard at % is more than a week old', v_at;
-        end if;
         if v_at > pg_catalog.now() + interval '1 hour' then
           raise exception 'a survey frame heard at % is in the future', v_at;
         end if;
