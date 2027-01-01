@@ -4158,7 +4158,10 @@ const DB_SCHEMA = 'meganet';
 // 137: the workshop base station's plain name and rough pin (0137), and the council
 // sensors' row stamp (0136), applied by db-migrate.yml on 30 December 2026, bumped
 // after; data and a trigger, no shape the app reads.
-const DB_SCHEMA_VERSION = 137;
+// 138: seventeen unlisted pump and pit loggers, with the sensor types Pumped
+// Volume and Unknown (0138), applied by db-migrate.yml on 1 January 2027, bumped
+// after; data only, no shape the app reads.
+const DB_SCHEMA_VERSION = 138;
 
 // Host without the /rest/v1, for showing the operator where they are pointed.
 //

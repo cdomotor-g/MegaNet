@@ -805,7 +805,7 @@ function editorForm(s) {
              how those sends arrive. -->
         ${typeof HealthDrift !== 'undefined' ? HealthDrift.editorHtml(s) : ''}
         <datalist id="ef-sensor-types">
-          ${['Rainfall', 'Rainfall Increment', 'Water Level', 'Water Level - AHD', 'Battery', 'Air Temperature', 'Relative Humidity', 'Wind Speed', 'Wind Gust', 'Wind Direction', 'pH', 'Conductivity', 'Dissolved Oxygen', 'Water Temperature', 'Turbidity'].map(t => `<option value="${esc(t)}">`).join('')}
+          ${['Rainfall', 'Rainfall Increment', 'Water Level', 'Water Level - AHD', 'Battery', 'Air Temperature', 'Relative Humidity', 'Wind Speed', 'Wind Gust', 'Wind Direction', 'pH', 'Conductivity', 'Dissolved Oxygen', 'Water Temperature', 'Turbidity', 'Pumped Volume', 'Unknown'].map(t => `<option value="${esc(t)}">`).join('')}
         </datalist>
       </div>
     </div>

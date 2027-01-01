@@ -659,7 +659,11 @@ const ArroData = (function () {
       ? String(meta.addr).slice(2).split('/').slice(1).join('/')
       : '';
     const s = `${sensor?.type || ''} ${meta.sensorLabel || ''} ${chan}`.toLowerCase();
-    if (/rain|precip|accum/.test(s)) return 'RA';
+    // A pumped volume (0138) is a running count that wraps at 2048, as a rain
+    // gauge's is, so it is compared the same way; a sensor typed Unknown has
+    // said nothing about only climbing, so it is free to move either way.
+    if (/rain|precip|accum|pumped volume/.test(s)) return 'RA';
+    if (/^unknown$/i.test(String(sensor?.type || '').trim())) return 'WL';
     if (/level|height|stage|water|depth/.test(s)) return 'WL';
     return 'RA';
   }
@@ -5760,6 +5764,10 @@ const ArroData = (function () {
     if (s.kind !== 'RA' || !s.hasRaw || !s.station) return '';
     const eng = String(s.engUnit || '').trim();
     if (eng && !/^(mm|count)$/i.test(eng)) return '';
+    // Nor is a count that climbs always a bucket's: a sensor the register types
+    // as anything but rain (a Pumped Volume, 0138) is not worth 0.2 mm a count.
+    const type = String(s.sensor?.type || '').trim();
+    if (type && !/rain|precip/i.test(type)) return '';
     const b = bucketSizeMm(s.station);
     const mm = s.raw[i] * b.mm;
     const note = b.recorded ? `recorded, ${b.mm} mm/tip` : `assumed ${b.mm} mm/tip — not recorded for this site`;

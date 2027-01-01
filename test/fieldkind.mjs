@@ -95,6 +95,10 @@ try {
     // And an ALERT address carries no channel, so it contributes nothing —
     // which must not accidentally read as "level".
     log.alertAddr   = K('', 'a:6128', null, '');
+    // The two types 0138 brought: a pumped volume only climbs and wraps, as a
+    // rain counter does; an Unknown has promised nothing.
+    log.pumped      = K('', 'a:1773', 'Pumped Volume');
+    log.unknownType = K('', 'a:1861', 'Unknown');
     // Nothing at all is still RA, unchanged and documented.
     log.nothing     = K('', '', null, '');
 
@@ -174,6 +178,23 @@ try {
       log.forcedPinned = !!document.querySelector('.ad-pin');
       log.forcedText = document.getElementById('main-content')?.textContent || '';
     }
+    // A climbing count that is not a bucket's: RA is the right reading of a
+    // Pumped Volume, and 0.2 mm a count is the wrong one. The same series, as
+    // such a sensor sends it: raw counts, no unit.
+    if (s) {
+      const live = A.ad.series[0];
+      live.engUnit = '';
+      const note = async type => {
+        live.sensor = { type };
+        switchTab('arro');
+        await new Promise(r => setTimeout(r, 40));
+        switchTab('field');
+        await new Promise(r => setTimeout(r, 120));
+        return /mm\/tip/.test(document.getElementById('main-content')?.textContent || '');
+      };
+      log.rainNote   = await note('Rainfall');
+      log.pumpedNote = await note('Pumped Volume');
+    }
     return log;
   }, RIG);
 
@@ -189,6 +210,8 @@ try {
   ok('a sensor row on its own still decides', out.typeOnly === 'WL', out.typeOnly);
   ok('an ALERT address carries no channel and does not fake one',
      out.alertAddr === 'RA', out.alertAddr);
+  ok('a Pumped Volume is read as a count that only climbs', out.pumped === 'RA', out.pumped);
+  ok('an Unknown sensor may move either way', out.unknownType === 'WL', out.unknownType);
   ok('no evidence at all is still RA, unchanged', out.nothing === 'RA', out.nothing);
 
   console.log('\n  which addresses a station is reachable on');
@@ -227,6 +250,10 @@ try {
   ok('and metres are STILL not offered a 0.2 mm/tip conversion',
      !/mm\/tip/.test(out.forcedText || ''),
      'a water level on RA was offered a bucket size');
+
+  console.log('\n  a count that climbs is not always rain');
+  ok('a rain gauge\'s raw count is offered its millimetres', out.rainNote === true, String(out.rainNote));
+  ok('a Pumped Volume\'s is not', out.pumpedNote === false, String(out.pumpedNote));
 
   ok('no page errors', errors.length === 0, errors.join(' | '));
 } finally {
