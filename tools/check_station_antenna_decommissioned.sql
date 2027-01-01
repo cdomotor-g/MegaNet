@@ -243,6 +243,32 @@ begin
 end
 $$;
 
+-- ── 0146: a shared ALERT2 address does not block an unrelated save ──────────
+
+do $$
+declare
+  v text;
+  b jsonb := pg_temp.station('{"id": "_check_antdec_b", "name": "Check Antenna Creek Two", "station_number": "998426", "lat": -31.52, "lon": 161.02, "alert2_station_id": 61001}'::jsonb);
+begin
+  insert into meganet.station (id, ord, name, station_number, rm_system_id, lat, lon, roles)
+  values ('_check_antdec_b', -926, 'Check Antenna Creek Two', '998426', -925, -31.52, 161.02, '{field}')
+  on conflict (id) do nothing;
+  update meganet.station set alert2_station_id = 61001 where id = '_check_antdec_a';
+
+  v := pg_temp.as_who('editor', pg_temp.save_sql(b));
+  perform pg_temp.check_that('taking an address another station holds, with no slots named, is still refused',
+    v like '22023%', v);
+
+  update meganet.station set alert2_station_id = 61001 where id = '_check_antdec_b';
+  v := pg_temp.as_who('editor', pg_temp.save_sql(b || '{"notes": "a note, nothing to do with the address"}'::jsonb));
+  perform pg_temp.check_that('…but a station already holding the shared address saves an unrelated change',
+    v = 'ok', v);
+  v := pg_temp.as_who('editor', pg_temp.save_sql(pg_temp.station('{"alert2_station_id": 61001, "notes": "and the other holder too"}'::jsonb)));
+  perform pg_temp.check_that('…and so does the original holder',
+    v = 'ok', v);
+end
+$$;
+
 -- ── The verdict ──────────────────────────────────────────────────────────────
 
 select lpad(ord::text, 2) as "#",
