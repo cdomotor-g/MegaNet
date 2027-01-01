@@ -311,10 +311,13 @@ begin
   perform pg_temp.check_that('…nor makes a member one', v = '42501', v);
   v := pg_temp.as_who('owner', pg_catalog.format('select meganet.team_member_save(%L, ''tt-waiting@example.invalid'', null)',
                                                  pg_temp.id_of('a')));
-  perform pg_temp.check_that('an account still waiting for approval is refused, in words', v = '22023', v);
+  perform pg_temp.check_that('an account still waiting for approval is refused, in words, as to an owner it is the same answer as no account (0143)', v = 'P0002', v);
   v := pg_temp.as_who('owner', pg_catalog.format('select meganet.team_member_save(%L, ''nobody@example.invalid'', null)',
                                                  pg_temp.id_of('a')));
   perform pg_temp.check_that('an address with no account is refused, in words', v = 'P0002', v);
+  v := pg_temp.as_who('admin', pg_catalog.format('select meganet.team_member_save(%L, ''tt-waiting@example.invalid'', null)',
+                                                 pg_temp.id_of('a')));
+  perform pg_temp.check_that('an administrator is still told the account is waiting for approval (0143)', v = '22023', v);
   v := pg_temp.as_who('owner', pg_catalog.format('select meganet.team_member_save(%L, ''tt-outsider@example.invalid'', null)',
                                                  pg_temp.id_of('b')));
   perform pg_temp.check_that('an owner adds to their own team only', v = '42501', v);
