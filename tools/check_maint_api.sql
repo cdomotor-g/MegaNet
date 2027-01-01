@@ -213,6 +213,8 @@ begin
   v := pg_temp.as_worker(pg_catalog.format('select meganet.maint_maintenance_doc(%s, %L)', rid, '00000000-0000-4000-8000-00000000b001'));
   perform pg_temp.check_that('…and so does one record',
     v ->> 'id' = '00000000-0000-4000-8000-00000000b001' and not (v ? 'council_contact_email'), v::text);
+  perform pg_temp.check_that('a key''s write allowance is counted under a lock on the key (0144)',
+    pg_get_functiondef('meganet.maint_may_write(bigint, text, text, uuid)'::regprocedure) ~* 'for update');
   perform pg_temp.check_that('a refused read is logged as refused',
     exists (select 1 from meganet.maint_api_log where token_id = rid and action = 'inspections'
              and station_id = '_check_mt_x' and not ok));
