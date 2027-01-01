@@ -91,6 +91,10 @@ begin
       and has_table_privilege('anon', 'meganet.station_health', 'select'),
     'the app reads this with the publishable key — #B7');
 
+  perform pg_temp.check_that('anon may not read the ALERT2 sensor view (0142); signed-in accounts may',
+    not has_table_privilege('anon', 'meganet.a2_sensor_seen', 'select')
+      and has_table_privilege('authenticated', 'meganet.a2_sensor_seen', 'select'));
+
   perform pg_temp.check_that('anon may not write either table directly',
     not has_table_privilege('anon', 'meganet.station_status', 'insert')
       and not has_table_privilege('anon', 'meganet.station_status', 'update')
