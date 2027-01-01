@@ -253,7 +253,8 @@ begin
   insert into meganet.station (id, ord, name, station_number, rm_system_id, lat, lon, roles)
   values ('_check_antdec_b', -926, 'Check Antenna Creek Two', '998426', -925, -31.52, 161.02, '{field}')
   on conflict (id) do nothing;
-  update meganet.station set alert2_station_id = 61001 where id = '_check_antdec_a';
+  -- (load_stations_doc above leaves the fixture deleted; bring it back.)
+  update meganet.station set alert2_station_id = 61001, deleted_at = null where id = '_check_antdec_a';
 
   v := pg_temp.as_who('editor', pg_temp.save_sql(b));
   perform pg_temp.check_that('taking an address another station holds, with no slots named, is still refused',
