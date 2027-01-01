@@ -4161,7 +4161,7 @@ const DB_SCHEMA = 'meganet';
 // 138: seventeen unlisted pump and pit loggers, with the sensor types Pumped
 // Volume and Unknown (0138), applied by db-migrate.yml on 1 January 2027, bumped
 // after; data only, no shape the app reads.
-const DB_SCHEMA_VERSION = 146;
+const DB_SCHEMA_VERSION = 145;
 
 // Host without the /rest/v1, for showing the operator where they are pointed.
 //
